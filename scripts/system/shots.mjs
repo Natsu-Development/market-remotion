@@ -12,7 +12,8 @@
  * A photo with `zoomOut` turns the wheel at `zoomAt` (scripts/shoot_real.py --zoom-at): at 916, where the latest candle
  * sits after the reset view, history grows to the left and the chart still ends at the right edge — 4 notches ≈ the
  * 52 weeks of a Trend Template, 8 ≈ the 21 months of a stage cycle. A photo with `copyFrom` reuses a market-review photo
- * of the same session (the files are copied with their sidecars; nothing is shot).
+ * of the same session, or another part's (the files are copied with their sidecars; nothing is shot); `edited` names a
+ * retouched copy of it whose image and sidecar are taken instead.
  *
  *   node scripts/system/shots.mjs                       every photo of every part
  *   node scripts/system/shots.mjs --only=stages,vcp     those parts
@@ -75,7 +76,10 @@ for (const part of parts) {
       for (const ext of ['.png', '.json', '.calib.json', '.ma.json', '.bars.json']) {
         if (existsSync(abs(`${ph.copyFrom}${ext}`))) copyFileSync(abs(`${ph.copyFrom}${ext}`), abs(`public/${base}${ext}`));
       }
-      console.log(`\n▸ ${part.name}: ${rel} ← ${ph.copyFrom}.png (the market-review photo of the same session)`);
+      // `edited`: a retouched copy of that photo (FireAnt's legend text painted out, same geometry, its sidecar says how)
+      // replaces the raw image; the calibration and MA readings stay the raw photo's
+      if (ph.edited) for (const ext of ['.png', '.json']) copyFileSync(abs(`${ph.edited}${ext}`), abs(`public/${base}${ext}`));
+      console.log(`\n▸ ${part.name}: ${rel} ← ${ph.edited ?? ph.copyFrom}.png (a photo of the same session)`);
       continue;
     }
     if (!CALIB_ONLY) {

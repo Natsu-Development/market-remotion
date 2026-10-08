@@ -26,6 +26,7 @@ const dmy = (t) => `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${t.slice
 
 /** The one line of figures each part is built on — from its measured facts, never typed. */
 const FIGURE = {
+  intro: (f) => `SHB ${pct(f.cost.lossPercent)} cần ${pct(f.cost.gainBackPercent, 0)} mới về đỉnh · 4 câu hỏi → 8 phần · SEPA: VHM ${pct(f.sepa.gainFromPivotPercent)} sau ${f.sepa.sessionsFromBreakout} phiên`,
   stages: (f) => `SHB ${vi(f.stage2.startClose)} → ${vi(f.stage2.peakHigh)} (${pct(f.stage2.gainPercent, 1)}) → ${vi(f.now.close)} (${pct(f.stage4.peakToNowPercent)})`,
   template: (f) => `${f.universe.pass8}/${f.universe.stocks} mã thanh khoản qua đủ 8 điều kiện · MSB ${f.msb.pass}/8 · FPT ${f.fpt.pass}/8`,
   leaders: (f) => `VN-Index ${pct(f.vnindex.highToLowPercent)} · PET ${pct(f.pet.changePercent, 1)} cùng cửa sổ · đỉnh mới ${dmy(f.pet.firstNewHigh.date)}`,
@@ -63,6 +64,8 @@ for (const p of S.parts) {
     headline: hook.beats?.[0] ? `${hook.beats[0].line1} — ${hook.beats[0].line2 ?? ''}` : '', link: links[p.name] ?? null});
 }
 
+/** The opener is part 0: it is named, not numbered. */
+const partName = (n) => (n === 0 ? 'Mở đầu' : `Phần ${n}`);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const html = `<title>Hệ thống Minervini</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,21 +109,21 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
 </style>
 <div class="wrap">
 <header>
-  <span class="eyebrow">Chứng Vịt · chuỗi ${S.parts.length} phần · nhánh trading-system</span>
+  <span class="eyebrow">Chứng Vịt · mở đầu + ${S.parts.filter((p) => p.n > 0).length} phần · nhánh trading-system</span>
   <h1>${esc(S.series)}</h1>
-  <p class="lede">Tám khái niệm trong hệ thống SEPA của Mark Minervini, mỗi phần một reel dọc riêng, kể trên một mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
+  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch và bốn câu hỏi nó phải trả lời; rồi tám khái niệm trong hệ thống SEPA của Mark Minervini, mỗi phần một reel dọc riêng, kể trên một mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
   <div class="meta"><span>Số liệu tới phiên <b>${esc(dmy(S.asOf))}</b></span><span>Tổng <b>${mmss(total)}</b></span><span><b>${cards.length}</b> video · 1080×1920</span></div>
 </header>
 <ol class="parts">
 ${cards.map((c) => `<li class="part" id="p${c.p.n}">
-  <div class="media">${c.video ? `<video controls playsinline preload="metadata" ${c.still ? `poster="${c.still}"` : ''} src="${c.video}"></video>` : c.still ? `<img src="${c.still}" alt="Khung hình mở đầu phần ${c.p.n}">` : ''}</div>
+  <div class="media">${c.video ? `<video controls playsinline preload="metadata" ${c.still ? `poster="${c.still}"` : ''} src="${c.video}"></video>` : c.still ? `<img src="${c.still}" alt="Khung hình mở đầu · ${partName(c.p.n)}">` : ''}</div>
   <div class="body">
-    <span class="num">Phần ${c.p.n} · ${esc(c.p.symbol)}</span>
+    <span class="num">${partName(c.p.n)} · ${esc(c.p.symbol)}</span>
     <h2>${esc(c.p.concept)}</h2>
     <div class="figure">${esc(FIGURE[c.p.name]?.(c.f) ?? '')}</div>
     <p class="hook">Mở bằng: <b>${esc(c.headline)}</b></p>
     <div class="row"><span>${c.reel.scenes.length} scene · ${mmss(c.secs)}</span><span class="chip ${/lỗi/.test(c.state) ? 'bad' : 'ok'}">verify ${esc(c.state)}</span>${c.reel.status === 'reviewed' ? '<span class="chip ok">đã duyệt</span>' : ''}</div>
-    ${c.link ? `<a class="open" href="${esc(c.link)}">Mở trang duyệt phần ${c.p.n}</a>` : ''}
+    ${c.link ? `<a class="open" href="${esc(c.link)}">Mở trang duyệt · ${partName(c.p.n).toLowerCase()}</a>` : ''}
   </div>
 </li>`).join('\n')}
 </ol>

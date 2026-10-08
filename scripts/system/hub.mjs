@@ -34,7 +34,10 @@ const FIGURE = {
   pivot: (f) => `MSB pivot ${vi(f.pivot.value)} · KL ×${vi(f.breakout.volumeRatio)} ngày ${dmy(f.breakout.date)} · vùng mua tới ${vi(f.buyZone.to)}`,
   stoploss: (f) => `PVT mua ${vi(f.entry)} · dừng lỗ 7% ở ${vi(f.stop.price)} · nếu giữ ${pct(f.low.fromEntryPercent)}`,
   selling: (f) => `MSR ${pct(f.climax.maxExtension.aboveMa50Percent)} trên MA50 → ${pct(f.low.fromTopPercent, 1)} từ đỉnh · nay ${pct(f.now.aboveMa50Percent)}`,
-  timing: (f) => `${f.intoTheTop.count} phiên phân phối vào đỉnh · FTD ${dmy(f.ftd.date)} · nay ${f.now.activeDistributionDays} phiên — mức nguy hiểm`,
+  // part 8 ends on the 8/10 session (timing.system.json `after`): the sixth distribution day, a correction
+  timing: (f) => `${f.intoTheTop.count} phiên phân phối vào đỉnh · FTD ${dmy(f.ftd.date)} · ${f.after?.isDistributionDay
+    ? `${dmy(f.after.date).replace(/\/\d{4}$/, '')}: phiên thứ ${f.after.activeDistributionDays} → điều chỉnh`
+    : `nay ${f.now.activeDistributionDays} phiên — mức nguy hiểm`}`,
 };
 
 const cards = [];

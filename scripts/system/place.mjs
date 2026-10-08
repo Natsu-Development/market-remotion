@@ -24,7 +24,7 @@
  * chart's own background — except where a candle runs through a legend row (SHB's 2025 top sits under "MA Cross …"),
  * which is left uncovered so no candle is cut.
  */
-import {cli, die, pngSize, readJson, rules, tryJson, writeJson} from '../review/lib/common.mjs';
+import {cli, die, exists, pngSize, readJson, rules, tryJson, writeJson} from '../review/lib/common.mjs';
 import {plateRoom} from '../review/lib/plate-room.mjs';
 import {barsOf} from './lib/bars.mjs';
 
@@ -97,7 +97,11 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   };
   const rows = (ma?.legendRows ?? []).map((r) => ({x: r4(r.x0 - 0.006), y: r4(r.y0 - 0.005), w: r4(r.x1 - r.x0 + 0.012), h: r4(r.y1 - r.y0 + 0.01)}));
   const collapse = rows.length ? [{x: 0.0596, y: r4(rows.at(-1).y + rows.at(-1).h - 0.004), w: 0.04, h: 0.04}] : [];
-  const masks = [...rows, ...collapse].flatMap(split).concat(FA.fixedMasks)
+  // A photo whose FireAnt legend rows and collapse button were painted out (<photo>-clean.png, its sidecar says `edited`)
+  // keeps only the fixed masks — this used to write the raw photo and its legend masks back over it (timing, 2026-10-09).
+  const cleanSrc = `shots/system/${name}/${sc.photo}-clean.png`;
+  const clean = exists(`public/${cleanSrc}`);
+  const masks = (clean ? [] : [...rows, ...collapse].flatMap(split)).concat(FA.fixedMasks)
     .filter((m) => m.x < crop.x + crop.w && m.x + m.w > crop.x && m.y < crop.y + crop.h && m.y + m.h > crop.y);
 
   // ---------------------------------------------------------------- marks
@@ -136,7 +140,7 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   const room = plateRoom({photo: {W, H, calib}, bars: vis, unit: 1, crop, volumeBand: FA.volumeBand ?? 0.3});
   const settled = room.settle(marks, shots);
   for (const line of room.report) report.push(`${sceneId}: ${line}`);
-  scene.visual = {...scene.visual, src: `shots/system/${name}/${sc.photo}.png`, fit: 'contain', crop, masks, maskColor: '#161921',
+  scene.visual = {...scene.visual, src: clean ? cleanSrc : `shots/system/${name}/${sc.photo}.png`, fit: 'contain', crop, masks, maskColor: '#161921',
     annotations: settled.annotations, shots: settled.shots};
   delete scene.visual.zoom;
   console.log(`${sceneId}: ${settled.annotations.length} marks, ${settled.shots.length} shots on ${sc.photo} (${calib.first_bar} → ${calib.last_bar})`);

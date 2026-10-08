@@ -1,858 +1,451 @@
 {
-  "title": "Hệ thống Minervini · Mở đầu · Vì sao cần một hệ thống giao dịch",
+  "title": "Hệ thống Minervini · Mở đầu · Vì sao cần hệ thống giao dịch",
   "status": "reviewed",
   "rules": "content/system/rules.json",
   "brief": "brief/intro.md",
   "facts": "content/intro.facts.json",
   "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
-  "ticker": {
-    "symbol": "VN-INDEX",
-    "timeframe": "1D",
-    "last": 1753.39,
-    "prev": 1759.08,
-    "asOf": "2026-10-07"
-  },
+  "ticker": false,
   "footer": "Chứng Vịt",
   "logo": "logo/chung-vit.png",
   "scenes": [
     {
       "id": "intro-hook",
       "role": "hook",
-      "eyebrow": "Minervini · Mở đầu",
+      "eyebrow": "Hệ thống Minervini · Mở đầu",
       "act": "blue",
-      "duration": 8.96,
-      "narration": "Lỗ bao nhiêu thì cần lãi bao nhiêu? SHB đã mất bốn mươi bốn phẩy bốn bốn phần trăm từ đỉnh. Muốn về lại đỉnh cũ, giá phải tăng tám mươi phần trăm.",
+      "duration": 7.03,
+      "narration": "Phím hàng báo mua. Còn ai báo bán? Lúc thị trường sập, thứ báo bán cho bạn là hệ thống giao dịch của chính bạn.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "SHB mất 44,44% từ đỉnh",
-          "line2": "Phép tính của thua lỗ",
+          "line1": "Phím hàng chỉ biết báo mua",
+          "line2": "Đến lúc bán thì im lặng",
           "accent": "red"
         },
         {
           "atSentence": 2,
-          "at": 5.52,
-          "line1": "Cần +80% để về đỉnh",
-          "line2": "Lý do cần một hệ thống",
+          "at": 2.79,
+          "line1": "Vì sao cần hệ thống giao dịch",
+          "line2": "Điểm bán phải viết trước",
           "accent": "gold"
         }
       ],
       "visual": {
         "type": "image",
-        "src": "shots/system/intro/shb-daily.png",
-        "caption": "SHB · NẾN NGÀY HAI NĂM · MA50 (XANH) · MA200 (CAM)",
+        "src": "shots/system/intro/vnindex-monthly.png",
+        "caption": "VN-INDEX · NẾN THÁNG · MƯỜI NĂM LÊN XUỐNG",
         "source": "fireant.vn",
-        "fit": "contain",
         "crop": {
-          "x": 0.0574,
-          "y": 0.1592,
-          "w": 0.9102,
-          "h": 0.7982
+          "x": 0.2,
+          "y": 0.16,
+          "w": 0.57,
+          "h": 0.5
         },
         "masks": [
           {
-            "x": 0.0514,
-            "y": 0.153,
-            "w": 0.6333,
-            "h": 0.0262
-          },
-          {
-            "x": 0.0514,
-            "y": 0.1842,
-            "w": 0.1833,
-            "h": 0.0215
-          },
-          {
-            "x": 0.0514,
-            "y": 0.2118,
-            "w": 0.392,
-            "h": 0.0216
-          },
-          {
-            "x": 0.0596,
-            "y": 0.2294,
-            "w": 0.04,
-            "h": 0.04
+            "x": 0.0574,
+            "y": 0.1546,
+            "w": 0.8454,
+            "h": 0.0254
           },
           {
             "x": 0.0574,
-            "y": 0.6701,
-            "w": 0.7222,
-            "h": 0.0144
-          },
-          {
-            "x": 0.0574,
-            "y": 0.684,
-            "w": 0.7222,
-            "h": 0.009
-          },
-          {
-            "x": 0.0648,
-            "y": 0.8593,
-            "w": 0.0407,
-            "h": 0.0507
-          },
-          {
-            "x": 0.9287,
-            "y": 0.9181,
-            "w": 0.0278,
-            "h": 0.03
+            "y": 0.1811,
+            "w": 0.1944,
+            "h": 0.0254
           }
         ],
+        "fit": "contain",
         "maskColor": "#161921",
         "annotations": [
           {
-            "kind": "arrow",
-            "from": [
-              0.4469,
-              0.1987
-            ],
-            "to": [
-              0.8892,
-              0.5074
-            ],
-            "label": "−44,44%",
+            "kind": "box",
+            "x": 0.4952,
+            "y": 0.3049,
+            "w": 0.0503,
+            "h": 0.2001,
             "accent": "red",
-            "beat": 0
-          },
-          {
-            "kind": "hline",
-            "y": 0.1987,
-            "accent": "gold",
-            "beat": 1
-          },
-          {
-            "kind": "arrow",
-            "from": [
-              0.8892,
-              0.5074
-            ],
-            "to": [
-              0.8892,
-              0.1987
-            ],
-            "accent": "green",
-            "beat": 1
-          },
-          {
-            "kind": "label",
-            "x": 0.8128,
-            "y": 0.539,
-            "text": "+80% mới về đỉnh",
-            "accent": "green",
-            "beat": 1,
-            "anchor": "middle"
+            "beat": 0,
+            "label": "Lúc sập, ai báo bán?"
           }
         ],
         "shots": [
           {
             "beat": 0,
-            "x": 0.5145,
-            "y": 0.4005,
-            "zoom": 1.08,
+            "x": 0.52,
+            "y": 0.4,
+            "zoom": 1.9,
             "move": "push_in"
           },
           {
             "beat": 1,
-            "x": 0.6334,
-            "y": 0.3498,
-            "zoom": 1.53,
+            "x": 0.485,
+            "y": 0.41,
+            "zoom": 1,
             "move": "pull_out"
           }
         ]
       },
-      "citedFacts": [
-        "system.cost.peak.value",
-        "system.cost.peak.date",
-        "system.cost.low.value",
-        "system.cost.low.date",
-        "system.cost.lossPercent",
-        "system.cost.gainBackPercent"
-      ],
       "sentenceStarts": [
         0.25,
-        2.28,
-        5.52
+        1.43,
+        2.79
       ],
       "audio": "voiceover/01-intro-hook.wav"
     },
     {
-      "id": "intro-warning",
-      "role": "warning",
-      "eyebrow": "Sai lầm hay gặp",
-      "act": "maroon",
-      "duration": 13.12,
-      "narration": "Không có quy tắc bán, nhịp hồi nào cũng thành lý do để chờ. Muộn nhất là phải thoát khi SHB đóng cửa dưới MA200, cuối tháng ba. Chờ tiếp là mất thêm hai mươi bảy phẩy chín bốn phần trăm. Còn hệ thống cắt lỗ sớm hơn nhiều.",
-      "beats": [
-        {
-          "atSentence": 0,
-          "at": 0.25,
-          "line1": "SHB thủng MA200",
-          "line2": "Lối thoát muộn nhất",
-          "accent": "gold"
-        },
-        {
-          "atSentence": 2,
-          "at": 7.82,
-          "line1": "Chờ thêm: −27,94%",
-          "line2": "Phần sáu: cắt lỗ sớm hơn",
-          "accent": "red"
-        }
-      ],
-      "visual": {
-        "type": "image",
-        "src": "shots/system/intro/shb-daily.png",
-        "caption": "SHB · ĐÓNG CỬA DƯỚI MA200 25/3/2026 · 14,78 → ĐÁY 10,65 (6/10/2026)",
-        "source": "fireant.vn",
-        "fit": "contain",
-        "crop": {
-          "x": 0.0574,
-          "y": 0.1592,
-          "w": 0.9102,
-          "h": 0.7982
-        },
-        "masks": [
-          {
-            "x": 0.0514,
-            "y": 0.153,
-            "w": 0.6333,
-            "h": 0.0262
-          },
-          {
-            "x": 0.0514,
-            "y": 0.1842,
-            "w": 0.1833,
-            "h": 0.0215
-          },
-          {
-            "x": 0.0514,
-            "y": 0.2118,
-            "w": 0.392,
-            "h": 0.0216
-          },
-          {
-            "x": 0.0596,
-            "y": 0.2294,
-            "w": 0.04,
-            "h": 0.04
-          },
-          {
-            "x": 0.0574,
-            "y": 0.6701,
-            "w": 0.7222,
-            "h": 0.0144
-          },
-          {
-            "x": 0.0574,
-            "y": 0.684,
-            "w": 0.7222,
-            "h": 0.009
-          },
-          {
-            "x": 0.0648,
-            "y": 0.8593,
-            "w": 0.0407,
-            "h": 0.0507
-          },
-          {
-            "x": 0.9287,
-            "y": 0.9181,
-            "w": 0.0278,
-            "h": 0.03
-          }
-        ],
-        "maskColor": "#161921",
-        "annotations": [
-          {
-            "kind": "circle",
-            "x": 0.6798,
-            "y": 0.3577,
-            "r": 0.016,
-            "accent": "gold",
-            "beat": 0
-          },
-          {
-            "kind": "label",
-            "x": 0.7381,
-            "y": 0.2773,
-            "text": "Đóng cửa dưới MA200 · 25/3/2026",
-            "accent": "gold",
-            "beat": 0,
-            "until": 0,
-            "anchor": "middle"
-          },
-          {
-            "kind": "arrow",
-            "from": [
-              0.6798,
-              0.3577
-            ],
-            "to": [
-              0.8892,
-              0.5074
-            ],
-            "label": "14,78 → 10,65: −27,94%",
-            "accent": "red",
-            "beat": 1
-          }
-        ],
-        "shots": [
-          {
-            "beat": 0,
-            "x": 0.7262,
-            "y": 0.3896,
-            "zoom": 2.2,
-            "move": "pan"
-          },
-          {
-            "beat": 1,
-            "x": 0.7719,
-            "y": 0.4204,
-            "zoom": 2.8,
-            "move": "push_in"
-          }
-        ]
-      },
-      "citedFacts": [
-        "system.cost.closedUnderMa200.date",
-        "system.cost.closedUnderMa200.close",
-        "system.cost.closedUnderMa200.toLowPercent",
-        "system.cost.low.value",
-        "system.cost.low.date",
-        "system.parts[5]"
-      ],
-      "sentenceStarts": [
-        0.25,
-        3.34,
-        7.82,
-        10.8
-      ],
-      "audio": "voiceover/02-intro-warning.wav"
-    },
-    {
-      "id": "intro-concept-3",
+      "id": "intro-concept",
       "role": "concept",
-      "eyebrow": "Hệ thống giao dịch",
-      "act": "amber",
-      "duration": 10.01,
-      "narration": "Hệ thống giao dịch là bộ quy tắc viết sẵn trước khi đặt lệnh: mua mã nào, mua lúc nào. Rồi bán khi nào, và khi nào đứng ngoài. Thị trường tăng hay điều chỉnh, bạn chỉ làm đúng việc đã viết.",
+      "eyebrow": "Mục đích",
+      "act": "blue",
+      "duration": 8.75,
+      "narration": "Hệ thống giao dịch là bộ quy tắc viết sẵn: mua gì, lúc nào, cắt lỗ ở đâu, khi nào đứng ngoài. Bạn trả lời hết lúc còn tỉnh táo, trước khi bảng điện bắt đầu nhảy.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "Bốn câu hỏi",
-          "line2": "Trả lời trước khi mua",
+          "line1": "Quy tắc viết trước",
+          "line2": "Rồi mới vào lệnh",
           "accent": "gold"
         },
         {
           "atSentence": 1,
-          "at": 4.56,
-          "line1": "Viết trước, làm sau",
-          "line2": "Cảm xúc không đặt lệnh",
-          "accent": "white"
-        }
-      ],
-      "visual": {
-        "type": "image",
-        "src": "shots/system/intro/msb-daily.png",
-        "caption": "MSB · NẾN NGÀY 52 TUẦN · MA50 (XANH) · MA200 (CAM)",
-        "source": "fireant.vn",
-        "fit": "contain",
-        "crop": {
-          "x": 0.0574,
-          "y": 0.1592,
-          "w": 0.9102,
-          "h": 0.7982
-        },
-        "masks": [
-          {
-            "x": 0.0514,
-            "y": 0.153,
-            "w": 0.6472,
-            "h": 0.0262
-          },
-          {
-            "x": 0.0514,
-            "y": 0.1842,
-            "w": 0.1833,
-            "h": 0.0215
-          },
-          {
-            "x": 0.0514,
-            "y": 0.2118,
-            "w": 0.4027,
-            "h": 0.0216
-          },
-          {
-            "x": 0.0596,
-            "y": 0.2294,
-            "w": 0.04,
-            "h": 0.04
-          },
-          {
-            "x": 0.0574,
-            "y": 0.6701,
-            "w": 0.7222,
-            "h": 0.0144
-          },
-          {
-            "x": 0.0574,
-            "y": 0.684,
-            "w": 0.7222,
-            "h": 0.009
-          },
-          {
-            "x": 0.0648,
-            "y": 0.8593,
-            "w": 0.0407,
-            "h": 0.0507
-          },
-          {
-            "x": 0.9287,
-            "y": 0.9181,
-            "w": 0.0278,
-            "h": 0.03
-          }
-        ],
-        "maskColor": "#161921",
-        "annotations": [
-          {
-            "kind": "label",
-            "x": 0.5803,
-            "y": 0.2311,
-            "text": "Mua mã nào?",
-            "accent": "gold",
-            "beat": 0
-          },
-          {
-            "kind": "circle",
-            "x": 0.8318,
-            "y": 0.2274,
-            "r": 0.014,
-            "label": "Mua lúc nào?",
-            "accent": "green",
-            "beat": 0
-          },
-          {
-            "kind": "circle",
-            "x": 0.8682,
-            "y": 0.2057,
-            "r": 0.012,
-            "label": "Bán khi nào?",
-            "accent": "white",
-            "beat": 1
-          },
-          {
-            "kind": "circle",
-            "x": 0.336,
-            "y": 0.616,
-            "r": 0.014,
-            "label": "Khi nào đứng ngoài?",
-            "accent": "red",
-            "beat": 1
-          }
-        ],
-        "shots": [
-          {
-            "beat": 0,
-            "x": 0.6331,
-            "y": 0.34,
-            "zoom": 1.54,
-            "move": "push_in"
-          },
-          {
-            "beat": 1,
-            "x": 0.5125,
-            "y": 0.5583,
-            "zoom": 1,
-            "move": "pull_out"
-          }
-        ]
-      },
-      "citedFacts": [
-        "system.questions",
-        "system.map.breakout.date",
-        "system.map.low52w"
-      ],
-      "sentenceStarts": [
-        0.25,
-        4.56,
-        6.49
-      ],
-      "audio": "voiceover/03-intro-concept-3.wav"
-    },
-    {
-      "id": "intro-concept-4",
-      "role": "concept",
-      "eyebrow": "Hệ thống của Minervini",
-      "act": "amber",
-      "duration": 12.89,
-      "narration": "Chuỗi này, mình học hệ thống SEPA của Mark Minervini, hai lần vô địch giải đầu tư Mỹ. Ông chỉ mua mã trong xu hướng tăng, đúng lúc vượt khỏi nền giá co hẹp. Sai thì cắt lỗ nhỏ. VHM vượt pivot rồi tăng hơn sáu mươi sáu phần trăm.",
-      "beats": [
-        {
-          "atSentence": 0,
-          "at": 0.25,
-          "line1": "SEPA · Mark Minervini",
-          "line2": "Vô địch 1997 · 2021",
-          "accent": "gold"
-        },
-        {
-          "atSentence": 1,
-          "at": 4.54,
-          "line1": "VHM co 22,94% → 3,92%",
-          "line2": "Điểm mua của SEPA",
-          "accent": "gold"
-        },
-        {
-          "atSentence": 3,
-          "at": 9.41,
-          "line1": "Từ 50,22 lên 83,44",
-          "line2": "Hình mẫu để học",
+          "at": 4.82,
+          "line1": "Nghĩ khi còn tỉnh táo",
+          "line2": "Làm theo khi bảng nhảy",
           "accent": "green"
         }
       ],
       "visual": {
         "type": "image",
-        "src": "shots/system/intro/vhm-daily.png",
-        "caption": "VHM · NẾN NGÀY · NỀN GIÁ THÁNG 2–3/2026 · MA50 (XANH) · MA200 (CAM)",
+        "src": "shots/system/intro/vnindex-weekly.png",
+        "caption": "VN-INDEX · NẾN TUẦN · MỘT NĂM BIẾN ĐỘNG",
         "source": "fireant.vn",
-        "fit": "contain",
         "crop": {
-          "x": 0.0574,
-          "y": 0.1592,
-          "w": 0.9102,
-          "h": 0.7982
+          "x": 0.06,
+          "y": 0.16,
+          "w": 0.57,
+          "h": 0.5
         },
         "masks": [
           {
-            "x": 0.0514,
-            "y": 0.153,
-            "w": 0.5083,
-            "h": 0.0227
-          },
-          {
-            "x": 0.0514,
-            "y": 0.1842,
-            "w": 0.1768,
-            "h": 0.0215
-          },
-          {
-            "x": 0.0514,
-            "y": 0.2118,
-            "w": 0.345,
-            "h": 0.0216
-          },
-          {
-            "x": 0.4009,
-            "y": 0.2118,
-            "w": 0.0542,
-            "h": 0.0216
-          },
-          {
-            "x": 0.0596,
-            "y": 0.2294,
-            "w": 0.04,
-            "h": 0.04
+            "x": 0.0574,
+            "y": 0.1546,
+            "w": 0.8454,
+            "h": 0.0254
           },
           {
             "x": 0.0574,
-            "y": 0.6701,
-            "w": 0.7222,
-            "h": 0.0144
+            "y": 0.1811,
+            "w": 0.1944,
+            "h": 0.0254
           },
           {
-            "x": 0.0574,
-            "y": 0.684,
-            "w": 0.7222,
-            "h": 0.009
-          },
-          {
-            "x": 0.0648,
-            "y": 0.8593,
-            "w": 0.0407,
-            "h": 0.0507
-          },
-          {
-            "x": 0.9287,
-            "y": 0.9181,
-            "w": 0.0278,
+            "x": 0.0611,
+            "y": 0.2088,
+            "w": 0.037,
             "h": 0.03
           }
         ],
+        "fit": "contain",
         "maskColor": "#161921",
         "annotations": [
           {
-            "kind": "box",
-            "x": 0.1759,
-            "y": 0.4846,
-            "w": 0.108,
-            "h": 0.1373,
-            "label": "Nền giá co hẹp",
+            "kind": "label",
+            "x": 0.255,
+            "y": 0.205,
+            "text": "Mua gì?",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.255,
+            "y": 0.231,
+            "text": "Lúc nào?",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.255,
+            "y": 0.257,
+            "text": "Cắt lỗ ở đâu?",
             "accent": "gold",
             "beat": 1
           },
           {
             "kind": "label",
-            "x": 0.1736,
-            "y": 0.407,
-            "text": "22,94% → 11,85% → 3,92%",
+            "x": 0.255,
+            "y": 0.283,
+            "text": "Khi nào đứng ngoài?",
             "accent": "gold",
-            "beat": 1,
-            "anchor": "middle"
-          },
-          {
-            "kind": "hline",
-            "y": 0.5322,
-            "label": "Pivot 50,22",
-            "labelSide": "right",
-            "accent": "green",
             "beat": 1
-          },
-          {
-            "kind": "arrow",
-            "from": [
-              0.2861,
-              0.5322
-            ],
-            "to": [
-              0.3986,
-              0.1985
-            ],
-            "label": "+66,15% · 25 phiên",
-            "accent": "green",
-            "beat": 2
           }
         ],
         "shots": [
           {
             "beat": 0,
-            "x": 0.5125,
-            "y": 0.5583,
+            "x": 0.345,
+            "y": 0.41,
             "zoom": 1,
-            "move": "push_in"
+            "move": "pan"
           },
           {
             "beat": 1,
-            "x": 0.2321,
-            "y": 0.5244,
-            "zoom": 2.52,
-            "move": "pan"
+            "x": 0.4,
+            "y": 0.33,
+            "zoom": 1.8,
+            "move": "push_in"
+          }
+        ]
+      },
+      "sentenceStarts": [
+        0.25,
+        4.82
+      ],
+      "audio": "voiceover/02-intro-concept.wav"
+    },
+    {
+      "id": "intro-principle",
+      "role": "principle",
+      "eyebrow": "Tầm quan trọng",
+      "act": "blue",
+      "duration": 13.67,
+      "narration": "Muốn hoà vốn sau lệnh lỗ hai mươi phần trăm, bạn cần lãi bao nhiêu? Hai mươi lăm phần trăm, còn lỗ một nửa thì phải lãi gấp đôi mới về bờ. Giữ lỗ nhỏ quan trọng hơn tìm mã tăng mạnh, và không có quy tắc thì cảm xúc sẽ quyết định khoản lỗ sâu tới đâu.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Lỗ 20%, cần lãi bao nhiêu?",
+          "line2": "Hoà vốn khó hơn lúc lỗ",
+          "accent": "red"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.94,
+          "line1": "Lỗ 20% · cần lãi 25%",
+          "line2": "Lỗ một nửa · lãi gấp đôi",
+          "accent": "red"
+        },
+        {
+          "atSentence": 2,
+          "at": 7.59,
+          "line1": "Giữ lỗ nhỏ trước",
+          "line2": "Đừng để cảm xúc quyết định",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/intro/vnindex-monthly.png",
+        "caption": "VN-INDEX · NẾN THÁNG",
+        "source": "fireant.vn",
+        "crop": {
+          "x": 0.2,
+          "y": 0.16,
+          "w": 0.57,
+          "h": 0.5
+        },
+        "masks": [
+          {
+            "x": 0.0574,
+            "y": 0.1546,
+            "w": 0.8454,
+            "h": 0.0254
+          },
+          {
+            "x": 0.0574,
+            "y": 0.1811,
+            "w": 0.1944,
+            "h": 0.0254
+          }
+        ],
+        "fit": "contain",
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "arrow",
+            "from": [
+              0.3099,
+              0.4032
+            ],
+            "to": [
+              0.4067,
+              0.5628
+            ],
+            "accent": "red",
+            "beat": 0
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.36,
+            "y": 0.48,
+            "zoom": 2,
+            "move": "tilt"
+          },
+          {
+            "beat": 1,
+            "x": 0.39,
+            "y": 0.52,
+            "zoom": 2.4,
+            "move": "push_in"
           },
           {
             "beat": 2,
-            "x": 0.3131,
-            "y": 0.4114,
-            "zoom": 1.6,
+            "x": 0.485,
+            "y": 0.41,
+            "zoom": 1,
             "move": "pull_out"
           }
         ]
       },
       "citedFacts": [
-        "system.minervini.name",
-        "system.minervini.method",
-        "system.minervini.usInvestingChampion",
-        "system.minervini.titles",
-        "system.sepa.contractions[0].depthPercent",
-        "system.sepa.contractions[1].depthPercent",
-        "system.sepa.contractions[2].depthPercent",
-        "system.sepa.pivot.value",
-        "system.sepa.high.value",
-        "system.sepa.gainFromPivotPercent",
-        "system.sepa.sessionsFromBreakout"
+        "system.lossMath[1].lossPercent",
+        "system.lossMath[1].gainNeededPercent",
+        "system.lossMath[3]"
       ],
       "sentenceStarts": [
         0.25,
-        4.54,
-        8.02,
-        9.41
+        3.94,
+        7.59
       ],
-      "audio": "voiceover/04-intro-concept-4.wav"
+      "audio": "voiceover/03-intro-principle.wav"
     },
     {
-      "id": "intro-action-5",
-      "role": "action",
-      "eyebrow": "Phần 1, 2, 3",
-      "act": "amber",
-      "duration": 10.55,
-      "narration": "Mua mã nào? Phần một trả lời: chỉ mua ở giai đoạn hai, như MSB. Phần hai là Trend Template, và MSB qua đủ cả tám điều kiện. Còn RS ở phần ba xếp mã này vào nhóm dẫn đầu.",
+      "id": "intro-counterpoint",
+      "role": "counterpoint",
+      "eyebrow": "Không có và có hệ thống",
+      "act": "blue",
+      "duration": 10.17,
+      "narration": "Cùng một phiên, người chốt lãi, người gồng lỗ. Mua theo phím, theo cảm giác thì thắng thua đều không rõ vì đâu. Có hệ thống, lý do mua và điểm cắt lỗ viết sẵn, sai là biết sai ở quy tắc nào.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "Mua mã nào?",
-          "line2": "MSB ở giai đoạn 2",
-          "accent": "green"
+          "line1": "Mua theo phím, cảm giác",
+          "line2": "Thua không biết vì sao",
+          "accent": "red"
         },
         {
           "atSentence": 2,
-          "at": 4.35,
-          "line1": "14 trên 126 mã",
-          "line2": "Qua đủ Trend Template",
-          "accent": "gold"
+          "at": 5.69,
+          "line1": "Lý do mua viết sẵn",
+          "line2": "Sai ở đâu, sửa ở đó",
+          "accent": "green"
         }
       ],
       "visual": {
         "type": "image",
-        "src": "shots/system/intro/msb-daily.png",
-        "caption": "MSB · GIAI ĐOẠN 2 · TREND TEMPLATE 8/8 · 14 TRÊN 126 MÃ · RS 52W 91",
+        "src": "shots/system/intro/vnindex-weekly.png",
+        "caption": "VN-INDEX · NẾN TUẦN · CÙNG MỘT THỊ TRƯỜNG",
         "source": "fireant.vn",
-        "fit": "contain",
         "crop": {
-          "x": 0.0574,
-          "y": 0.1592,
-          "w": 0.9102,
-          "h": 0.7982
+          "x": 0.23,
+          "y": 0.16,
+          "w": 0.57,
+          "h": 0.5
         },
         "masks": [
           {
-            "x": 0.0514,
-            "y": 0.153,
-            "w": 0.6472,
-            "h": 0.0262
-          },
-          {
-            "x": 0.0514,
-            "y": 0.1842,
-            "w": 0.1833,
-            "h": 0.0215
-          },
-          {
-            "x": 0.0514,
-            "y": 0.2118,
-            "w": 0.4027,
-            "h": 0.0216
-          },
-          {
-            "x": 0.0596,
-            "y": 0.2294,
-            "w": 0.04,
-            "h": 0.04
+            "x": 0.0574,
+            "y": 0.1546,
+            "w": 0.8454,
+            "h": 0.0254
           },
           {
             "x": 0.0574,
-            "y": 0.6701,
-            "w": 0.7222,
-            "h": 0.0144
-          },
-          {
-            "x": 0.0574,
-            "y": 0.684,
-            "w": 0.7222,
-            "h": 0.009
-          },
-          {
-            "x": 0.0648,
-            "y": 0.8593,
-            "w": 0.0407,
-            "h": 0.0507
-          },
-          {
-            "x": 0.9287,
-            "y": 0.9181,
-            "w": 0.0278,
-            "h": 0.03
+            "y": 0.1811,
+            "w": 0.1944,
+            "h": 0.0254
           }
         ],
+        "fit": "contain",
         "maskColor": "#161921",
         "annotations": [
           {
-            "kind": "box",
-            "x": 0.5383,
-            "y": 0.1924,
-            "w": 0.3317,
-            "h": 0.3134,
-            "label": "Phần 1 · Giai đoạn 2",
+            "kind": "circle",
+            "x": 0.5812,
+            "y": 0.1985,
+            "r": 0.012,
+            "accent": "white",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.455,
+            "y": 0.205,
+            "text": "Có quy tắc: chốt lãi",
             "accent": "green",
             "beat": 0,
             "until": 0
           },
           {
-            "kind": "circle",
-            "x": 0.8682,
-            "y": 0.2057,
-            "r": 0.012,
-            "accent": "gold",
-            "beat": 1
-          },
-          {
             "kind": "label",
-            "x": 0.693,
-            "y": 0.1975,
-            "text": "Phần 2 · 8/8 điều kiện",
-            "accent": "gold",
-            "beat": 1
-          },
-          {
-            "kind": "label",
-            "x": 0.693,
-            "y": 0.2265,
-            "text": "Phần 3 · RS 91",
-            "accent": "gold",
-            "beat": 1
+            "x": 0.6,
+            "y": 0.44,
+            "text": "Theo phím: gồng lỗ",
+            "accent": "red",
+            "beat": 0,
+            "until": 0
           }
         ],
         "shots": [
           {
             "beat": 0,
-            "x": 0.5125,
-            "y": 0.5583,
-            "zoom": 1,
+            "x": 0.57,
+            "y": 0.31,
+            "zoom": 1.6,
             "move": "pan"
           },
           {
             "beat": 1,
-            "x": 0.7607,
-            "y": 0.2855,
-            "zoom": 2.8,
+            "x": 0.515,
+            "y": 0.41,
+            "zoom": 1,
             "move": "push_in"
           }
         ]
       },
-      "citedFacts": [
-        "system.questions[0]",
-        "system.parts[0]",
-        "system.parts[1]",
-        "system.parts[2]",
-        "system.map.template",
-        "system.map.universe",
-        "system.map.rs52w"
-      ],
       "sentenceStarts": [
         0.25,
-        1.46,
-        4.35,
-        7.58
+        2.5,
+        5.69
       ],
-      "audio": "voiceover/05-intro-action-5.wav"
+      "audio": "voiceover/04-intro-counterpoint.wav"
     },
     {
-      "id": "intro-action-6",
-      "role": "action",
-      "eyebrow": "Phần 4, 5, 6, 7",
-      "act": "amber",
-      "duration": 13.33,
-      "narration": "Mua lúc nào? Phần bốn là nền giá co hẹp, phần năm là pivot. MSB vượt mười ba phẩy năm tám với khối lượng xác nhận. Bán khi nào? Phần sáu là cắt lỗ khi thủng mười hai phẩy sáu lăm, phần bảy là bán khi mạnh, khi yếu.",
+      "id": "intro-mechanism",
+      "role": "mechanism",
+      "eyebrow": "Hệ thống và thị trường",
+      "act": "maroon",
+      "duration": 11.23,
+      "narration": "Thị trường đi theo pha, và mỗi pha hệ thống bảo bạn một việc. Xu hướng tăng thì mua và giữ, điều chỉnh thì đứng ngoài. Đi ngang thì mua ít, chờ thị trường chọn hướng. Bạn chỉ cần nhận ra pha, khỏi phải đoán đỉnh đáy.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "Mua lúc nào?",
-          "line2": "Vượt pivot 13,58",
+          "line1": "Tăng thì giữ hàng",
+          "line2": "Điều chỉnh thì cầm tiền",
           "accent": "green"
         },
         {
-          "atSentence": 3,
-          "at": 7.01,
-          "line1": "Bán khi nào?",
-          "line2": "Thủng 12,65 là cắt lỗ",
-          "accent": "red"
+          "atSentence": 2,
+          "at": 5.92,
+          "line1": "Đi ngang thì mua ít",
+          "line2": "Chờ thị trường chọn hướng",
+          "accent": "gold"
         }
       ],
       "visual": {
         "type": "image",
-        "src": "shots/system/intro/msb-daily.png",
-        "caption": "MSB · NỀN GIÁ 12,12–13,58 · PIVOT 13,58 · KL ×4,81 · CẮT LỖ 12,65",
+        "src": "shots/system/intro/vnindex-daily.png",
+        "caption": "VN-INDEX · NẾN NGÀY · BA PHA CỦA THỊ TRƯỜNG",
         "source": "fireant.vn",
         "fit": "contain",
         "crop": {
@@ -865,19 +458,25 @@
           {
             "x": 0.0514,
             "y": 0.153,
-            "w": 0.6472,
-            "h": 0.0262
+            "w": 0.5231,
+            "h": 0.0227
           },
           {
             "x": 0.0514,
             "y": 0.1842,
-            "w": 0.1833,
+            "w": 0.1287,
             "h": 0.0215
           },
           {
             "x": 0.0514,
             "y": 0.2118,
-            "w": 0.4027,
+            "w": 0.1977,
+            "h": 0.0216
+          },
+          {
+            "x": 0.3102,
+            "y": 0.2118,
+            "w": 0.1717,
             "h": 0.0216
           },
           {
@@ -915,57 +514,31 @@
         "annotations": [
           {
             "kind": "box",
-            "x": 0.7133,
-            "y": 0.2774,
-            "w": 0.1166,
-            "h": 0.118,
-            "accent": "gold",
-            "beat": 0
-          },
-          {
-            "kind": "label",
-            "x": 0.7349,
-            "y": 0.4152,
-            "text": "Phần 4 · nền giá",
-            "accent": "gold",
-            "beat": 0
-          },
-          {
-            "kind": "hline",
-            "y": 0.2834,
+            "x": 0.0824,
+            "y": 0.1928,
+            "w": 0.2167,
+            "h": 0.4288,
+            "label": "Tăng · mua và giữ",
             "accent": "green",
             "beat": 0
           },
           {
-            "kind": "label",
-            "x": 0.6933,
-            "y": 0.2347,
-            "text": "Phần 5 · pivot 13,58",
-            "accent": "green",
-            "beat": 0
-          },
-          {
-            "kind": "circle",
-            "x": 0.8318,
-            "y": 0.2274,
-            "r": 0.014,
-            "label": "KL ×4,81",
-            "accent": "green",
-            "beat": 0
-          },
-          {
-            "kind": "hline",
-            "y": 0.3509,
-            "label": "Phần 6 · cắt lỗ 12,65",
-            "labelSide": "left",
+            "kind": "box",
+            "x": 0.3102,
+            "y": 0.2025,
+            "w": 0.2667,
+            "h": 0.3412,
+            "label": "Điều chỉnh · đứng ngoài",
             "accent": "red",
-            "beat": 1
+            "beat": 0
           },
           {
-            "kind": "label",
-            "x": 0.7112,
-            "y": 0.1873,
-            "text": "Phần 7 · bán khi mạnh, khi yếu",
+            "kind": "box",
+            "x": 0.5991,
+            "y": 0.2633,
+            "w": 0.2444,
+            "h": 0.2026,
+            "label": "Đi ngang · mua ít, chờ hướng",
             "accent": "gold",
             "beat": 1
           }
@@ -973,69 +546,58 @@
         "shots": [
           {
             "beat": 0,
-            "x": 0.7698,
-            "y": 0.2964,
-            "zoom": 2.8,
+            "x": 0.3269,
+            "y": 0.4009,
+            "zoom": 1.52,
             "move": "pan"
           },
           {
             "beat": 1,
-            "x": 0.7789,
-            "y": 0.2819,
-            "zoom": 2.8,
-            "move": "pull_out"
+            "x": 0.6907,
+            "y": 0.3708,
+            "zoom": 2.38,
+            "move": "push_in"
           }
         ]
       },
       "citedFacts": [
-        "system.questions[1]",
-        "system.questions[2]",
-        "system.map.base",
-        "system.map.pivot.value",
-        "system.map.breakout.date",
-        "system.map.breakout.volumeRatio",
-        "system.map.stop.value",
-        "system.parts[3]",
-        "system.parts[4]",
-        "system.parts[5]",
-        "system.parts[6]"
+        "system.market"
       ],
       "sentenceStarts": [
         0.25,
-        1.33,
-        3.69,
-        7.01,
-        8.22
+        3.11,
+        5.92,
+        8.27
       ],
-      "audio": "voiceover/06-intro-action-6.wav"
+      "audio": "voiceover/05-intro-mechanism.wav"
     },
     {
-      "id": "intro-action-7",
-      "role": "action",
-      "eyebrow": "Phần 8 · Thị trường chung",
-      "act": "amber",
-      "duration": 12.59,
-      "narration": "Khi nào đứng ngoài? Phần tám nhìn vào VN-Index, nơi sáu phiên phân phối quanh đỉnh báo điều chỉnh. Sau đáy cuối tháng bảy, FTD ngày ba tháng tám mới mở lại cửa mua. Bản tổng kết mỗi ngày của kênh mình đếm đúng những phiên này.",
+      "id": "intro-warning",
+      "role": "warning",
+      "eyebrow": "Hành vi trên từng pha",
+      "act": "maroon",
+      "duration": 13.2,
+      "narration": "Thiếu quy tắc, bạn dễ mua đuổi ở đỉnh, gồng lỗ, bình quân giá xuống rồi bán tháo ở đáy. Có hệ thống thì thoát theo quy tắc, đứng ngoài lúc điều chỉnh, mua lại khi xu hướng trở lại. Chuỗi này đi theo trọn hệ thống của Mark Minervini, bắt đầu từ phần một.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "Khi nào đứng ngoài?",
-          "line2": "Đỉnh 1933,11 · điều chỉnh",
+          "line1": "Mua đắt, bán rẻ",
+          "line2": "Theo cảm xúc từng phiên",
           "accent": "red"
         },
         {
-          "atSentence": 2,
-          "at": 5.55,
-          "line1": "FTD 3/8: +1,56%",
-          "line2": "Hệ thống mua trở lại",
+          "atSentence": 1,
+          "at": 4.58,
+          "line1": "Lỗ nhỏ, còn vốn",
+          "line2": "Kịp sóng tăng sau",
           "accent": "green"
         }
       ],
       "visual": {
         "type": "image",
         "src": "shots/system/intro/vnindex-daily.png",
-        "caption": "VN-INDEX · NẾN NGÀY · MA50 (XANH) · MA200 (CAM)",
+        "caption": "VN-INDEX · NẾN NGÀY · HAI CÁCH PHẢN ỨNG",
         "source": "fireant.vn",
         "fit": "contain",
         "crop": {
@@ -1104,56 +666,42 @@
         "annotations": [
           {
             "kind": "circle",
-            "x": 0.2296,
-            "y": 0.2938,
-            "r": 0.009,
-            "accent": "red",
-            "beat": 0
-          },
-          {
-            "kind": "circle",
-            "x": 0.263,
-            "y": 0.244,
-            "r": 0.009,
-            "accent": "red",
-            "beat": 0
-          },
-          {
-            "kind": "circle",
             "x": 0.2963,
-            "y": 0.223,
-            "r": 0.009,
+            "y": 0.1988,
+            "r": 0.013,
             "accent": "red",
-            "beat": 0
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.3321,
+            "y": 0.1986,
+            "text": "Mua đuổi ở đỉnh",
+            "accent": "red",
+            "beat": 0,
+            "until": 0
           },
           {
             "kind": "circle",
-            "x": 0.313,
-            "y": 0.2661,
-            "r": 0.009,
+            "x": 0.3741,
+            "y": 0.3702,
+            "r": 0.012,
             "accent": "red",
-            "beat": 0
+            "beat": 0,
+            "until": 0
           },
           {
-            "kind": "circle",
-            "x": 0.3296,
-            "y": 0.2693,
-            "r": 0.009,
-            "accent": "red",
-            "beat": 0
-          },
-          {
-            "kind": "circle",
-            "x": 0.3519,
-            "y": 0.327,
-            "r": 0.009,
-            "accent": "red",
-            "beat": 0
-          },
-          {
-            "kind": "vline",
-            "x": 0.3519,
-            "label": "6 phiên phân phối · điều chỉnh 2/6",
+            "kind": "arrow",
+            "from": [
+              0.2908,
+              0.4646
+            ],
+            "to": [
+              0.3741,
+              0.3805
+            ],
+            "label": "Gồng lỗ, bình quân giá xuống",
             "accent": "red",
             "beat": 0,
             "until": 0
@@ -1162,22 +710,70 @@
             "kind": "circle",
             "x": 0.5741,
             "y": 0.5377,
-            "r": 0.014,
+            "r": 0.013,
             "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.5412,
+            "y": 0.5456,
+            "text": "Bán tháo ở đáy",
+            "accent": "red",
+            "beat": 0,
+            "until": 0,
+            "anchor": "end"
+          },
+          {
+            "kind": "circle",
+            "x": 0.3519,
+            "y": 0.327,
+            "r": 0.012,
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2574,
+              0.4213
+            ],
+            "to": [
+              0.3463,
+              0.3348
+            ],
+            "label": "Thoát khi thị trường điều chỉnh",
+            "accent": "green",
             "beat": 1
           },
           {
             "kind": "label",
-            "x": 0.4215,
-            "y": 0.5404,
-            "text": "Đáy 1651,2 · 28/7",
-            "accent": "red",
+            "x": 0.4519,
+            "y": 0.4935,
+            "text": "Đứng ngoài",
+            "accent": "green",
             "beat": 1
           },
           {
-            "kind": "vline",
+            "kind": "circle",
             "x": 0.5963,
-            "label": "FTD · 3/8",
+            "y": 0.4035,
+            "r": 0.012,
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.6407,
+              0.2566
+            ],
+            "to": [
+              0.6019,
+              0.3925
+            ],
+            "label": "Mua lại khi xu hướng trở lại",
             "accent": "green",
             "beat": 1
           }
@@ -1185,60 +781,54 @@
         "shots": [
           {
             "beat": 0,
-            "x": 0.2963,
-            "y": 0.2687,
-            "zoom": 2.8,
-            "move": "push_in"
+            "x": 0.4352,
+            "y": 0.3648,
+            "zoom": 1.86,
+            "move": "pull_out"
           },
           {
             "beat": 1,
-            "x": 0.4963,
-            "y": 0.3949,
-            "zoom": 2.02,
+            "x": 0.4685,
+            "y": 0.3648,
+            "zoom": 1.86,
             "move": "pan"
           }
         ]
       },
       "citedFacts": [
-        "system.questions[3]",
-        "system.parts[7]",
-        "system.market.ath.high",
-        "system.market.intoTheTop",
-        "system.market.correction.date",
-        "system.market.low",
-        "system.market.ftd.date",
-        "system.market.ftd.changePercent"
+        "system.market",
+        "system.bridge.system",
+        "system.bridge.series"
       ],
       "sentenceStarts": [
         0.25,
-        1.49,
-        5.55,
-        9.05
+        4.58,
+        9.23
       ],
-      "audio": "voiceover/07-intro-action-7.wav"
+      "audio": "voiceover/06-intro-warning.wav"
     },
     {
       "id": "intro-outro",
       "role": "outro",
-      "eyebrow": "Theo dõi tiếp",
+      "eyebrow": "Phần tiếp theo",
       "act": "navy",
-      "duration": 6.46,
-      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem trọn tám phần của chuỗi hệ thống Minervini nhé.",
+      "duration": 8.36,
+      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem phần một trong tám phần: bốn giai đoạn của cổ phiếu, và lúc nào mới đáng mua nhé.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
           "line1": "Thả tim, chia sẻ, theo dõi",
-          "line2": "Phần 1: bốn giai đoạn",
+          "line2": "Phần 1 · Bốn giai đoạn",
           "accent": "gold"
         }
       ],
       "visual": {
         "type": "outro",
         "brand": "Chứng Vịt",
-        "kicker": "Minervini",
+        "kicker": "Hệ thống giao dịch",
         "pill": "Thả tim · Chia sẻ · Theo dõi",
-        "line": "Phần tiếp theo: bốn giai đoạn",
+        "line": "Phần tiếp theo: Bốn giai đoạn của cổ phiếu",
         "logo": "logo/chung-vit.png"
       },
       "headline": {
@@ -1248,12 +838,12 @@
         "footnoteY": 1484
       },
       "citedFacts": [
-        "system.parts[0]"
+        "system.bridge.next"
       ],
       "sentenceStarts": [
         0.25
       ],
-      "audio": "voiceover/08-intro-outro.wav"
+      "audio": "voiceover/07-intro-outro.wav"
     }
   ]
 }

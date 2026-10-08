@@ -41,7 +41,7 @@
     "_letters": "market-review's table (rules.json voice.letters; I is 'y', user 2026-10-05) joined by spaces (user 2026-10-01: 'solid and clearly not separate'). VCP is three capitals, so it is spelled like a ticker: vê xê pê."
   },
   "arc": {
-    "firstRole": "intro",
+    "firstRole": ["intro", "hook"],
     "roles": {
       "intro": {
         "job": "Mở reel của một chuỗi: phần mấy, khái niệm gì, và nó nối tiếp phần trước thế nào — bản đồ cả chuỗi trên màn hình, phần này sáng lên.",
@@ -49,6 +49,6 @@
         "pace": "short"
       }
     },
-    "_arc": "The series opens every part on `intro` (user 2026-10-08: \"Each part need the introduce of its content … each video not have linked together\"), then the hook. deepMerge adds the role to content-rules' arc.roles and moves firstRole; every other story rule is content-rules'."
+    "_arc": "The series opens every part on `intro` (user 2026-10-08: \"Each part need the introduce of its content … each video not have linked together\"), then the hook; the series' opener M0Intro (content/intro.json, same rules file) opens on its hook, so firstRole lists both and verify takes either. deepMerge adds the role to content-rules' arc.roles and replaces firstRole; every other story rule is content-rules'."
   }
 }

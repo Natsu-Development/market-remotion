@@ -589,7 +589,10 @@ function checkRoles(t, reel) {
     if (!roles[i]) note('roleOrder', `${s.id}: no role — set "role" to one of ${roleNames(R).join('|')}`);
   }
   const first = roles[0], last = roles[roles.length - 1];
-  if (first && first !== R.arc.firstRole) note('roleOrder', `the reel opens on ${first}, not ${R.arc.firstRole} — the promise has to land in the first seconds`);
+  // firstRole may list several roles that land the promise in the first seconds: the trading-system parts open on
+  // their `intro` (part and topic in the first sentence), the series' opener M0Intro on its hook (content/system/rules.json).
+  const firsts = [].concat(R.arc.firstRole);
+  if (first && !firsts.includes(first)) note('roleOrder', `the reel opens on ${first}, not ${firsts.join(' or ')} — the promise has to land in the first seconds`);
   if (last && last !== R.arc.lastRole) note('roleOrder', `the reel ends on ${last}, not ${R.arc.lastRole}`);
   for (const role of roleNames(R)) {
     const need = roleSpec(R, role).minRun;

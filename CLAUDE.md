@@ -25,7 +25,12 @@ system of Minervini. Each part is the one concept and individual video") — tá
 (nhãn giá và đường MA của chính FireAnt); số đo ở `scripts/system/measure.mjs` → `content/<tên>.system.json`, enrich gộp vào
 pack thành `system`; mark và máy quay viết theo NGÀY/GIÁ ở `content/system/<tên>.marks.json`, `scripts/system/place.mjs` quy
 ra toạ độ. Luật của chuỗi `content/system/rules.json` `extends` content-rules.json (`scripts/lib/rules.mjs`) — giọng đọc mã
-và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi.
+và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi. Đứng trước phần 1 là **phần mở đầu `M0Intro`**
+(`intro`, người dùng 2026-10-08: "have the video of the start talk about the importance of the trading system first and append
+it with Minervini system"): vì sao cần một hệ thống giao dịch (SHB −44,44% cần +80% mới về đỉnh), bốn câu hỏi mọi hệ thống trả
+lời, rồi SEPA và tám phần xếp theo bốn câu hỏi đó (`questions` trong series.json). Nó không có ảnh hay số riêng: `copyFrom`
+ảnh của các phần (`edited` lấy bản đã xoá chữ chú giải), `composes` ở series.json cho measure.mjs gom số từ
+`content/<phần>.system.json` và đo nó SAU các phần — phần nào đo lại thì đo lại cả `intro`.
 
 ## Nguồn dữ liệu
 

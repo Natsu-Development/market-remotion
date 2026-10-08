@@ -1,0 +1,495 @@
+{
+ "$comment": "Part 0 (intro, the opener): marks and camera in sessions and prices; scripts/system/place.mjs turns them into photo fractions with each photo's .calib.json (the photos are the parts' own, copied by shots.mjs). Every printed figure is in content/intro.system.json (composed from the parts' measurements). Scenes 3, 5 and 6 share the MSB photo on purpose: the four questions of scene 3 sit where their answers land in 5 and 6.",
+ "scenes": {
+  "intro-hook": {
+   "photo": "shb-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "arrow",
+     "from": [
+      "2025-08-18",
+      19.17
+     ],
+     "to": [
+      "2026-10-06",
+      10.65
+     ],
+     "accent": "red",
+     "beat": 0,
+     "label": "−44,44%"
+    },
+    {
+     "kind": "hline",
+     "price": 19.17,
+     "accent": "gold",
+     "beat": 1
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-10-06",
+      10.65
+     ],
+     "to": [
+      "2026-10-06",
+      19.17
+     ],
+     "accent": "green",
+     "beat": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-07-27",
+     "price": 17.4,
+     "text": "+80% mới về đỉnh",
+     "accent": "green",
+     "beat": 1,
+     "anchor": "middle"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2024-11-01",
+     "to": "2026-10-07",
+     "low": 7.6,
+     "high": 19.6,
+     "move": "push_in",
+     "pad": 0.12
+    },
+    {
+     "beat": 1,
+     "from": "2025-06-16",
+     "to": "2026-10-07",
+     "low": 10.2,
+     "high": 19.8,
+     "move": "pull_out",
+     "pad": 0.15
+    }
+   ]
+  },
+  "intro-warning": {
+   "photo": "shb-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "circle",
+     "date": "2026-03-25",
+     "price": 14.78,
+     "r": 0.016,
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "date": "2026-05-20",
+     "price": 17,
+     "text": "Đóng cửa dưới MA200 · 25/3/2026",
+     "accent": "gold",
+     "beat": 0,
+     "anchor": "middle",
+     "until": 0
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-03-25",
+      14.78
+     ],
+     "to": [
+      "2026-10-06",
+      10.65
+     ],
+     "accent": "red",
+     "beat": 1,
+     "label": "14,78 → 10,65: −27,94%"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2025-12-01",
+     "to": "2026-10-07",
+     "low": 10.2,
+     "high": 17.6,
+     "move": "pan"
+    },
+    {
+     "beat": 1,
+     "from": "2026-03-02",
+     "to": "2026-10-07",
+     "low": 10.2,
+     "high": 15.9,
+     "move": "push_in"
+    }
+   ]
+  },
+  "intro-concept-3": {
+   "photo": "msb-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "label",
+     "date": "2026-06-15",
+     "price": 14.3,
+     "text": "Mua mã nào?",
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-09-23",
+     "price": "high",
+     "r": 0.014,
+     "accent": "green",
+     "beat": 0,
+     "label": "Mua lúc nào?"
+    },
+    {
+     "kind": "circle",
+     "date": "2026-10-07",
+     "price": "close",
+     "r": 0.012,
+     "accent": "white",
+     "beat": 1,
+     "label": "Bán khi nào?"
+    },
+    {
+     "kind": "circle",
+     "date": "2026-03-09",
+     "price": "low",
+     "r": 0.014,
+     "accent": "red",
+     "beat": 1,
+     "label": "Khi nào đứng ngoài?"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2026-04-01",
+     "to": "2026-10-07",
+     "low": 10.6,
+     "high": 15,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "wide": true,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "intro-concept-4": {
+   "photo": "vhm-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "box",
+     "from": "2026-02-26",
+     "to": "2026-03-31",
+     "low": 41.89,
+     "high": 54.36,
+     "accent": "gold",
+     "beat": 1,
+     "label": "Nền giá co hẹp"
+    },
+    {
+     "kind": "label",
+     "date": "2026-03-13",
+     "price": 59.5,
+     "text": "22,94% → 11,85% → 3,92%",
+     "accent": "gold",
+     "beat": 1,
+     "anchor": "middle"
+    },
+    {
+     "kind": "hline",
+     "price": 50.22,
+     "accent": "green",
+     "beat": 1,
+     "label": "Pivot 50,22",
+     "labelSide": "right"
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-04-01",
+      50.22
+     ],
+     "to": [
+      "2026-05-11",
+      83.44
+     ],
+     "accent": "green",
+     "beat": 2,
+     "label": "+66,15% · 25 phiên"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "wide": true,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "2026-02-02",
+     "to": "2026-04-20",
+     "low": 39,
+     "high": 63,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "from": "2026-02-16",
+     "to": "2026-05-29",
+     "low": 38.5,
+     "high": 86,
+     "move": "pull_out",
+     "pad": 0.12
+    }
+   ]
+  },
+  "intro-action-5": {
+   "photo": "msb-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "box",
+     "from": "2026-05-29",
+     "to": "2026-10-07",
+     "low": 10.6,
+     "high": 14.75,
+     "accent": "green",
+     "beat": 0,
+     "until": 0,
+     "label": "Phần 1 · Giai đoạn 2"
+    },
+    {
+     "kind": "circle",
+     "date": "2026-10-07",
+     "price": "close",
+     "r": 0.012,
+     "accent": "gold",
+     "beat": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-08-24",
+     "price": 14.75,
+     "text": "Phần 2 · 8/8 điều kiện",
+     "accent": "gold",
+     "beat": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-08-24",
+     "price": 14.35,
+     "text": "Phần 3 · RS 91",
+     "accent": "gold",
+     "beat": 1
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "wide": true,
+     "move": "pan"
+    },
+    {
+     "beat": 1,
+     "from": "2026-07-13",
+     "to": "2026-10-07",
+     "low": 12.1,
+     "high": 15,
+     "move": "push_in"
+    }
+   ]
+  },
+  "intro-action-6": {
+   "photo": "msb-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "box",
+     "from": "2026-08-05",
+     "to": "2026-09-22",
+     "low": 12.12,
+     "high": 13.58,
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "date": "2026-08-12",
+     "price": 12.35,
+     "text": "Phần 4 · nền giá",
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "hline",
+     "price": 13.58,
+     "accent": "green",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "date": "2026-07-28",
+     "price": 14.25,
+     "text": "Phần 5 · pivot 13,58",
+     "accent": "green",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-09-23",
+     "price": "high",
+     "r": 0.014,
+     "accent": "green",
+     "beat": 0,
+     "label": "KL ×4,81"
+    },
+    {
+     "kind": "hline",
+     "price": 12.65,
+     "accent": "red",
+     "beat": 1,
+     "label": "Phần 6 · cắt lỗ 12,65",
+     "labelSide": "left"
+    },
+    {
+     "kind": "label",
+     "date": "2026-09-14",
+     "price": 14.85,
+     "text": "Phần 7 · bán khi mạnh, khi yếu",
+     "accent": "gold",
+     "beat": 1
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2026-07-20",
+     "to": "2026-10-07",
+     "low": 11.9,
+     "high": 14.9,
+     "move": "pan"
+    },
+    {
+     "beat": 1,
+     "from": "2026-07-27",
+     "to": "2026-10-07",
+     "low": 12.2,
+     "high": 15,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "intro-action-7": {
+   "photo": "vnindex-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "circle",
+     "date": "2026-04-29",
+     "price": "close",
+     "r": 0.009,
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-05-11",
+     "price": "close",
+     "r": 0.009,
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-05-19",
+     "price": "close",
+     "r": 0.009,
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-05-22",
+     "price": "close",
+     "r": 0.009,
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-05-27",
+     "price": "close",
+     "r": 0.009,
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-06-02",
+     "price": "close",
+     "r": 0.009,
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "vline",
+     "date": "2026-06-02",
+     "accent": "red",
+     "beat": 0,
+     "label": "6 phiên phân phối · điều chỉnh 2/6",
+     "until": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-07-28",
+     "price": "low",
+     "r": 0.014,
+     "accent": "red",
+     "beat": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-07-31",
+     "price": 1672,
+     "text": "Đáy 1651,2 · 28/7",
+     "accent": "red",
+     "beat": 1
+    },
+    {
+     "kind": "vline",
+     "date": "2026-08-03",
+     "accent": "green",
+     "beat": 1,
+     "label": "FTD · 3/8"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2026-04-22",
+     "to": "2026-06-10",
+     "low": 1800,
+     "high": 1950,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "2026-05-25",
+     "to": "2026-08-21",
+     "low": 1640,
+     "high": 1900,
+     "move": "pan"
+    }
+   ]
+  }
+ }
+}

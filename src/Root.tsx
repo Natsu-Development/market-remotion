@@ -7,6 +7,7 @@ import channel from '../content/channel.json';
 import reviewDaily from '../content/review-daily.json';
 import reviewWeekly from '../content/review-weekly.json';
 // trading-system series (branch trading-system, content/system/series.json): one reel per concept of Minervini's system.
+import intro from '../content/intro.json';
 import stages from '../content/stages.json';
 import template from '../content/template.json';
 import leaders from '../content/leaders.json';
@@ -30,6 +31,8 @@ const REELS: {id: string; content: ReelContent}[] = [
   {id: 'WeeklyReview', content: reviewWeekly as unknown as ReelContent},
   // trading-system series — "Hệ thống Minervini", parts 1–8 (user 2026-10-07: "a chain of the video relate to the trading
   // system of Minervini. Each part is the one concept and individual video").
+  // the opener, part 0 (user 2026-10-08): why a trading system, then Minervini's — the four questions the parts answer.
+  {id: 'M0Intro', content: intro as unknown as ReelContent},
   {id: 'M1Stages', content: stages as unknown as ReelContent},
   {id: 'M2Template', content: template as unknown as ReelContent},
   {id: 'M3Leaders', content: leaders as unknown as ReelContent},

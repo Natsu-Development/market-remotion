@@ -26,7 +26,7 @@ const dmy = (t) => `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${t.slice
 
 /** The one line of figures each part is built on — from its measured facts, never typed. */
 const FIGURE = {
-  intro: (f) => `SHB ${pct(f.cost.lossPercent)} cần ${pct(f.cost.gainBackPercent, 0)} mới về đỉnh · 4 câu hỏi → 8 phần · SEPA: VHM ${pct(f.sepa.gainFromPivotPercent)} sau ${f.sepa.sessionsFromBreakout} phiên`,
+  intro: (f) => `Không cổ phiếu, không chỉ báo · VN-Index 2026: ${pct(f.market.uptrend.gainPercent)} → ${pct(f.market.correction.fromAthPercent)} → đi ngang · lỗ 50% cần ${pct(f.lossMath.find((x) => x.lossPercent === 50).gainNeededPercent, 0)}`,
   stages: (f) => `SHB ${vi(f.stage2.startClose)} → ${vi(f.stage2.peakHigh)} (${pct(f.stage2.gainPercent, 1)}) → ${vi(f.now.close)} (${pct(f.stage4.peakToNowPercent)})`,
   template: (f) => `${f.universe.pass8}/${f.universe.stocks} mã thanh khoản qua đủ 8 điều kiện · MSB ${f.msb.pass}/8 · FPT ${f.fpt.pass}/8`,
   leaders: (f) => `VN-Index ${pct(f.vnindex.highToLowPercent)} · PET ${pct(f.pet.changePercent, 1)} cùng cửa sổ · đỉnh mới ${dmy(f.pet.firstNewHigh.date)}`,

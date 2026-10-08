@@ -139,68 +139,35 @@ const liquidUniverse = async (U) => {
 
 const PARTS = {
   /**
-   * 0 · the opener: why a trader needs a system, then Minervini's. Nothing new is measured — every figure is taken from
-   * the parts it `composes` (their content/<name>.system.json, measured first), so the opener and the part print the
-   * same number: SHB's loss from its 2025 top and the session it closed under MA200 (part 1), VHM's base and breakout
-   * as the picture of SEPA (part 4), MSB through the Trend Template, its pivot and stop (parts 2, 5), VN-Index's
-   * distribution days and FTD (part 8). The only arithmetic is what a loss needs to get back to even, from the prices.
+   * 0 · the opener (v2, user 2026-10-08): what a trading system is and why it matters — no stock, no indicator. Its only
+   * chart figures are VN-Index's 2026 turning points, where the market-cycle scene draws its three phase boxes: the
+   * rally into the all-time high, the correction to the July low and the range since the FTD. The top, the low, the
+   * correction call and the FTD come from part 8 (`composes`), so they sit on the dates part 8 prints; the March low
+   * and the range's edges are read off the same SSI bars. lossMath is what a loss needs to get back to even; `claims`
+   * are sourced figures from outside the market data (series.json part 0), copied as declared.
    */
   async intro(part) {
-    const P = Object.fromEntries(part.composes.map((name) => {
-      const f = readJson(`content/${name}.system.json`);
-      if (f.asOf !== AS_OF) die(`content/${name}.system.json is of ${f.asOf}, the series of ${AS_OF} — measure it first`);
-      return [name, f];
-    }));
-    const {stages: st, vcp: vc, template: tp, pivot: pv, timing: tm} = P;
-    const peak = {date: st.stage2.to, value: st.stage2.peakHigh};
-    // MSB's current stage 2 by part 1's rule — close over a rising MA200 (vs 21 sessions before), MA50 over MA200 —
-    // held every session since `from` (the session MA50 crossed back over MA200: FireAnt's blue cross on the photo)
-    const M = await barsOf('MSB', AS_OF);
-    const m50 = sma(M, 50), m200 = sma(M, 200);
-    const up = (i) => M[i].c > m200[i] && m50[i] > m200[i] && m200[i] > m200[i - 21];
-    let k = M.length - 1;
-    while (k > 0 && up(k)) k--;
-    const brk = {date: st.stage4.from, close: st.stage4.startClose, ma200: st.stage4.ma200AtStart};
-    const minervini = {
-      name: 'Mark Minervini', method: 'SEPA', methodFull: 'Specific Entry Point Analysis',
-      // the contest's own release (2021) and its record of the 1997 edition; returns are left out on purpose: the
-      // opener teaches rules, not results
-      usInvestingChampion: [1997, 2021], titles: 2,
-      sources: ['https://www.businesswire.com/news/home/20220124005241/en/2021-United-States-Investing-Championship-Winners-%E2%80%94-Minervini-Smashes-Record',
-        'Trade Like a Stock Market Wizard (2013) — SEPA, the Trend Template, VCP'],
-    };
+    const tm = readJson('content/timing.system.json');
+    if (tm.asOf !== AS_OF) die(`content/timing.system.json is of ${tm.asOf}, the series of ${AS_OF} — measure it first`);
+    const V = await barsOf('VNINDEX', AS_OF);
+    const iAth = iOf(V, tm.ath.date), iLow = iOf(V, tm.low.date), iFtd = iOf(V, tm.ftd.date);
+    const start = lowest(V, iBy(V, '2026-03-16'), iAth);
+    const rangeHi = highest(V, iFtd, V.length - 1);
+    const rangeLo = lowest(V, iFtd + 1, V.length - 1);
+    const gainNeeded = (loss) => r2((1 / (1 - loss / 100) - 1) * 100);
     return {
-      _comment: `The series opener. Figures composed from content/{${part.composes.join(',')}}.system.json (SSI daily bars of ${AS_OF}, the parts' own measurements); gainBackPercent = what the price has to rise from the lower price to return to the higher one. Minervini's titles: U.S. Investing Championship 1997 and 2021 (the contest's release).`,
-      questions: part.questions.map((q) => ({...q, names: q.parts.map((n) => S.parts.find((p) => p.n === n)?.concept ?? die(`question "${q.ask}": no part ${n}`))})),
-      parts: S.parts.filter((p) => p.n > 0).map((p) => ({n: p.n, id: p.id, concept: p.concept, symbol: p.symbol})),
-      cost: {
-        symbol: 'SHB', peak, low: st.stage4.low, lossPercent: st.stage4.peakToLowPercent, gainBackPercent: pct(peak.value, st.stage4.low.value),
-        closedUnderMa200: {...brk, fromPeakPercent: pct(brk.close, peak.value), toLowPercent: pct(st.stage4.low.value, brk.close),
-          gainBackPercent: pct(brk.close, st.stage4.low.value)},
-        now: {date: st.now.date, close: st.now.close},
-      },
-      minervini,
-      sepa: {
-        symbol: 'VHM', contractions: vc.contractions.map((t) => ({n: t.n, depthPercent: t.depthPercent, high: t.high, low: t.low})),
-        pivot: vc.pivot, breakout: {date: vc.breakout.date, close: vc.breakout.close, lockedAtCeiling: vc.breakout.lockedAtCeiling},
-        confirmation: {date: vc.confirmation.date, close: vc.confirmation.close, volumeRatio: vc.confirmation.volumeRatio},
-        high: vc.after60.high, gainFromPivotPercent: vc.after60.gainFromPivotPercent, sessionsFromBreakout: vc.after60.sessionsFromBreakout,
-        now: {date: vc.now.date, close: vc.now.close},
-      },
-      map: {
-        symbol: 'MSB', date: tp.msb.date, close: tp.msb.close, ma50: tp.msb.fireant?.ma50 ?? tp.msb.ma50, ma200: tp.msb.fireant?.ma200 ?? tp.msb.ma200,
-        stage2: {from: M[k + 1].t, sessions: M.length - 1 - k, ma50: r2(m50[k + 1]), ma200: r2(m200[k + 1])},
-        template: {pass: tp.msb.pass, conditions: tp.rules.conditions}, rs52w: tp.msb.rs52w, high52w: tp.msb.high52w, low52w: tp.msb.low52w,
-        universe: {stocks: tp.universe.stocks, pass8: tp.universe.pass8, minValueBn: tp.universe.minValueBn},
-        base: pv.base, pivot: pv.pivot, buyZone: pv.buyZone, stop: pv.stop.lastContractionLow,
-        breakout: {date: pv.breakout.date, close: pv.breakout.close, volumeRatio: pv.breakout.volumeRatio},
-      },
+      _comment: `The opener. VN-Index daily (SSI) to ${AS_OF}; the top, the July low, the correction call (6 distribution days) and the FTD are part 8's (content/timing.system.json). Phase boxes: uptrend = the ${V[start].t} low to the top; correction = the top to the July low; range = after the FTD, between its high and low. gainNeededPercent = 1/(1 − loss) − 1.`,
       market: {
-        symbol: 'VNINDEX', ath: {date: tm.ath.date, high: tm.ath.high},
-        intoTheTop: {...tm.intoTheTop, days: tm.distributionDays.filter((d) => d.date >= tm.intoTheTop.first && d.date <= tm.intoTheTop.last).map((d) => d.date)},
-        correction: tm.correction, low: tm.low, ftd: tm.ftd && {date: tm.ftd.date, day: tm.ftd.day, changePercent: tm.ftd.changePercent, close: tm.ftd.close},
-        rules: {ddMaxChangePercent: tm.rules.ddMaxChangePercent, correctionAt: tm.rules.correctionAt, ftdMinChangePercent: tm.rules.ftdMinChangePercent},
+        symbol: 'VNINDEX',
+        uptrend: {from: {date: V[start].t, low: V[start].l}, to: {date: tm.ath.date, high: tm.ath.high}, gainPercent: pct(tm.ath.high, V[start].l)},
+        correction: {from: {date: tm.ath.date, high: tm.ath.high}, call: tm.correction, to: {date: tm.low.date, low: tm.low.low}, fromAthPercent: tm.low.fromAthPercent},
+        ftd: {date: tm.ftd.date, close: tm.ftd.close},
+        range: {from: V[iFtd + 1].t, to: V.at(-1).t, high: {date: V[rangeHi].t, value: V[rangeHi].h}, low: {date: V[rangeLo].t, value: V[rangeLo].l}},
+        now: {date: V.at(-1).t, close: V.at(-1).c},
       },
+      lossMath: [10, 20, 30, 50].map((x) => ({lossPercent: x, gainNeededPercent: gainNeeded(x)})),
+      claims: part.claims ?? [],
+      bridge: {series: S.series, system: 'Mark Minervini', next: S.parts.find((p) => p.n === 1)?.concept ?? null},
     };
   },
 

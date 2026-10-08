@@ -25,12 +25,7 @@ system of Minervini. Each part is the one concept and individual video") — tá
 (nhãn giá và đường MA của chính FireAnt); số đo ở `scripts/system/measure.mjs` → `content/<tên>.system.json`, enrich gộp vào
 pack thành `system`; mark và máy quay viết theo NGÀY/GIÁ ở `content/system/<tên>.marks.json`, `scripts/system/place.mjs` quy
 ra toạ độ. Luật của chuỗi `content/system/rules.json` `extends` content-rules.json (`scripts/lib/rules.mjs`) — giọng đọc mã
-và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi. Đứng trước phần 1 là **phần mở đầu `M0Intro`**
-(`intro`, người dùng 2026-10-08: "have the video of the start talk about the importance of the trading system first and append
-it with Minervini system"): vì sao cần một hệ thống giao dịch (SHB −44,44% cần +80% mới về đỉnh), bốn câu hỏi mọi hệ thống trả
-lời, rồi SEPA và tám phần xếp theo bốn câu hỏi đó (`questions` trong series.json). Nó không có ảnh hay số riêng: `copyFrom`
-ảnh của các phần (`edited` lấy bản đã xoá chữ chú giải), `composes` ở series.json cho measure.mjs gom số từ
-`content/<phần>.system.json` và đo nó SAU các phần — phần nào đo lại thì đo lại cả `intro`. Mỗi phần MỞ bằng scene vai `intro` (người dùng
+và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi. Đứng trước phần 1 là **phần mở đầu `M0Intro`** (`intro`; bản 2 ngày 2026-10-08 thay bản 1 — commit 1ff1250 — theo người dùng: "not need mention the technical concept … not need get the example in the intro", "not need the content of Minervini system"): mục đích của một hệ thống giao dịch, vì sao nó quan trọng, không có và có hệ thống, hệ thống làm việc với thị trường ra sao, hành vi trader không có và có — không thuật ngữ, không mã nào, không chữ số trên màn trừ "Phần 1"; Minervini chỉ được nêu tên một lần ở câu cầu nối cuối, outro mời sang "Phần 1 · Bốn giai đoạn". Hình là VN-Index: ảnh tháng và tuần của reel Channel làm cảnh nền không nhãn (crop bỏ pane MACD, che dòng chú giải), ảnh ngày 2026 cho hộp pha và nhãn hành vi chỉ có chữ. Hook "Phím hàng báo mua. Còn ai báo bán?" lấy từ một agent nghiên cứu hook (không số liệu: số có nguồn như SEBI 93% không hợp một phần mở đầu không chữ số). `composes` ở series.json cho measure.mjs lấy mốc thị trường của phần 8 và đo `intro` sau các phần. Mỗi phần MỞ bằng scene vai `intro` (người dùng
 2026-10-08: "Each part need the introduce of its content … each video not have linked together"): câu 1 "Hệ thống Minervini,
 phần N: <chủ đề>." để người xem nghe ra phần nào, nói gì trong ~3 giây; câu 2 nối với phần trước (phần 1 nối với phần mở đầu
 `M0Intro`); panel `series` (`src/scenes/SeriesMap.tsx`) là bản đồ chuỗi — dòng mở đầu không đánh số + tám phần, phần này sáng,

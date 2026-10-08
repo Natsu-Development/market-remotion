@@ -1,0 +1,1060 @@
+{
+  "title": "Hệ thống Minervini · Phần 6 · Cắt lỗ — khi điểm mua đúng sách vẫn thất bại",
+  "status": "reviewed",
+  "rules": "content/system/rules.json",
+  "brief": "brief/stoploss.md",
+  "facts": "content/stoploss.facts.json",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "ticker": {
+    "symbol": "PVT",
+    "timeframe": "1D",
+    "last": 24.85,
+    "prev": 24.5,
+    "asOf": "2026-10-07"
+  },
+  "footer": "Chứng Vịt",
+  "logo": "logo/chung-vit.png",
+  "scenes": [
+    {
+      "id": "stoploss-hook",
+      "role": "hook",
+      "eyebrow": "Minervini · Phần 6",
+      "act": "blue",
+      "duration": 9.81,
+      "narration": "Một điểm mua đúng sách vẫn có thể thất bại. PVT co ba nhịp rồi vượt pivot bằng một phiên tăng trần, khối lượng gần gấp đôi bình quân. Hai phiên sau, cú phá vỡ gãy.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Mua đúng sách",
+          "line2": "Vẫn có thể thất bại",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.52,
+          "line1": "Vượt pivot 20,91",
+          "line2": "Phiên trần, khối lượng lớn",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/stoploss/pvt-daily.png",
+        "caption": "PVT · NẾN NGÀY · MA50 (XANH) · MA200 (CAM)",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5824,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1833,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2118,
+            "w": 0.3903,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2294,
+            "w": 0.0348,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "box",
+            "x": 0.0954,
+            "y": 0.3873,
+            "w": 0.1222,
+            "h": 0.1304,
+            "label": "Ba lần co · 28,06 → 12,04 → 8,46%",
+            "accent": "gold",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "hline",
+            "y": 0.4012,
+            "label": "Pivot 20,91",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.2204,
+            "y": 0.369,
+            "r": 0.016,
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.114,
+            "y": 0.328,
+            "text": "23/4 · trần +6,97% · KL ×1,81",
+            "accent": "green",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.337,
+            "y": 0.4392,
+            "zoom": 1.41,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.2037,
+            "y": 0.4216,
+            "zoom": 2.8,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.contractions[0..2].depthPercent",
+        "system.pivot.value",
+        "system.breakout.changePercent",
+        "system.breakout.volumeRatio"
+      ],
+      "sentenceStarts": [
+        0.25,
+        2.52,
+        7.43
+      ],
+      "audio": "voiceover/01-stoploss-hook.wav"
+    },
+    {
+      "id": "stoploss-concept",
+      "role": "concept",
+      "eyebrow": "Quy tắc dừng lỗ",
+      "act": "blue",
+      "duration": 10.95,
+      "narration": "Với Minervini, lệnh mua ở phiên phá vỡ pivot luôn đi kèm một điểm dừng lỗ. Khoản lỗ không bao giờ được vượt mười phần trăm. Ví dụ này mình đặt chặt hơn, ở hai mươi phẩy một ba. Thủng mức đó là bán.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Giá mua 21,64",
+          "line2": "Dừng lỗ đi cùng lệnh mua",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.51,
+          "line1": "Dừng lỗ ở 20,13",
+          "line2": "Thủng là bán, không chờ",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/stoploss/pvt-daily.png",
+        "caption": "GIÁ MUA 21,64 · DỪNG LỖ 20,13 (−7%) · MINERVINI: TỐI ĐA 10%",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5824,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1833,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2118,
+            "w": 0.3903,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2294,
+            "w": 0.0348,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.369,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.2204,
+            "y": 0.369,
+            "r": 0.012,
+            "accent": "white",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "hline",
+            "y": 0.4357,
+            "label": "Dừng lỗ −7% · 20,13",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.0947,
+            "y": 0.3593,
+            "text": "Giá mua 21,64",
+            "accent": "white",
+            "beat": 0
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.2704,
+            "y": 0.3995,
+            "zoom": 1.96,
+            "move": "pan"
+          },
+          {
+            "beat": 1,
+            "x": 0.2259,
+            "y": 0.4105,
+            "zoom": 2.8,
+            "move": "tilt"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.entry",
+        "system.stop.price",
+        "system.stop.percent",
+        "system.lossMath[1].lossPercent"
+      ],
+      "sentenceStarts": [
+        0.25,
+        4.06,
+        6.51,
+        9.2
+      ],
+      "audio": "voiceover/02-stoploss-concept.wav"
+    },
+    {
+      "id": "stoploss-evidence-3",
+      "role": "evidence",
+      "eyebrow": "Hai phiên sau điểm mua",
+      "act": "blue",
+      "duration": 12.05,
+      "narration": "Phiên thứ hai sau điểm mua, giá đóng cửa dưới lại pivot, dưới cả MA50. PVT đóng ở mười chín phẩy năm chín, cú phá vỡ thất bại. Điểm dừng lỗ bị chạm và khoản lỗ dừng lại ở đó. Lệnh bán khớp ngay trong phiên.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Phá vỡ thất bại",
+          "line2": "Đóng cửa dưới lại pivot",
+          "accent": "red"
+        },
+        {
+          "atSentence": 2,
+          "at": 7.46,
+          "line1": "Chạm dừng lỗ 20,13",
+          "line2": "Khoản lỗ dừng ở đây",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/stoploss/pvt-daily.png",
+        "caption": "28/4 ĐÓNG 19,59 · DƯỚI PIVOT 20,91 VÀ MA50 20,96 · CHẠM DỪNG LỖ 20,13",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5824,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1833,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2118,
+            "w": 0.3903,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2294,
+            "w": 0.0348,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.4012,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.2315,
+            "y": 0.4595,
+            "r": 0.014,
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2485,
+            "y": 0.4918,
+            "text": "28/4 · đóng 19,59",
+            "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2103,
+            "y": 0.3354,
+            "text": "MA50 · 20,96",
+            "accent": "green",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "hline",
+            "y": 0.4357,
+            "label": "Chạm dừng lỗ 20,13",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.135,
+            "y": 0.3925,
+            "text": "Pivot 20,91",
+            "accent": "gold",
+            "beat": 0
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.2343,
+            "y": 0.4017,
+            "zoom": 2.8,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.2259,
+            "y": 0.4149,
+            "zoom": 2.8,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.stop.hit.date",
+        "system.stop.hit.close",
+        "system.closedBackUnderPivot.ma50",
+        "system.pivot.value",
+        "system.stop.price"
+      ],
+      "sentenceStarts": [
+        0.25,
+        4.23,
+        7.46,
+        9.9
+      ],
+      "audio": "voiceover/03-stoploss-evidence-3.wav"
+    },
+    {
+      "id": "stoploss-evidence-4",
+      "role": "evidence",
+      "eyebrow": "Nếu không cắt lỗ",
+      "act": "blue",
+      "duration": 11.76,
+      "narration": "Còn người không cắt lỗ thì sao? Giá trượt dần theo xu hướng giảm, thủng cả MA200, và cuối tháng bảy thì về mười sáu phẩy không năm. Tính từ giá mua, đó là khoản lỗ hai mươi lăm phẩy tám ba phần trăm.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Nếu không cắt lỗ",
+          "line2": "Giá trượt về đáy tháng 7",
+          "accent": "red"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.07,
+          "line1": "Đáy 16,05 · −25,83%",
+          "line2": "Hơn một phần tư số vốn",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/stoploss/pvt-daily.png",
+        "caption": "GIÁ MUA 21,64 → ĐÁY 16,05 (28/7): −25,83%",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5824,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1833,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2118,
+            "w": 0.3903,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2294,
+            "w": 0.0348,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.369,
+            "label": "Giá mua 21,64",
+            "accent": "white",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2204,
+              0.369
+            ],
+            "to": [
+              0.5815,
+              0.6159
+            ],
+            "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.3561,
+            "y": 0.351,
+            "text": "−25,83%",
+            "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.5815,
+            "y": 0.6159,
+            "r": 0.014,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.5984,
+            "y": 0.5923,
+            "text": "28/7 · đáy 16,05",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.4093,
+            "y": 0.4812,
+            "zoom": 1.66,
+            "move": "pan"
+          },
+          {
+            "beat": 1,
+            "x": 0.5787,
+            "y": 0.543,
+            "zoom": 2.8,
+            "move": "push_in"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.entry",
+        "system.low.value",
+        "system.low.date",
+        "system.low.fromEntryPercent"
+      ],
+      "sentenceStarts": [
+        0.25,
+        2.07,
+        7.85
+      ],
+      "audio": "voiceover/04-stoploss-evidence-4.wav"
+    },
+    {
+      "id": "stoploss-principle",
+      "role": "principle",
+      "eyebrow": "Toán học của khoản lỗ",
+      "act": "blue",
+      "duration": 11.69,
+      "narration": "Muốn hoà vốn, phần lãi luôn phải lớn hơn phần đã lỗ. Lỗ bảy phần trăm thì chỉ cần lãi nhỉnh hơn một chút. Giữ tới đáy thì cần lãi ba mươi bốn phẩy tám ba phần trăm mới hoà. Lỗ một nửa thì phải lãi gấp đôi.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Lỗ 7% cần lãi 7,53%",
+          "line2": "Lỗ sâu, đường về dài",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 3,
+          "at": 9.24,
+          "line1": "Lỗ 50% cần lãi 100%",
+          "line2": "Cắt sớm để giữ vốn",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/stoploss/pvt-daily.png",
+        "caption": "LỖ 7% CẦN +7,53% · LỖ 25,83% CẦN +34,83% · LỖ 50% CẦN +100%",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5824,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1833,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2118,
+            "w": 0.3903,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2294,
+            "w": 0.0348,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "arrow",
+            "from": [
+              0.2204,
+              0.369
+            ],
+            "to": [
+              0.2315,
+              0.4357
+            ],
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2305,
+            "y": 0.2843,
+            "text": "−7% · cần +7,53%",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2204,
+              0.369
+            ],
+            "to": [
+              0.5815,
+              0.6159
+            ],
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.4653,
+            "y": 0.3489,
+            "text": "−25,83% · cần +34,83%",
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.3926,
+            "y": 0.2471,
+            "text": "−50% · cần +100%",
+            "accent": "white",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.3981,
+            "y": 0.4768,
+            "zoom": 1.66,
+            "move": "tilt"
+          },
+          {
+            "beat": 1,
+            "x": 0.4037,
+            "y": 0.4458,
+            "zoom": 1.58,
+            "move": "static"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.lossMath[0]",
+        "system.lossMath[2]",
+        "system.lossMath[3]"
+      ],
+      "sentenceStarts": [
+        0.25,
+        2.87,
+        5.59,
+        9.24
+      ],
+      "audio": "voiceover/05-stoploss-principle.wav"
+    },
+    {
+      "id": "stoploss-counterpoint",
+      "role": "counterpoint",
+      "eyebrow": "Cắt lỗ rồi giá hồi",
+      "act": "blue",
+      "duration": 12.37,
+      "narration": "Sau phiên dừng lỗ, PVT còn hồi lên hai mươi ba phẩy hai bảy, cao hơn cả giá mua. Rồi mới gãy. Điểm dừng lỗ không chọn đỉnh hay đáy, nó chặn khoản lỗ lớn. Hôm nay giá cách đáy cũ năm mươi bốn phẩy tám ba phần trăm.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Dừng lỗ xong, giá hồi",
+          "line2": "Chặn lỗ, không chọn đỉnh",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 3,
+          "at": 8.76,
+          "line1": "+54,83% từ đáy 28/7",
+          "line2": "Mã tốt cho điểm mua mới",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/stoploss/pvt-daily.png",
+        "caption": "HỒI 23,27 (18/5) SAU DỪNG LỖ · HÔM NAY 24,85: +54,83% TỪ ĐÁY 16,05",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5824,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1833,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2118,
+            "w": 0.3903,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0648,
+            "y": 0.2294,
+            "w": 0.0348,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.4357,
+            "label": "Dừng lỗ 20,13",
+            "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.2981,
+            "y": 0.297,
+            "r": 0.014,
+            "accent": "gold",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2975,
+            "y": 0.2709,
+            "text": "18/5 · hồi 23,27",
+            "accent": "gold",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.5815,
+              0.6159
+            ],
+            "to": [
+              0.8481,
+              0.2272
+            ],
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.595,
+            "y": 0.2055,
+            "text": "+54,83% từ đáy",
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.8481,
+            "y": 0.2272,
+            "r": 0.012,
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.7271,
+            "y": 0.2049,
+            "text": "7/10 · 24,85",
+            "accent": "green",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.3037,
+            "y": 0.3796,
+            "zoom": 2.8,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.6981,
+            "y": 0.4083,
+            "zoom": 1.56,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.bounceAfterStop.high",
+        "system.bounceAfterStop.date",
+        "system.now.close",
+        "system.now.fromLowPercent",
+        "system.low.value"
+      ],
+      "sentenceStarts": [
+        0.25,
+        4.84,
+        5.77,
+        8.76
+      ],
+      "audio": "voiceover/06-stoploss-counterpoint.wav"
+    },
+    {
+      "id": "stoploss-outro",
+      "role": "outro",
+      "eyebrow": "Theo dõi tiếp",
+      "act": "navy",
+      "duration": 6.79,
+      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem phần tiếp theo của chuỗi hệ thống Minervini nhé.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Thả tim, chia sẻ, theo dõi",
+          "line2": "Phần sau: bán khi nào",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "outro",
+        "brand": "Chứng Vịt",
+        "kicker": "Minervini",
+        "pill": "Thả tim · Chia sẻ · Theo dõi",
+        "line": "Phần tiếp theo: khi nào bán",
+        "logo": "logo/chung-vit.png"
+      },
+      "headline": {
+        "line1Baseline": 1338,
+        "line2Baseline": 1418,
+        "maxFontSize": 60,
+        "footnoteY": 1484
+      },
+      "sentenceStarts": [
+        0.25
+      ],
+      "audio": "voiceover/07-stoploss-outro.wav"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "stoploss-hook",
+      "why": "Phiên 23/4 gọi là \"tăng trần\" vì +6,97% chạm biên độ 7% của HOSE — pack không có cờ giá trần riêng. Đỉnh của lần co 1 (25,59 ngày 12/3) nằm ngay ngoài mép trái ảnh, nên hộp nền chỉ vẽ từ đáy 24/3; con số 28,06% vẫn ở nhãn."
+    },
+    {
+      "id": "stoploss-concept",
+      "why": "Mức tối đa 10% là quy tắc của Minervini (hằng số, không phải số đo); mức 7% của ví dụ là lựa chọn của đạo diễn, nằm dưới mức tối đa đó."
+    },
+    {
+      "id": "stoploss-evidence-3",
+      "why": "Khớp đúng 20,13 là giả định (lệnh dừng lỗ điều kiện của công ty chứng khoán): nến 28/4 đi từ 21,05 xuống 19,59 nên mức 20,13 nằm trong biên độ phiên, nhưng giá khớp thật có thể thấp hơn."
+    },
+    {
+      "id": "stoploss-evidence-4",
+      "why": "Thủng MA200 giữa tháng 7 (đóng dưới SMA200 từ 15/7/2026) đọc từ đường MA200 cam trên ảnh và SMA200 của nến SSI; pack không ghi số MA200 ngày đó nên lời không đọc số."
+    },
+    {
+      "id": "stoploss-counterpoint",
+      "why": "\"Mã tốt vẫn cho điểm mua mới\" là nguyên tắc chung; reel này không đo điểm mua mới của PVT sau đáy 28/7 (không có pivot thứ hai trong pack)."
+    }
+  ]
+}

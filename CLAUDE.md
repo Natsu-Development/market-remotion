@@ -17,6 +17,16 @@ dòng tiền, vai `flow`) nằm ở bản PHIÊN, scene 02 ngay sau hook, và ho
 2026-10-05: 'move it into the scene 02'); bản tuần giữ đường độ rộng cũ (% mã trên SMA200, `breadth.mjs`) —
 người dùng 2026-10-05: 'Daily; old chart → weekly'.
 
+**Chuỗi "Hệ thống Minervini"** (nhánh `trading-system`, người dùng 2026-10-07: "a chain of the video relate to the trading
+system of Minervini. Each part is the one concept and individual video") — tám reel của skill market-video, `M1Stages` …
+`M8Timing`, mỗi reel một khái niệm SEPA kể trên một mã Việt Nam thật. Một nơi khai các phần: `content/system/series.json`
+(mã, ảnh, khái niệm). Ảnh FireAnt chụp bằng `scripts/system/shots.mjs` trên tab VNINDEX của người dùng (MA50/MA200),
+`--zoom-out` + `--zoom-at=916` cho khung 52 tuần / hai năm, ảnh zoom xa hiệu chỉnh bằng `scripts/system/calib_wide.py`
+(nhãn giá và đường MA của chính FireAnt); số đo ở `scripts/system/measure.mjs` → `content/<tên>.system.json`, enrich gộp vào
+pack thành `system`; mark và máy quay viết theo NGÀY/GIÁ ở `content/system/<tên>.marks.json`, `scripts/system/place.mjs` quy
+ra toạ độ. Luật của chuỗi `content/system/rules.json` `extends` content-rules.json (`scripts/lib/rules.mjs`) — giọng đọc mã
+và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi.
+
 ## Nguồn dữ liệu
 
 **VN Trading Terminal của người dùng: https://zionle.io.vn** — đây là nguồn số chính thức của
@@ -279,6 +289,7 @@ gọi tên kênh. Tên là tiếng Việt nên không cần dạng đọc trong 
 - TTS đọc thuật ngữ lung tung (MACD → "Macy đi") → thêm dạng đọc vào `voice.lexicon` ở content-rules, thu lại bằng `--force --only`; đừng viết "em a xê đê" vào `narration`
 - chữ cái MACD dính nhau, hoặc số thập phân đọc thiếu `phẩy` (`bốn mươi ba mười ba`) → không tin phiên âm Whisper thường; chạy `scripts/tts_takes.py` (thu N lượt, nghe với token chữ số bị chặn, giữ lượt rõ nhất) rồi `voiceover.mjs --reassemble --only=<id> --retime`; và bỏ dấu phẩy đứng ngay trước `phẩy` trong `narration`
 - render dừng ở "listening to every sentence" hoặc verify `voice-heard` FAIL → đọc dòng `✗` của `tts_takes.py`: `not heard: <số>` là lượt đọc thiếu chữ (thu thêm `--max-takes=24`, hoặc tách câu nhiều số); `never listened to` là câu thu sau lượt nghe; `a take was picked after the track was built` là quên `--reassemble` — chạy lại `tts_takes.py --content=<reel> --rebuild`. Đừng `--unheard` để qua cửa cho bản sẽ đăng
+- `tts_takes.py` UNRESOLVED sau 18 lượt (đo 2026-10-07, chuỗi Minervini): câu có năm thuật ngữ MA liền nhau ("Giá MSB nằm trên MA50, MA50 nằm trên MA150, và MA150 nằm trên MA200"), số thập phân dài khi headline đã ghi số ("tám phẩy bốn hai triệu", "ba phẩy chín hai phần trăm"), mã đứng sau một chữ ngắn và dấu phẩy ("Với SHB, …") → giữ số câu (atSentence không trượt), rút còn ≤ 3 thuật ngữ, đọc số làm tròn khi headline đã ghi số lẻ ("hơn tám triệu", "chưa tới bốn phần trăm" — scene-writer.md cho phép), rồi `voiceover.mjs --reassemble --only=<scene> --retime` và `tts_takes.py --rebuild`
 - hai mã cổ phiếu đánh vần nghe thành một, hay số đếm dính vào mã → tách mã bằng chữ trong `narration` ("AAS và HID, rồi tới DRI", "Số ba là BSR"), không sửa `voice.letters`; lẫn chữ cái (PVT/PVP) thì `tts_takes.py`
 - số lớn mất chữ ("năm nghìn tám trăm linh hai tỷ" nghe "năm tám không hai tỷ"), hay chữ I trong mã nghe thành "1" (VIC → "V1C", DRI → "DR1") → giọng tham chiếu (ThanhBinh) là giọng Nam: `voice.lexicon` của rules.json cho giọng đọc "ngàn"/"trăm lẻ" thay "nghìn"/"trăm linh", và `voice.letters.I` là "y" (đo 2026-10-05, script ở `scripts/voice-checks/`); lời và headline vẫn viết "nghìn", "linh"
 - mã đọc rời từng chữ, có ngắt giữa các chữ cái → `voice.letterJoin` ở `rules.json` phải là dấu cách (không `, `); `tts_takes.py` báo "gap … inside a spelled ticker" khi lượt nào cũng ngắt — thu thêm `--takes=12`

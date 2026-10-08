@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/**
+ * Puts a trading-system reel's marks and camera on its FireAnt photos, from the director's spec written in DATES and
+ * PRICES (content/system/<name>.marks.json) — never in pixels. Each photo's calibration (<photo>.calib.json, from
+ * scripts/system/shots.mjs) turns a session into x and a price into y, so a mark sits on the candle it names and a
+ * re-shot photo only needs this run again. Then scripts/review/lib/plate-room.mjs moves every label plate to the
+ * nearest spot clear of candles, volume bars and other plates inside its beat's frame (house rule: a label never
+ * sits on candles), as it does for the market-review leaders.
+ *
+ *   node scripts/system/place.mjs <name>          writes visual.crop/masks/annotations/shots into content/<name>.json
+ *
+ * Spec, per scene id:
+ *   photo   the photo's name under public/shots/system/<name>/ (series.json `photos`)
+ *   crop    "chart" (default: price, volume and MACD panes, the panel's 1.42 ratio over the whole width) |
+ *           "price" (price + volume only, right edge kept — the market-review leader frame) | {x, y, w, h}
+ *   marks   hline {price} · vline {date} · line/arrow {from: [date, price], to: [date, price]} ·
+ *           box {from, to (dates), low, high (prices)} · circle {date, price, r?} · label {date, price, text, anchor?}
+ *           (or x/y fractions) — with accent, beat, until, label as ImagePanel takes them. A price may be "high",
+ *           "low" or "close": that field of the session at `date`.
+ *   shots   {beat, from, to, low, high, move, pad?} frames that window of sessions and prices (zoom fitted, 1–2.8) ·
+ *           {beat, wide: true, move} the whole crop · {beat, x, y, zoom, move} as is
+ *
+ * Masks: FireAnt's legend rows (read off the photo by fireant_ma.py) and the fixed UI bits are painted over in the
+ * chart's own background — except where a candle runs through a legend row (SHB's 2025 top sits under "MA Cross …"),
+ * which is left uncovered so no candle is cut.
+ */
+import {cli, die, pngSize, readJson, rules, tryJson, writeJson} from '../review/lib/common.mjs';
+import {plateRoom} from '../review/lib/plate-room.mjs';
+import {barsOf} from './lib/bars.mjs';
+
+const {argv} = {argv: process.argv.slice(2).filter((a) => !a.startsWith('--'))};
+cli();
+const name = argv[0] ?? die('usage: node scripts/system/place.mjs <name>');
+const S = readJson('content/system/series.json');
+const part = S.parts.find((p) => p.name === name) ?? die(`no part "${name}" in content/system/series.json`);
+const spec = readJson(`content/system/${name}.marks.json`);
+const reelPath = `content/${name}.json`;
+const reel = readJson(reelPath);
+const FA = rules().shots.fireantStock;
+const PANEL = {w: 1000, h: 752};
+const MAX_ZOOM = 2.8;
+const r4 = (n) => Math.round(n * 1e4) / 1e4;
+const report = [];
+
+for (const [sceneId, sc] of Object.entries(spec.scenes)) {
+  const scene = reel.scenes.find((s) => s.id === sceneId) ?? die(`${reelPath}: no scene "${sceneId}"`);
+  const ph = part.photos.find((p) => p.name === sc.photo) ?? die(`${sceneId}: photo "${sc.photo}" is not in series.json`);
+  const base = `public/shots/system/${name}/${sc.photo}`;
+  const [W, H] = pngSize(`${base}.png`);
+  const calib = readJson(`${base}.calib.json`);
+  const ma = tryJson(`${base}.ma.json`);
+  const all = (await barsOf(ph.symbol, S.asOf)).filter((b) => b.t <= calib.last_bar);
+  const vis = all.slice(-calib.n);
+  if (vis[0].t !== calib.first_bar) report.push(`${sceneId}: calibration starts ${calib.first_bar}, the bars ${vis[0].t} — check the photo`);
+  const idx = new Map(vis.map((b, i) => [b.t, i]));
+  const at = (date) => {
+    if (idx.has(date)) return idx.get(date);
+    // a holiday or weekend: the next session shown
+    const k = vis.findIndex((b) => b.t >= date);
+    if (k < 0) die(`${sceneId}: ${date} is after the photo's last candle ${calib.last_bar}`);
+    if (k === 0 && vis[0].t > date) die(`${sceneId}: ${date} is before the photo's first candle ${calib.first_bar}`);
+    return k;
+  };
+  const X = (date) => (calib.last_x - calib.d * (calib.n - 1 - at(date))) / W;
+  const half = calib.d / 2 / W;
+  const priceOf = (p, date) => (typeof p === 'number' ? p : vis[at(date)][{high: 'h', low: 'l', close: 'c', open: 'o'}[p] ?? die(`${sceneId}: price "${p}"`)]);
+  const Y = (p, date) => (calib.a + calib.b * priceOf(p, date)) / H;
+
+  // ---------------------------------------------------------------- frame
+  const full = {x: 0.0574, y: 0.1592, w: 0.9102, h: 0.7982};
+  const crop = typeof sc.crop === 'object' ? sc.crop : sc.crop === 'price' ? (() => {
+    const floor = ma?.volumeBar?.bottom ?? FA.volumeFloor;
+    const h = Math.min(full.h, floor + 0.008 - full.y);
+    const w = Math.min(full.w, (h * 1.42 * H) / W);
+    return {x: r4(full.x + full.w - w), y: full.y, w: r4(w), h: r4(h)};
+  })() : full;
+
+  // ---------------------------------------------------------------- masks
+  const candlesIn = (y0, y1) => vis.map((b, i) => {
+    const top = (calib.a + calib.b * b.h) / H, bot = (calib.a + calib.b * b.l) / H;
+    return top <= y1 && bot >= y0 ? (calib.last_x - calib.d * (calib.n - 1 - i)) / W : null;
+  }).filter((x) => x != null);
+  const split = (m) => {
+    const xs = candlesIn(m.y, m.y + m.h).filter((x) => x >= m.x - half && x <= m.x + m.w + half).sort((a, b) => a - b);
+    if (!xs.length) return [m];
+    const out = [];
+    let from = m.x;
+    // the gap is the candle's own slot (half a bar spacing each side, at least 2 px): a wider one showed a digit of the
+    // legend beside VHM's 11/5 top (2026-10-07)
+    const pad = Math.max(half, 2 / W);
+    for (const x of xs) {
+      if (x - pad > from + 6 / W) out.push({...m, x: r4(from), w: r4(x - pad - from)});
+      from = Math.max(from, x + pad);
+    }
+    if (m.x + m.w > from + 6 / W) out.push({...m, x: r4(from), w: r4(m.x + m.w - from)});
+    return out;
+  };
+  const rows = (ma?.legendRows ?? []).map((r) => ({x: r4(r.x0 - 0.006), y: r4(r.y0 - 0.005), w: r4(r.x1 - r.x0 + 0.012), h: r4(r.y1 - r.y0 + 0.01)}));
+  const collapse = rows.length ? [{x: 0.0596, y: r4(rows.at(-1).y + rows.at(-1).h - 0.004), w: 0.04, h: 0.04}] : [];
+  const masks = [...rows, ...collapse].flatMap(split).concat(FA.fixedMasks)
+    .filter((m) => m.x < crop.x + crop.w && m.x + m.w > crop.x && m.y < crop.y + crop.h && m.y + m.h > crop.y);
+
+  // ---------------------------------------------------------------- marks
+  const keep = (m) => Object.fromEntries(['label', 'labelSide', 'labelAt', 'accent', 'beat', 'until', 'dashed', 'anchor', 'weight', 'style', 'size']
+    .filter((k) => m[k] !== undefined).map((k) => [k, m[k]]));
+  const marks = (sc.marks ?? []).map((m) => {
+    switch (m.kind) {
+      case 'hline': return {kind: 'hline', y: r4(Y(m.price, m.date)), ...keep(m)};
+      case 'vline': return {kind: 'vline', x: r4(X(m.date)), ...keep(m)};
+      case 'line':
+      case 'arrow': return {kind: m.kind, from: [r4(X(m.from[0])), r4(Y(m.from[1], m.from[0]))], to: [r4(X(m.to[0])), r4(Y(m.to[1], m.to[0]))], ...keep(m)};
+      case 'box': {
+        const x0 = X(m.from) - half, x1 = X(m.to) + half, y0 = Y(m.high, m.from), y1 = Y(m.low, m.from);
+        const pad = m.pad ?? 0.006;
+        return {kind: 'box', x: r4(x0), y: r4(Math.min(y0, y1) - pad), w: r4(x1 - x0), h: r4(Math.abs(y1 - y0) + 2 * pad), ...keep(m)};
+      }
+      case 'circle': return {kind: 'circle', x: r4(X(m.date)), y: r4(Y(m.price, m.date)), r: m.r ?? 0.014, ...keep(m)};
+      case 'label': return {kind: 'label', x: r4(m.x ?? X(m.date)), y: r4(m.y ?? Y(m.price, m.date)), text: m.text, ...keep(m)};
+      default: return die(`${sceneId}: mark kind "${m.kind}"`);
+    }
+  });
+
+  // ---------------------------------------------------------------- camera
+  const s = Math.min(PANEL.w / (W * crop.w), PANEL.h / (H * crop.h));
+  const shots = (sc.shots ?? []).map((sh) => {
+    const move = sh.move ?? 'push_in';
+    if (sh.wide) return {beat: sh.beat, x: r4(crop.x + crop.w / 2), y: r4(crop.y + crop.h / 2), zoom: 1, move, ...(sh.cut ? {cut: true} : {})};
+    if (sh.x != null) return {beat: sh.beat, x: sh.x, y: sh.y, zoom: sh.zoom, move, ...(sh.cut ? {cut: true} : {})};
+    const x0 = X(sh.from) - half, x1 = X(sh.to) + half;
+    const ya = Y(sh.high, sh.to), yb = Y(sh.low, sh.to);
+    const pad = 1 + (sh.pad ?? 0.25);
+    const z = Math.min(PANEL.w / (s * W * (x1 - x0) * pad), PANEL.h / (s * H * Math.abs(yb - ya) * pad));
+    return {beat: sh.beat, x: r4((x0 + x1) / 2), y: r4((ya + yb) / 2), zoom: Math.round(Math.max(1, Math.min(MAX_ZOOM, z)) * 100) / 100, move, ...(sh.cut ? {cut: true} : {})};
+  });
+
+  const room = plateRoom({photo: {W, H, calib}, bars: vis, unit: 1, crop, volumeBand: FA.volumeBand ?? 0.3});
+  const settled = room.settle(marks, shots);
+  for (const line of room.report) report.push(`${sceneId}: ${line}`);
+  scene.visual = {...scene.visual, src: `shots/system/${name}/${sc.photo}.png`, fit: 'contain', crop, masks, maskColor: '#161921',
+    annotations: settled.annotations, shots: settled.shots};
+  delete scene.visual.zoom;
+  console.log(`${sceneId}: ${settled.annotations.length} marks, ${settled.shots.length} shots on ${sc.photo} (${calib.first_bar} → ${calib.last_bar})`);
+}
+writeJson(reelPath, reel);
+for (const line of report) console.log(`  · ${line}`);
+console.log(`wrote ${reelPath}`);

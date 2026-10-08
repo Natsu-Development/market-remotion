@@ -443,7 +443,8 @@ function checkStyle(t, reel) {
   if (!S) { add(t, 'style', SEV.skip, 'no style block in content-rules.json'); return; }
   const warn = [];
   const STRONG = new Set(S.spokenNumberWords.filter((w) => !w.includes(' ')));
-  const BASIC = new Set(['một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười']);
+  // 'tư' is four after mươi (ba mươi tư): without it one figure counted as two (2026-10-07)
+  const BASIC = new Set(['một', 'hai', 'ba', 'bốn', 'tư', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười']);
   // A spoken number is a RUN of number words that either holds a strong word (nghìn, mươi, phẩy,
   // phần trăm…) or is two or more digit words long. A lone "năm" is a year, a lone "một" an
   // article, "hai năm" two years — people say those; they are not figures being read out.
@@ -796,7 +797,9 @@ function checkFacts(t, reel) {
   // integer points, change at 2dp). The series-derived default needs no pack.
   const tk = reel.ticker;
   if (tk && typeof tk.last === 'number') {
-    const shown = [['ticker.last', tk.last, 0]];
+    // Ticker.tsx prints an index in whole points and a stock's quote (thousands of VND) at two decimals.
+    const index = /INDEX|^VN\d+$|^HNX/.test(String(tk.symbol ?? '').toUpperCase().replace(/-/g, ''));
+    const shown = [['ticker.last', tk.last, index ? 0 : 2]];
     if (typeof tk.prev === 'number') shown.push(['ticker change', Math.abs(((tk.last - tk.prev) / tk.prev) * 100), 2]);
     for (const [where, n, dp] of shown) {
       if (!traced(Number(n.toFixed(dp)), dp)) bad.push(`reel ${where}: shows ${n.toFixed(dp)}, which is not in ${reel.facts}`);

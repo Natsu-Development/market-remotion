@@ -1,0 +1,836 @@
+{
+  "title": "Hệ thống Minervini · Phần 3 · RS — mã dẫn dắt lộ diện khi thị trường điều chỉnh",
+  "status": "reviewed",
+  "rules": "content/system/rules.json",
+  "brief": "brief/leaders.md",
+  "facts": "content/leaders.facts.json",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "ticker": {
+    "symbol": "PET",
+    "timeframe": "1D",
+    "last": 50.8,
+    "prev": 51,
+    "asOf": "2026-10-07"
+  },
+  "footer": "Chứng Vịt",
+  "logo": "logo/chung-vit.png",
+  "scenes": [
+    {
+      "id": "leaders-hook",
+      "role": "hook",
+      "eyebrow": "Minervini · Phần 3",
+      "act": "blue",
+      "duration": 8.77,
+      "narration": "Thị trường điều chỉnh, vậy mà có mã vẫn tăng. Từ đỉnh tháng năm, VN-Index mất mười bốn phẩy năm tám phần trăm. PET thì tăng mười phẩy bảy phần trăm.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "VN-Index −14,58%",
+          "line2": "Có mã vẫn tăng",
+          "accent": "red"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.16,
+          "line1": "PET +10,7%",
+          "line2": "Cùng quãng thời gian đó",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/leaders/vnindex-daily.png",
+        "caption": "VN-INDEX · NẾN NGÀY · MA50 (XANH) · MA200 (CAM)",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5231,
+            "h": 0.0227
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1287,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.1949,
+            "h": 0.0216
+          },
+          {
+            "x": 0.313,
+            "y": 0.2118,
+            "w": 0.1689,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "arrow",
+            "from": [
+              0.2963,
+              0.1988
+            ],
+            "to": [
+              0.5741,
+              0.5377
+            ],
+            "label": "1933,11 → 1651,2: −14,58%",
+            "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.2963,
+            "y": 0.1988,
+            "r": 0.012,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.5741,
+            "y": 0.5377,
+            "r": 0.016,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.6532,
+            "y": 0.5642,
+            "text": "Đáy 1651,2 · 28/7",
+            "accent": "red",
+            "beat": 1,
+            "anchor": "middle"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.4352,
+            "y": 0.3708,
+            "zoom": 1.38,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.5657,
+            "y": 0.467,
+            "zoom": 2.48,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.vnindex.ath.high",
+        "system.vnindex.low.low",
+        "system.vnindex.highToLowPercent",
+        "system.pet.changePercent"
+      ],
+      "sentenceStarts": [
+        0.25,
+        2.57,
+        6.16
+      ],
+      "audio": "voiceover/01-leaders-hook.wav"
+    },
+    {
+      "id": "leaders-concept",
+      "role": "concept",
+      "eyebrow": "Sức mạnh giá tương đối",
+      "act": "blue",
+      "duration": 11.58,
+      "narration": "Minervini đo điều này bằng sức mạnh giá tương đối, gọi tắt là RS. Trên terminal của mình, RS của PET đang là chín mươi chín. Trend Template chỉ đòi từ bảy mươi trở lên. Mã dẫn dắt thường cao hơn hẳn.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "RS: sức mạnh tương đối",
+          "line2": "PET đang ở mức 99",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 7.3,
+          "line1": "Trend Template: RS từ 70",
+          "line2": "Mã dẫn dắt cao hơn hẳn",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/leaders/pet-daily.png",
+        "caption": "PET · NẾN NGÀY · CÙNG CỬA SỔ VỚI ẢNH VN-INDEX",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6537,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.175,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "label",
+            "x": 0.2519,
+            "y": 0.2611,
+            "text": "RS 52W 99 · RS 1M 96",
+            "accent": "gold",
+            "beat": 0,
+            "anchor": "start"
+          },
+          {
+            "kind": "label",
+            "x": 0.6518,
+            "y": 0.2206,
+            "text": "Trend Template: RS từ 70",
+            "accent": "white",
+            "beat": 1,
+            "anchor": "start"
+          },
+          {
+            "kind": "label",
+            "x": 0.6518,
+            "y": 0.2553,
+            "text": "Mã dẫn dắt: RS 80–90+",
+            "accent": "green",
+            "beat": 1,
+            "anchor": "start"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.55,
+            "y": 0.45,
+            "zoom": 1.35,
+            "move": "pan"
+          },
+          {
+            "beat": 1,
+            "x": 0.713,
+            "y": 0.3277,
+            "zoom": 2.41,
+            "move": "push_in"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.pet.rs52w",
+        "system.pet.rs1m",
+        "system.rules.rsMin",
+        "system.rules.rsLeaders"
+      ],
+      "sentenceStarts": [
+        0.25,
+        3.75,
+        7.3,
+        9.3
+      ],
+      "audio": "voiceover/02-leaders-concept.wav"
+    },
+    {
+      "id": "leaders-evidence-3",
+      "role": "evidence",
+      "eyebrow": "PET trong nhịp điều chỉnh",
+      "act": "blue",
+      "duration": 12.11,
+      "narration": "Đặt PET vào đúng quãng VN-Index điều chỉnh, từ đỉnh tháng năm tới đáy cuối tháng bảy, giá vẫn tích luỹ và đi lên. Nhịp giảm sâu nhất của nó chỉ năm phẩy năm tám phần trăm. Gần như cả quãng, giá nằm trên MA50.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "PET +10,7% cùng quãng",
+          "line2": "VN-Index rơi, PET tích luỹ",
+          "accent": "green"
+        },
+        {
+          "atSentence": 1,
+          "at": 6.38,
+          "line1": "Sâu nhất chỉ −5,58%",
+          "line2": "Không gãy xu hướng",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/leaders/pet-daily.png",
+        "caption": "PET · 19/5 → 28/7/2026 · HỘP XANH = QUÃNG VN-INDEX ĐIỀU CHỈNH",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6537,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.175,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "box",
+            "x": 0.3102,
+            "y": 0.39,
+            "w": 0.2833,
+            "h": 0.115,
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.313,
+              0.4918
+            ],
+            "to": [
+              0.5907,
+              0.4521
+            ],
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.4446,
+            "y": 0.3524,
+            "text": "19/5 → 28/7: 32,07 → 35,50 (+10,7%)",
+            "accent": "green",
+            "beat": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "circle",
+            "x": 0.3185,
+            "y": 0.499,
+            "r": 0.013,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.3197,
+            "y": 0.531,
+            "text": "Nhịp giảm sâu nhất −5,58%",
+            "accent": "white",
+            "beat": 1,
+            "anchor": "start"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.4574,
+            "y": 0.4348,
+            "zoom": 2.01,
+            "move": "pull_out"
+          },
+          {
+            "beat": 1,
+            "x": 0.3546,
+            "y": 0.4851,
+            "zoom": 2.8,
+            "move": "push_in"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.pet.closeAtIndexAth",
+        "system.pet.closeAtIndexLow",
+        "system.pet.changePercent",
+        "system.pet.maxDrawdownPercent"
+      ],
+      "sentenceStarts": [
+        0.25,
+        6.38,
+        9.35
+      ],
+      "audio": "voiceover/03-leaders-evidence-3.wav"
+    },
+    {
+      "id": "leaders-evidence-4",
+      "role": "evidence",
+      "eyebrow": "Đỉnh mới trước thị trường",
+      "act": "blue",
+      "duration": 10.15,
+      "narration": "Năm phiên sau đáy của VN-Index, PET lập đỉnh năm mươi hai tuần mới. Từ phiên đó, giá đi tiếp lên năm mươi bảy phẩy bốn vào đầu tháng mười. VN-Index thì đến nay vẫn dưới đỉnh cũ.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Đỉnh 52 tuần mới · 4/8",
+          "line2": "Năm phiên sau đáy chỉ số",
+          "accent": "green"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.08,
+          "line1": "Lên 57,40 ngày 1/10",
+          "line2": "VN-Index vẫn dưới đỉnh",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/leaders/pet-daily.png",
+        "caption": "PET · ĐỈNH 52 TUẦN MỚI 4/8 · VẠCH VÀNG = ĐÁY VN-INDEX 28/7",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6537,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.175,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "vline",
+            "x": 0.5907,
+            "label": "VN-Index tạo đáy 28/7",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.6185,
+            "y": 0.3925,
+            "r": 0.014,
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.6693,
+            "y": 0.3621,
+            "text": "Đỉnh 52 tuần mới · 4/8",
+            "accent": "green",
+            "beat": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "hline",
+            "y": 0.1986,
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.739,
+            "y": 0.2571,
+            "text": "32,07 → 50,80: +58,4%",
+            "accent": "white",
+            "beat": 1,
+            "anchor": "end"
+          },
+          {
+            "kind": "label",
+            "x": 0.6009,
+            "y": 0.216,
+            "text": "Đỉnh 57,40 · 1/10",
+            "accent": "gold",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.6102,
+            "y": 0.4145,
+            "zoom": 2.8,
+            "move": "pan"
+          },
+          {
+            "beat": 1,
+            "x": 0.7241,
+            "y": 0.3132,
+            "zoom": 2.67,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.pet.firstNewHigh",
+        "system.pet.high52w",
+        "system.pet.now.close",
+        "system.pet.sinceIndexAthPercent",
+        "system.vnindex.nowVsAthPercent"
+      ],
+      "sentenceStarts": [
+        0.25,
+        4.08,
+        7.64
+      ],
+      "audio": "voiceover/04-leaders-evidence-4.wav"
+    },
+    {
+      "id": "leaders-principle",
+      "role": "principle",
+      "eyebrow": "Danh sách theo dõi",
+      "act": "blue",
+      "duration": 9.17,
+      "narration": "Cả nhịp điều chỉnh, chỉ hai mươi mã thanh khoản lớn tăng giá. Đó là nơi mình tìm mã dẫn dắt. Khi thị trường tạo đáy, chúng thường là những mã bứt lên đầu tiên.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "20/126 mã tăng giá",
+          "line2": "Giữa nhịp điều chỉnh",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 5.26,
+          "line1": "Mã dẫn dắt đi trước",
+          "line2": "Bứt lên khi chỉ số tạo đáy",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/leaders/vnindex-daily.png",
+        "caption": "VN-INDEX · 126 MÃ THANH KHOẢN TRÊN 10 TỶ/PHIÊN · 20 MÃ TĂNG GIÁ",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.5231,
+            "h": 0.0227
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1287,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.1949,
+            "h": 0.0216
+          },
+          {
+            "x": 0.313,
+            "y": 0.2118,
+            "w": 0.1689,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "box",
+            "x": 0.2935,
+            "y": 0.1928,
+            "w": 0.2833,
+            "h": 0.3509,
+            "label": "20/126 mã tăng giá",
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "vline",
+            "x": 0.6019,
+            "label": "PET · đỉnh mới 4/8",
+            "accent": "green",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.4519,
+            "y": 0.3558,
+            "zoom": 1.53,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.6296,
+            "y": 0.4069,
+            "zoom": 2.1,
+            "move": "static"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.universe.stocks",
+        "system.universe.roseInCorrection",
+        "system.universe.minValueBn"
+      ],
+      "sentenceStarts": [
+        0.25,
+        3.44,
+        5.26
+      ],
+      "audio": "voiceover/05-leaders-principle.wav"
+    },
+    {
+      "id": "leaders-outro",
+      "role": "outro",
+      "eyebrow": "",
+      "act": "navy",
+      "duration": 6.79,
+      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem phần tiếp theo của chuỗi hệ thống Minervini nhé.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Thả tim, chia sẻ, theo dõi",
+          "line2": "Phần tiếp theo: VCP",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "outro",
+        "brand": "Chứng Vịt",
+        "kicker": "Minervini",
+        "pill": "Thả tim · Chia sẻ · Theo dõi",
+        "line": "Phần tiếp theo: mô hình VCP",
+        "logo": "logo/chung-vit.png"
+      },
+      "headline": {
+        "line1Baseline": 1338,
+        "line2Baseline": 1418,
+        "maxFontSize": 60,
+        "footnoteY": 1484
+      },
+      "sentenceStarts": [
+        0.25
+      ],
+      "audio": "voiceover/06-leaders-outro.wav"
+    }
+  ]
+}

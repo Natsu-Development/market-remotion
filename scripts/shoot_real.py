@@ -395,6 +395,10 @@ def main() -> None:
                          "negative = drag left = show later dates (after --range=5y --interval=M the view sits 2006-2020, ~4.1pt/month)")
     ap.add_argument("--zoom-out", type=int, default=0,
                     help="FireAnt: mouse-wheel notches over the chart to show more history (about 15%% per notch)")
+    ap.add_argument("--zoom-at", type=int, default=600,
+                    help="page-area x (points) where the wheel turns: TradingView keeps the bar under the pointer fixed. "
+                         "600 (default) leaves empty future space on the right after a long zoom-out; the latest candle "
+                         "after --reset-view sits near x 916 at 1080 wide, so 916 grows history to the left only (2026-10-07)")
     ap.add_argument("--indicator", default=None,
                     help="FireAnt: add this indicator through the fx dialog (e.g. MACD). It is SAVED into the user's chart layout — only when they asked")
     ap.add_argument("--range", choices=["5y", "1y", "6p", "3p", "1p", "5n", "1n"],
@@ -642,7 +646,7 @@ def run(a, hit, ref, W, H, out: Path) -> None:
         # Wheel zoom keeps the bar under the pointer fixed, so anchor near the RIGHT edge of the
         # price pane: history grows to the left and the latest bars stay in frame.
         ours()
-        wheel(px + 600, py + 330, a.zoom_out)
+        wheel(px + a.zoom_at, py + 330, a.zoom_out)
         time.sleep(1.5)
     # There is no "widen the chart" step on purpose. FireAnt's ⤢ on the tab strip does nothing
     # useful, and TradingView's ⛶ calls the browser Fullscreen API: the app window went macOS
@@ -668,7 +672,7 @@ def run(a, hit, ref, W, H, out: Path) -> None:
         "browser": "google-chrome (real, app window)", "profile": f"{a.profile_dir} ({a.profile_title})",
         "symbol": a.symbol, "windowPoints": [ww, wh], "pageAreaPoints": [pw, ph], "pageTopOffset": top,
         "pixels": [pw_px, ph_px], "scale": round(pw_px / shot_rect[2], 2), "fullscreenChart": a.fullscreen_chart,
-        "range": a.range, "interval": a.interval, "resetView": bool(a.reset_view), "pan": a.pan, "indicator": a.indicator, "zoomOut": a.zoom_out, "crop": a.crop or "full",
+        "range": a.range, "interval": a.interval, "resetView": bool(a.reset_view), "pan": a.pan, "indicator": a.indicator, "zoomOut": a.zoom_out, "zoomAt": a.zoom_at if a.zoom_out else None, "crop": a.crop or "full",
         "shotRectPoints": list(shot_rect),
         "tab": state.get("tabFound"), "restoredSymbol": a.restore_symbol, "restoredTab": a.restore_tab,
         "signedIn": None, "note": "sign-in state is whatever the user's Chrome has; check the header in the image",

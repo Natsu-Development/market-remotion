@@ -43,6 +43,7 @@
  *   --dark                            emulate prefers-color-scheme: dark
  *   --range=5y|1y|6p|3p|1p|5n|1n      FireAnt (real mode): press that time-range button before capturing
  *   --interval=D|W|2W|M  --zoom-out=N FireAnt (real mode): click a pinned interval favourite; wheel N notches out
+ *   --zoom-at=916                     FireAnt (real mode): page x the wheel turns at (default 600); 916 keeps the latest candle at the right edge
  *   --reset-view                      FireAnt (real mode): ⌥R after the interval (TradingView reset view)
  *   --pan=-330                        FireAnt (real mode): drag the pane left by 330pt so later dates come into view (deterministic)
  *   --indicator=MACD                  FireAnt (real mode): add an indicator via the fx dialog — saved into the user's layout
@@ -398,6 +399,7 @@ if (REAL) {
   if (flag('reset-view')) args.push('--reset-view');
   if (opt('pan')) args.push('--pan', opt('pan'));
   if (opt('zoom-out')) args.push('--zoom-out', opt('zoom-out'));
+  if (opt('zoom-at')) args.push('--zoom-at', opt('zoom-at'));
   if (opt('indicator')) args.push('--indicator', opt('indicator'));
   if (opt('tab')) args.push('--tab', opt('tab'));
   if (opt('restore-symbol')) args.push('--restore-symbol', opt('restore-symbol'));

@@ -1,0 +1,233 @@
+{
+  "series": "Hệ thống Minervini",
+  "part": 8,
+  "concept": "Thị trường chung — phiên phân phối và FTD",
+  "asOf": "2026-10-07",
+  "_comment": "VN-Index (SSI daily, content/review/vnindex.daily.json) through scripts/review/lib/market-state.mjs with the user's rules: a distribution day closes ≤ -0.5 % on volume above the session before and counts 25 sessions; 4 active = under pressure, 5 = the user's danger level, 6 = correction; an FTD is day 4+ of a rally attempt closing ≥ +1.25 % on volume above the session before.",
+  "rules": {
+    "ddMaxChangePercent": -0.5,
+    "ddWindowSessions": 25,
+    "underPressureAt": 4,
+    "dangerAt": 5,
+    "correctionAt": 6,
+    "ftdMinDay": 4,
+    "ftdMinChangePercent": 1.25,
+    "dangerSay": "Xác suất có biến động hoặc điều chỉnh lớn, thị trường không còn khỏe nữa."
+  },
+  "ath": {
+    "date": "2026-05-19",
+    "high": 1933.11,
+    "close": 1912.93,
+    "changePercent": -0.78,
+    "isDistributionDay": true
+  },
+  "distributionDays": [
+    {
+      "date": "2026-04-29",
+      "changePercent": -1.16,
+      "volumeRatio": 1.08,
+      "close": 1854.1
+    },
+    {
+      "date": "2026-05-11",
+      "changePercent": -1.04,
+      "volumeRatio": 1.04,
+      "close": 1895.5
+    },
+    {
+      "date": "2026-05-19",
+      "changePercent": -0.78,
+      "volumeRatio": 1.17,
+      "close": 1912.93
+    },
+    {
+      "date": "2026-05-22",
+      "changePercent": -1.04,
+      "volumeRatio": 1.16,
+      "close": 1877.13
+    },
+    {
+      "date": "2026-05-27",
+      "changePercent": -0.52,
+      "volumeRatio": 1.11,
+      "close": 1874.43
+    },
+    {
+      "date": "2026-06-02",
+      "changePercent": -0.98,
+      "volumeRatio": 1.49,
+      "close": 1826.47
+    },
+    {
+      "date": "2026-06-08",
+      "changePercent": -2.63,
+      "volumeRatio": 1.38,
+      "close": 1790.53
+    },
+    {
+      "date": "2026-06-29",
+      "changePercent": -0.9,
+      "volumeRatio": 1.09,
+      "close": 1854.97
+    },
+    {
+      "date": "2026-07-06",
+      "changePercent": -1,
+      "volumeRatio": 1.32,
+      "close": 1843.5
+    },
+    {
+      "date": "2026-07-10",
+      "changePercent": -0.67,
+      "volumeRatio": 1.07,
+      "close": 1828.34
+    },
+    {
+      "date": "2026-07-13",
+      "changePercent": -1.52,
+      "volumeRatio": 1.48,
+      "close": 1800.54
+    },
+    {
+      "date": "2026-07-15",
+      "changePercent": -1.36,
+      "volumeRatio": 1.04,
+      "close": 1782.12
+    },
+    {
+      "date": "2026-07-20",
+      "changePercent": -2.46,
+      "volumeRatio": 2.05,
+      "close": 1743.51
+    },
+    {
+      "date": "2026-07-22",
+      "changePercent": -3.58,
+      "volumeRatio": 1.48,
+      "close": 1668.53
+    },
+    {
+      "date": "2026-07-27",
+      "changePercent": -1.01,
+      "volumeRatio": 1.09,
+      "close": 1669.01
+    },
+    {
+      "date": "2026-08-13",
+      "changePercent": -1.54,
+      "volumeRatio": 1.41,
+      "close": 1765.63
+    },
+    {
+      "date": "2026-09-11",
+      "changePercent": -1.86,
+      "volumeRatio": 1.64,
+      "close": 1795.21
+    },
+    {
+      "date": "2026-09-23",
+      "changePercent": -0.84,
+      "volumeRatio": 1.23,
+      "close": 1801.65
+    },
+    {
+      "date": "2026-09-24",
+      "changePercent": -1.47,
+      "volumeRatio": 1.07,
+      "close": 1775.09
+    },
+    {
+      "date": "2026-09-30",
+      "changePercent": -0.51,
+      "volumeRatio": 1.16,
+      "close": 1768.62
+    },
+    {
+      "date": "2026-10-02",
+      "changePercent": -0.66,
+      "volumeRatio": 1.37,
+      "close": 1737.71
+    }
+  ],
+  "intoTheTop": {
+    "count": 6,
+    "first": "2026-04-29",
+    "last": "2026-06-02"
+  },
+  "underPressure": {
+    "date": "2026-05-22",
+    "why": "4 distribution days"
+  },
+  "correction": {
+    "date": "2026-06-02",
+    "why": "6 distribution days",
+    "close": 1826.47
+  },
+  "low": {
+    "date": "2026-07-28",
+    "low": 1651.2,
+    "close": 1680.62,
+    "fromAthPercent": -14.58
+  },
+  "failedRallyAttempts": 6,
+  "ftd": {
+    "date": "2026-08-03",
+    "day": 5,
+    "changePercent": 1.56,
+    "volumeRatio": 1.07,
+    "close": 1762.84,
+    "rallyLow": 1651.2,
+    "day1": "2026-07-28",
+    "closeVsLowPercent": 6.76
+  },
+  "now": {
+    "date": "2026-10-07",
+    "close": 1753.39,
+    "status": "UNDER_PRESSURE",
+    "since": "2026-09-30",
+    "activeDistributionDays": 5,
+    "active": [
+      {
+        "date": "2026-09-11",
+        "changePercent": -1.86
+      },
+      {
+        "date": "2026-09-23",
+        "changePercent": -0.84
+      },
+      {
+        "date": "2026-09-24",
+        "changePercent": -1.47
+      },
+      {
+        "date": "2026-09-30",
+        "changePercent": -0.51
+      },
+      {
+        "date": "2026-10-02",
+        "changePercent": -0.66
+      }
+    ],
+    "dangerAt": 5,
+    "correctionAt": 6,
+    "fireant": {
+      "ma50": 1777.33,
+      "ma200": 1796.65,
+      "source": "FireAnt chart legend (fireant_ma.py)"
+    }
+  },
+  "leadersAfterFtd": [
+    {
+      "symbol": "PET",
+      "date": "2026-08-04",
+      "close": 40,
+      "sessionsAfterFtd": 1
+    },
+    {
+      "symbol": "MSB",
+      "date": "2026-09-23",
+      "close": 14.15,
+      "sessionsAfterFtd": 34
+    }
+  ]
+}

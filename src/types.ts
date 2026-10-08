@@ -215,7 +215,18 @@ export type Visual =
       maskColor?: string;
     }
   /** Sign-off card: avatar, pill, one line of copy. */
-  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string};
+  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string}
+  /**
+   * The map of a series of reels (the trading-system series, user 2026-10-08: "Each part need the introduce of its content
+   * … each video not have linked together"): every part as a row, the current one lit, the parts before it joined by a
+   * gold spine. Beat 0 lays the map out and lights the current part; beat 1 tags the part before it ("Phần trước") and
+   * the part after it ("Tiếp theo"), so each reel opens on where it sits in the chain.
+   */
+  | {type: 'series'; title?: string; current: number; parts: SeriesPart[]};
+
+/** One row of a series map: the part's number, its short title, the stock it is told on. */
+/** One row of a series map. `n: 0` is the series' opener: drawn first, without a number, never counted. */
+export type SeriesPart = {n: number; title: string; symbol?: string};
 
 export type Scene = {
   id: string;

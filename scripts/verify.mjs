@@ -144,6 +144,7 @@ const VISUAL_REQUIRED = {
   movers: ['left'],
   board: ['columns', 'rows'],
   outro: ['brand', 'kicker', 'pill', 'line'],
+  series: ['current', 'parts'],
 };
 /** Drawn panels removed 2026-10-06 (user: "remove the drawn scene since already have the picture and indicator of fireant"). */
 const REMOVED_VISUALS = new Set(['candles', 'macd', 'rsi', 'pictogram', 'bars', 'list', 'cards', 'zigzag', 'riskReward']);

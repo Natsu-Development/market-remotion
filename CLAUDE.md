@@ -25,7 +25,13 @@ system of Minervini. Each part is the one concept and individual video") — tá
 (nhãn giá và đường MA của chính FireAnt); số đo ở `scripts/system/measure.mjs` → `content/<tên>.system.json`, enrich gộp vào
 pack thành `system`; mark và máy quay viết theo NGÀY/GIÁ ở `content/system/<tên>.marks.json`, `scripts/system/place.mjs` quy
 ra toạ độ. Luật của chuỗi `content/system/rules.json` `extends` content-rules.json (`scripts/lib/rules.mjs`) — giọng đọc mã
-và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi.
+và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi. Mỗi phần MỞ bằng scene vai `intro` (người dùng
+2026-10-08: "Each part need the introduce of its content … each video not have linked together"): câu 1 "Hệ thống Minervini,
+phần N: <chủ đề>." để người xem nghe ra phần nào, nói gì trong ~3 giây; câu 2 nối với phần trước (phần 1 nối với phần mở đầu
+`M0Intro`); panel `series` (`src/scenes/SeriesMap.tsx`) là bản đồ chuỗi — dòng mở đầu không đánh số + tám phần, phần này sáng,
+nhịp 2 gắn "Phần trước"/"Tiếp theo". Outro gọi tên phần sau (dòng 2 = đúng dòng phần sau mở đầu), phần 8 khép chuỗi. Lời và
+nhãn ở `series.json` (`intro`, `introBeats`, `next`, `closing`, `outroBeats`); `node scripts/system/intro.mjs` chèn vào reel và
+bỏ qua `n = 0` — chạy lại sau mỗi lần enrich lại một phần, vì brief không có scene này.
 
 ## Nguồn dữ liệu
 

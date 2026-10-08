@@ -111,7 +111,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
 <header>
   <span class="eyebrow">Chứng Vịt · mở đầu + ${S.parts.filter((p) => p.n > 0).length} phần · nhánh trading-system</span>
   <h1>${esc(S.series)}</h1>
-  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch và bốn câu hỏi nó phải trả lời; rồi tám khái niệm trong hệ thống SEPA của Mark Minervini, mỗi phần một reel dọc riêng, kể trên một mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
+  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch; rồi tám khái niệm trong hệ thống SEPA của Mark Minervini, mỗi phần một reel dọc riêng, kể trên một mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần mở bằng bản đồ chuỗi (phần mấy, nối từ phần nào) và kết bằng tên phần sau; phần 8 thêm phiên 8/10 (phân phối thứ sáu) và ghép cả chuỗi. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
   <div class="meta"><span>Số liệu tới phiên <b>${esc(dmy(S.asOf))}</b></span><span>Tổng <b>${mmss(total)}</b></span><span><b>${cards.length}</b> video · 1080×1920</span></div>
 </header>
 <ol class="parts">

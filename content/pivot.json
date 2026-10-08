@@ -27,7 +27,7 @@
           "atSentence": 0,
           "at": 0.25,
           "line1": "Hệ thống Minervini",
-          "line2": "Phần 5 · Điểm pivot",
+          "line2": "Phần 5 · Pivot và vùng mua",
           "accent": "gold"
         },
         {
@@ -45,7 +45,8 @@
         "parts": [
           {
             "n": 0,
-            "title": "Mở đầu · Vì sao cần hệ thống giao dịch"
+            "title": "Vì sao cần hệ thống giao dịch",
+            "symbol": "MỞ ĐẦU"
           },
           {
             "n": 1,
@@ -54,22 +55,22 @@
           },
           {
             "n": 2,
-            "title": "Trend Template: tám điều kiện",
+            "title": "Trend Template",
             "symbol": "MSB · FPT"
           },
           {
             "n": 3,
-            "title": "Sức mạnh giá tương đối, RS",
+            "title": "Sức mạnh RS",
             "symbol": "PET"
           },
           {
             "n": 4,
-            "title": "VCP: nền giá co hẹp dần",
+            "title": "Mô hình VCP",
             "symbol": "VHM"
           },
           {
             "n": 5,
-            "title": "Điểm pivot và vùng mua",
+            "title": "Pivot và vùng mua",
             "symbol": "MSB"
           },
           {
@@ -79,12 +80,12 @@
           },
           {
             "n": 7,
-            "title": "Bán khi mạnh, bán khi yếu",
+            "title": "Khi nào bán",
             "symbol": "MSR"
           },
           {
             "n": 8,
-            "title": "Thị trường chung: phân phối, FTD",
+            "title": "Thị trường chung",
             "symbol": "VN-INDEX"
           }
         ]
@@ -95,8 +96,8 @@
       "role": "hook",
       "eyebrow": "Phiên vượt pivot",
       "act": "blue",
-      "duration": 6.98,
-      "narration": "Khối lượng một phiên gấp gần năm lần bình quân. Đó là phiên MSB vượt pivot, điểm mua mà hệ thống Minervini chờ đợi.",
+      "duration": 6.35,
+      "narration": "Khối lượng một phiên gấp gần năm lần bình quân. Đó là phiên MSB, mã qua đủ tám điều kiện ở phần hai, vượt pivot.",
       "beats": [
         {
           "atSentence": 0,
@@ -107,9 +108,9 @@
         },
         {
           "atSentence": 1,
-          "at": 2.6,
+          "at": 2.61,
           "line1": "MSB vượt pivot 13,58",
-          "line2": "Điểm mua của hệ thống",
+          "line2": "Qua đủ Trend Template",
           "accent": "green"
         }
       ],
@@ -198,20 +199,15 @@
         "system.breakout.volumeRatio",
         "system.pivot.value",
         "system.breakout.date"
-      ],
-      "sentenceStarts": [
-        0.25,
-        2.6
-      ],
-      "audio": "voiceover/01-pivot-hook.wav"
+      ]
     },
     {
       "id": "pivot-concept",
       "role": "concept",
       "eyebrow": "Pivot là gì",
       "act": "blue",
-      "duration": 10.71,
-      "narration": "Trước phiên đó, MSB tích luỹ hơn một tháng rưỡi trong một nền giá nông. Đỉnh nền ở mười ba phẩy năm tám, nơi giá hai lần bị từ chối, chính là pivot. Minervini chỉ mua khi giá vượt mức đó.",
+      "duration": 13.83,
+      "narration": "Trước phiên đó, MSB tích luỹ hơn một tháng rưỡi trong nền giá nông. Pivot là đỉnh nền, mười ba phẩy năm tám: giá hai lần bị từ chối ở đó, và lần co cuối cũng dừng bên dưới. Minervini chỉ mua khi giá vượt mức đó, và chỉ trong năm phần trăm phía trên.",
       "beats": [
         {
           "atSentence": 0,
@@ -222,9 +218,9 @@
         },
         {
           "atSentence": 1,
-          "at": 4.23,
+          "at": 3.65,
           "line1": "Pivot là đỉnh nền",
-          "line2": "Mua khi giá vượt qua",
+          "line2": "Mua khi vượt, trong 5%",
           "accent": "gold"
         }
       ],
@@ -296,6 +292,22 @@
             "r": 0.012,
             "accent": "white",
             "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.7148,
+            "y": 0.2979,
+            "r": 0.009,
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.6873,
+            "y": 0.2639,
+            "text": "Lần co cuối dừng ở 13,40",
+            "accent": "gold",
+            "beat": 1
           }
         ],
         "shots": [
@@ -321,13 +333,7 @@
         "system.base.high.value",
         "system.base.low.value",
         "system.pivotTouches"
-      ],
-      "sentenceStarts": [
-        0.25,
-        4.23,
-        8.12
-      ],
-      "audio": "voiceover/02-pivot-concept.wav"
+      ]
     },
     {
       "id": "pivot-evidence",
@@ -463,8 +469,8 @@
       "role": "levels",
       "eyebrow": "Vùng mua và điểm dừng lỗ",
       "act": "maroon",
-      "duration": 11.42,
-      "narration": "Vùng mua tính từ pivot tới mười bốn phẩy hai sáu. Nếu giá đã vượt mức đó, mình không mua nữa. Phía dưới, điểm dừng lỗ nằm dưới mười hai phẩy sáu lăm, hỗ trợ ở đáy lần co cuối. Thủng mức này là điểm mua thất bại.",
+      "duration": 11.13,
+      "narration": "Vùng mua kéo từ pivot tới mười bốn phẩy hai sáu. Nếu giá đã vượt mức đó, mình không mua nữa. Phía dưới, điểm dừng lỗ nằm dưới mười hai phẩy sáu lăm, hỗ trợ ở đáy lần co cuối. Thủng mức này là điểm mua thất bại.",
       "beats": [
         {
           "atSentence": 0,
@@ -475,7 +481,7 @@
         },
         {
           "atSentence": 2,
-          "at": 4.95,
+          "at": 5.18,
           "line1": "Dừng lỗ dưới 12,65",
           "line2": "Đáy của lần co cuối",
           "accent": "red"
@@ -570,33 +576,26 @@
         "system.buyZone.percent",
         "system.stop.lastContractionLow.value",
         "system.stop.belowPivotPercent"
-      ],
-      "sentenceStarts": [
-        0.25,
-        2.76,
-        4.95,
-        9.05
-      ],
-      "audio": "voiceover/04-pivot-levels.wav"
+      ]
     },
     {
       "id": "pivot-action",
       "role": "action",
-      "eyebrow": "MSB hôm nay",
+      "eyebrow": "MSB phiên 7/10",
       "act": "amber",
-      "duration": 12.12,
-      "narration": "Phiên hôm nay, MSB đóng cửa ở mười bốn phẩy sáu lăm. Mức đó cao hơn pivot gần tám phần trăm, đã ra ngoài vùng mua. Người chưa có hàng thì không mua đuổi. Họ chờ MSB tích luỹ một nền giá mới, với một pivot mới.",
+      "duration": 11.13,
+      "narration": "Phiên bảy tháng mười, MSB đóng cửa ở mười bốn phẩy sáu lăm. Mức đó cao hơn pivot gần tám phần trăm, đã ra ngoài vùng mua. Người chưa có hàng thì không mua đuổi. Họ chờ MSB tích luỹ một nền giá mới, với một pivot mới.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "Hôm nay 14,65",
+          "line1": "Phiên 7/10: 14,65",
           "line2": "Đã ra ngoài vùng mua",
           "accent": "gold"
         },
         {
           "atSentence": 2,
-          "at": 6.41,
+          "at": 6.42,
           "line1": "Không mua đuổi",
           "line2": "Chờ nền giá mới",
           "accent": "gold"
@@ -649,7 +648,7 @@
             "kind": "label",
             "x": 0.8481,
             "y": 0.18,
-            "text": "Hôm nay 14,65 · +7,88% trên pivot",
+            "text": "7/10 · 14,65 · +7,88% trên pivot",
             "accent": "white",
             "beat": 0,
             "until": 0,
@@ -694,19 +693,12 @@
         "system.now.close",
         "system.now.abovePivotPercent",
         "system.buyZone.to"
-      ],
-      "sentenceStarts": [
-        0.25,
-        3.24,
-        6.41,
-        8.4
-      ],
-      "audio": "voiceover/05-pivot-action.wav"
+      ]
     },
     {
       "id": "pivot-outro",
       "role": "outro",
-      "eyebrow": "",
+      "eyebrow": "Phần tiếp theo",
       "act": "navy",
       "duration": 6.35,
       "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem tiếp phần sáu về cắt lỗ nhé.",
@@ -724,7 +716,7 @@
         "brand": "Chứng Vịt",
         "kicker": "Minervini",
         "pill": "Thả tim · Chia sẻ · Theo dõi",
-        "line": "Phần tiếp theo: cắt lỗ",
+        "line": "Phần tiếp theo: Cắt lỗ",
         "logo": "logo/chung-vit.png"
       },
       "headline": {

@@ -478,6 +478,23 @@ const PARTS = {
         }
         return out;
       })(),
+      // The session after the series' asOf (orchestrator 2026-10-09: the chain stays as of 7/10, part 8 adds the
+      // confirmation): 8/10 on SSI's FINAL bar — the same-day bar's volume is provisional (CLAUDE.md, market-review) —
+      // through the same state machine. Every bar here is SSI-final, so 7/10 is re-read too (`prev`, a check on `now`).
+      after: await (async () => {
+        const AFTER = '2026-10-08';
+        const X = await barsOf('VNINDEX', AFTER);
+        const i = X.length - 1;
+        if (X[i].t !== AFTER) return null;
+        const at = (k) => analyze(X.slice(0, k + 1), {distribution: R.distribution, followThrough: R.followThrough});
+        const b = at(i), p = at(i - 1);
+        return {date: AFTER, close: X[i].c, prevClose: X[i - 1].c, changePercent: pct(X[i].c, X[i - 1].c),
+          volumeVsPrev: r2(X[i].v / X[i - 1].v), isDistributionDay: b.distributionLog.some((d) => d.t === AFTER),
+          status: b.status, since: b.since, activeDistributionDays: b.distribution.count,
+          active: b.distribution.active.map((d) => ({date: d.t, changePercent: r2(d.changePercent)})),
+          prev: {date: X[i - 1].t, status: p.status, since: p.since, activeDistributionDays: p.distribution.count},
+          source: 'SSI iBoard daily (final bars, fetched after the session)'};
+      })(),
     };
   },
 };

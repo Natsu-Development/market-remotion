@@ -47,8 +47,16 @@
         "job": "Mở reel của một chuỗi: phần mấy, khái niệm gì, và nó nối tiếp phần trước thế nào — bản đồ cả chuỗi trên màn hình, phần này sáng lên.",
         "act": "blue",
         "pace": "short"
+      },
+      "recap": {
+        "job": "Trước outro của phần cuối: cả chuỗi ghép lại theo thứ tự dùng — bản đồ sáng hết các phần, thị trường trước hết.",
+        "act": "amber",
+        "pace": "short"
+      },
+      "outro": {
+        "job": "Người làm kênh chào người xem: thả tim · chia sẻ · theo dõi. Trong chuỗi, outro gọi tên phần sau — tên phần được phép dù là thuật ngữ (Trend Template, RS, VCP) — và phần cuối khép chuỗi; không số."
       }
     },
-    "_arc": "The series opens every part on `intro` (user 2026-10-08: \"Each part need the introduce of its content … each video not have linked together\"), then the hook; the series' opener M0Intro (content/intro.json, same rules file) opens on its hook, so firstRole lists both and verify takes either. deepMerge adds the role to content-rules' arc.roles and replaces firstRole; every other story rule is content-rules'."
+    "_arc": "The series opens every part on `intro` (user 2026-10-08: \"Each part need the introduce of its content … each video not have linked together\"), then the hook; the series' opener M0Intro (content/intro.json, same rules file) opens on its hook, so firstRole lists both and verify takes either. Part 8 adds `recap` before its outro (round 1, V8), and the outro's job is restated so the hand-off to the next part — a term like RS or VCP — is not \"fixed\" away (D13). deepMerge adds these to content-rules' arc.roles (outro keeps its act and pace) and replaces firstRole; every other story rule is content-rules'."
   }
 }

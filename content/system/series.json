@@ -1,10 +1,10 @@
 {
- "$comment": "The trading-system series (branch trading-system, user 2026-10-07: 'a chain of the video relate to the trading system of Minervini. Each part is the one concept and individual video'). One reel per concept of Mark Minervini's SEPA, each told on a real Vietnamese stock photographed on the user's FireAnt (their VNINDEX tab, which carries MA 50 / MA 200), numbers measured by scripts/system/measure.mjs from SSI bars. scripts/system/shots.mjs reads `photos`; measure.mjs writes content/<name>.system.json, which enrich adds to the fact pack as `system`. Since 2026-10-08 (user: \"Each part need the introduce of its content … each video not have linked together about the trading-system topic\") each part also carries its opening: `short` and `mapSymbol` (its row on the series map), `intro` (two sentences: which part, and how it follows the one before), `introBeats` (the two headlines), `hookEyebrow`, and `next` (how its outro names the following part; null on the last). scripts/system/intro.mjs writes them into content/<name>.json. Since the orchestrator's brief of 2026-10-08 23:37 (user: \"another video of each part need relate and mention its topic on the start of the video to easy know and identify\"): every intro opens \"Hệ thống Minervini, phần N: <topic>.\" so the topic is heard in the first three seconds, the second sentence links the part before (part 1: the opener `opener`, M0Intro, a general video on why a trader needs a system), the map carries the opener as an uncounted first row, and part 8's outro closes the chain (`closing`, `outroBeats`). Part 0, when it lands in `parts`, is skipped by intro.mjs and never counted in \"Phần N/8\".",
+ "$comment": "The trading-system series (branch trading-system, user 2026-10-07: 'a chain of the video relate to the trading system of Minervini. Each part is the one concept and individual video'). One reel per concept of Mark Minervini's SEPA, each told on a real Vietnamese stock photographed on the user's FireAnt (their VNINDEX tab, which carries MA 50 / MA 200), numbers measured by scripts/system/measure.mjs from SSI bars. scripts/system/shots.mjs reads `photos`; measure.mjs writes content/<name>.system.json, which enrich adds to the fact pack as `system`. Since 2026-10-08 (user: \"Each part need the introduce of its content … each video not have linked together about the trading-system topic\") each part also carries its opening: `short` and `mapSymbol` (its row on the series map), `intro` (two sentences: which part, and how it follows the one before), `introBeats` (the two headlines), `hookEyebrow`, and `next` (how its outro names the following part; null on the last). scripts/system/intro.mjs writes them into content/<name>.json. Since the orchestrator's brief of 2026-10-08 23:37 (user: \"another video of each part need relate and mention its topic on the start of the video to easy know and identify\"): every intro opens \"Hệ thống Minervini, phần N: <topic>.\" so the topic is heard in the first three seconds, the second sentence links the part before (part 1: the opener `opener`, M0Intro, a general video on why a trader needs a system), the map carries the opener as an uncounted first row, and part 8's outro closes the chain (`closing`, `outroBeats`). Part 0, when it lands in `parts`, is skipped by intro.mjs and never counted in \"Phần N/8\". Round 1 of the orchestrator's director/viewer review (9/10 00:05): one title per part (`short` = the map row = \"Phần N · <short>\" on the intro's first headline and on the previous outro = the outro card \"Phần tiếp theo: <short>\"; part 1 keeps \"Phần 1 · Bốn giai đoạn\", agreed with the opener), the opener row reads `opener.title` exactly as the opener's own title, and part 8 gets `recap` — the whole map lit, the chain in the order it is used — before its outro.",
  "series": "Hệ thống Minervini",
  "asOf": "2026-10-07",
  "opener": {
   "id": "M0Intro",
-  "title": "Mở đầu · Vì sao cần hệ thống giao dịch"
+  "title": "Vì sao cần hệ thống giao dịch"
  },
  "parts": [
   {
@@ -14,12 +14,42 @@
    "concept": "Vì sao cần một hệ thống giao dịch — và hệ thống của Minervini",
    "symbol": "SHB · VHM · MSB · VN-Index",
    "$comment": "The opener (user 2026-10-08: 'the Minervini system not has the start for the system learn since it fan-out directly to the concept of Minervini's system. Let's have the video of the start talk about the importance of the trading system first and append it with Minervini system'). No photo and no figure of its own: it reuses four photos of the parts (same session) and measure.mjs composes its numbers from the parts' content/<name>.system.json (`composes`, measured after them), so the opener prints exactly what each part prints. `questions` are the four a trading system answers, each mapped to the parts that answer it — the roadmap of the series.",
-   "composes": ["stages", "vcp", "template", "pivot", "timing"],
+   "composes": [
+    "stages",
+    "vcp",
+    "template",
+    "pivot",
+    "timing"
+   ],
    "questions": [
-    {"ask": "Mua mã nào?", "parts": [1, 2, 3]},
-    {"ask": "Mua lúc nào?", "parts": [4, 5]},
-    {"ask": "Bán khi nào?", "parts": [6, 7]},
-    {"ask": "Khi nào đứng ngoài?", "parts": [8]}
+    {
+     "ask": "Mua mã nào?",
+     "parts": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "ask": "Mua lúc nào?",
+     "parts": [
+      4,
+      5
+     ]
+    },
+    {
+     "ask": "Bán khi nào?",
+     "parts": [
+      6,
+      7
+     ]
+    },
+    {
+     "ask": "Khi nào đứng ngoài?",
+     "parts": [
+      8
+     ]
+    }
    ],
    "photos": [
     {
@@ -61,7 +91,7 @@
    ],
    "short": "Bốn giai đoạn của cổ phiếu",
    "mapSymbol": "SHB",
-   "intro": "Hệ thống Minervini, phần một: chu kỳ bốn giai đoạn của cổ phiếu. Phần mở đầu nói vì sao cần hệ thống, giờ là câu hỏi đầu tiên: cổ phiếu đang tích luỹ, đang tăng, đang tạo đỉnh hay đang giảm?",
+   "intro": "Hệ thống Minervini, phần một: chu kỳ bốn giai đoạn của cổ phiếu. Phần mở đầu nói về pha của thị trường, còn từng cổ phiếu cũng có pha riêng: đang tích luỹ, đang tăng, đang tạo đỉnh hay đang giảm?",
    "introBeats": [
     [
      "Hệ thống Minervini",
@@ -69,7 +99,7 @@
      "gold"
     ],
     [
-     "Sau phần mở đầu",
+     "Sau pha của thị trường",
      "Mã đang ở giai đoạn nào?",
      "green"
     ]
@@ -95,7 +125,7 @@
      "symbol": "FPT"
     }
    ],
-   "short": "Trend Template: tám điều kiện",
+   "short": "Trend Template",
    "mapSymbol": "MSB · FPT",
    "intro": "Hệ thống Minervini, phần hai: Trend Template, bộ lọc tám điều kiện. Phần trước cho thấy chỉ mua ở giai đoạn hai, và tám điều kiện này là cách nhận ra một mã đang ở giai đoạn đó.",
    "introBeats": [
@@ -111,7 +141,7 @@
     ]
    ],
    "hookEyebrow": "Bộ lọc tám điều kiện",
-   "next": "để xem tiếp phần ba về sức mạnh giá tương đối nhé."
+   "next": "để xem tiếp phần ba về sức mạnh giá tương đối, RS nhé."
   },
   {
    "n": 3,
@@ -130,7 +160,7 @@
      "symbol": "PET"
     }
    ],
-   "short": "Sức mạnh giá tương đối, RS",
+   "short": "Sức mạnh RS",
    "mapSymbol": "PET",
    "intro": "Hệ thống Minervini, phần ba: sức mạnh giá tương đối, RS. Trend Template lọc ra những mã đang trong xu hướng tăng, và trong nhóm đó, mã dẫn dắt là mã mạnh hơn cả thị trường.",
    "introBeats": [
@@ -162,7 +192,7 @@
      "zoomAt": 916
     }
    ],
-   "short": "VCP: nền giá co hẹp dần",
+   "short": "Mô hình VCP",
    "mapSymbol": "VHM",
    "intro": "Hệ thống Minervini, phần bốn: mô hình VCP. Có mã dẫn dắt rồi, việc tiếp theo là chờ điểm mua, và Minervini chờ một nền giá co hẹp dần.",
    "introBeats": [
@@ -178,7 +208,7 @@
     ]
    ],
    "hookEyebrow": "Ba lần co của VHM",
-   "next": "để xem tiếp phần năm về điểm pivot nhé."
+   "next": "để xem tiếp phần năm về điểm pivot và vùng mua nhé."
   },
   {
    "n": 5,
@@ -193,13 +223,13 @@
      "copyFrom": "public/shots/review/2026-10-07/msb-fireant"
     }
    ],
-   "short": "Điểm pivot và vùng mua",
+   "short": "Pivot và vùng mua",
    "mapSymbol": "MSB",
    "intro": "Hệ thống Minervini, phần năm: điểm pivot và vùng mua. Nền VCP cho mình mức giá phải canh, còn phần này chỉ ra mua ở đâu và khối lượng phải xác nhận thế nào.",
    "introBeats": [
     [
      "Hệ thống Minervini",
-     "Phần 5 · Điểm pivot",
+     "Phần 5 · Pivot và vùng mua",
      "gold"
     ],
     [
@@ -226,7 +256,7 @@
    ],
    "short": "Cắt lỗ",
    "mapSymbol": "PVT",
-   "intro": "Hệ thống Minervini, phần sáu: cắt lỗ. Mua đúng pivot vẫn có lúc sai, và cắt lỗ là để một lần sai không thành tổn thất lớn.",
+   "intro": "Hệ thống Minervini, phần sáu: cắt lỗ. Phần năm chỉ ra chỗ mua, còn phần này lo cho lúc điểm mua đó sai.",
    "introBeats": [
     [
      "Hệ thống Minervini",
@@ -234,13 +264,13 @@
      "gold"
     ],
     [
-     "Mua đúng vẫn có lúc sai",
-     "Giữ khoản lỗ thật nhỏ",
+     "Nối từ điểm pivot",
+     "Khi điểm mua sai",
      "red"
     ]
    ],
    "hookEyebrow": "Điểm mua thất bại",
-   "next": "để xem tiếp phần bảy về cách bán nhé."
+   "next": "để xem tiếp phần bảy, khi nào bán nhé."
   },
   {
    "n": 7,
@@ -256,9 +286,9 @@
      "zoomAt": 916
     }
    ],
-   "short": "Bán khi mạnh, bán khi yếu",
+   "short": "Khi nào bán",
    "mapSymbol": "MSR",
-   "intro": "Hệ thống Minervini, phần bảy: bán khi mạnh, bán khi yếu. Cắt lỗ giữ vốn khi mình sai, còn khi mình đúng, phải biết lúc nào bán để giữ lợi nhuận.",
+   "intro": "Hệ thống Minervini, phần bảy: khi nào bán. Cắt lỗ giữ vốn khi mình sai, còn khi mình đúng thì có hai lúc bán: bán khi mạnh và bán khi yếu.",
    "introBeats": [
     [
      "Hệ thống Minervini",
@@ -267,7 +297,7 @@
     ],
     [
      "Cắt lỗ khi sai",
-     "Bán đúng lúc khi đúng",
+     "Bán khi mạnh, khi yếu",
      "green"
     ]
    ],
@@ -287,9 +317,9 @@
      "copyFrom": "public/shots/review/2026-10-07/vnindex-daily"
     }
    ],
-   "short": "Thị trường chung: phân phối, FTD",
+   "short": "Thị trường chung",
    "mapSymbol": "VN-INDEX",
-   "intro": "Hệ thống Minervini, phần tám: thị trường chung. Mọi bước trước đều cần một điều kiện chung là thị trường khỏe, và phần cuối này đọc điều đó bằng phiên phân phối và FTD.",
+   "intro": "Hệ thống Minervini, phần tám: thị trường chung. Mọi bước trước đều cần thị trường khỏe, và phần cuối này đọc điều đó bằng hai tín hiệu. Phiên phân phối, khi dòng tiền lớn bán ra, và FTD, phiên xác nhận xu hướng tăng quay lại.",
    "introBeats": [
     [
      "Hệ thống Minervini",
@@ -300,6 +330,11 @@
      "Điều kiện của mọi bước",
      "Thị trường có khỏe không",
      "green"
+    ],
+    [
+     "Phân phối: tiền lớn bán ra",
+     "FTD: xu hướng tăng lại",
+     "gold"
     ]
    ],
    "hookEyebrow": "Đỉnh tháng 5",
@@ -316,7 +351,27 @@
      "Nhịp mới, cập nhật ngay",
      "gold"
     ]
-   ]
+   ],
+   "recap": {
+    "eyebrow": "Ghép cả chuỗi",
+    "act": "amber",
+    "narration": "Ghép lại theo đúng thứ tự dùng: thị trường khỏe trước đã, rồi mới tới mã ở giai đoạn hai, qua Trend Template và có RS cao. Chờ nền VCP, mua khi giá vượt pivot; sai thì cắt lỗ, đúng thì bán khi mạnh hoặc khi yếu.",
+    "beats": [
+     [
+      "Thị trường khỏe trước",
+      "Rồi giai đoạn 2, RS cao",
+      "green"
+     ],
+     [
+      "Chờ VCP, mua ở pivot",
+      "Sai cắt lỗ, đúng thì bán",
+      "gold"
+     ]
+    ],
+    "first": 8
+   },
+   "outroCard": "Hết chuỗi · xem lại từ phần mở đầu",
+   "outroEyebrow": "Hết chuỗi"
   }
  ]
 }

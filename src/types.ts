@@ -222,7 +222,7 @@ export type Visual =
    * gold spine. Beat 0 lays the map out and lights the current part; beat 1 tags the part before it ("Phần trước") and
    * the part after it ("Tiếp theo"), so each reel opens on where it sits in the chain.
    */
-  | {type: 'series'; title?: string; current: number; parts: SeriesPart[]};
+  | {type: 'series'; title?: string; current: number; parts: SeriesPart[]; done?: boolean; first?: number};
 
 /** One row of a series map: the part's number, its short title, the stock it is told on. */
 /** One row of a series map. `n: 0` is the series' opener: drawn first, without a number, never counted. */

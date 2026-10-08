@@ -4,6 +4,7 @@ import {Panel} from '../layout/Panel';
 import {FONTS} from '../fonts';
 import {COLORS, LAYOUT} from '../theme';
 import {enter, ramp} from '../lib/anim';
+import {DRIFT} from '../lib/photoLayout';
 import type {Visual} from '../types';
 
 type Props = Extract<Visual, {type: 'series'}> & {beatIndex: number; beatFrame: number; beatStarts: number[]};
@@ -35,6 +36,8 @@ const GOLD_RGB = '243, 192, 25';
  *
  * `done` draws the finished chain (part 8's recap, round 1 V8): every row lights in turn down the spine, no part is
  * "current", and the row `first` (the market) gets the band and a "Trước hết" tag — the order the chain is used in.
+ * The whole map pushes in slowly about the lit row, over the same DRIFT a photo shot drifts for, so the frame never holds
+ * still for the length of the intro (vox-director: a new frame every 3–5 s; the static map held 5–6,5 s, 9/10).
  */
 export const SeriesMap: React.FC<Props> = ({title, current, parts, beatStarts, done, first}) => {
   const frame = useCurrentFrame();
@@ -53,9 +56,11 @@ export const SeriesMap: React.FC<Props> = ({title, current, parts, beatStarts, d
   const hasNext = !done && ci < n - 1;
   const bandRow = done ? fi : ci;
   const bandLight = done ? firstLight : light;
+  const push = 1 + 0.035 * Math.min(1, frame / DRIFT);
 
   return (
     <Panel box={BOX}>
+      <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: `${W / 2}px ${cy(bandRow >= 0 ? bandRow : ci)}px`}}>
       {/* header: what the series is (the eyebrow right above carries "Phần n/total") */}
       <div
         style={{
@@ -243,6 +248,7 @@ export const SeriesMap: React.FC<Props> = ({title, current, parts, beatStarts, d
           </div>
         );
       })}
+      </div>
     </Panel>
   );
 };

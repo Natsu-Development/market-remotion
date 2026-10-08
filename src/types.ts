@@ -215,7 +215,7 @@ export type Visual =
       maskColor?: string;
     }
   /** Sign-off card: avatar, pill, one line of copy. */
-  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string}
+  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string; drift?: boolean}
   /**
    * The map of a series of reels (the trading-system series, user 2026-10-08: "Each part need the introduce of its content
    * … each video not have linked together"): every part as a row, the current one lit, the parts before it joined by a

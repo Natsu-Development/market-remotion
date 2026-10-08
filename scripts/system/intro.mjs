@@ -47,7 +47,10 @@ const map = [
   ...PARTS.map((p) => ({n: p.n, title: p.short, symbol: p.mapSymbol})),
 ];
 
-/** A generated scene replaces its old self; same words keep the measured voice (unvoiceReel drops a stale one). */
+/**
+ * A generated scene replaces its old self; same words keep the measured voice (unvoiceReel drops a stale one).
+ * Returns true when the words are new — the reel then needs reading again.
+ */
 const place = (reel, scene, at) => {
   const i = reel.scenes.findIndex((s) => s.id === scene.id);
   const old = i >= 0 ? reel.scenes[i] : null;
@@ -57,6 +60,7 @@ const place = (reel, scene, at) => {
   }
   if (i >= 0) reel.scenes[i] = scene;
   else reel.scenes.splice(at(reel), 0, scene);
+  return old?.narration !== scene.narration;
 };
 
 for (const [i, part] of PARTS.entries()) {
@@ -67,7 +71,7 @@ for (const [i, part] of PARTS.entries()) {
   const path = `content/${part.name}.json`;
   const reel = readJson(path);
 
-  place(reel, {
+  let reworded = place(reel, {
     id: `${part.name}-intro`,
     role: 'intro',
     eyebrow: `${S.series} · Phần ${part.n}/${PARTS.length}`,
@@ -82,7 +86,7 @@ for (const [i, part] of PARTS.entries()) {
   if (hook && part.hookEyebrow) hook.eyebrow = part.hookEyebrow;
 
   if (part.recap) {
-    place(reel, {
+    reworded = place(reel, {
       id: `${part.name}-recap`,
       role: 'recap',
       eyebrow: part.recap.eyebrow,
@@ -91,11 +95,13 @@ for (const [i, part] of PARTS.entries()) {
       narration: part.recap.narration,
       beats: beatsOf(part.recap.beats, part.recap.narration),
       visual: {type: 'series', title: SERIES_LINE, current: part.n, parts: map, done: true, first: part.recap.first},
-    }, (r) => r.scenes.length - 1);
+    }, (r) => r.scenes.length - 1) || reworded;
   }
 
   const outro = reel.scenes.at(-1);
   if (outro?.visual?.type !== 'outro') die(`${path}: the last scene is not the outro`);
+  outro.visual.drift = true; // the card pushes in slowly: no still frame past ~5 s (vox-director; polish 9/10)
+  const outroWords = outro.narration;
   if (nextPart) {
     outro.narration = `${OUTRO_HEAD} ${part.next}`;
     outro.beats[0].line2 = nextPart.introBeats[0][1];
@@ -103,13 +109,19 @@ for (const [i, part] of PARTS.entries()) {
     outro.visual.line = `Phần tiếp theo: ${nextPart.short}`;
   } else if (part.closing) {
     outro.narration = `${part.closing} ${OUTRO_HEAD} ${OUTRO_LAST}`;
-    if (part.outroBeats) outro.beats = beatsOf(part.outroBeats, outro.narration);
+    if (part.outroBeats) {
+      outro.beats = beatsOf(part.outroBeats, outro.narration);
+      // a voiced outro keeps its measured sentence starts (voiceover.mjs --retime wrote them)
+      if (outro.sentenceStarts && outro.narration === outroWords) for (const b of outro.beats) b.at = outro.sentenceStarts[b.atSentence] ?? b.at;
+    }
     if (part.outroEyebrow) outro.eyebrow = part.outroEyebrow;
     if (part.outroCard) outro.visual.line = part.outroCard;
   }
+  reworded ||= outro.narration !== outroWords;
 
   const dropped = unvoiceReel(reel, path, R);
-  reel.status = 'enriched';
+  // new words go back to `enriched` for a person to read; a layout-only run keeps an approved reel approved
+  if (reworded || dropped.length) reel.status = 'enriched';
   writeJson(path, reel);
   console.log(`${path}: intro ${words(part.intro)} words ~${estimate(part.intro)}s · outro card "${outro.visual.line}"${part.recap ? ' · recap before the outro' : ''}${dropped.length ? ` · voice dropped: ${dropped.join(', ')}` : ''}`);
 }

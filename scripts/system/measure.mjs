@@ -155,6 +155,12 @@ const PARTS = {
     const rangeHi = highest(V, iFtd, V.length - 1);
     const rangeLo = lowest(V, iFtd + 1, V.length - 1);
     const gainNeeded = (loss) => r2((1 / (1 - loss / 100) - 1) * 100);
+    // The fall the importance scene's red arrow draws on the monthly photo (user 2026-10-09: "also include the percent
+    // of the loss on the image"): the 2018 top to the lowest month before 2021, from the SSI monthly series the fact
+    // pack carries — the daily cache starts in 2019.
+    const M = readJson('content/vnindex-monthly.json');
+    const top = M.filter((b) => b.t.startsWith('2018')).reduce((a, b) => (b.h > a.h ? b : a));
+    const low = M.filter((b) => b.t > top.t && b.t < '2021').reduce((a, b) => (b.l < a.l ? b : a));
     return {
       _comment: `The opener. VN-Index daily (SSI) to ${AS_OF}; the top, the July low, the correction call (6 distribution days) and the FTD are part 8's (content/timing.system.json). Phase boxes: uptrend = the ${V[start].t} low to the top; correction = the top to the July low; range = after the FTD, between its high and low. gainNeededPercent = 1/(1 − loss) − 1.`,
       market: {
@@ -166,6 +172,8 @@ const PARTS = {
         now: {date: V.at(-1).t, close: V.at(-1).c},
       },
       lossMath: [10, 20, 30, 50].map((x) => ({lossPercent: x, gainNeededPercent: gainNeeded(x)})),
+      fall2018: {source: 'SSI monthly, content/vnindex-monthly.json', top: {month: top.t, high: top.h}, low: {month: low.t, low: low.l},
+        percent: pct(low.l, top.h), gainNeededPercent: pct(top.h, low.l)},
       claims: part.claims ?? [],
       bridge: {series: S.series, system: 'Mark Minervini', next: S.parts.find((p) => p.n === 1)?.concept ?? null},
     };

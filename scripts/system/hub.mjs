@@ -6,6 +6,8 @@
  *
  *   node scripts/system/hub.mjs        → out/minervini/hub/index.html + files.json (stills/, video/ copied beside it;
  *                                        publish with root=out/minervini/hub and files = files.json)
+ *   node scripts/system/hub.mjs --out=<dir> → the same into <dir>, e.g. out/minervini/hub-20261009 (the folder the live hub
+ *                                        artifact was published from)
  *
  * Everything on the page is read from the repo: titles and scenes from content/<name>.json, the key figures from
  * content/<name>.system.json, the stills and previews from each part's review page (out/review/<name>/).
@@ -16,7 +18,7 @@ import {abs, readJson, tryJson, vi} from '../review/lib/common.mjs';
 
 const S = readJson('content/system/series.json');
 const links = tryJson('content/system/artifacts.json') ?? {};
-const OUT = 'out/minervini/hub';
+const OUT = process.argv.find((a) => a.startsWith('--out='))?.slice('--out='.length) ?? 'out/minervini/hub';
 mkdirSync(abs(`${OUT}/stills`), {recursive: true});
 mkdirSync(abs(`${OUT}/video`), {recursive: true});
 const files = {};

@@ -1,5 +1,5 @@
 import React from 'react';
-import {useCurrentFrame} from 'remotion';
+import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Panel} from '../layout/Panel';
 import {FONTS} from '../fonts';
 import {COLORS, LAYOUT} from '../theme';
@@ -36,7 +36,8 @@ const GOLD_RGB = '243, 192, 25';
  *
  * `done` draws the finished chain (part 8's recap, round 1 V8): every row lights in turn down the spine, no part is
  * "current", and the row `first` (the market) gets the band and a "Trước hết" tag — the order the chain is used in.
- * The whole map pushes in slowly about the lit row, over the same DRIFT a photo shot drifts for, so the frame never holds
+ * The whole map pushes in slowly about the lit row, over the same DRIFT a photo shot drifts for (or the whole scene, when
+ * it is longer), so the frame never holds
  * still for the length of the intro (vox-director: a new frame every 3–5 s; the static map held 5–6,5 s, 9/10).
  */
 export const SeriesMap: React.FC<Props> = ({title, current, parts, beatStarts, done, first}) => {
@@ -56,7 +57,11 @@ export const SeriesMap: React.FC<Props> = ({title, current, parts, beatStarts, d
   const hasNext = !done && ci < n - 1;
   const bandRow = done ? fi : ci;
   const bandLight = done ? firstLight : light;
-  const push = 1 + 0.035 * Math.min(1, frame / DRIFT);
+  // over the whole scene when it outlasts DRIFT: the intros grew to ~15 s with the reorder (11/10) and a push that ended
+  // at 10 s left the map still for 4,9 s (ffmpeg freezedetect on p1-timing); inside the scene's Sequence,
+  // useVideoConfig().durationInFrames is the scene's length
+  const {durationInFrames} = useVideoConfig();
+  const push = 1 + 0.035 * Math.min(1, frame / Math.max(DRIFT, durationInFrames));
 
   return (
     <Panel box={BOX}>

@@ -14,6 +14,7 @@
  *   crop    "chart" (default: price, volume and MACD panes, the panel's 1.42 ratio over the whole width) |
  *           "price" (price + volume only, right edge kept — the market-review leader frame) | {x, y, w, h}
  *   marks   hline {price} · vline {date} · line/arrow {from: [date, price], to: [date, price]} ·
+ *           dd {date} / ftd {date} (market-review's block arrow onto a distribution day's high / up at an FTD's low) ·
  *           box {from, to (dates), low, high (prices)} · circle {date, price, r?} · label {date, price, text, anchor?}
  *           (or x/y fractions) — with accent, beat, until, label as ImagePanel takes them. A price may be "high",
  *           "low" or "close": that field of the session at `date`.
@@ -39,6 +40,9 @@ const reel = readJson(reelPath);
 const FA = rules().shots.fireantStock;
 const PANEL = {w: 1000, h: 752};
 const MAX_ZOOM = 2.8;
+/** The block arrow of a distribution day / FTD, as scripts/review/scaffold.mjs draws it (fractions of the photo). */
+const DD_ARROW = 0.025;
+const DD_GAP = 0.0045;
 const r4 = (n) => Math.round(n * 1e4) / 1e4;
 const report = [];
 
@@ -61,7 +65,17 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
     if (k === 0 && vis[0].t > date) die(`${sceneId}: ${date} is before the photo's first candle ${calib.first_bar}`);
     return k;
   };
-  const X = (date) => (calib.last_x - calib.d * (calib.n - 1 - at(date))) / W;
+  // A session up to a week after the photo's last candle (the 8/10 session on a photo of 7/10, part 1) sits one bar
+  // spacing per weekday to the right of it, in the margin FireAnt leaves; its prices have to be given as numbers.
+  const after = (date) => {
+    let k = 0;
+    for (const t = new Date(`${calib.last_bar}T00:00:00Z`); t.toISOString().slice(0, 10) < date;) {
+      t.setUTCDate(t.getUTCDate() + 1);
+      if (t.getUTCDay() % 6 !== 0) k++;
+    }
+    return k <= 5 ? k : die(`${sceneId}: ${date} is after the photo's last candle ${calib.last_bar}`);
+  };
+  const X = (date) => (date > calib.last_bar ? calib.last_x + calib.d * after(date) : calib.last_x - calib.d * (calib.n - 1 - at(date))) / W;
   const half = calib.d / 2 / W;
   const priceOf = (p, date) => (typeof p === 'number' ? p : vis[at(date)][{high: 'h', low: 'l', close: 'c', open: 'o'}[p] ?? die(`${sceneId}: price "${p}"`)]);
   const Y = (p, date) => (calib.a + calib.b * priceOf(p, date)) / H;
@@ -109,6 +123,18 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
     .filter((k) => m[k] !== undefined).map((k) => [k, m[k]]));
   const marks = (sc.marks ?? []).map((m) => {
     switch (m.kind) {
+      // A distribution day / an FTD: the solid block arrows of market-review's reels (scripts/review/scaffold.mjs
+      // ddArrow / ftdArrow) — straight down onto the session's high, straight up at its low, the tip GAP off the wick,
+      // ARROW long — so the two signals read the same in every reel of the channel (user 2026-10-11: "The DD and FTD must
+      // follow the arrow like other video have designed it for consistent"). Their plates are separate `label` marks.
+      case 'dd': {
+        const x = r4(X(m.date)), tip = Y(m.price ?? 'high', m.date) - DD_GAP;
+        return {kind: 'arrow', style: 'block', from: [x, r4(tip - DD_ARROW)], to: [x, r4(tip)], accent: 'down', ...keep(m)};
+      }
+      case 'ftd': {
+        const x = r4(X(m.date)), tip = Y(m.price ?? 'low', m.date) + DD_GAP;
+        return {kind: 'arrow', style: 'block', from: [x, r4(tip + DD_ARROW)], to: [x, r4(tip)], accent: 'up', ...keep(m)};
+      }
       case 'hline': return {kind: 'hline', y: r4(Y(m.price, m.date)), ...keep(m)};
       case 'vline': return {kind: 'vline', x: r4(X(m.date)), ...keep(m)};
       case 'line':

@@ -1,5 +1,5 @@
 {
-  "$comment": "Rules of the trading-system series (content/system/series.json, branch trading-system). It EXTENDS market-video's src/shared/content-rules.json (scripts/lib/rules.mjs `extends`: deep merge, arrays replaced) and changes two things only. (1) The voice reads the trade the way market-review's reels already do — tickers spelled letter by letter, MA200 / RS / FTD as traders say them, nghìn → ngàn — because every part names stocks (SHB, MSB, PET, VHM, PVT, MSR, FPT) and Minervini's averages; the lexicon and letters are copied from .claude/skills/market-review/rules.json (user decisions 2026-10-01 → 2026-10-05) plus the series' own terms, unmeasured until scripts/tts_takes.py has listened. scripts/tts_takes.py reads this file's `voice` block directly, so it is complete here. (2) Calendar dates (19/5), moving-average periods (MA150), the terminal's RS frames (RS 52W) and the series' part numbers are not claims about data, as in market-review's rules. Everything else — budgets, roles, style, severities — is content-rules.json's.",
+  "$comment": "Rules of the trading-system series (content/system/series.json, branch trading-system). It EXTENDS market-video's src/shared/content-rules.json (scripts/lib/rules.mjs `extends`: deep merge, arrays replaced) and changes two things only. (1) The voice reads the trade the way market-review's reels already do — tickers spelled letter by letter, MA200 / RS / FTD as traders say them, nghìn → ngàn — because every part names stocks (SHB, MSB, PET, VHM, PVT, MSR, FPT) and Minervini's averages; the lexicon and letters are copied from .claude/skills/market-review/rules.json (user decisions 2026-10-01 → 2026-10-05) plus the series' own terms, unmeasured until scripts/tts_takes.py has listened. scripts/tts_takes.py reads this file's `voice` block directly, so it is complete here. (2) Calendar dates (19/5), moving-average periods (MA200), the terminal's RS frames (RS 52W) and the series' part numbers are not claims about data, as in market-review's rules. Everything else — budgets, roles, style, severities — is content-rules.json's.",
   "extends": "src/shared/content-rules.json",
   "claims": {
     "factsExemptions": [
@@ -9,7 +9,7 @@
       {"pattern": "RSI\\s*\\(?\\d{1,2}\\)?", "why": "chu kỳ chỉ báo, đã có ở series.rsiPeriod"},
       {"pattern": "MACD\\s*\\(?[\\d,\\s]+\\)?", "why": "tham số chỉ báo"},
       {"pattern": "\\b\\d{1,2}/\\d{1,2}(?:/\\d{4})?\\b", "why": "ngày trong lịch (19/5, 3/8/2026), không phải số đo — như rules.json của market-review"},
-      {"pattern": "\\b(?:EMA|SMA|MA)\\s*\\d{1,3}\\b", "why": "tham số đường trung bình (MA50, MA150, MA200)"},
+      {"pattern": "\\b(?:EMA|SMA|MA)\\s*\\d{1,3}\\b", "why": "tham số đường trung bình (MA50, MA200)"},
       {"pattern": "\\bRS\\s*\\d{1,2}\\s*[MW]\\b", "why": "khung tính RS của terminal (RS 1M, RS 52W) là tham số"},
       {"pattern": "\\b52\\s?(?:T|tuần)\\b", "why": "đỉnh/đáy 52 tuần — khung thời gian của mức, không phải số đo"},
       {"pattern": "(?:Phần|Giai đoạn|Lần co|lần co|giai đoạn)\\s*\\d\\b", "why": "số thứ tự phần của chuỗi, giai đoạn 1–4, lần co 1–3"}
@@ -20,7 +20,6 @@
       "MACD": "em ây xê đê",
       "FTD": "ép tê đi",
       "MA200": "em ây hai trăm",
-      "MA150": "em ây một trăm năm mươi",
       "MA50": "em ây năm mươi",
       "SMA200": "ét em ây hai trăm",
       "EMA50": "e em ây năm mươi",
@@ -36,7 +35,7 @@
       "Mark": "Mác",
       "FOMO": "phô mô"
     },
-    "_lexicon": "MACD → RS and the number forms are market-review's (rules.json voice.lexicon, user 2026-10-01 → 2026-10-05). Measured 2026-10-07 (OmniVoice, 2 takes per form, Whisper large-v3 plain): 'pi vốt' → pivot 2/2, 'Mi nơ vi ni' → Minervini 2/2, 'em ây một trăm năm mươi' → MA150 2/2, VCP spelled 'vê xê pê' → VCP 2/2; 'Trend Template' is read best as written (2/2 heard) — the respelling 'tren tem pờ lết' came back '10 template' / 'tên Template', so it has no entry. Added 2026-10-08 for the opener (part 0), unmeasured until scripts/tts_takes.py listens: SEPA → 'xê pa' (Minervini's method, said as a word, not spelled), Mark → 'Mác'. Added 2026-10-09 for the opener's hook (user: 'mua khi fomo'), unmeasured until scripts/tts_takes.py listens: FOMO → 'phô mô' (the trader's word said as a word, not spelled; fallbacks 'phô-mô', 'fô mô').",
+    "_lexicon": "MACD → RS and the number forms are market-review's (rules.json voice.lexicon, user 2026-10-01 → 2026-10-05). Measured 2026-10-07 (OmniVoice, 2 takes per form, Whisper large-v3 plain): 'pi vốt' → pivot 2/2, 'Mi nơ vi ni' → Minervini 2/2, VCP spelled 'vê xê pê' → VCP 2/2; 'Trend Template' is read best as written (2/2 heard) — the respelling 'tren tem pờ lết' came back '10 template' / 'tên Template', so it has no entry. Added 2026-10-08 for the opener (part 0), unmeasured until scripts/tts_takes.py listens: SEPA → 'xê pa' (Minervini's method, said as a word, not spelled), Mark → 'Mác'. Added 2026-10-09 for the opener's hook (user: 'mua khi fomo'), unmeasured until scripts/tts_takes.py listens: FOMO → 'phô mô' (the trader's word said as a word, not spelled; fallbacks 'phô-mô', 'fô mô').",
     "letters": {"A": "a", "B": "bê", "C": "xê", "D": "đê", "E": "e", "F": "ép", "G": "giê", "H": "hát", "I": "y", "J": "gi", "K": "ca", "L": "lờ", "M": "em", "N": "en", "O": "o", "P": "pê", "Q": "quy", "R": "rờ", "S": "ét", "T": "tê", "U": "u", "V": "vê", "W": "vê kép", "X": "ích", "Y": "i dài", "Z": "dét"},
     "letterJoin": " ",
     "_letters": "market-review's table (rules.json voice.letters; I is 'y', user 2026-10-05) joined by spaces (user 2026-10-01: 'solid and clearly not separate'). VCP is three capitals, so it is spelled like a ticker: vê xê pê."

@@ -1,10 +1,10 @@
-title: Hệ thống Minervini · Phần 6 · Cắt lỗ — khi điểm mua đúng sách vẫn thất bại
+title: Hệ thống Minervini · Phần 7 · Cắt lỗ — khi điểm mua đúng sách vẫn thất bại
 name: stoploss
 symbol: PVT
 ticker: daily
 rules: content/system/rules.json
 
-# Chuỗi "Hệ thống Minervini", phần 6/8 (xem đầu brief/stages.md). Quản trị rủi ro: Minervini cắt lỗ sớm, không bao giờ để
+# Chuỗi "Hệ thống Minervini", phần 7/8 (xem đầu brief/stages.md). Quản trị rủi ro: Minervini cắt lỗ sớm, không bao giờ để
 # một khoản lỗ vượt 10%. Ví dụ: điểm mua VCP đúng sách của PVT ngày 23/4/2026 thất bại sau hai phiên. Số:
 # content/stoploss.system.json (dừng lỗ 7% dưới giá mua 21,64 = 20,13; toán học của khoản lỗ: lỗ x% cần lãi 1/(1−x)−1).
 # Ảnh: PVT ngày FireAnt 13/3 → 7/10/2026 (ảnh của bản tổng kết phiên 7/10).
@@ -18,7 +18,7 @@ src: public/shots/system/stoploss/pvt-daily.png
 source: fireant.vn
 caption: PVT · NẾN NGÀY · MA50 (XANH) · MA200 (CAM)
 Một điểm mua đúng sách vẫn có thể thất bại. PVT co ba nhịp 28,06% → 12,04% → 8,46%, vượt pivot 20,91 ngày 23/4/2026 bằng
-một phiên tăng trần, khối lượng gấp 1,81 lần. Beat 0: wide. Beat 1: cận nến 23/4. Eyebrow "Minervini · Phần 6".
+một phiên tăng trần, khối lượng gấp 1,81 lần. Beat 0: wide. Beat 1: cận nến 23/4. Eyebrow "Minervini · Phần 7".
 
 ## concept · image
 src: public/shots/system/stoploss/pvt-daily.png

@@ -1,11 +1,11 @@
-title: Hệ thống Minervini · Phần 1 · Bốn giai đoạn của cổ phiếu
+title: Hệ thống Minervini · Phần 2 · Bốn giai đoạn của cổ phiếu
 name: stages
 symbol: SHB
 ticker: daily
 rules: content/system/rules.json
 
 # Chuỗi "Hệ thống Minervini" (nhánh trading-system, người dùng 2026-10-07: "a chain of the video relate to the trading
-# system of Minervini. Each part is the one concept and individual video"). Phần 1/8. Mỗi phần một khái niệm của SEPA,
+# system of Minervini. Each part is the one concept and individual video"). Phần 2/8. Mỗi phần một khái niệm của SEPA,
 # kể trên MỘT mã Việt Nam thật, ảnh FireAnt của người dùng (tab VNINDEX có MA50/MA200), số đo bằng
 # scripts/system/measure.mjs → facts `system.*` (content/stages.system.json).
 #
@@ -22,7 +22,7 @@ source: fireant.vn
 caption: SHB · NẾN NGÀY 10/2024 → 10/2026 · MA50 (XANH) · MA200 (CAM)
 Mở bằng cả vòng đời trên một chart: SHB từ vùng 8 nghìn lên đỉnh 19,17 (18/8/2025, +135,5% từ 8,14) rồi về 10,80
 hôm nay (−43,66% từ đỉnh). Beat 0: wide toàn ảnh, mũi tên lên và mũi tên xuống. Beat 1: cận đỉnh 19,17. Câu đầu ≤ 10
-chữ, lời hứa: cùng một mã, bốn giai đoạn — chỉ một giai đoạn đáng mua. Eyebrow nêu chuỗi: "Minervini · Phần 1".
+chữ, lời hứa: cùng một mã, bốn giai đoạn — chỉ một giai đoạn đáng mua. Eyebrow nêu chuỗi: "Minervini · Phần 2".
 
 ## concept · image
 src: public/shots/system/stages/shb-daily.png
@@ -62,7 +62,7 @@ src: public/shots/system/stages/shb-daily.png
 source: fireant.vn
 Việc của trader theo hệ thống, mỗi việc là một nhãn gắn đúng vùng trên chart (không danh sách): giai đoạn 1 theo dõi,
 giai đoạn 2 mua, giai đoạn 3 chốt dần và không mua mới, giai đoạn 4 đứng ngoài. Beat 0: bốn nhãn vùng hiện dần. Beat 1:
-wide đứng yên — payoff: Minervini chỉ mua ở giai đoạn 2; phần sau là tám điều kiện để nhận ra nó (Trend Template).
+wide đứng yên — payoff: Minervini chỉ mua ở giai đoạn 2; phần sau là bảy điều kiện để nhận ra nó (Trend Template).
 Lời không nói "khuyến nghị", không gọi mua/bán SHB.
 
 ## outro · outro

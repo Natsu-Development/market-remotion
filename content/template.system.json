@@ -1,12 +1,12 @@
 {
   "series": "Hệ thống Minervini",
   "part": 2,
-  "concept": "Trend Template — tám điều kiện của một mã đang ở giai đoạn 2",
+  "concept": "Trend Template — bảy điều kiện của một mã đang ở giai đoạn 2",
   "asOf": "2026-10-07",
-  "_comment": "Trend Template (Minervini) on SSI daily bars of 2026-10-07. RS = the terminal's RS 52W (snapshot 2026-10-07, else the universe pull of 2026-10-07). Universe = stocks trading ≥ 10 bn VND a session over their last 20 sessions.",
+  "_comment": "Trend Template (Minervini; the user's seven conditions, 2026-10-11) on SSI daily bars of 2026-10-07. RS = the terminal's RS 52W (snapshot 2026-10-07, else the universe pull of 2026-10-07). Universe = stocks trading ≥ 10 bn VND a session over their last 20 sessions.",
   "rules": {
-    "_comment": "Minervini's thresholds (Trade Like a Stock Market Wizard): constants of the rule, printed beside the measured values",
-    "conditions": 8,
+    "_comment": "Minervini's thresholds (Trade Like a Stock Market Wizard) in the user's seven conditions (2026-10-11): constants of the rule, printed beside the measured values",
+    "conditions": 7,
     "aboveLowMinPercent": 30,
     "belowHighMaxPercent": 25,
     "rsMin": 70,
@@ -23,10 +23,11 @@
   "universe": {
     "minValueBn": 10,
     "stocks": 126,
-    "pass8": 14,
-    "pass8List": [
+    "pass7": 15,
+    "pass7List": [
       "ABB",
       "BSR",
+      "DGW",
       "DHC",
       "DRI",
       "GMD",
@@ -40,15 +41,14 @@
       "QNS",
       "VIC"
     ],
-    "passAtMost3": 77,
-    "passAtLeast7": 19,
-    "pass8Percent": 11.11
+    "passAtMost3": 81,
+    "passAtLeast6": 27,
+    "pass7Percent": 11.9
   },
   "msb": {
     "date": "2026-10-07",
     "close": 14.65,
     "ma50": 13.41,
-    "ma150": 12.1,
     "ma200": 11.64,
     "ma200MonthAgo": 11.3,
     "ma200RisingSince": "2025-05-15",
@@ -65,16 +65,15 @@
     "belowHighPercent": 0.68,
     "rs52w": 91,
     "criteria": {
-      "priceOverMa150Ma200": true,
-      "ma150OverMa200": true,
-      "ma200RisingMonth": true,
-      "ma50OverMa150Ma200": true,
+      "priceOverMa200": true,
+      "ma200Rising": true,
+      "ma50OverMa200": true,
       "priceOverMa50": true,
-      "atLeast30AboveLow": true,
-      "within25OfHigh": true,
-      "rsAtLeast70": true
+      "aboveLow30": true,
+      "belowHigh25": true,
+      "rs70": true
     },
-    "pass": 8,
+    "pass": 7,
     "rs1m": 90,
     "fireant": {
       "ma50": 13.41,
@@ -86,7 +85,6 @@
     "date": "2026-10-07",
     "close": 59.7,
     "ma50": 64.03,
-    "ma150": 65.68,
     "ma200": 71.12,
     "ma200MonthAgo": 73.62,
     "ma200RisingSince": null,
@@ -103,14 +101,13 @@
     "belowHighPercent": 38.76,
     "rs52w": 33,
     "criteria": {
-      "priceOverMa150Ma200": false,
-      "ma150OverMa200": false,
-      "ma200RisingMonth": false,
-      "ma50OverMa150Ma200": false,
+      "priceOverMa200": false,
+      "ma200Rising": false,
+      "ma50OverMa200": false,
       "priceOverMa50": false,
-      "atLeast30AboveLow": false,
-      "within25OfHigh": false,
-      "rsAtLeast70": false
+      "aboveLow30": false,
+      "belowHigh25": false,
+      "rs70": false
     },
     "pass": 0,
     "rs1m": 25,

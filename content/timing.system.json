@@ -1,18 +1,18 @@
 {
   "series": "Hệ thống Minervini",
-  "part": 8,
+  "part": 1,
   "concept": "Thị trường chung — phiên phân phối và FTD",
   "asOf": "2026-10-07",
-  "_comment": "VN-Index (SSI daily, content/review/vnindex.daily.json) through scripts/review/lib/market-state.mjs with the user's rules: a distribution day closes ≤ -0.5 % on volume above the session before and counts 25 sessions; 4 active = under pressure, 5 = the user's danger level, 6 = correction; an FTD is day 4+ of a rally attempt closing ≥ +1.25 % on volume above the session before.",
+  "_comment": "VN-Index (SSI daily, content/review/vnindex.daily.json) through scripts/review/lib/market-state.mjs with the user's rules: a distribution day closes ≤ -0.5 % on volume above the session before and counts 25 sessions; the channel's tiers (user 2026-10-11) name the active count: 3 = warning (cảnh báo), 4 = danger (nguy hiểm), 5 = strong danger (rất nguy hiểm, prepare for a strong decline), 6 = correction (the state machine's); `tiers` holds the first session each was reached, into the May top and in the run that ends on 8/10; an FTD is day 4+ of a rally attempt closing ≥ +1.25 % on volume above the session before.",
   "rules": {
     "ddMaxChangePercent": -0.5,
     "ddWindowSessions": 25,
-    "underPressureAt": 4,
-    "dangerAt": 5,
+    "warningAt": 3,
+    "dangerAt": 4,
+    "strongDangerAt": 5,
     "correctionAt": 6,
     "ftdMinDay": 4,
-    "ftdMinChangePercent": 1.25,
-    "dangerSay": "Xác suất có biến động hoặc điều chỉnh lớn, thị trường không còn khỏe nữa."
+    "ftdMinChangePercent": 1.25
   },
   "ath": {
     "date": "2026-05-19",
@@ -154,9 +154,46 @@
     "first": "2026-04-29",
     "last": "2026-06-02"
   },
-  "underPressure": {
-    "date": "2026-05-22",
-    "why": "4 distribution days"
+  "tiers": {
+    "intoTheTop": {
+      "warning": {
+        "date": "2026-05-19",
+        "count": 3,
+        "close": 1912.93
+      },
+      "danger": {
+        "date": "2026-05-22",
+        "count": 4,
+        "close": 1877.13
+      },
+      "strongDanger": {
+        "date": "2026-05-27",
+        "count": 5,
+        "close": 1874.43
+      },
+      "correction": {
+        "date": "2026-06-02",
+        "count": 6,
+        "close": 1826.47
+      }
+    },
+    "now": {
+      "warning": {
+        "date": "2026-09-24",
+        "count": 3,
+        "close": 1775.09
+      },
+      "danger": {
+        "date": "2026-09-30",
+        "count": 4,
+        "close": 1768.62
+      },
+      "strongDanger": {
+        "date": "2026-10-02",
+        "count": 5,
+        "close": 1737.71
+      }
+    }
   },
   "correction": {
     "date": "2026-06-02",
@@ -208,8 +245,7 @@
         "changePercent": -0.66
       }
     ],
-    "dangerAt": 5,
-    "correctionAt": 6,
+    "tier": "strongDanger",
     "fireant": {
       "ma50": 1777.33,
       "ma200": 1796.65,
@@ -240,6 +276,7 @@
     "status": "CORRECTION",
     "since": "2026-10-08",
     "activeDistributionDays": 6,
+    "tier": "correction",
     "active": [
       {
         "date": "2026-09-11",

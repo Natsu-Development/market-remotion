@@ -30,16 +30,18 @@ const dmy = (t) => `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${t.slice
 const FIGURE = {
   intro: (f) => `Không cổ phiếu, không chỉ báo · VN-Index 2026: ${pct(f.market.uptrend.gainPercent)} → ${pct(f.market.correction.fromAthPercent)} → đi ngang · lỗ 50% cần ${pct(f.lossMath.find((x) => x.lossPercent === 50).gainNeededPercent, 0)}`,
   stages: (f) => `SHB ${vi(f.stage2.startClose)} → ${vi(f.stage2.peakHigh)} (${pct(f.stage2.gainPercent, 1)}) → ${vi(f.now.close)} (${pct(f.stage4.peakToNowPercent)})`,
-  template: (f) => `${f.universe.pass8}/${f.universe.stocks} mã thanh khoản qua đủ 8 điều kiện · MSB ${f.msb.pass}/8 · FPT ${f.fpt.pass}/8`,
+  // the user's seven conditions (2026-10-11): the count of conditions is read from the pack, never typed
+  template: (f) => `${f.universe.pass7}/${f.universe.stocks} mã thanh khoản qua đủ ${f.rules.conditions} điều kiện · MSB ${f.msb.pass}/${f.rules.conditions} · FPT ${f.fpt.pass}/${f.rules.conditions}`,
   leaders: (f) => `VN-Index ${pct(f.vnindex.highToLowPercent)} · PET ${pct(f.pet.changePercent, 1)} cùng cửa sổ · đỉnh mới ${dmy(f.pet.firstNewHigh.date)}`,
   vcp: (f) => `VHM co ${f.contractions.map((t) => `${vi(t.depthPercent)}%`).join(' → ')} · pivot ${vi(f.pivot.value)} · ${pct(f.after60.gainFromPivotPercent)}`,
   pivot: (f) => `MSB pivot ${vi(f.pivot.value)} · KL ×${vi(f.breakout.volumeRatio)} ngày ${dmy(f.breakout.date)} · vùng mua tới ${vi(f.buyZone.to)}`,
   stoploss: (f) => `PVT mua ${vi(f.entry)} · dừng lỗ 7% ở ${vi(f.stop.price)} · nếu giữ ${pct(f.low.fromEntryPercent)}`,
   selling: (f) => `MSR ${pct(f.climax.maxExtension.aboveMa50Percent)} trên MA50 → ${pct(f.low.fromTopPercent, 1)} từ đỉnh · nay ${pct(f.now.aboveMa50Percent)}`,
-  // part 8 ends on the 8/10 session (timing.system.json `after`): the sixth distribution day, a correction
+  // the market part (part 8 until 11/10, part 1 since) ends on the 8/10 session (timing.system.json `after`): the sixth
+  // distribution day, a correction
   timing: (f) => `${f.intoTheTop.count} phiên phân phối vào đỉnh · FTD ${dmy(f.ftd.date)} · ${f.after?.isDistributionDay
     ? `${dmy(f.after.date).replace(/\/\d{4}$/, '')}: phiên thứ ${f.after.activeDistributionDays} → điều chỉnh`
-    : `nay ${f.now.activeDistributionDays} phiên — mức nguy hiểm`}`,
+    : `nay ${f.now.activeDistributionDays} phiên — rất nguy hiểm`}`,
 };
 
 const cards = [];
@@ -54,7 +56,10 @@ for (const p of S.parts) {
   const still = [`out/review/${p.name}/stills/${hook.id}.jpg`, `out/review/${p.name}/stills/${hook.id}-b0.jpg`].find((x) => existsSync(abs(x)));
   if (still) { copyFileSync(abs(still), abs(`${OUT}/stills/${p.name}.jpg`)); files[`stills/${p.name}.jpg`] = `stills/${p.name}.jpg`; }
   const vdir = abs(`out/review/${p.name}/video`);
-  const prev = existsSync(vdir) ? readdirSync(vdir).find((x) => x.endsWith('.mp4')) : null;
+  // the preview of this part under its number in series.json (p<n>-<name>.mp4); a preview carrying another number is
+  // left out, so the page never shows two numberings of the chain (reordered 2026-10-11: the market part became part 1)
+  const mp4s = existsSync(vdir) ? readdirSync(vdir).filter((x) => x.endsWith('.mp4')) : [];
+  const prev = mp4s.find((x) => x === `p${p.n}-${p.name}.mp4`) ?? mp4s.find((x) => !/^p\d+-/.test(x)) ?? null;
   if (prev) { copyFileSync(`${vdir}/${prev}`, abs(`${OUT}/video/${p.name}.mp4`)); files[`video/${p.name}.mp4`] = `video/${p.name}.mp4`; }
   const verify = spawnSync('node', ['scripts/verify.mjs', p.id, '--json'], {cwd: abs('.'), encoding: 'utf8'});
   let state = 'chưa chấm';
@@ -116,7 +121,7 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
 <header>
   <span class="eyebrow">Chứng Vịt · mở đầu + ${S.parts.filter((p) => p.n > 0).length} phần · nhánh trading-system</span>
   <h1>${esc(S.series)}</h1>
-  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch; rồi tám khái niệm trong hệ thống SEPA của Mark Minervini, mỗi phần một reel dọc riêng, kể trên một mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần mở bằng bản đồ chuỗi (phần mấy, nối từ phần nào) và kết bằng tên phần sau; phần 8 thêm phiên 8/10 (phân phối thứ sáu) và ghép cả chuỗi. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
+  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch; rồi tám khái niệm trong hệ thống SEPA của Mark Minervini, mỗi phần một reel dọc riêng, kể trên một mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần mở bằng bản đồ chuỗi (phần mấy, nối từ phần nào) và kết bằng tên phần sau; phần ${S.parts.find((p) => p.name === 'timing')?.n} thêm phiên 8/10 (phân phối thứ sáu), phần ${Math.max(...S.parts.map((p) => p.n))} ghép cả chuỗi. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
   <div class="meta"><span>Số liệu tới phiên <b>${esc(dmy(S.asOf))}</b></span><span>Tổng <b>${mmss(total)}</b></span><span><b>${cards.length}</b> video · 1080×1920</span></div>
 </header>
 <ol class="parts">

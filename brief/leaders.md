@@ -1,10 +1,10 @@
-title: Hệ thống Minervini · Phần 3 · RS — mã dẫn dắt lộ diện khi thị trường điều chỉnh
+title: Hệ thống Minervini · Phần 4 · RS — mã dẫn dắt lộ diện khi thị trường điều chỉnh
 name: leaders
 symbol: PET
 ticker: daily
 rules: content/system/rules.json
 
-# Chuỗi "Hệ thống Minervini", phần 3/8 (xem đầu brief/stages.md). Sức mạnh giá tương đối (RS): Minervini tìm mã
+# Chuỗi "Hệ thống Minervini", phần 4/8 (xem đầu brief/stages.md). Sức mạnh giá tương đối (RS): Minervini tìm mã
 # giữ giá khi thị trường điều chỉnh và lập đỉnh mới trước thị trường. Số: content/leaders.system.json (VN-Index SSI,
 # PET SSI, RS của terminal). Ảnh: VN-Index ngày (16/3 → 7/10/2026) và PET ngày (11/3 → 7/10/2026), FireAnt, cùng cửa sổ.
 # Arc: hook_payoff, đối chiếu hai ảnh cùng cửa sổ thời gian: chỉ số rơi — PET đi lên. Payoff: PET lập đỉnh 52 tuần
@@ -16,7 +16,7 @@ src: public/shots/system/leaders/vnindex-daily.png
 source: fireant.vn
 caption: VN-INDEX · NẾN NGÀY · MA50 (XANH) · MA200 (CAM)
 VN-Index từ đỉnh 1933,11 (19/5/2026) về 1651,2 (28/7/2026): −14,58%. Cùng 50 phiên đó, PET tăng 10,7%. Beat 0:
-wide, mũi tên đỏ đỉnh → đáy. Beat 1: cận đáy 28/7. Câu đầu ≤ 10 chữ. Eyebrow "Minervini · Phần 3".
+wide, mũi tên đỏ đỉnh → đáy. Beat 1: cận đáy 28/7. Câu đầu ≤ 10 chữ. Eyebrow "Minervini · Phần 4".
 
 ## concept · image
 src: public/shots/system/leaders/pet-daily.png

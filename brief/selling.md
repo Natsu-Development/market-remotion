@@ -1,10 +1,10 @@
-title: Hệ thống Minervini · Phần 7 · Bán khi mạnh, bán khi yếu
+title: Hệ thống Minervini · Phần 8 · Bán khi mạnh, bán khi yếu
 name: selling
 symbol: MSR
 ticker: daily
 rules: content/system/rules.json
 
-# Chuỗi "Hệ thống Minervini", phần 7/8 (xem đầu brief/stages.md). Hai cách bán của Minervini: bán vào sức mạnh (giá chạy
+# Chuỗi "Hệ thống Minervini", phần 8/8 — phần cuối (xem đầu brief/stages.md). Hai cách bán của Minervini: bán vào sức mạnh (giá chạy
 # quá xa quá nhanh, phiên tăng mạnh nhất, đảo chiều trên khối lượng lớn) và bán vào sự yếu (đóng cửa dưới MA50 / mức hỗ
 # trợ). Ví dụ: MSR tháng 3/2026 rồi tháng 4–7/2026. Số: content/selling.system.json. Ảnh: MSR ngày FireAnt zoom 2 nấc
 # (20/1 → 7/10/2026). Hôm nay MSR lại cách MA50 +41,86%: nói theo quy tắc, dạng "nếu … thì", không gọi mua bán MSR.
@@ -16,7 +16,7 @@ src: public/shots/system/selling/msr-daily.png
 source: fireant.vn
 caption: MSR · NẾN NGÀY 1/2026 → 10/2026 · MA50 (XANH) · MA200 (CAM)
 Tháng 3/2026, MSR từng cách MA50 tới 64,71%. Bốn tháng sau, giá thấp hơn đỉnh 44,2%. Beat 0: wide. Beat 1: cận đỉnh
-55,81 (13/3). Câu đầu ≤ 10 chữ. Eyebrow "Minervini · Phần 7".
+55,81 (13/3). Câu đầu ≤ 10 chữ. Eyebrow "Minervini · Phần 8".
 
 ## concept · image
 src: public/shots/system/selling/msr-daily.png
@@ -51,4 +51,4 @@ còn lại; người chưa có hàng không mua đuổi. Hai mức trên chart: 
 tilt xuống MA50.
 
 ## outro · outro
-Một câu thả tim · chia sẻ · theo dõi Chứng Vịt để xem phần cuối của chuỗi hệ thống Minervini. Không số.
+Một câu thả tim · chia sẻ · theo dõi Chứng Vịt khép chuỗi: "Vậy là mình đã đi hết chuỗi hệ thống Minervini." rồi để cập nhật sớm nhất những biến động của thị trường (phần cuối, từ 11/10; recap ghép cả chuỗi đứng trước outro). Không số.

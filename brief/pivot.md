@@ -1,10 +1,10 @@
-title: Hệ thống Minervini · Phần 5 · Điểm pivot, khối lượng và vùng mua 5%
+title: Hệ thống Minervini · Phần 6 · Điểm pivot, khối lượng và vùng mua 5%
 name: pivot
 symbol: MSB
 ticker: daily
 rules: content/system/rules.json
 
-# Chuỗi "Hệ thống Minervini", phần 5/8 (xem đầu brief/stages.md). Điểm mua: pivot là đỉnh của nền giá; mua khi giá vượt
+# Chuỗi "Hệ thống Minervini", phần 6/8 (xem đầu brief/stages.md). Điểm mua: pivot là đỉnh của nền giá; mua khi giá vượt
 # pivot với khối lượng xác nhận; vùng mua tối đa 5% trên pivot (quy tắc của kênh, symbol-reviewer); trên đó là mua đuổi.
 # Số: content/pivot.system.json. Ảnh: MSB ngày FireAnt 13/3 → 7/10/2026 (ảnh của bản tổng kết phiên 7/10).
 # Arc: hook_payoff + pas (vấn đề: mua sớm hay mua đuổi; giải pháp: pivot + khối lượng + vùng 5%). Không khuyến nghị
@@ -16,7 +16,7 @@ src: public/shots/system/pivot/msb-daily.png
 source: fireant.vn
 caption: MSB · NẾN NGÀY · MA50 (XANH) · MA200 (CAM)
 Ngày 23/9/2026, khối lượng MSB gấp 4,81 lần bình quân 50 phiên. Đó là chữ ký của một điểm pivot. Beat 0: wide. Beat 1:
-cận nến 23/9 và cột khối lượng. Câu đầu ≤ 10 chữ. Eyebrow "Minervini · Phần 5".
+cận nến 23/9 và cột khối lượng. Câu đầu ≤ 10 chữ. Eyebrow "Minervini · Phần 6".
 
 ## concept · image
 src: public/shots/system/pivot/msb-daily.png

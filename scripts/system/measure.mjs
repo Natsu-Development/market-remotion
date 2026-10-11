@@ -16,9 +16,11 @@
  *
  * What the DIRECTOR chooses stays explicit here (which breakout, which base): the episode, never the numbers. Every
  * swing, depth, ratio and percentage is computed from the bars. Rules, as Minervini writes them:
- *   Trend Template (Trade Like a Stock Market Wizard, ch. 5) — 1 price > MA150 and MA200 · 2 MA150 > MA200 · 3 MA200 up
- *     at least a month (22 sessions) · 4 MA50 > MA150 and MA200 · 5 price > MA50 · 6 ≥ 30 % above the 52-week low ·
- *     7 within 25 % of the 52-week high · 8 RS ≥ 70 (the terminal's RS 52W).
+ *   Trend Template — the user's seven conditions (user 2026-10-11: "Not need MA150 for my system remove the MA150 from
+ *     this chain of video about the trading-system"; Minervini's ch. 5 list without its MA150 legs, nothing else
+ *     changed): 1 price > MA200 · 2 MA200 up at least a month (22 sessions; best 4–5 months) · 3 MA50 > MA200 ·
+ *     4 price > MA50 · 5 ≥ 30 % above the 52-week low · 6 within 25 % of the 52-week high · 7 RS ≥ 70 (the terminal's
+ *     RS 52W). FireAnt draws MA50 and MA200 only; no MA150 is measured or printed anywhere in the series.
  *   Stages (ch. 5) — 2: price over a rising MA200, MA50 over MA200; 4: price under MA200, MA50 under it; 3 is the top
  *     between them, 1 the base before 2.
  *   VCP (ch. 10) — successive contractions from the base high, each shallower, lows rising, volume drying up; the pivot is
@@ -48,6 +50,14 @@ const iBy = (B, t) => {
   if (k < 0) die(`no bar on or before ${t}`);
   return k;
 };
+/**
+ * The series' distribution-day tiers, part 1 (user 2026-10-11: "3 session about the warning, 4 is dangerous, 5 is strongly
+ * dangerous and prepare for a strong decrease point"): the count of active distribution days named for the reel. The sixth
+ * stays the correction of the state machine (scripts/review/lib/market-state.mjs with market-review's rules, unchanged) — the
+ * rest of part 1 and the 8/10 session depend on it. The channel's tiers, not Minervini's: the reel does not attribute them.
+ */
+const TIERS = {warningAt: 3, dangerAt: 4, strongDangerAt: 5, correctionAt: 6};
+const TIER_NAMES = [['warning', 'warningAt'], ['danger', 'dangerAt'], ['strongDanger', 'strongDangerAt'], ['correction', 'correctionAt']];
 const bar = (b) => ({date: b.t, open: b.o, high: b.h, low: b.l, close: b.c, volumeM: r2(b.v / 1e6)});
 const maRead = (part, photo) => {
   const m = tryJson(`public/shots/system/${part}/${photo}.ma.json`)?.ma;
@@ -84,25 +94,25 @@ const contractions = (B, hi, brk, K = 3) => {
 };
 const templateOf = (B, rs52w) => {
   const n = B.length - 1;
-  const m50 = sma(B, 50), m150 = sma(B, 150), m200 = sma(B, 200);
+  const m50 = sma(B, 50), m200 = sma(B, 200);
   const w = B.slice(-250);
   const hiK = w.reduce((k, b, i) => (b.h > w[k].h ? i : k), 0), loK = w.reduce((k, b, i) => (b.l < w[k].l ? i : k), 0);
   const p = B[n].c;
   // how long MA200 has been rising: the earliest session from which it stood above its value 22 sessions before, without a break
   let since = n;
   while (since - 1 >= 222 && m200[since - 1] > m200[since - 23]) since--;
+  // the user's seven conditions, in the order the reel says them (user 2026-10-11)
   const crit = {
-    priceOverMa150Ma200: p > m150[n] && p > m200[n],
-    ma150OverMa200: m150[n] > m200[n],
-    ma200RisingMonth: m200[n] > m200[n - 22],
-    ma50OverMa150Ma200: m50[n] > m150[n] && m50[n] > m200[n],
+    priceOverMa200: p > m200[n],
+    ma200Rising: m200[n] > m200[n - 22],
+    ma50OverMa200: m50[n] > m200[n],
     priceOverMa50: p > m50[n],
-    atLeast30AboveLow: p >= w[loK].l * 1.3,
-    within25OfHigh: p >= w[hiK].h * 0.75,
-    rsAtLeast70: rs52w != null && rs52w >= 70,
+    aboveLow30: p >= w[loK].l * 1.3,
+    belowHigh25: p >= w[hiK].h * 0.75,
+    rs70: rs52w != null && rs52w >= 70,
   };
   return {
-    date: B[n].t, close: p, ma50: r2(m50[n]), ma150: r2(m150[n]), ma200: r2(m200[n]), ma200MonthAgo: r2(m200[n - 22]),
+    date: B[n].t, close: p, ma50: r2(m50[n]), ma200: r2(m200[n]), ma200MonthAgo: r2(m200[n - 22]),
     ma200RisingSince: since < n ? B[since].t : null, ma200RisingSessions: n - since,
     high52w: {value: w[hiK].h, date: w[hiK].t}, low52w: {value: w[loK].l, date: w[loK].t},
     aboveLowPercent: pct(p, w[loK].l), belowHighPercent: r2((1 - p / w[hiK].h) * 100), rs52w,
@@ -110,10 +120,15 @@ const templateOf = (B, rs52w) => {
   };
 };
 
-/** The terminal's universe: the latest full pull the market-review saved, with RS ratings; the session's snapshot overrides it. */
+/**
+ * The terminal's universe: the latest full pull the market-review saved ON OR BEFORE the series' asOf, with RS ratings;
+ * the session's snapshot overrides it. Pinned to asOf (2026-10-11): .review-cache is shared with the daily reels, whose
+ * later pulls would otherwise move the series' universe away from its asOf.
+ */
 const universe = () => {
-  const files = readdirSync('.review-cache').filter((f) => /^\d{4}-\d{2}-\d{2}-universe\.json$/.test(f)).sort();
-  if (!files.length) die('no .review-cache/<date>-universe.json (run the market-review pull once)');
+  const all = readdirSync('.review-cache').filter((f) => /^\d{4}-\d{2}-\d{2}-universe\.json$/.test(f)).sort();
+  const files = all.filter((f) => f.slice(0, 10) <= AS_OF);
+  if (!files.length) die(`no .review-cache/<date>-universe.json on or before ${AS_OF} (run the market-review pull once)`);
   const u = readJson(`.review-cache/${files.at(-1)}`);
   const snap = tryJson(`content/review/snapshots/${AS_OF}.json`)?.rows ?? {};
   const rows = new Map(u.stocks.map((s) => [s.symbol, {rs52w: s.rs_52w, rs1m: s.rs_1m, price: s.current_price, volSma20: s.volume_sma20}]));
@@ -217,21 +232,21 @@ const PARTS = {
     };
   },
 
-  /** 2 · the eight conditions on MSB (all pass) against FPT (none), and how many liquid stocks pass all eight. */
+  /** 2 · the seven conditions on MSB against FPT, and how many liquid stocks pass all seven. */
   async template(part) {
     const U = universe();
     const L = await liquidUniverse(U);
     const rows = L.map(({sym, B, rs}) => ({sym, ...templateOf(B, rs.rs52w)}));
-    const pass8 = rows.filter((r) => r.pass === 8).map((r) => r.sym).sort();
+    const pass7 = rows.filter((r) => r.pass === 7).map((r) => r.sym).sort();
     const of = async (sym, photo) => ({...templateOf(await barsOf(sym, AS_OF), U.rows.get(sym)?.rs52w ?? null), rs1m: U.rows.get(sym)?.rs1m ?? null,
       fireant: maRead(part.name, photo)});
     return {
-      _comment: `Trend Template (Minervini) on SSI daily bars of ${AS_OF}. RS = the terminal's RS 52W (snapshot ${U.snapshot ?? '—'}, else the universe pull of ${U.from}). Universe = stocks trading ≥ ${MIN_VALUE_BN} bn VND a session over their last 20 sessions.`,
-      rules: {_comment: 'Minervini\'s thresholds (Trade Like a Stock Market Wizard): constants of the rule, printed beside the measured values', conditions: 8,
+      _comment: `Trend Template (Minervini; the user's seven conditions, 2026-10-11) on SSI daily bars of ${AS_OF}. RS = the terminal's RS 52W (snapshot ${U.snapshot ?? '—'}, else the universe pull of ${U.from}). Universe = stocks trading ≥ ${MIN_VALUE_BN} bn VND a session over their last 20 sessions.`,
+      rules: {_comment: 'Minervini\'s thresholds (Trade Like a Stock Market Wizard) in the user\'s seven conditions (2026-10-11): constants of the rule, printed beside the measured values', conditions: 7,
         aboveLowMinPercent: 30, belowHighMaxPercent: 25, rsMin: 70, rsLeaders: [80, 90], ma200RisingMinSessions: 22, ma200RisingBestMonths: [4, 5]},
-      universe: {minValueBn: MIN_VALUE_BN, stocks: rows.length, pass8: pass8.length, pass8List: pass8,
-        passAtMost3: rows.filter((r) => r.pass <= 3).length, passAtLeast7: rows.filter((r) => r.pass >= 7).length,
-        pass8Percent: r2((pass8.length / rows.length) * 100)},
+      universe: {minValueBn: MIN_VALUE_BN, stocks: rows.length, pass7: pass7.length, pass7List: pass7,
+        passAtMost3: rows.filter((r) => r.pass <= 3).length, passAtLeast6: rows.filter((r) => r.pass >= 6).length,
+        pass7Percent: r2((pass7.length / rows.length) * 100)},
       msb: await of('MSB', 'msb-daily'),
       fpt: await of('FPT', 'fpt-daily'),
     };
@@ -285,7 +300,7 @@ const PARTS = {
     const pivotK = iOf(B, T.at(-1).high.date);
     let gap = iOf(B, T.at(-1).low.date);
     while (gap < B.length - 1 && !(B[gap].c > B[pivotK].h)) gap++;
-    const m50 = sma(B, 50), m150 = sma(B, 150), m200 = sma(B, 200);
+    const m50 = sma(B, 50), m200 = sma(B, 200);
     const after = highest(B, gap, Math.min(B.length - 1, gap + 60));
     const minAfter = lowest(B, gap, Math.min(B.length - 1, gap + 60));
     const vol = (k) => {
@@ -305,7 +320,7 @@ const PARTS = {
         lockedAtCeiling: locked(gap), ...vol(gap)},
       confirmation: {...bar(B[brk]), changePercent: pct(B[brk].c, B[brk - 1].c), abovePivotPercent: pct(B[brk].c, B[pivotK].h),
         sessionsAfterBreakout: brk - gap, ...vol(brk)},
-      trendTemplateAtBreakout: {ma50: r2(m50[gap]), ma150: r2(m150[gap]), ma200: r2(m200[gap]), ma200MonthAgo: r2(m200[gap - 22]),
+      trendTemplateAtBreakout: {ma50: r2(m50[gap]), ma200: r2(m200[gap]), ma200MonthAgo: r2(m200[gap - 22]),
         stage2: B[gap].c > m50[gap] && m50[gap] > m200[gap] && m200[gap] > m200[gap - 22]},
       after60: {high: {date: B[after].t, value: B[after].h}, sessionsFromBreakout: after - gap, gainFromPivotPercent: pct(B[after].h, B[pivotK].h),
         lowest: {date: B[minAfter].t, value: B[minAfter].l}, lowestVsPivotPercent: pct(B[minAfter].l, B[pivotK].h)},
@@ -424,18 +439,27 @@ const PARTS = {
     const ftd = a.ftds.find((f) => f.t > V[low].t);
     const resets = tr.filter((t) => t.why === 'undercut the rally low' && t.t <= V[low].t).length;
     const correction = tr.find((t) => t.to === 'CORRECTION');
-    const pressure = tr.find((t) => t.to === 'UNDER_PRESSURE');
     const n = V.length - 1;
+    // the first session on which the active count reached each tier, from the state machine run on every prefix — the
+    // same count the transitions read (22/5: the fourth day)
+    const countAt = (k) => analyze(V.slice(0, k + 1), {distribution: R.distribution, followThrough: R.followThrough}).distribution.count;
+    const reached = (from, to) => {
+      const out = {};
+      for (let k = iBy(V, from); k <= iBy(V, to); k++) {
+        const c = countAt(k);
+        for (const [name, key] of TIER_NAMES) if (!out[name] && c >= TIERS[key]) out[name] = {date: V[k].t, count: c, close: V[k].c};
+      }
+      return out;
+    };
     const ddBeforeCorrection = dd.filter((d) => correction && d.date <= correction.t);
     return {
-      _comment: `VN-Index (SSI daily, content/review/vnindex.daily.json) through scripts/review/lib/market-state.mjs with the user\'s rules: a distribution day closes ≤ ${R.distribution.maxChangePercent} % on volume above the session before and counts ${R.distribution.windowSessions} sessions; ${R.distribution.underPressureAt} active = under pressure, ${R.distribution.dangerAt} = the user's danger level, ${R.distribution.correctionAt} = correction; an FTD is day ${R.followThrough.minDay}+ of a rally attempt closing ≥ +${R.followThrough.minChangePercent} % on volume above the session before.`,
-      rules: {ddMaxChangePercent: R.distribution.maxChangePercent, ddWindowSessions: R.distribution.windowSessions, underPressureAt: R.distribution.underPressureAt,
-        dangerAt: R.distribution.dangerAt, correctionAt: R.distribution.correctionAt, ftdMinDay: R.followThrough.minDay, ftdMinChangePercent: R.followThrough.minChangePercent,
-        dangerSay: R.distribution.danger?.say ?? null},
+      _comment: `VN-Index (SSI daily, content/review/vnindex.daily.json) through scripts/review/lib/market-state.mjs with the user\'s rules: a distribution day closes ≤ ${R.distribution.maxChangePercent} % on volume above the session before and counts ${R.distribution.windowSessions} sessions; the channel's tiers (user 2026-10-11) name the active count: ${TIERS.warningAt} = warning (cảnh báo), ${TIERS.dangerAt} = danger (nguy hiểm), ${TIERS.strongDangerAt} = strong danger (rất nguy hiểm, prepare for a strong decline), ${TIERS.correctionAt} = correction (the state machine's); \`tiers\` holds the first session each was reached, into the May top and in the run that ends on 8/10; an FTD is day ${R.followThrough.minDay}+ of a rally attempt closing ≥ +${R.followThrough.minChangePercent} % on volume above the session before.`,
+      rules: {ddMaxChangePercent: R.distribution.maxChangePercent, ddWindowSessions: R.distribution.windowSessions, ...TIERS,
+        ftdMinDay: R.followThrough.minDay, ftdMinChangePercent: R.followThrough.minChangePercent},
       ath: {date: V[ath].t, high: V[ath].h, close: V[ath].c, changePercent: pct(V[ath].c, V[ath - 1].c), isDistributionDay: dd.some((d) => d.date === V[ath].t)},
       distributionDays: dd,
       intoTheTop: {count: ddBeforeCorrection.length, first: ddBeforeCorrection[0]?.date ?? null, last: ddBeforeCorrection.at(-1)?.date ?? null},
-      underPressure: pressure ? {date: pressure.t, why: pressure.why} : null,
+      tiers: {intoTheTop: correction ? reached('2026-04-15', correction.t) : null, now: reached('2026-09-01', AS_OF)},
       correction: correction ? {date: correction.t, why: correction.why, close: V[iOf(V, correction.t)].c} : null,
       low: {date: V[low].t, low: V[low].l, close: V[low].c, fromAthPercent: r2((V[low].l / V[ath].h - 1) * 100)},
       failedRallyAttempts: resets,
@@ -443,7 +467,7 @@ const PARTS = {
         rallyLow: ftd.rallyLow, day1: ftd.day1, closeVsLowPercent: pct(ftd.close, V[low].l)} : null,
       now: {date: V[n].t, close: V[n].c, status: a.status, since: a.since, activeDistributionDays: a.distribution.count,
         active: a.distribution.active.map((d) => ({date: d.t, changePercent: r2(d.changePercent)})),
-        dangerAt: R.distribution.dangerAt, correctionAt: R.distribution.correctionAt, fireant: maRead(part.name, 'vnindex-daily')},
+        tier: [...TIER_NAMES].reverse().find(([, key]) => a.distribution.count >= TIERS[key])?.[0] ?? null, fireant: maRead(part.name, 'vnindex-daily')},
       leadersAfterFtd: await (async () => {
         const out = [];
         for (const [sym, t] of [['PET', '2026-08-04'], ['MSB', '2026-09-23']]) {
@@ -466,6 +490,7 @@ const PARTS = {
         return {date: AFTER, close: X[i].c, prevClose: X[i - 1].c, changePercent: pct(X[i].c, X[i - 1].c),
           volumeVsPrev: r2(X[i].v / X[i - 1].v), isDistributionDay: b.distributionLog.some((d) => d.t === AFTER),
           status: b.status, since: b.since, activeDistributionDays: b.distribution.count,
+          tier: [...TIER_NAMES].reverse().find(([, key]) => b.distribution.count >= TIERS[key])?.[0] ?? null,
           active: b.distribution.active.map((d) => ({date: d.t, changePercent: r2(d.changePercent)})),
           prev: {date: X[i - 1].t, status: p.status, since: p.since, activeDistributionDays: p.distribution.count},
           source: 'SSI iBoard daily (final bars, fetched after the session)'};

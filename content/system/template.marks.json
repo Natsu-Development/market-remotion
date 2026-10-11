@@ -1,5 +1,5 @@
 {
- "$comment": "Part 2 · Trend Template — marks and camera in dates and prices (scripts/system/place.mjs). MSB photo: FireAnt daily, 52 weeks (2025-11-18 → 2026-10-07); FPT photo: 2026-03-12 → 2026-10-07. MA values on labels are FireAnt's legend values (system.msb.fireant / system.fpt.fireant); MA150 is not drawn by FireAnt, so it is a circle + label at the last candle. Camera order on the MSB photo: push_in → pull_out | pan → push_in | tilt → push_in | pan → pull_out ; FPT: push_in → tilt ; MSB again: pull_out → static (payoff).",
+ "$comment": "Part 2 · Trend Template — marks and camera in dates and prices (scripts/system/place.mjs). MSB photo: FireAnt daily, 52 weeks (2025-11-18 → 2026-10-07); FPT photo: 2026-03-12 → 2026-10-07. MA values on labels are FireAnt's legend values (system.msb.fireant / system.fpt.fireant); The series' Trend Template is the user's seven conditions (2026-10-11): only MA50 and MA200, the two lines FireAnt draws. Camera order on the MSB photo: push_in → pull_out | pan → push_in | tilt → push_in | pan → pull_out ; FPT: push_in → tilt ; MSB again: pull_out → static (payoff).",
  "scenes": {
   "template-hook": {
    "photo": "msb-daily",
@@ -8,7 +8,7 @@
      "kind": "label",
      "date": "2025-12-15",
      "price": 14.6,
-     "text": "14/126 mã · qua đủ 8 điều kiện",
+     "text": "15/126 mã · qua đủ 7 điều kiện",
      "accent": "gold",
      "beat": 0,
      "until": 0
@@ -33,7 +33,7 @@
      "kind": "label",
      "date": "2026-08-03",
      "price": 14.15,
-     "text": "MSB · 8/8 · đóng cửa 14,65",
+     "text": "MSB · 7/7 · đóng cửa 14,65",
      "accent": "white",
      "beat": 1
     }
@@ -103,14 +103,6 @@
      "beat": 1
     },
     {
-     "kind": "circle",
-     "date": "2026-10-07",
-     "price": 12.1,
-     "r": 0.007,
-     "accent": "white",
-     "beat": 1
-    },
-    {
      "kind": "label",
      "date": "2026-09-08",
      "price": 14.75,
@@ -129,14 +121,6 @@
     {
      "kind": "label",
      "date": "2026-09-08",
-     "price": 12.3,
-     "text": "MA150 12,10",
-     "accent": "white",
-     "beat": 1
-    },
-    {
-     "kind": "label",
-     "date": "2026-09-08",
      "price": 11.55,
      "text": "MA200 11,65",
      "accent": "gold",
@@ -146,37 +130,28 @@
      "kind": "label",
      "date": "2026-08-05",
      "price": 14.85,
-     "text": "Giá > MA150 và MA200",
+     "text": "Giá > MA200",
      "anchor": "start",
      "accent": "white",
-     "beat": 2
+     "beat": 1
     },
     {
      "kind": "label",
      "date": "2026-08-05",
      "price": 14.55,
-     "text": "MA150 > MA200",
+     "text": "MA50 > MA200",
      "anchor": "start",
-     "accent": "white",
-     "beat": 2
+     "accent": "green",
+     "beat": 1
     },
     {
      "kind": "label",
      "date": "2026-08-05",
      "price": 14.25,
-     "text": "MA50 > MA150 và MA200",
-     "anchor": "start",
-     "accent": "green",
-     "beat": 2
-    },
-    {
-     "kind": "label",
-     "date": "2026-08-05",
-     "price": 13.95,
      "text": "Giá > MA50",
      "anchor": "start",
      "accent": "white",
-     "beat": 2
+     "beat": 1
     }
    ],
    "shots": [
@@ -191,20 +166,11 @@
     },
     {
      "beat": 1,
-     "from": "2026-08-10",
-     "to": "2026-10-07",
-     "low": 11.3,
-     "high": 15.0,
-     "move": "push_in",
-     "pad": 0.3
-    },
-    {
-     "beat": 2,
      "from": "2026-08-03",
      "to": "2026-10-07",
      "low": 11.2,
      "high": 15.0,
-     "move": "static",
+     "move": "push_in",
      "pad": 0.4
     }
    ]
@@ -377,7 +343,7 @@
      "kind": "label",
      "date": "2026-04-10",
      "price": 92.0,
-     "text": "FPT · 0/8 điều kiện",
+     "text": "FPT · 0/7 điều kiện",
      "accent": "red",
      "beat": 0,
      "until": 0
@@ -453,7 +419,7 @@
      "kind": "label",
      "date": "2026-01-05",
      "price": 14.6,
-     "text": "8/8 điều kiện · giai đoạn 2",
+     "text": "7/7 điều kiện · giai đoạn 2",
      "accent": "green",
      "beat": 0,
      "until": 0
@@ -466,7 +432,7 @@
      "high": 13.58,
      "accent": "gold",
      "beat": 1,
-     "label": "Nền giá · điểm mua ở phần 5"
+     "label": "Nền giá · điểm mua ở phần 6"
     }
    ],
    "shots": [

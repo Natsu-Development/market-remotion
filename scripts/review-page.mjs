@@ -40,6 +40,7 @@ import {basename, dirname, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {reels} from './lib/reels.mjs';
 import {roleOf as roleIn, roleSpec} from './lib/roles.mjs';
+import {seriesPart} from './lib/outputs.mjs';
 import {loadRules} from './lib/rules.mjs';
 import {artifactOf, dmOf, pageOf, previousArtifact} from './review/lib/artifacts.mjs';
 import {requestKey, requestPool} from './review/lib/requested.mjs';
@@ -335,6 +336,13 @@ const VIDEO = (() => {
 // The previous daily edition's own artifact (content/review/artifacts.json), linked from the top of the page.
 const PREV = EDITION ? previousArtifact('daily', EDITION) : null;
 const editionDmy = EDITION ? `${dmOf(EDITION)}/${EDITION.slice(0, 4)}` : null;
+// A part of the trading-system series (its composition id in content/system/series.json `parts`) is titled by its place
+// in the chain, on the tab and in the claude.ai gallery, which lists an artifact by its page's <title> (user 2026-10-12:
+// "also update the title part of each artifact to easy visual"): "Minervini · Phần <n> · <short>", and the opener, part 0,
+// named, not numbered: "Minervini · Mở đầu · <concept>". "Duyệt reel M8Timing" named neither the series nor the part (the
+// ids kept their old numbers when the chain was reordered on 11/10). The h1 reads the same. Every other reel keeps its title.
+const PART = EDITION ? null : seriesPart(id);
+const partTitle = PART ? `Minervini · ${PART.n === 0 ? `Mở đầu · ${PART.concept}` : `Phần ${PART.n} · ${PART.short ?? PART.concept}`}` : null;
 
 // "Soi thêm mã" (user 2026-10-05: "edit for me i can choose and fill the symbol on the artifact to review beside existed
 // symbol on 3 filter"): on a market-review reel the page lets its owner type extra tickers. They are saved in the
@@ -453,7 +461,7 @@ const picksScript = picksEdition ? `<script>
 })();
 </script>` : '';
 
-const html = `<title>${EDITION ? `Tổng kết phiên ${esc(editionDmy)}` : `Duyệt reel ${esc(id)}`}</title>
+const html = `<title>${EDITION ? `Tổng kết phiên ${esc(editionDmy)}` : partTitle ? esc(partTitle) : `Duyệt reel ${esc(id)}`}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -568,7 +576,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offs
 </style>
 <div class="wrap">
   <div class="rule"></div>
-  <h1>Duyệt reel ${esc(id)}${EDITION ? ` · phiên ${esc(editionDmy)}` : ''}</h1>
+  <h1>${partTitle ? esc(partTitle) : `Duyệt reel ${esc(id)}${EDITION ? ` · phiên ${esc(editionDmy)}` : ''}`}</h1>
   ${PREV ? `<p class="meta prev-edition">Bản trước: <a href="${esc(PREV.url)}" target="_blank" rel="noopener">phiên ${esc(dmOf(PREV.edition))}</a> — mỗi bản phiên một artifact riêng.</p>` : ''}
   <p class="sub">${esc(reel.title)}. Bản <b>${esc(reel.status ?? 'hand-authored')}</b> · ${reel.scenes.length} scene · ~${Math.round(total)}s · ${totalWords} chữ đọc${voiced ? ` · ${voiced}/${reel.scenes.length} scene đã có giọng` : ' · chưa có giọng'}. ${esc(summary)}</p>
 

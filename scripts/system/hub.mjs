@@ -77,7 +77,9 @@ for (const p of S.parts) {
 /** The opener is part 0: it is named, not numbered. */
 const partName = (n) => (n === 0 ? 'Mở đầu' : `Phần ${n}`);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-const html = `<title>Hệ thống Minervini</title>
+// The gallery lists an artifact by its <title> (user 2026-10-12: "also update the title part of each artifact to easy
+// visual"): the series name and how many videos it holds, counted from series.json (the opener + the eight parts).
+const html = `<title>${esc(S.series)} · ${S.parts.length} video</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap&subset=vietnamese">
 <style>

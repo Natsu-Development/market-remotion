@@ -12,7 +12,7 @@ logo: logo/chung-vit.png
 # trạng thái giữ nguyên); FTD = từ ngày 4 của nỗ lực hồi phục, tăng từ 1,25% trên khối lượng cao hơn. Phiên phân phối và
 # FTD vẽ bằng mũi tên khối như bản tổng kết phiên (đỏ chỉ xuống đỉnh nến, xanh chỉ lên đáy nến) kèm nhãn thứ tự; mọi
 # đường đi xuống mang số của nó (người dùng 11/10).
-# Số: content/timing.system.json (market-state.mjs trên VN-Index SSI). Ảnh: VN-Index ngày FireAnt 16/3 → 7/10/2026.
+# Số: content/timing.system.json (market-state.mjs trên VN-Index SSI). Ảnh: VN-Index ngày FireAnt 5/3 → 8/10/2026 (chụp 12/10, chú giải gập; 9/10 và 12/10 che).
 # Ở năm phiên reel nói nấc của kênh: "rất nguy hiểm, chuẩn bị cho một nhịp giảm mạnh" (người dùng 11/10). Nối tới các phần sau: PET lập đỉnh mới một phiên sau FTD (phần 4 sẽ nói).
 # Arc: timeline — lên đỉnh trong phân phối → điều chỉnh → nỗ lực hồi phục thất bại → FTD → hôm nay.
 # Ngân sách: hook 26 · concept 38 · evidence 40 · evidence 44 · evidence 32 · levels 42 · outro 26 → ~85 giây.

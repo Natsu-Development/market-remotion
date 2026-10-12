@@ -53,7 +53,7 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   const [W, H] = pngSize(`${base}.png`);
   const calib = readJson(`${base}.calib.json`);
   const ma = tryJson(`${base}.ma.json`);
-  const all = (await barsOf(ph.symbol, S.asOf)).filter((b) => b.t <= calib.last_bar);
+  const all = (await barsOf(ph.symbol, ph.lastBar ?? S.asOf)).filter((b) => b.t <= calib.last_bar);
   const vis = all.slice(-calib.n);
   if (vis[0].t !== calib.first_bar) report.push(`${sceneId}: calibration starts ${calib.first_bar}, the bars ${vis[0].t} — check the photo`);
   const idx = new Map(vis.map((b, i) => [b.t, i]));
@@ -115,7 +115,9 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   // keeps only the fixed masks — this used to write the raw photo and its legend masks back over it (timing, 2026-10-09).
   const cleanSrc = `shots/system/${name}/${sc.photo}-clean.png`;
   const clean = exists(`public/${cleanSrc}`);
-  const masks = (clean ? [] : [...rows, ...collapse].flatMap(split)).concat(FA.fixedMasks)
+  // a photo's own `masks` (series.json): what it shows after its lastBar, the folded legend's toggle (part 1, 12/10)
+  const own = (ph.masks ?? []).map(({x, y, w, h}) => ({x, y, w, h}));
+  const masks = (clean ? [] : [...rows, ...collapse].flatMap(split)).concat(FA.fixedMasks, own)
     .filter((m) => m.x < crop.x + crop.w && m.x + m.w > crop.x && m.y < crop.y + crop.h && m.y + m.h > crop.y);
 
   // ---------------------------------------------------------------- marks

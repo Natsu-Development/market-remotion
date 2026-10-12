@@ -47,6 +47,75 @@
      "name": "vnindex-daily",
      "symbol": "VNINDEX",
      "copyFrom": "public/shots/review/2026-10-07/vnindex-daily"
+    },
+    {
+     "name": "vnindex-daily-v2",
+     "symbol": "VNINDEX",
+     "$comment": "Part 1's chart since 2026-10-12 (user: the painted legend left a ghost around the May top): FireAnt with its legend FOLDED (shoot_real --collapse-legend: only the OHLC row stays, above the 19/5 top), dragged right (--pan=84 --pan-step=12). FireAnt pins its latest bar to the pane's right edge (pans of 71 and 84 pt both stopped at 60 pt), so the 12/10 morning shot ends 8/10, 9/10, 12/10: the two after 8/10 are masked, not edited. `lastBar` is the last session the reel shows (bars and calibration through it, the 9/10 and 12/10 columns blanked for calib_auto by `calibBlank`); `ma: false` keeps FireAnt's MA50/MA200 of the pack from the 7/10 photo's legend (vnindex-daily above, as of 7/10). `masks` (fractions of the photo, added to every scene's visual.masks by place.mjs) hide everything dated after 8/10: the 9/10 + 12/10 strip through price, volume and MACD panes; the OHLC row (12/10 values; the crop keeps its top because the 19/5 DD arrow and plate reach into that row); the folded-legend toggle; the coloured value tags of the price axis (MA tags and MA Cross marker, last price, volume, MACD) — the plain grid prices stay.",
+     "lastBar": "2026-10-08",
+     "pan": 84,
+     "panStep": 12,
+     "collapseLegend": true,
+     "ma": false,
+     "calibBlank": [
+      [
+       0.888,
+       0.15,
+       0.9,
+       0.67
+      ]
+     ],
+     "masks": [
+      {
+       "x": 0.888,
+       "y": 0.1592,
+       "w": 0.0111,
+       "h": 0.7543,
+       "why": "9/10 and 12/10 candles, volume bars, MACD bars (x 959-970 px)"
+      },
+      {
+       "x": 0.0611,
+       "y": 0.1546,
+       "w": 0.513,
+       "h": 0.0231,
+       "why": "OHLC row, 12/10 values (y 135-151 px)"
+      },
+      {
+       "x": 0.0611,
+       "y": 0.1811,
+       "w": 0.0389,
+       "h": 0.0277,
+       "why": "folded-legend toggle (x 70-105, y 158-178 px)"
+      },
+      {
+       "x": 0.8972,
+       "y": 0.3322,
+       "w": 0.0694,
+       "h": 0.0623,
+       "why": "price-axis tags MA200 / MA Cross / MA50 as of 12/10, and the 1800 label under them (y 290-340 px)"
+      },
+      {
+       "x": 0.8972,
+       "y": 0.4325,
+       "w": 0.0694,
+       "h": 0.0288,
+       "why": "price-axis last-price tag 12/10, with the 1720 label it overlaps (y 377-398 px)"
+      },
+      {
+       "x": 0.8972,
+       "y": 0.624,
+       "w": 0.0694,
+       "h": 0.03,
+       "why": "volume tag 12/10, with the 1560 label it overlaps (y 543-565 px)"
+      },
+      {
+       "x": 0.8972,
+       "y": 0.7785,
+       "w": 0.0694,
+       "h": 0.0727,
+       "why": "MACD value tags 12/10, with the 0 and -20 labels they overlap (y 677-735 px)"
+      }
+     ]
     }
    ],
    "short": "Thị trường chung",

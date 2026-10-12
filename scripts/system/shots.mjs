@@ -86,21 +86,27 @@ for (const part of parts) {
       console.log(`\n▸ ${part.name}: FireAnt ${ph.symbol}${ph.zoomOut ? ` · ${ph.zoomOut} notches out at x ${ph.zoomAt ?? 600}` : ''} — hands off the mouse for ~40 s`);
       const args = ['scripts/shoot.mjs', '--site=fireant', `--symbol=${ph.symbol}`, `--tab=${FA.tab}`, `--restore-symbol=${FA.restoreSymbol}`,
         `--size=${FA.size}`, `--interval=${FA.interval}`, '--reset-view', `--crop=${FA.crop}`, `--out=public/${rel}`,
-        ...(ph.zoomOut ? [`--zoom-out=${ph.zoomOut}`, `--zoom-at=${ph.zoomAt ?? 600}`] : [])];
+        ...(ph.zoomOut ? [`--zoom-out=${ph.zoomOut}`, `--zoom-at=${ph.zoomAt ?? 600}`] : []),
+        ...(ph.pan ? [`--pan=${ph.pan}`, ...(ph.panStep ? [`--pan-step=${ph.panStep}`] : [])] : []), ...(ph.collapseLegend ? ['--collapse-legend'] : [])];
       const r = spawnSync('node', args, {cwd: ROOT, stdio: 'inherit'});
       if (r.status !== 0) die(`${rel}: scripts/shoot.mjs exited ${r.status}`, 1);
     }
-    const bars = await barsOf(ph.symbol, S.asOf);
+    // `lastBar`: the photo runs past the series' asOf (part 1 shows the 8/10 session) — bars and calibration through it
+    const bars = await barsOf(ph.symbol, ph.lastBar ?? S.asOf);
     // 800 sessions: a photo zoomed 12 notches out shows ~530, and calib_wide.py needs the SMA200 warm-up before them too
     writeRows(`public/${base}.bars.json`, bars.slice(-800).map((b) => ({t: b.t, h: b.h, l: b.l, c: b.c})));
     const legend = py('scripts/review/fireant_ma.py', {img: abs(`public/${rel}`), out: abs(`public/${base}.ma.json`), periods: FA.periods, legendOnly: true});
     const inPane = (legend?.legendRows ?? []).filter((r) => r.y1 > FA.calib.paneFrac[1]);
     const blank = inPane.map((r) => [round(r.x0 - 0.006, 4), round(r.y0 - 0.005, 4), round(r.x1 + 0.006, 4), round(r.y1 + 0.005, 4)]);
     if (inPane.length) blank.push([0.0596, round(inPane.at(-1).y1, 4), 0.1, round(inPane.at(-1).y1 + 0.04, 4)]);
+    // `calibBlank`: candles the photo shows after `lastBar` (FireAnt pins its latest bar to the right edge)
+    if (ph.calibBlank) blank.push(...ph.calibBlank);
     const cal = py('scripts/review/calib_auto.py', {img: abs(`public/${rel}`), bars: abs(`public/${base}.bars.json`), out: abs(`public/${base}.calib.json`),
       colors: R.shots.fireantColors, ...FA.calib, ...(blank.length ? {blank} : {})});
     if (!cal) continue;
     console.log(`  calibrated ${cal.n} candles ${cal.first_bar} → ${cal.last_bar} · d ${cal.d.toFixed(2)} px · median ${cal.res_med.toFixed(2)} px · p90 ${cal.res_p90.toFixed(2)} px`);
+    // `ma: false`: the pack keeps FireAnt's MAs read off another photo of the part (part 1: the 7/10 legend)
+    if (ph.ma === false) { console.log('  FireAnt MAs: not read (ma: false)'); continue; }
     const ma = py('scripts/review/fireant_ma.py', {img: abs(`public/${rel}`), calib: abs(`public/${base}.calib.json`), out: abs(`public/${base}.ma.json`),
       periods: FA.periods, symbol: ph.symbol, date: S.asOf, expectClose: bars.at(-1).c, volumeFloor: FA.volumeFloor});
     for (const p of FA.periods) console.log(`  FireAnt MA${p}: ${ma?.ma?.[`ma${p}`]?.value ?? '—'}${ma?.ma?.[`ma${p}`]?.why ? ` — ${ma.ma[`ma${p}`].why}` : ''}`);

@@ -63,6 +63,7 @@ def click(x: int, y: int, delay: float = 0.6) -> None:
     for kind in (Quartz.kCGEventLeftMouseDown, Quartz.kCGEventLeftMouseUp):
         e = Quartz.CGEventCreateMouseEvent(None, kind, (x, y), Quartz.kCGMouseButtonLeft)
         Quartz.CGEventSetIntegerValueField(e, Quartz.kCGMouseEventClickState, 1)
+        Quartz.CGEventSetFlags(e, 0)   # never inherit a modifier (see key_alt): an ⌥-click on the legend toggle did nothing
         Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
         time.sleep(0.05)
     time.sleep(delay)
@@ -76,6 +77,11 @@ def key_alt(code: int, delay: float = 0.8) -> None:
         Quartz.CGEventSetFlags(e, Quartz.kCGEventFlagMaskAlternate)   # ALWAYS set flags (see screen.py)
         Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
         time.sleep(0.05)
+    # ...and release ⌥ (58 = left Option, key up, no flags): mouse events created after the ⌥R inherited the Option flag,
+    # so the --pan drag and the legend-toggle click after --reset-view did nothing (2026-10-12)
+    e = Quartz.CGEventCreateKeyboardEvent(None, 58, False)
+    Quartz.CGEventSetFlags(e, 0)
+    Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
     time.sleep(delay)
 
 
@@ -84,17 +90,18 @@ def drag(x: int, y: int, dx: int, steps: int = 12, delay: float = 1.2) -> None:
     time axis 1:1 in points: a negative dx (drag left) brings later dates into view. Deterministic,
     unlike wheel zoom, which anchors on the pointer and pans as much as it zooms (2026-09-23)."""
     import Quartz
+    def post(kind, at):
+        e = Quartz.CGEventCreateMouseEvent(None, kind, at, Quartz.kCGMouseButtonLeft)
+        Quartz.CGEventSetFlags(e, 0)   # no inherited ⌥ (see key_alt)
+        Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
     sc.move(x, y)
     time.sleep(0.15)
-    Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateMouseEvent(
-        None, Quartz.kCGEventLeftMouseDown, (x, y), Quartz.kCGMouseButtonLeft))
+    post(Quartz.kCGEventLeftMouseDown, (x, y))
     time.sleep(0.08)
     for i in range(1, steps + 1):
-        Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateMouseEvent(
-            None, Quartz.kCGEventLeftMouseDragged, (x + dx * i / steps, y), Quartz.kCGMouseButtonLeft))
+        post(Quartz.kCGEventLeftMouseDragged, (x + dx * i / steps, y))
         time.sleep(0.03)
-    Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateMouseEvent(
-        None, Quartz.kCGEventLeftMouseUp, (x + dx, y), Quartz.kCGMouseButtonLeft))
+    post(Quartz.kCGEventLeftMouseUp, (x + dx, y))
     time.sleep(delay)
 
 
@@ -271,9 +278,10 @@ def find_tab(page, label: str, tmp: Path):
 
 def same_symbol(shown: str, want: str) -> bool:
     """The symbol box shows `want`, allowing tesseract's I/L/1 confusion: FireAnt's thin capital I reads back as L
-    (2026-10-06: CII -> 'CLL', VCI -> 'VCL'; both exact tickers, FireAnt's first result). Any other difference still
-    stops the capture, and every photo is then calibrated on the ticker's own /analyze bars, which a wrong stock fails."""
-    norm = lambda t: t.upper().translate(str.maketrans({"L": "I", "1": "I", "|": "I"}))
+    (2026-10-06: CII -> 'CLL', VCI -> 'VCL'; both exact tickers, FireAnt's first result), and the tab strip's V as Y
+    (2026-10-12: the PVT tab read 'PYT', its symbol box 'PVT'). Any other difference still stops the capture, and every
+    photo is then calibrated on the ticker's own /analyze bars, which a wrong stock fails."""
+    norm = lambda t: t.upper().translate(str.maketrans({"L": "I", "1": "I", "|": "I", "Y": "V"}))
     return shown.upper() == want.upper() or (len(shown) == len(want) and norm(shown) == norm(want))
 
 
@@ -320,6 +328,89 @@ def candle_columns(png: Path) -> tuple[float, float] | None:
     if len(centres) < 10:
         return None
     return centres[-1], float(np.median(np.diff(centres)))
+
+
+# FireAnt's legend toggle (TradingView "hide indicator legend"): the ^ under the legend rows at the top-left of the
+# price pane, page-area points at 1080 wide — (85, 216) on the 8/10 and 9/10 photos, light grey (203, 206, 215).
+# Collapsed, only the OHLC row stays (y ~134-154); the Volume and MA Cross rows (y ~157-200) are what print over the
+# May 2026 top (part 1 of the trading-system series, user 2026-10-12).
+LEGEND_TOGGLE = (85, 216)
+LEGEND_SEARCH = (62, 150, 150, 240)
+LEGEND_ROWS = (120, 157, 560, 201)
+
+
+def _rgb(png: Path):
+    import numpy as np
+    from PIL import Image
+    return np.asarray(Image.open(png).convert("RGB")).astype(int)
+
+
+def grey_text(png: Path, page_w: int, region: tuple[int, int, int, int]) -> int:
+    """Light, unsaturated pixels (FireAnt's legend text) inside region (page points) of a page-area capture.
+    Candles, MAs and grid lines are saturated or dark, so they do not count (7/10 photo: 935 with the legend open)."""
+    im = _rgb(png)
+    s = im.shape[1] / page_w
+    x0, y0, x1, y1 = (int(v * s) for v in region)
+    sub = im[y0:y1, x0:x1]
+    return int(((sub.mean(axis=2) > 110) & (sub.max(axis=2) - sub.min(axis=2) < 40)).sum())
+
+
+def chevron(png: Path, page_w: int, region: tuple[int, int, int, int]):
+    """(cx, cy, 'up'|'down') in page points of the chevron-shaped light-grey cluster inside region nearest to its
+    expected place, or None. An up chevron has its apex alone in the middle of the top row and two arms at the ends of
+    the bottom row (the toggle on the 9/10 photo: 8x5 px, apex x 85 y 214, arms x 81 and 87 at y 218)."""
+    im = _rgb(png)
+    s = im.shape[1] / page_w
+    x0, y0, x1, y1 = (int(v * s) for v in region)
+    sub = im[y0:y1, x0:x1]
+    on = (sub.mean(axis=2) > 90) & (sub.max(axis=2) - sub.min(axis=2) < 45)
+    seen = set()
+    found = []
+    for y in range(on.shape[0]):
+        for x in range(on.shape[1]):
+            if not on[y, x] or (y, x) in seen:
+                continue
+            comp, todo = [], [(y, x)]
+            seen.add((y, x))
+            while todo:
+                cy, cx = todo.pop()
+                comp.append((cy, cx))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < on.shape[0] and 0 <= nx < on.shape[1] and on[ny, nx] and (ny, nx) not in seen:
+                            seen.add((ny, nx))
+                            todo.append((ny, nx))
+            ys = [c[0] for c in comp]
+            xs = [c[1] for c in comp]
+            w, h = (max(xs) - min(xs) + 1) / s, (max(ys) - min(ys) + 1) / s
+            if not (6 <= w <= 14 and 3 <= h <= 8 and 8 <= len(comp) / (s * s) <= 45):
+                continue
+            mid = (min(xs) + max(xs)) / 2
+            top = [c[1] for c in comp if c[0] == min(ys)]
+            bot = [c[1] for c in comp if c[0] == max(ys)]
+            ends = lambda row: min(row) <= min(xs) + 1.5 * s and max(row) >= max(xs) - 2.5 * s and not any(abs(v - mid) < 1.2 * s for v in row)
+            alone = lambda row: all(abs(v - mid) <= 1.6 * s for v in row)
+            kind = "up" if alone(top) and ends(bot) else "down" if alone(bot) and ends(top) else None
+            if kind:
+                found.append(((x0 + mid) / s, (y0 + (min(ys) + max(ys)) / 2) / s, kind))
+    if not found:
+        return None
+    ex, ey = LEGEND_TOGGLE
+    return min(found, key=lambda f: (f[0] - ex) ** 2 + (f[1] - ey) ** 2)
+
+
+def top_candle(png: Path, page_w: int) -> float | None:
+    """Page y of the highest candle pixel below the OHLC row (y > 156), or None."""
+    import numpy as np
+    im = _rgb(png)
+    s = im.shape[1] / page_w
+    sub = im[int(157 * s):int(560 * s), int(62 * s):int(969 * s)]
+    m = np.zeros(sub.shape[:2], bool)
+    for c in FIREANT_CANDLES:
+        m |= np.abs(sub - np.array(c)).sum(axis=2) < 45
+    rows = np.where(m.sum(axis=1) >= 2)[0]
+    return None if not len(rows) else 157 + rows.min() / s
 
 
 def hover_capture(a, page, out: Path, ours) -> dict:
@@ -393,6 +484,10 @@ def main() -> None:
     ap.add_argument("--pan", type=int, default=0,
                     help="drag the price pane horizontally by this many points after the interval/reset steps; "
                          "negative = drag left = show later dates (after --range=5y --interval=M the view sits 2006-2020, ~4.1pt/month)")
+    ap.add_argument("--pan-step", type=int, default=None,
+                    help="points per drag event of --pan (default: the pan in 12 events). TradingView starts panning at the "
+                         "first event past its drag threshold and loses that event's distance: --pan=71 in 12 events moved "
+                         "the bars 60 pt (2026-10-12); with 12-pt events the loss is one event, 12 pt")
     ap.add_argument("--zoom-out", type=int, default=0,
                     help="FireAnt: mouse-wheel notches over the chart to show more history (about 15%% per notch)")
     ap.add_argument("--zoom-at", type=int, default=600,
@@ -416,6 +511,10 @@ def main() -> None:
                     help="FireAnt: after the clean capture, hover the candle N bars before the last one and capture the "
                          "page again to <out>.hover.png — TradingView's legend then prints that bar's values (OHLC, MAs). "
                          "For an edition older than the chart's last bar (2026-10-03: the 1/10 reel, a chart ending 2/10)")
+    ap.add_argument("--collapse-legend", action="store_true",
+                    help="FireAnt: click the legend toggle (^ under the legend rows) before the capture so only the OHLC row "
+                         "stays over the price pane, verify the Volume/MA Cross rows are gone, capture, then click it again "
+                         "and verify the user's legend is back. No verified collapse, no capture")
     ap.add_argument("--keep-open", action="store_true")
     ap.add_argument("--debug", action="store_true", help="save a frame of the page area after every input step")
     a = ap.parse_args()
@@ -552,7 +651,7 @@ def run(a, hit, ref, W, H, out: Path) -> None:
         dbg(f"{tag}-tab")
         shown = symbol_shown(page, tmp)
         print(f"tab {found}: clicked at page ({tx},{ty}); symbol box shows {shown!r}", file=sys.stderr)
-        if shown != found:
+        if not same_symbol(shown, found):
             raise RuntimeError(f"after clicking tab {found!r} the symbol box shows {shown!r} — stopping before any paste")
         return found
 
@@ -566,6 +665,8 @@ def run(a, hit, ref, W, H, out: Path) -> None:
         """Put the user's tabs back as they were: the tab's own symbol (--restore-symbol), then the
         tab that was active (--restore-tab). main() also calls this when a later step fails."""
         a._restore = None
+        if state.get("collapsed"):
+            expand_legend()
         if a.restore_symbol and state["pasted"]:
             shown = paste_verified(a.restore_symbol, "8")
             print(f"restored the tab's symbol: symbol box shows {shown!r}", file=sys.stderr)
@@ -640,7 +741,7 @@ def run(a, hit, ref, W, H, out: Path) -> None:
         dbg("ind-4-closed")
     if a.pan:
         ours()
-        drag(px + 540, py + 200, a.pan)
+        drag(px + 540, py + 200, a.pan, steps=max(1, round(abs(a.pan) / a.pan_step)) if a.pan_step else 12)
         dbg("pan")
     if a.zoom_out:
         # Wheel zoom keeps the bar under the pointer fixed, so anchor near the RIGHT edge of the
@@ -648,6 +749,83 @@ def run(a, hit, ref, W, H, out: Path) -> None:
         ours()
         wheel(px + a.zoom_at, py + 330, a.zoom_out)
         time.sleep(1.5)
+    def park() -> None:
+        sc.move(wx + ww // 2, wy + 12)
+        time.sleep(1.0)
+
+    def legend_toggle(want: str, tag: str):
+        """The legend toggle's chevron (`want`: 'up' = legend open, 'down' = collapsed) in a fresh capture, or None."""
+        park()
+        ours()
+        capture(page, tmp)
+        hit = chevron(tmp, pw, LEGEND_SEARCH)
+        rows = grey_text(tmp, pw, LEGEND_ROWS)
+        if a.debug:
+            shutil.copy(tmp, out.with_name(f"{out.stem}.dbg-legend-{tag}.png"))
+        tmp.unlink(missing_ok=True)
+        print(f"legend {tag}: chevron {hit} · legend-row text px {rows}", file=sys.stderr)
+        return (hit if hit and hit[2] == want else None), rows
+
+    def expand_legend() -> None:
+        """Click the toggle again and check the Volume / MA Cross rows are back — the user's legend as it was."""
+        state["collapsed"] = False
+        hit, rows = legend_toggle("down", "collapsed")
+        if rows >= 0.5 * state["legendRowsBefore"]:
+            state["legendRestored"] = True            # the rows are there: clicking now would fold them away
+            return
+        if not hit:
+            # the toggle may keep its ^ shape when collapsed; it is still the one button under the OHLC row
+            hit = chevron_any()
+        if not hit:
+            state["legendRestored"] = False
+            print("WARNING: could not find FireAnt's legend toggle to expand the legend again — click the arrow under "
+                  "'Chỉ số VNINDEX' by hand", file=sys.stderr)
+            return
+        ours()
+        click(px + int(round(hit[0])), py + int(round(hit[1])), delay=1.2)
+        _, rows = legend_toggle("up", "restored")
+        state["legendRestored"] = rows >= 0.5 * state["legendRowsBefore"]
+        if not state["legendRestored"]:
+            print(f"WARNING: the legend rows did not come back ({rows} text px, {state['legendRowsBefore']} before) — "
+                  "expand FireAnt's legend by hand", file=sys.stderr)
+
+    def chevron_any():
+        park()
+        ours()
+        capture(page, tmp)
+        hit = chevron(tmp, pw, LEGEND_SEARCH)
+        tmp.unlink(missing_ok=True)
+        return hit
+
+    if a.collapse_legend:
+        hit, before = legend_toggle("up", "open")
+        if not hit:
+            raise RuntimeError("no legend toggle (^ under the legend rows) found near page "
+                               f"{LEGEND_TOGGLE} — nothing clicked, no capture")
+        if before < 200:
+            raise RuntimeError(f"the legend rows show only {before} text px before the collapse — not the layout this "
+                               "step knows, nothing clicked, no capture")
+        state["legendRowsBefore"] = before
+        ours()
+        click(px + int(round(hit[0])), py + int(round(hit[1])), delay=1.2)
+        state["collapsed"] = True
+        park()
+        ours()
+        capture(page, tmp)
+        rows = grey_text(tmp, pw, LEGEND_ROWS)
+        ohlc = grey_text(tmp, pw, (66, 134, 400, 155))
+        top = top_candle(tmp, pw)
+        if a.debug:
+            shutil.copy(tmp, out.with_name(f"{out.stem}.dbg-legend-after.png"))
+        tmp.unlink(missing_ok=True)
+        print(f"legend collapsed? legend-row text px {before} → {rows} · OHLC row text px {ohlc} · top candle y {top}", file=sys.stderr)
+        if rows > max(60, 0.1 * before):
+            raise RuntimeError(f"the Volume/MA Cross rows are still there after the click ({rows} text px) — no capture")
+        if top is None or top < 158:
+            raise RuntimeError(f"the highest candle reaches y {top}, into the OHLC row (ends ~154) — no capture")
+        state["legendRowsAfter"] = rows
+        state["topCandleY"] = round(top, 1)
+
     # There is no "widen the chart" step on purpose. FireAnt's ⤢ on the tab strip does nothing
     # useful, and TradingView's ⛶ calls the browser Fullscreen API: the app window went macOS
     # fullscreen over the user's whole display and lost its close button (2026-09-22). Don't.
@@ -672,16 +850,22 @@ def run(a, hit, ref, W, H, out: Path) -> None:
         "browser": "google-chrome (real, app window)", "profile": f"{a.profile_dir} ({a.profile_title})",
         "symbol": a.symbol, "windowPoints": [ww, wh], "pageAreaPoints": [pw, ph], "pageTopOffset": top,
         "pixels": [pw_px, ph_px], "scale": round(pw_px / shot_rect[2], 2), "fullscreenChart": a.fullscreen_chart,
-        "range": a.range, "interval": a.interval, "resetView": bool(a.reset_view), "pan": a.pan, "indicator": a.indicator, "zoomOut": a.zoom_out, "zoomAt": a.zoom_at if a.zoom_out else None, "crop": a.crop or "full",
+        "range": a.range, "interval": a.interval, "resetView": bool(a.reset_view), "pan": a.pan, "panStep": a.pan_step, "indicator": a.indicator, "zoomOut": a.zoom_out, "zoomAt": a.zoom_at if a.zoom_out else None, "crop": a.crop or "full",
         "shotRectPoints": list(shot_rect),
         "tab": state.get("tabFound"), "restoredSymbol": a.restore_symbol, "restoredTab": a.restore_tab,
         "signedIn": None, "note": "sign-in state is whatever the user's Chrome has; check the header in the image",
     }
+    if a.collapse_legend:
+        meta["legend"] = {"collapsed": True, "rowsTextPxBefore": state["legendRowsBefore"], "rowsTextPxAfter": state["legendRowsAfter"],
+                          "topCandleY": state["topCandleY"], "note": "FireAnt's legend toggle clicked before the capture (only the OHLC row "
+                          "left over the price pane) and clicked again afterwards; `restored` says whether the rows came back"}
     if a.hover_back is not None and a.crop in (None, "full"):
         meta["hover"] = hover_capture(a, page, out, ours)
-    out.with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}  {pw_px}×{ph_px}px  ← {a.url}")
     restore()
+    if a.collapse_legend:
+        meta["legend"]["restored"] = state.get("legendRestored", False)
+    out.with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
 
     if not a.keep_open:
         if a.fullscreen_chart:

@@ -52,6 +52,7 @@
  *                                     FireAnt (real mode): after the capture, paste the tab's own ticker back and
  *                                     re-activate the tab that was active — a photo of a stock on the user's stock tab
  *                                     leaves their layout as it was
+ *   --collapse-legend                 FireAnt (real mode): fold the legend rows (Volume, MA Cross) away for the capture, unfold after
  *   --hover-back=1                    FireAnt (real mode): also capture <out>.hover.png with the pointer on the candle N bars
  *                                     before the last — the legend then prints that bar's values (an edition older than the chart)
  *   --crop=chart|full|x,y,w,h         real mode: what to capture inside the page area (fireant defaults to chart)
@@ -398,6 +399,7 @@ if (REAL) {
   if (opt('interval')) args.push('--interval', opt('interval'));
   if (flag('reset-view')) args.push('--reset-view');
   if (opt('pan')) args.push('--pan', opt('pan'));
+  if (opt('pan-step')) args.push('--pan-step', opt('pan-step'));
   if (opt('zoom-out')) args.push('--zoom-out', opt('zoom-out'));
   if (opt('zoom-at')) args.push('--zoom-at', opt('zoom-at'));
   if (opt('indicator')) args.push('--indicator', opt('indicator'));
@@ -405,6 +407,7 @@ if (REAL) {
   if (opt('restore-symbol')) args.push('--restore-symbol', opt('restore-symbol'));
   if (opt('restore-tab')) args.push('--restore-tab', opt('restore-tab'));
   if (opt('hover-back') != null) args.push('--hover-back', opt('hover-back'));
+  if (flag('collapse-legend')) args.push('--collapse-legend');
   // FireAnt: the panel wants the chart, not the header and order book around it.
   args.push('--crop', opt('crop', site === 'fireant' ? 'chart' : 'full'));
   if (KEEP) args.push('--keep-open');

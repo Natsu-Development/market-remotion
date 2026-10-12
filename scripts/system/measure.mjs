@@ -473,7 +473,19 @@ const PARTS = {
         for (const [sym, t] of [['PET', '2026-08-04'], ['MSB', '2026-09-23']]) {
           const X = await barsOf(sym, AS_OF);
           const i = iOf(X, t);
-          out.push({symbol: sym, date: t, close: X[i].c, sessionsAfterFtd: ftd ? i - iOf(X, ftd.t) : null});
+          // the high of the 52 weeks before that session — the line a new 52-week high clears (part 1's VN-Index/PET pair,
+          // user 2026-10-12: "PET with VNindex an MSB with VNindex as corresponding FTD and pivot break range")
+          const from = new Date(`${t}T00:00:00Z`);
+          from.setUTCDate(from.getUTCDate() - 364);
+          const year = X.slice(0, i).filter((b) => b.t >= from.toISOString().slice(0, 10));
+          out.push({symbol: sym, date: t, close: X[i].c, high: X[i].h, prior52wHigh: Math.max(...year.map((b) => b.h)),
+            sessionsAfterFtd: ftd ? i - iOf(X, ftd.t) : null});
+        }
+        // MSB's base, pivot and breakout volume as part 6 measured them (content/pivot.system.json), for the VN-Index/MSB pair
+        const pv = tryJson('content/pivot.system.json');
+        if (pv?.symbol === 'MSB' && pv.breakout?.date === out[1].date) {
+          Object.assign(out[1], {pivot: pv.pivot.value, base: {from: pv.base.high.date, low: pv.base.low.value, high: pv.base.high.value,
+            sessions: pv.base.sessions}, breakoutVolumeRatio: pv.breakout.volumeRatio, avgSessions: pv.breakout.avgSessions});
         }
         return out;
       })(),

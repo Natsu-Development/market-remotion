@@ -35,7 +35,8 @@ export const unvoiceScene = (scene, man, R) => {
   const {estimate, starts} = estimator(R);
   delete scene.audio;
   delete scene.sentenceStarts;
-  scene.duration = estimate(scene.narration);
+  // a held tail (voiceover.mjs `holdTail`) is silence after the last word: part of the scene's length
+  scene.duration = Math.round((estimate(scene.narration) + (scene.holdTail ?? 0)) * 100) / 100;
   const st = starts(scene.narration);
   for (const b of scene.beats ?? []) b.at = st[b.atSentence] ?? b.at;
   return true;

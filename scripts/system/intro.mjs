@@ -107,6 +107,11 @@ for (const [i, part] of PARTS.entries()) {
     outro.beats[0].line2 = nextPart.introBeats[0][1];
     outro.eyebrow = 'Phần tiếp theo';
     outro.visual.line = `Phần tiếp theo: ${nextPart.short}`;
+    // a part whose outro does not name the next one keeps its own headline rows, card and eyebrow (part 1, user
+    // 2026-10-12: "Remove the: Phần 2 · Bốn giai đoạn … phần tiếp theo & cùng mình xây dựng hệ thống giao dịch của chính bạn nhé")
+    if (part.outroBeats) outro.beats = beatsOf(part.outroBeats, outro.narration);
+    if (part.outroCard) outro.visual.line = part.outroCard;
+    if (part.outroEyebrow) outro.eyebrow = part.outroEyebrow;
   } else if (part.closing) {
     outro.narration = `${part.closing} ${OUTRO_HEAD} ${OUTRO_LAST}`;
     if (part.outroBeats) {

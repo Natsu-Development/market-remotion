@@ -16,9 +16,12 @@
  *   marks   hline {price} · vline {date} · line/arrow {from: [date, price], to: [date, price]} ·
  *           dd {date} / ftd {date} (market-review's block arrow onto a distribution day's high / up at an FTD's low) ·
  *           box {from, to (dates), low, high (prices)} · circle {date, price, r?} · label {date, price, text, anchor?}
- *           (or x/y fractions) · vol {date, pad?} (a box on the session's volume bar, its edges read off the photo's
- *           pixels — FireAnt's overlay at the foot of the price pane) — with accent, beat, until, label as ImagePanel
- *           takes them. A price may be "high", "low" or "close": that field of the session at `date`.
+ *           (or x/y fractions) · vol {date, pad?, stroke?, arrow?} (a box on the session's volume bar, its edges read
+ *           off the photo's pixels — FireAnt's overlay at the foot of the price pane; `pad` photo px between bar and
+ *           outline (2), `stroke` the outline's photo px at the closest framing it is on screen in (3), `arrow` "down"
+ *           or "up" adds the dd/ftd block arrow pointing down onto the box's top in that colour) — with accent, beat,
+ *           until, label as ImagePanel takes them. A price may be "high", "low" or "close": that field of the session
+ *           at `date`.
  *   shots   {beat, from, to, low, high, move, pad?} frames that window of sessions and prices (zoom fitted, 1–2.8) ·
  *           {beat, wide: true, move} the whole crop · {beat, x, y, zoom, move} as is
  *
@@ -91,6 +94,17 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
     return {x: r4(full.x + full.w - w), y: full.y, w: r4(w), h: r4(h)};
   })() : full;
 
+  /** Panel px per photo px at zoom 1: the crop fitted (contain) into the panel. */
+  const s = Math.min(PANEL.w / (W * crop.w), PANEL.h / (H * crop.h));
+  /** A shot's zoom: the window of sessions and prices it frames, padded, fitted into the panel (1 … MAX_ZOOM). */
+  const fitZoom = (sh) => {
+    const x0 = X(sh.from) - half, x1 = X(sh.to) + half;
+    const ya = Y(sh.high, sh.to), yb = Y(sh.low, sh.to);
+    const pad = 1 + (sh.pad ?? 0.25);
+    const z = Math.min(PANEL.w / (s * W * (x1 - x0) * pad), PANEL.h / (s * H * Math.abs(yb - ya) * pad));
+    return Math.round(Math.max(1, Math.min(MAX_ZOOM, z)) * 100) / 100;
+  };
+
   // ---------------------------------------------------------------- masks
   const candlesIn = (y0, y1) => vis.map((b, i) => {
     const top = (calib.a + calib.b * b.h) / H, bot = (calib.a + calib.b * b.l) / H;
@@ -149,7 +163,16 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   // ---------------------------------------------------------------- marks
   const keep = (m) => Object.fromEntries(['label', 'labelSide', 'labelAt', 'accent', 'beat', 'until', 'dashed', 'anchor', 'weight', 'style', 'size']
     .filter((k) => m[k] !== undefined).map((k) => [k, m[k]]));
-  const marks = (sc.marks ?? []).map((m) => {
+  // The closest framing a mark is on screen in (its beat's shot and every later one it lives through, plus the hold's
+  // ~6% drift) — ImagePanel draws a stroke of n px at n·zoom^-0.6 in the layer, so a stroke meant to be `px` photo px
+  // there needs weight px·s / (n·zoom^-0.6)
+  const zoomOf = (sh) => (sh.wide ? 1 : sh.zoom ?? null);
+  const closest = (m) => {
+    const b0 = m.beat ?? 0, b1 = m.until ?? Infinity, all = sc.shots ?? [];
+    const live = [all.filter((sh) => (sh.beat ?? 0) <= b0).at(-1), ...all.filter((sh) => (sh.beat ?? 0) > b0 && (sh.beat ?? 0) <= b1)].filter(Boolean);
+    return 1.06 * Math.max(1, ...live.map((sh) => zoomOf(sh) ?? fitZoom(sh)));
+  };
+  const marks = (sc.marks ?? []).flatMap((m) => {
     switch (m.kind) {
       // A distribution day / an FTD: the solid block arrows of market-review's reels (scripts/review/scaffold.mjs
       // ddArrow / ftdArrow) — straight down onto the session's high, straight up at its low, the tip GAP off the wick,
@@ -174,9 +197,16 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
       }
       case 'circle': return {kind: 'circle', x: r4(X(m.date)), y: r4(Y(m.price, m.date)), r: m.r ?? 0.014, ...keep(m)};
       case 'vol': {
-        // `pad` in photo px beside the bar (two adjacent sessions' boxes share the 1 px gap at 0.5); 3 px over its top
-        const v = volBar(m.date), pad = m.pad ?? 1.5;
-        return {kind: 'box', x: r4((v.x0 - pad) / W), y: r4((v.top - 3) / H), w: r4((v.x1 + 1 - v.x0 + 2 * pad) / W), h: r4((v.bottom + 1 - v.top + 5) / H), ...keep(m)};
+        // `pad` photo px between the bar and the outline on every side; the outline `stroke` photo px thick where the
+        // camera is closest (user 12/10: "highlight the volumn to easy visual" — the 2 px outline read as a hairline)
+        const v = volBar(m.date), pad = m.pad ?? 2, z = closest(m);
+        const weight = Math.round(((m.stroke ?? 3) * s) / (2 * Math.pow(z, -0.6)) * 100) / 100;
+        const box = {kind: 'box', x: r4((v.x0 - pad) / W), y: r4((v.top - pad) / H), w: r4((v.x1 + 1 - v.x0 + 2 * pad) / W), h: r4((v.bottom + 1 - v.top + 2 * pad) / H), ...keep(m), weight};
+        if (!m.arrow) return box;
+        // the dd/ftd block arrow, pointing down onto the box: its tip DD_GAP over the outline's outer edge (the outline
+        // is thickest in photo px at the widest framing, zoom 1: 2·weight/s)
+        const x = r4((v.x0 + v.x1 + 1) / 2 / W), tip = (v.top - pad - weight / s) / H - DD_GAP;
+        return [box, {kind: 'arrow', style: 'block', from: [x, r4(tip - DD_ARROW)], to: [x, r4(tip)], accent: m.arrow, ...keep({beat: m.beat, until: m.until})}];
       }
       case 'label': return {kind: 'label', x: r4(m.x ?? X(m.date)), y: r4(m.y ?? Y(m.price, m.date)), text: m.text, ...keep(m)};
       default: return die(`${sceneId}: mark kind "${m.kind}"`);
@@ -184,16 +214,13 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   });
 
   // ---------------------------------------------------------------- camera
-  const s = Math.min(PANEL.w / (W * crop.w), PANEL.h / (H * crop.h));
   const shots = (sc.shots ?? []).map((sh) => {
     const move = sh.move ?? 'push_in';
     if (sh.wide) return {beat: sh.beat, x: r4(crop.x + crop.w / 2), y: r4(crop.y + crop.h / 2), zoom: 1, move, ...(sh.cut ? {cut: true} : {})};
     if (sh.x != null) return {beat: sh.beat, x: sh.x, y: sh.y, zoom: sh.zoom, move, ...(sh.cut ? {cut: true} : {})};
     const x0 = X(sh.from) - half, x1 = X(sh.to) + half;
     const ya = Y(sh.high, sh.to), yb = Y(sh.low, sh.to);
-    const pad = 1 + (sh.pad ?? 0.25);
-    const z = Math.min(PANEL.w / (s * W * (x1 - x0) * pad), PANEL.h / (s * H * Math.abs(yb - ya) * pad));
-    return {beat: sh.beat, x: r4((x0 + x1) / 2), y: r4((ya + yb) / 2), zoom: Math.round(Math.max(1, Math.min(MAX_ZOOM, z)) * 100) / 100, move, ...(sh.cut ? {cut: true} : {})};
+    return {beat: sh.beat, x: r4((x0 + x1) / 2), y: r4((ya + yb) / 2), zoom: fitZoom(sh), move, ...(sh.cut ? {cut: true} : {})};
   });
 
   const room = plateRoom({photo: {W, H, calib}, bars: vis, unit: 1, crop, volumeBand: FA.volumeBand ?? 0.3});

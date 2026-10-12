@@ -26,7 +26,7 @@ export type Candle = {t: string; o: number; h: number; l: number; c: number; v: 
  * fades out, so a later beat can reuse the space (vox-director: one idea per framing).
  */
 export type ImageAnnotation =
-  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number}
+  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number; /** Outline thickness, × the 2 px default. */ weight?: number}
   | {kind: 'circle'; x: number; y: number; r: number; label?: string; accent?: AccentName; beat?: number; until?: number}
   | {kind: 'arrow'; from: [number, number]; to: [number, number]; label?: string; accent?: AccentName; beat?: number; until?: number; weight?: number; style?: 'line' | 'block'}
   /** Straight segment between two photo points — a trendline or channel boundary. Extends nothing:
@@ -242,6 +242,11 @@ export type Scene = {
   act: ActName;
   /** Seconds. Overwritten by scripts/voiceover.mjs when narration audio exists. */
   duration: number;
+  /**
+   * Seconds of held picture after the last word (0–3, optional): scripts/voiceover.mjs appends that much silence to
+   * the track's usual tail, so the scene's last beat holds fully drawn before the cut (part 1's hook reveal, 12/10).
+   */
+  holdTail?: number;
   beats: Beat[];
   visual: Visual;
   /**
@@ -253,6 +258,8 @@ export type Scene = {
     line2Baseline?: number;
     maxFontSize?: number;
     footnoteY?: number;
+    /** `center`: the headline on the card's axis (part 1's outro, user 2026-10-12: "Justify its content of scene 10"). */
+    align?: 'left' | 'center';
   };
   /** Spoken line. Drives TTS and, through it, `duration`. */
   narration?: string;

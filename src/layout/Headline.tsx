@@ -33,7 +33,8 @@ const Line: React.FC<{
   opacity: number;
   shift: number;
   cap: number;
-}> = ({text, baseline, color, opacity, shift, cap}) => {
+  align: 'left' | 'center';
+}> = ({text, baseline, color, opacity, shift, cap, align}) => {
   const fontSize = fittedSize(text, cap);
   return (
     <div
@@ -42,6 +43,7 @@ const Line: React.FC<{
         left: LAYOUT.headline.x,
         top: baseline - fontSize * BASELINE_RATIO,
         width: LAYOUT.headline.maxWidth,
+        textAlign: align,
         fontFamily: FONTS.display,
         fontWeight: WEIGHT,
         fontSize,
@@ -72,6 +74,7 @@ export const Headline: React.FC<{beats: Beat[]; override?: Scene['headline']}> =
   const y1 = override?.line1Baseline ?? LAYOUT.headline.line1Baseline;
   const y2 = override?.line2Baseline ?? LAYOUT.headline.line2Baseline;
   const cap = override?.maxFontSize ?? LAYOUT.headline.fontSize;
+  const align = override?.align ?? 'left';
 
   return (
     <>
@@ -118,6 +121,7 @@ export const Headline: React.FC<{beats: Beat[]; override?: Scene['headline']}> =
               opacity={opacity}
               shift={shift}
               cap={cap}
+              align={align}
             />
             {beat.line2 ? (
               <Line
@@ -127,6 +131,7 @@ export const Headline: React.FC<{beats: Beat[]; override?: Scene['headline']}> =
                 opacity={lagIn * fadeOut}
                 shift={(1 - lagIn) * rise - (1 - fadeOut) * rise * 0.5}
                 cap={cap}
+                align={align}
               />
             ) : null}
           </React.Fragment>

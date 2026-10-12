@@ -891,7 +891,8 @@ function checkAudio(t, reel, id) {
     if (dur > frames + 0.02) {
       bad.push(`${s.id}: ${dur.toFixed(2)}s of voice in a ${frames.toFixed(2)}s scene — the last word is cut off`);
     }
-    const speech = dur - R.audio.leadIn - R.audio.tail;
+    // a held tail (voiceover.mjs `holdTail`, part 1's hook reveal) is picture, not speech
+    const speech = dur - R.audio.leadIn - R.audio.tail - (s.holdTail ?? 0);
     if (speech > 0 && s.narration) {
       // Count what the voice SAYS: a lexicon term like MACD is one token on paper, four syllables aloud.
       const rate = words(sayAs(s.narration)).length / speech;

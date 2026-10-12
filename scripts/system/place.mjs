@@ -16,8 +16,9 @@
  *   marks   hline {price} · vline {date} · line/arrow {from: [date, price], to: [date, price]} ·
  *           dd {date} / ftd {date} (market-review's block arrow onto a distribution day's high / up at an FTD's low) ·
  *           box {from, to (dates), low, high (prices)} · circle {date, price, r?} · label {date, price, text, anchor?}
- *           (or x/y fractions) — with accent, beat, until, label as ImagePanel takes them. A price may be "high",
- *           "low" or "close": that field of the session at `date`.
+ *           (or x/y fractions) · vol {date, pad?} (a box on the session's volume bar, its edges read off the photo's
+ *           pixels — FireAnt's overlay at the foot of the price pane) — with accent, beat, until, label as ImagePanel
+ *           takes them. A price may be "high", "low" or "close": that field of the session at `date`.
  *   shots   {beat, from, to, low, high, move, pad?} frames that window of sessions and prices (zoom fitted, 1–2.8) ·
  *           {beat, wide: true, move} the whole crop · {beat, x, y, zoom, move} as is
  *
@@ -25,9 +26,10 @@
  * chart's own background — except where a candle runs through a legend row (SHB's 2025 top sits under "MA Cross …"),
  * which is left uncovered so no candle is cut.
  */
-import {cli, die, exists, pngSize, readJson, rules, tryJson, writeJson} from '../review/lib/common.mjs';
+import {abs, cli, die, exists, pngSize, readJson, rules, tryJson, writeJson} from '../review/lib/common.mjs';
 import {plateRoom} from '../review/lib/plate-room.mjs';
 import {barsOf} from './lib/bars.mjs';
+import {readPng} from './lib/png.mjs';
 
 const {argv} = {argv: process.argv.slice(2).filter((a) => !a.startsWith('--'))};
 cli();
@@ -120,6 +122,30 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   const masks = (clean ? [] : [...rows, ...collapse].flatMap(split)).concat(FA.fixedMasks, own)
     .filter((m) => m.x < crop.x + crop.w && m.x + m.w > crop.x && m.y < crop.y + crop.h && m.y + m.h > crop.y);
 
+  // ---------------------------------------------------------------- volume bars
+  // A session's volume bar as FireAnt drew it (user 12/10, part 1: "highlight the volumn" of the distribution day):
+  // the column at the session's x, scanned up from just under the volume floor while the pixel is a muted bar colour
+  // (fireant_ma.py's rule: saturation > 25, brightest channel < 170), then sideways at mid-height while it is the
+  // same colour — the 1 px gap FireAnt leaves between bars ends it.
+  let img = null;
+  const volBar = (date) => {
+    img ??= readPng(abs(`${clean ? `public/${cleanSrc}` : `${base}.png`}`));
+    const isBar = ([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) > 25 && Math.max(r, g, b) < 170;
+    const cx = Math.round(X(date) * W);
+    let bottom = -1;
+    for (let y = Math.round(((ma?.volumeBar?.bottom ?? FA.volumeFloor) + 0.006) * H); y > H * 0.4; y--) if (isBar(img.at(cx, y))) { bottom = y; break; }
+    if (bottom < 0) die(`${sceneId}: no volume bar under ${date} (x ${cx} px)`);
+    let top = bottom;
+    while (top > H * 0.4 && isBar(img.at(cx, top - 1))) top--;
+    const mid = Math.round((top + bottom) / 2), c0 = img.at(cx, mid);
+    const same = (p) => isBar(p) && Math.abs(p[0] - c0[0]) + Math.abs(p[1] - c0[1]) + Math.abs(p[2] - c0[2]) < 40;
+    let x0 = cx, x1 = cx;
+    while (x0 > cx - calib.d && same(img.at(x0 - 1, mid))) x0--;
+    while (x1 < cx + calib.d && same(img.at(x1 + 1, mid))) x1++;
+    report.push(`${sceneId}: volume bar ${date} at x ${x0}–${x1} px, y ${top}–${bottom} px (${bottom - top + 1} px tall)`);
+    return {x0, x1, top, bottom};
+  };
+
   // ---------------------------------------------------------------- marks
   const keep = (m) => Object.fromEntries(['label', 'labelSide', 'labelAt', 'accent', 'beat', 'until', 'dashed', 'anchor', 'weight', 'style', 'size']
     .filter((k) => m[k] !== undefined).map((k) => [k, m[k]]));
@@ -147,6 +173,11 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
         return {kind: 'box', x: r4(x0), y: r4(Math.min(y0, y1) - pad), w: r4(x1 - x0), h: r4(Math.abs(y1 - y0) + 2 * pad), ...keep(m)};
       }
       case 'circle': return {kind: 'circle', x: r4(X(m.date)), y: r4(Y(m.price, m.date)), r: m.r ?? 0.014, ...keep(m)};
+      case 'vol': {
+        // `pad` in photo px beside the bar (two adjacent sessions' boxes share the 1 px gap at 0.5); 3 px over its top
+        const v = volBar(m.date), pad = m.pad ?? 1.5;
+        return {kind: 'box', x: r4((v.x0 - pad) / W), y: r4((v.top - 3) / H), w: r4((v.x1 + 1 - v.x0 + 2 * pad) / W), h: r4((v.bottom + 1 - v.top + 5) / H), ...keep(m)};
+      }
       case 'label': return {kind: 'label', x: r4(m.x ?? X(m.date)), y: r4(m.y ?? Y(m.price, m.date)), text: m.text, ...keep(m)};
       default: return die(`${sceneId}: mark kind "${m.kind}"`);
     }

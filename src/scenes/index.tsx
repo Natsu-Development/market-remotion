@@ -6,6 +6,7 @@ import {LineChart} from './LineChart';
 import {Movers} from './Movers';
 import {FilterBoard} from './FilterBoard';
 import {SeriesMap} from './SeriesMap';
+import {Whiteboard} from './Whiteboard';
 
 /**
  * Content picks a visual by name. Adding a new panel type means adding a
@@ -27,6 +28,8 @@ export const renderVisual = (
       return <FilterBoard {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'series':
       return <SeriesMap {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
+    case 'whiteboard':
+      return <Whiteboard {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'outro':
       return (
         <Outro

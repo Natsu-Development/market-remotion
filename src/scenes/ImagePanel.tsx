@@ -2,6 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Panel} from '../layout/Panel';
 import {FONTS} from '../fonts';
+import {PAPER, usePaper} from '../paper';
 import {accentColor, COLORS, LAYOUT} from '../theme';
 import {pop, ramp} from '../lib/anim';
 import {
@@ -172,6 +173,7 @@ export const ImagePanel: React.FC<Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const paper = usePaper();
   const [nat, setNat] = useState<[number, number] | null>(null);
   const imageH = caption ? H - CAPTION_BAR : H;
   const reveal = ramp(frame, 4, 4 + REVEAL);
@@ -279,12 +281,12 @@ export const ImagePanel: React.FC<Props> = ({
             })(),
             padding: '5px 12px',
             borderRadius: 6,
-            backgroundColor: 'rgba(4, 6, 10, 0.72)',
-            border: `1px solid ${COLORS.panelStroke}`,
+            backgroundColor: paper ? PAPER.card : 'rgba(4, 6, 10, 0.72)',
+            border: `1px solid ${paper ? PAPER.faint : COLORS.panelStroke}`,
             fontFamily: FONTS.mono,
             fontSize: 15,
             letterSpacing: 1.4,
-            color: COLORS.inkMuted,
+            color: paper ? PAPER.grey : COLORS.inkMuted,
             whiteSpace: 'nowrap',
             opacity: ramp(frame, 20, 40),
           }}
@@ -301,14 +303,15 @@ export const ImagePanel: React.FC<Props> = ({
             top: imageH,
             width: W,
             height: CAPTION_BAR,
-            borderTop: `1px solid ${COLORS.panelStroke}`,
+            backgroundColor: paper ? PAPER.card : undefined,
+            borderTop: `1px solid ${paper ? PAPER.faint : COLORS.panelStroke}`,
             display: 'flex',
             alignItems: 'center',
             paddingLeft: PAD,
             fontFamily: FONTS.mono,
             fontSize: 17,
             letterSpacing: 1.6,
-            color: COLORS.inkMuted,
+            color: paper ? PAPER.ink : COLORS.inkMuted,
             whiteSpace: 'nowrap',
             opacity: ramp(frame, 30, 52),
           }}

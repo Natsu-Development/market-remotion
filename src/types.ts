@@ -1,4 +1,5 @@
 import type {AccentName, ActName} from './theme';
+import type {WbElement} from './lib/boardSchedule';
 
 /**
  * A beat is one headline state inside a scene. A scene usually holds two or
@@ -218,6 +219,12 @@ export type Visual =
   /** Sign-off card: avatar, pill, one line of copy. */
   | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string; drift?: boolean}
   /**
+   * A whiteboard: handwritten elements drawn one after another by a hand on the beats the narration reaches
+   * (src/scenes/Whiteboard.tsx, geometry and timing in src/lib/boardSchedule.ts) — the paper edition of the
+   * trading-system chain (user 2026-10-15: "white-board style"). Elements are in board-local pixels (1000 × 820).
+   */
+  | {type: 'whiteboard'; elements: WbElement[]; title?: string}
+  /**
    * The map of a series of reels (the trading-system series, user 2026-10-08: "Each part need the introduce of its content
    * … each video not have linked together"): every part as a row, the current one lit, the parts before it joined by a
    * gold spine. Beat 0 lays the map out and lights the current part; beat 1 tags the part before it ("Phần trước") and
@@ -278,6 +285,12 @@ export type Scene = {
 
 export type Reel = {
   title: string;
+  /**
+   * The look: `paper` renders the whole frame as the whiteboard Introduction of ../vox-video-economics does — cream
+   * paper, ink handwriting, red/blue/green markers (src/paper.ts); every piece of the shell reads it. Absent = the dark
+   * terminal look every reel had before 2026-10-15.
+   */
+  style?: 'dark' | 'paper';
   /** Small print under the final headline. */
   disclaimer?: string;
   /**
@@ -304,3 +317,5 @@ export type Reel = {
   musicVolume?: number;
   scenes: Scene[];
 };
+
+export type {WbElement};

@@ -4,6 +4,7 @@ import {SceneShell, activeBeatIndex} from './layout/SceneShell';
 import {renderVisual} from './scenes';
 import type {Reel as ReelContent, Scene} from './types';
 import {FONTS} from './fonts';
+import {StyleContext} from './paper';
 
 export const sceneFrames = (scene: Scene, fps: number): number => Math.round(scene.duration * fps);
 
@@ -49,6 +50,7 @@ export const Reel: React.FC<{reel: ReelContent}> = ({reel}) => {
   });
 
   return (
+    <StyleContext.Provider value={reel.style ?? 'dark'}>
     <AbsoluteFill style={{backgroundColor: '#000000', fontFamily: FONTS.text}}>
       {reel.music ? (
         <Audio src={staticFile(reel.music)} volume={reel.musicVolume ?? 0.12} loop />
@@ -61,5 +63,6 @@ export const Reel: React.FC<{reel: ReelContent}> = ({reel}) => {
         </Sequence>
       ))}
     </AbsoluteFill>
+    </StyleContext.Provider>
   );
 };

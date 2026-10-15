@@ -1,0 +1,963 @@
+{
+  "title": "Hệ thống Minervini · Phần 8 · Bán khi mạnh, bán khi yếu",
+  "status": "enriched",
+  "rules": "content/whiteboard/rules.json",
+  "brief": "brief/selling.md",
+  "facts": "content/selling.facts.json",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "ticker": {
+    "symbol": "MSR",
+    "timeframe": "1D",
+    "last": 65,
+    "prev": 61.5,
+    "asOf": "2026-10-07"
+  },
+  "footer": "Chứng Vịt",
+  "logo": "logo/chung-vit.png",
+  "scenes": [
+    {
+      "id": "wb-selling-intro",
+      "role": "intro",
+      "eyebrow": "Hệ thống Minervini · Phần 6/6",
+      "act": "blue",
+      "duration": 7.59,
+      "narration": "Hệ thống Minervini, phần sáu: khi nào bán. Cắt lỗ giữ vốn khi mình sai, còn khi mình đúng thì có hai lúc bán: bán khi mạnh và bán khi yếu.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Hệ thống Minervini",
+          "line2": "Phần 6 · Khi nào bán",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.19,
+          "line1": "Cắt lỗ khi sai",
+          "line2": "Bán khi mạnh, khi yếu",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "series",
+        "title": "Sáu phần · từ thị trường tới lúc bán",
+        "current": 6,
+        "parts": [
+          {
+            "n": 0,
+            "title": "Vì sao cần hệ thống giao dịch",
+            "symbol": "MỞ ĐẦU"
+          },
+          {
+            "n": 1,
+            "title": "Thị trường chung",
+            "symbol": "VN-INDEX"
+          },
+          {
+            "n": 2,
+            "title": "Bộ lọc cổ phiếu",
+            "symbol": "SHB · MSB · PET"
+          },
+          {
+            "n": 3,
+            "title": "Các mẫu hình giá",
+            "symbol": "VHM · LPB"
+          },
+          {
+            "n": 4,
+            "title": "Pivot và vùng mua",
+            "symbol": "MSB"
+          },
+          {
+            "n": 5,
+            "title": "Cắt lỗ",
+            "symbol": "PVT"
+          },
+          {
+            "n": 6,
+            "title": "Khi nào bán",
+            "symbol": "MSR"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wb-selling-hook",
+      "role": "hook",
+      "eyebrow": "Cao trào tháng 3",
+      "act": "blue",
+      "duration": 8.84,
+      "narration": "MSR từng kéo xa MA50 tới gần hai phần ba. Bốn tháng sau, giá đã thấp hơn đỉnh bốn mươi bốn phẩy hai phần trăm. Vậy bán ở đâu mới đúng?",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Cách MA50 tới 64,71%",
+          "line2": "Chạy quá xa, quá nhanh",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.25,
+          "line1": "Rồi mất 44,2% từ đỉnh",
+          "line2": "Bán ở đâu mới đúng?",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/selling/msr-daily.png",
+        "caption": "MSR · NẾN NGÀY 1/2026 → 10/2026 · MA50 (XANH) · MA200 (CAM)",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6574,
+            "h": 0.0227
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1768,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "arrow",
+            "from": [
+              0.1871,
+              0.5293
+            ],
+            "to": [
+              0.1871,
+              0.3497
+            ],
+            "label": "+64,71% trên MA50",
+            "accent": "gold",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.2276,
+            "y": 0.2949,
+            "r": 0.016,
+            "label": "Đỉnh 55,81 · 13/3",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.4729,
+            "y": 0.3666,
+            "zoom": 1.09,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.25,
+            "y": 0.35,
+            "zoom": 2.2,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.climax.maxExtension.aboveMa50Percent",
+        "system.climax.maxExtension.ma50",
+        "system.climax.top.high",
+        "system.low.fromTopPercent"
+      ]
+    },
+    {
+      "id": "wb-selling-concept",
+      "role": "concept",
+      "eyebrow": "Hai cách bán",
+      "act": "blue",
+      "duration": 13.45,
+      "narration": "Minervini có hai cách bán, và MSR cho thấy cả hai. Bán khi mạnh là chốt lời lúc giá kéo quá xa MA50 và xuất hiện phiên cao trào, tức phiên tăng mạnh nhất kể từ đầu sóng. Bán khi yếu là thoát hàng khi giá cắt xuống dưới MA50.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Bán khi mạnh",
+          "line2": "Giá kéo quá xa MA50",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 9.5,
+          "line1": "Bán khi yếu",
+          "line2": "Giá cắt xuống MA50",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "_design": "placeholder",
+        "_was": {
+          "type": "image",
+          "src": "shots/system/selling/msr-daily.png",
+          "caption": "BÁN KHI MẠNH: CAO TRÀO THÁNG 3 · BÁN KHI YẾU: ĐÓNG DƯỚI MA50 21/4",
+          "marks": [
+            "box «Bán khi mạnh» b1",
+            "circle b2",
+            "label «Bán khi yếu» b2"
+          ]
+        },
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Hai cách bán"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.climax.top.date",
+        "system.ma50Break.date"
+      ]
+    },
+    {
+      "id": "wb-selling-evidence-3",
+      "role": "evidence",
+      "eyebrow": "Bán khi mạnh · cao trào",
+      "act": "blue",
+      "duration": 12.62,
+      "narration": "Phiên cao trào là ngày mười tháng ba, tăng mười sáu phẩy chín hai phần trăm. Ba phiên sau, giá lên đỉnh mới rồi bị bán ngược, đóng cửa dưới mức cao nhất trong phiên mười phẩy năm hai phần trăm. Khối lượng gấp hơn hai lần bình quân.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "10/3: tăng 16,92%",
+          "line2": "Phiên cao trào",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.23,
+          "line1": "Đỉnh 55,81, đóng 49,94",
+          "line2": "Đảo chiều, khối lượng lớn",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/selling/msr-daily.png",
+        "caption": "10/3 +16,92% · 13/3 ĐỈNH 55,81 → ĐÓNG 49,94 · KL ×2,24",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6574,
+            "h": 0.0227
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1768,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "circle",
+            "x": 0.2141,
+            "y": 0.3784,
+            "r": 0.012,
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.2276,
+            "y": 0.2949,
+            "r": 0.012,
+            "label": "13/3 · đóng 49,94 · KL ×2,24",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.1887,
+            "y": 0.4764,
+            "text": "10/3 · +16,92% · KL ×1,38",
+            "accent": "green",
+            "beat": 0,
+            "until": 0
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.22,
+            "y": 0.36,
+            "zoom": 2.3,
+            "move": "pan"
+          },
+          {
+            "beat": 1,
+            "x": 0.23,
+            "y": 0.33,
+            "zoom": 2.6,
+            "move": "push_in"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.climax.biggestUpDay.changePercent",
+        "system.climax.biggestUpDay.volumeRatio",
+        "system.climax.top.high",
+        "system.climax.top.close",
+        "system.climax.top.closeOffHighPercent",
+        "system.climax.top.volumeRatio"
+      ]
+    },
+    {
+      "id": "wb-selling-evidence-4",
+      "role": "evidence",
+      "eyebrow": "Bán khi yếu · thủng MA50",
+      "act": "blue",
+      "duration": 12.26,
+      "narration": "Hơn một tháng sau đỉnh, giá cắt xuống và đóng cửa dưới MA50. Đó là tín hiệu bán khi yếu, lúc giá đã thấp hơn đỉnh hai mươi mốt phẩy chín ba phần trăm. Bán ở đây muộn hơn bán khi mạnh, nhưng vẫn kịp tránh nhịp giảm phía sau.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "21/4 đóng dưới MA50",
+          "line2": "Tín hiệu bán khi yếu",
+          "accent": "red"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.73,
+          "line1": "Thấp hơn đỉnh 21,93%",
+          "line2": "Vẫn kịp tránh nhịp giảm",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/selling/msr-daily.png",
+        "caption": "21/4 ĐÓNG 43,57 < MA50 44,18 · THẤP HƠN ĐỈNH 21,93%",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6574,
+            "h": 0.0227
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1768,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "circle",
+            "x": 0.3491,
+            "y": 0.4072,
+            "r": 0.012,
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2276,
+              0.2949
+            ],
+            "to": [
+              0.3491,
+              0.4072
+            ],
+            "label": "−21,93% từ đỉnh",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2977,
+            "y": 0.4975,
+            "text": "21/4 · đóng 43,57 · MA50 44,18",
+            "accent": "red",
+            "beat": 0
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.35,
+            "y": 0.4,
+            "zoom": 2.2,
+            "move": "pull_out"
+          },
+          {
+            "beat": 1,
+            "x": 0.29,
+            "y": 0.36,
+            "zoom": 1.8,
+            "move": "push_in"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.ma50Break.date",
+        "system.ma50Break.close",
+        "system.ma50Break.ma50",
+        "system.ma50Break.fromTopPercent"
+      ]
+    },
+    {
+      "id": "wb-selling-evidence-5",
+      "role": "evidence",
+      "eyebrow": "Nếu không bán",
+      "act": "blue",
+      "duration": 11.04,
+      "narration": "Còn nếu bạn không bán, MSR trượt về ba mươi mốt phẩy mười bốn vào cuối tháng bảy. Cú trượt đó xóa sạch con sóng tăng từ đầu tháng hai. Giá thủng luôn MA200, hỗ trợ dài hạn của cả xu hướng.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Không bán: về 31,14",
+          "line2": "Mất trọn sóng tăng",
+          "accent": "red"
+        },
+        {
+          "atSentence": 2,
+          "at": 7.22,
+          "line1": "23/7: thủng cả MA200",
+          "line2": "Hỗ trợ dài hạn đã gãy",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/selling/msr-daily.png",
+        "caption": "ĐỈNH 55,81 (13/3) → 31,14 (23/7): −44,2% · DƯỚI MA200",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6574,
+            "h": 0.0227
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1768,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "arrow",
+            "from": [
+              0.2276,
+              0.2949
+            ],
+            "to": [
+              0.6371,
+              0.5212
+            ],
+            "label": "−44,2% từ đỉnh",
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.6371,
+            "y": 0.5212,
+            "r": 0.012,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.5891,
+            "y": 0.5552,
+            "text": "23/7 · 31,14 · dưới MA200",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.4391,
+            "y": 0.4124,
+            "zoom": 1.6,
+            "move": "pull_out"
+          },
+          {
+            "beat": 1,
+            "x": 0.62,
+            "y": 0.48,
+            "zoom": 2.2,
+            "move": "push_in"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.low.value",
+        "system.low.date",
+        "system.low.fromTopPercent",
+        "system.climax.runFrom.close"
+      ]
+    },
+    {
+      "id": "wb-selling-levels",
+      "role": "levels",
+      "eyebrow": "Hai mức phải canh",
+      "act": "maroon",
+      "duration": 14.49,
+      "narration": "Phiên bảy tháng mười, MSR lại kéo xa MA50. Chưa có hàng thì không mua đuổi. Đang giữ, đóng lại dưới sáu mươi ba phẩy hai, đỉnh ngắn hạn ngày hai tháng mười, thì chốt lời một nửa. Nến đóng dưới MA50, ở bốn mươi lăm phẩy tám hai, thì bán nốt.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "7/10 · cách MA50 41,86%",
+          "line2": "Chưa có: không mua đuổi",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 4.78,
+          "line1": "Giữ: dưới 63,20 chốt 1/2",
+          "line2": "Gãy xu hướng: bán nốt",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/selling/msr-daily.png",
+        "caption": "7/10 ĐÓNG 65,00 · MA50 45,82 (+41,86%) · ĐỈNH 2/10: 63,20",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6574,
+            "h": 0.0227
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1842,
+            "w": 0.1768,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4037,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2294,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "circle",
+            "x": 0.8666,
+            "y": 0.2106,
+            "r": 0.012,
+            "label": "65,00 · +41,86% trên MA50",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.6687,
+            "y": 0.2609,
+            "text": "Chưa có: không mua đuổi",
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "hline",
+            "y": 0.2271,
+            "label": "Đang giữ: dưới 63,20 chốt 1/2",
+            "accent": "red",
+            "beat": 1,
+            "labelSide": "left"
+          },
+          {
+            "kind": "circle",
+            "x": 0.8531,
+            "y": 0.2271,
+            "r": 0.01,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.8666,
+            "y": 0.3866,
+            "r": 0.01,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.7134,
+            "y": 0.4828,
+            "text": "Đóng < MA50 45,82: bán nốt",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.76,
+            "y": 0.3,
+            "zoom": 2,
+            "move": "pan"
+          },
+          {
+            "beat": 1,
+            "x": 0.8,
+            "y": 0.36,
+            "zoom": 2.2,
+            "move": "tilt"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.now.close",
+        "system.now.aboveMa50Percent",
+        "system.now.fireant.ma50",
+        "system.now.fireant.ma200",
+        "system.now.aboveMa200Percent"
+      ]
+    },
+    {
+      "id": "wb-selling-recap",
+      "role": "recap",
+      "eyebrow": "Ghép cả chuỗi",
+      "act": "amber",
+      "duration": 12.02,
+      "narration": "Ghép lại theo đúng thứ tự dùng: thị trường khỏe trước đã, rồi mới tới mã ở giai đoạn hai, qua Trend Template và có RS cao. Chờ nền VCP, mua khi giá vượt pivot; sai thì cắt lỗ, đúng thì bán khi mạnh hoặc khi yếu.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Thị trường khỏe trước",
+          "line2": "Rồi giai đoạn 2, RS cao",
+          "accent": "green"
+        },
+        {
+          "atSentence": 1,
+          "at": 6.57,
+          "line1": "Chờ VCP, mua ở pivot",
+          "line2": "Sai cắt lỗ, đúng thì bán",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "series",
+        "title": "Sáu phần · từ thị trường tới lúc bán",
+        "current": 6,
+        "parts": [
+          {
+            "n": 0,
+            "title": "Vì sao cần hệ thống giao dịch",
+            "symbol": "MỞ ĐẦU"
+          },
+          {
+            "n": 1,
+            "title": "Thị trường chung",
+            "symbol": "VN-INDEX"
+          },
+          {
+            "n": 2,
+            "title": "Bộ lọc cổ phiếu",
+            "symbol": "SHB · MSB · PET"
+          },
+          {
+            "n": 3,
+            "title": "Các mẫu hình giá",
+            "symbol": "VHM · LPB"
+          },
+          {
+            "n": 4,
+            "title": "Pivot và vùng mua",
+            "symbol": "MSB"
+          },
+          {
+            "n": 5,
+            "title": "Cắt lỗ",
+            "symbol": "PVT"
+          },
+          {
+            "n": 6,
+            "title": "Khi nào bán",
+            "symbol": "MSR"
+          }
+        ],
+        "done": true,
+        "first": 1
+      }
+    },
+    {
+      "id": "wb-selling-outro",
+      "role": "outro",
+      "eyebrow": "Hết chuỗi",
+      "act": "navy",
+      "duration": 9.64,
+      "narration": "Vậy là mình đã đi hết chuỗi hệ thống Minervini. Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để cập nhật sớm nhất những biến động của thị trường nhé.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Đã đi hết chuỗi",
+          "line2": "Hệ thống Minervini",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.69,
+          "line1": "Thả tim, chia sẻ, theo dõi",
+          "line2": "Nhịp mới, cập nhật ngay",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "outro",
+        "brand": "Chứng Vịt",
+        "kicker": "Minervini",
+        "pill": "Thả tim · Chia sẻ · Theo dõi",
+        "line": "Hết chuỗi · xem lại từ phần mở đầu",
+        "logo": "logo/chung-vit.png",
+        "drift": true
+      },
+      "headline": {
+        "line1Baseline": 1338,
+        "line2Baseline": 1418,
+        "maxFontSize": 60,
+        "footnoteY": 1484
+      }
+    }
+  ],
+  "style": "paper"
+}

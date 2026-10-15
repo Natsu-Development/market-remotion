@@ -15,6 +15,15 @@ import pivot from '../content/pivot.json';
 import stoploss from '../content/stoploss.json';
 import selling from '../content/selling.json';
 import timing from '../content/timing.json';
+// the paper (whiteboard) edition of the same chain (content/whiteboard/series.json, user 2026-10-15): style "paper",
+// handwritten boards drawn by a hand (src/scenes/Whiteboard.tsx), FireAnt photos pinned where the numbers are real
+import wbIntro from '../content/wb-intro.json';
+import wbTiming from '../content/wb-timing.json';
+import wbFilter from '../content/wb-filter.json';
+import wbVcp from '../content/wb-vcp.json';
+import wbPivot from '../content/wb-pivot.json';
+import wbStoploss from '../content/wb-stoploss.json';
+import wbSelling from '../content/wb-selling.json';
 
 /**
  * One composition per content file. Duration is derived from each scene list,
@@ -38,6 +47,14 @@ const REELS: {id: string; content: ReelContent}[] = [
   {id: 'M6StopLoss', content: stoploss as unknown as ReelContent},
   {id: 'M7Selling', content: selling as unknown as ReelContent},
   {id: 'M8Timing', content: timing as unknown as ReelContent},
+  // whiteboard edition — W<n> follows the chain's order (0 opener, 1 timing … 6 selling)
+  {id: 'W0Intro', content: wbIntro as unknown as ReelContent},
+  {id: 'W1Timing', content: wbTiming as unknown as ReelContent},
+  {id: 'W2Filter', content: wbFilter as unknown as ReelContent},
+  {id: 'W3VCP', content: wbVcp as unknown as ReelContent},
+  {id: 'W4Pivot', content: wbPivot as unknown as ReelContent},
+  {id: 'W5StopLoss', content: wbStoploss as unknown as ReelContent},
+  {id: 'W6Selling', content: wbSelling as unknown as ReelContent},
 ];
 
 export const RemotionRoot: React.FC = () => (

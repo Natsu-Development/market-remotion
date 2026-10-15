@@ -37,6 +37,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  */
 const BASE = loadRules(ROOT);
 let R = BASE;
+/** The Tabler icons a whiteboard may draw (scripts/wb/icons.mjs). */
+const ICONS = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'src/shared/tabler-icons.json'), 'utf8')); } catch { return {}; } })();
 
 const SEV = {pass: 'PASS', warn: 'WARN', fail: 'FAIL', skip: 'SKIP'};
 
@@ -145,7 +147,11 @@ const VISUAL_REQUIRED = {
   board: ['columns', 'rows'],
   outro: ['brand', 'kicker', 'pill', 'line'],
   series: ['current', 'parts'],
+  whiteboard: ['elements'],
 };
+/** The whiteboard panel's element kinds and marker colours (src/lib/boardSchedule.ts, src/paper.ts). */
+const WB_KINDS = new Set(['heading', 'text', 'icon', 'peep', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo']);
+const WB_COLORS = new Set(['ink', 'red', 'blue', 'green', 'grey', 'yellow']);
 /** Drawn panels removed 2026-10-06 (user: "remove the drawn scene since already have the picture and indicator of fireant"). */
 const REMOVED_VISUALS = new Set(['candles', 'macd', 'rsi', 'pictogram', 'bars', 'list', 'cards', 'zigzag', 'riskReward']);
 const ACCENTS = new Set(['gold', 'red', 'green', 'white']);
@@ -323,6 +329,17 @@ function checkSchema(t, reel) {
         }
       }
     }
+      if (v.type === 'whiteboard') {
+        // geometry, overlap and the hand's schedule are graded by scripts/wb/checks.mjs (rules.extraChecks); here only the shape
+        if (!Array.isArray(v.elements) || !v.elements.length) errs.push(`${at}: whiteboard.elements needs at least one element`);
+        for (const [j, e] of (Array.isArray(v.elements) ? v.elements : []).entries()) {
+          const where = `${at} element ${j}`;
+          if (!e || !WB_KINDS.has(e.kind)) { errs.push(`${where}: kind "${e?.kind}" not in ${[...WB_KINDS].join('|')}`); continue; }
+          if (e.at !== undefined && !(Number.isInteger(e.at) && e.at >= 0)) errs.push(`${where}: at must be a beat index`);
+          if (e.until !== undefined && !(Number.isInteger(e.until) && e.until >= (e.at ?? 0))) errs.push(`${where}: until must be a beat index at or after its beat (${e.at ?? 0})`);
+          if (e.color !== undefined && !WB_COLORS.has(e.color)) errs.push(`${where}: color "${e.color}" not in ${[...WB_COLORS].join('|')}`);
+        }
+      }
     for (const [k, b] of (s.beats ?? []).entries()) {
       if (typeof b.at !== 'number') errs.push(`${at} beat ${k}: at must be a number`);
       if (!b.line1) errs.push(`${at} beat ${k}: line1 is required`);
@@ -379,6 +396,11 @@ function checkBeats(t, reel) {
     for (const [j, sh] of (v.type === 'image' && Array.isArray(v.shots) ? v.shots : []).entries()) {
       if ((sh.beat ?? 0) >= s.beats.length) {
         bad.push(`${s.id}: shot ${j} waits for beat ${sh.beat} but the scene has ${s.beats.length} beat(s) — the camera never gets there`);
+      }
+    }
+    for (const [j, e] of (v.type === 'whiteboard' ? v.elements ?? [] : []).entries()) {
+      if ((e.at ?? 0) >= s.beats.length) {
+        bad.push(`${s.id}: element ${j} (${e.kind}) waits for beat ${e.at} but the scene has ${s.beats.length} beat(s) — it never draws`);
       }
     }
   }
@@ -751,6 +773,11 @@ function checkFacts(t, reel) {
       ...(sc.visual?.bars ?? []).map((b) => ['visual.bars', `${b.label} ${b.percent}`]),
       ...(sc.visual?.marks ?? []).map((m) => ['visual.marks', String(m.label)]),
       ...(sc.visual?.annotations ?? []).map((a) => ['visual.annotations', a.label ?? a.text ?? '']),
+      // A whiteboard's words and the marks on its pinned photos are drawn text.
+      ...(sc.visual?.type === 'whiteboard' ? (sc.visual.elements ?? []).flatMap((e) => [
+        ['visual.elements', [e.text, e.caption].filter(Boolean).join(' ')],
+        ...((e.annotations ?? []).map((a) => ['visual.elements.annotations', a.label ?? a.text ?? ''])),
+      ]) : []),
       // A movers board prints each row's change, volume (% of its 20-session average when the row has
       // volumeVsSma20Percent, Movers.tsx — else the ratio) and RS 1M from its numbers.
       // A filter board prints each row at the precision FilterBoard.tsx shows: price and change 2dp, RS whole,
@@ -866,6 +893,17 @@ function checkVoiceAssets(t, reel) {
       else if (!existsSync(resolve(ROOT, 'public', src.replace(/\.png$/, '') + '.json'))) {
         bad.push(`${s.id}: public/${src} has no .json sidecar — it was not taken by scripts/shoot.mjs, so its source and time are unknown`);
       }
+    }
+  }
+  for (const s of reel.scenes) {
+    if (s.visual?.type !== 'whiteboard') continue;
+    for (const [j, e] of (s.visual.elements ?? []).entries()) {
+      if (e.kind === 'photo') {
+        if (!e.src || !existsSync(resolve(ROOT, 'public', e.src))) bad.push(`${s.id} element ${j}: photo public/${e.src} missing`);
+        else if (!existsSync(resolve(ROOT, 'public', String(e.src).replace(/\.png$/, '') + '.json'))) bad.push(`${s.id} element ${j}: public/${e.src} has no .json sidecar — it was not taken by scripts/shoot.mjs`);
+      }
+      if (e.kind === 'peep' && !existsSync(resolve(ROOT, 'public/whiteboard/peeps', `${e.name}.svg`))) bad.push(`${s.id} element ${j}: peep public/whiteboard/peeps/${e.name}.svg missing`);
+      if (e.kind === 'icon' && !ICONS[e.name]) bad.push(`${s.id} element ${j}: icon "${e.name}" is not in src/shared/tabler-icons.json — node scripts/wb/icons.mjs add ${e.name}`);
     }
   }
   if (reel.music && !existsSync(resolve(ROOT, 'public', reel.music))) bad.push(`music public/${reel.music} missing`);

@@ -37,7 +37,7 @@
 import {spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {basename, dirname, relative, resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {reels} from './lib/reels.mjs';
 import {roleOf as roleIn, roleSpec} from './lib/roles.mjs';
 import {seriesPart} from './lib/outputs.mjs';
@@ -105,6 +105,8 @@ const nWarn = checks.filter((c) => sev(c) === 'warn').length;
 // ------------------------------------------------------------------ stills
 
 const fps = R.layout.fps;
+// a whiteboard scene's last still waits for the hand to finish its last beat (src/lib/boardSchedule.ts, the renderer's arithmetic)
+const wbLib = reel.scenes.some((s) => s.visual?.type === 'whiteboard') ? await import(pathToFileURL(resolve(ROOT, 'src/lib/boardSchedule.ts')).href) : null;
 const frames = [];
 let cursor = 0;
 for (const s of reel.scenes) {
@@ -115,13 +117,14 @@ for (const s of reel.scenes) {
   // still half drawn (scene 10's 1586 circle, 2026-09-29).
   const lastBeat = s.beats.length - 1;
   const marks = s.visual?.type === 'image' ? (s.visual.annotations ?? []).filter((a) => (a.beat ?? 0) === lastBeat).length : 0;
-  const settle = lastBeat > 0 && marks ? (4 + (marks - 1) * 5 + 15) / fps : 0;
+  const wb = wbLib && s.visual?.type === 'whiteboard' ? wbLib.schedule(s.visual.elements ?? [], s.beats.map((b) => b.at ?? 0), s.duration ?? 4) : null;
+  const settle = wb ? Math.max(0, (wb.windows[wb.windows.length - 1]?.drawEnd ?? lastAt) - lastAt) + 0.4 : lastBeat > 0 && marks ? (4 + (marks - 1) * 5 + 15) / fps : 0;
   const inScene = Math.max(0, Math.min(n - 15, Math.round((lastAt + Math.max(1.5, settle)) * fps)));
   // One still per beat: a photo scene with a shot list reframes on every beat, and the last
   // frame alone hides the wide that opened it. Earlier beats: just before the next beat, when
   // that beat's marks have all drawn and its shot has settled.
   const beatStills = s.beats.slice(0, -1).map((b, k) => {
-    const next = Math.round((s.beats[k + 1].at ?? 0) * fps) - 8;
+    const next = Math.round((s.beats[k + 1].at ?? 0) * fps) - (wb ? 3 : 8);
     const at = Math.max(0, Math.min(next, n - 15));
     return {file: `${s.id}-b${k + 1}.jpg`, frame: cursor + at, beat: k};
   });
@@ -179,6 +182,13 @@ const panelText = (vis) => {
     case 'image':
       p.push(`Ảnh: <code>${esc(vis.src)}</code> · nguồn ${esc(vis.source ?? '—')} · fit ${esc(vis.fit ?? 'cover')}${vis.zoom ? ` · zoom ${num(vis.zoom)}` : ''}`);
       break;
+    case 'whiteboard': {
+      // the hand's board: every element in drawing order, with the beat it lands on (src/scenes/Whiteboard.tsx)
+      const els = vis.elements ?? [];
+      p.push(`Bảng vẽ tay · ${els.length} phần tử: ${els.map((e) => `${esc(e.kind)}${(e.at ?? 0) ? ` b${e.at + 1}` : ''}${e.text ? ` «${esc(String(e.text).replace(/\n/g, ' / '))}»` : e.name ? ` ${esc(e.name)}` : e.src ? ` ${esc(String(e.src).split('/').pop())}` : ''}`).join(' · ')}`);
+      if (vis._design === 'placeholder') p.push('CHƯA THIẾT KẾ — bảng còn là khung trống của scaffold');
+      break;
+    }
     case 'outro': p.push(`${esc(vis.brand)} · ${esc(vis.pill)} · ${esc(vis.line)}`); break;
     case 'movers': {
       for (const side of ['left', 'right']) {

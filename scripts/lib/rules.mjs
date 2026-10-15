@@ -49,8 +49,9 @@ export const loadRules = (root, {reel, path} = {}) => {
   // content/system/rules.json: market-video's content policy plus a voice that spells tickers and reads MA200 the
   // way market-review's does) — deep-merged over it, arrays replaced. scripts/tts_takes.py reads the file itself,
   // so such a file keeps its whole `voice` block (lexicon, letters, letterJoin) of its own.
-  const raw = read(root, rel);
-  const own = raw.extends ? deepMerge(read(root, raw.extends), raw) : raw;
+  // a chain of them resolves all the way down (content/whiteboard/rules.json extends the series file, which extends content-rules)
+  const chain = (r) => { const raw = read(root, r); return raw.extends ? deepMerge(chain(raw.extends), raw) : raw; };
+  const own = chain(rel);
   const merged = {...own};
   for (const k of ENGINE_KEYS) if (base[k] !== undefined) merged[k] = base[k];
   const voice = {...(own.voice ?? {})};

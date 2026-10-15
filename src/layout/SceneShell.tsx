@@ -1,6 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Background} from './Background';
+import {Paper} from './Paper';
+import {usePaper} from '../paper';
 import {Eyebrow} from './Eyebrow';
 import {Headline} from './Headline';
 import {Ticker, fmtMonth, type Market} from './Ticker';
@@ -55,6 +57,7 @@ export const SceneShell: React.FC<{
   children: React.ReactNode;
 }> = ({scene, reel, durationInFrames, children}) => {
   const frame = useCurrentFrame();
+  const paper = usePaper();
   const opacity = sceneFade(frame, durationInFrames);
   // a scene that names its own stock shows that stock's quote (scene.ticker, part 2 of the trading-system series)
   const market = marketOf(scene.ticker !== undefined ? {ticker: scene.ticker} : reel);
@@ -63,7 +66,7 @@ export const SceneShell: React.FC<{
 
   return (
     <AbsoluteFill style={{opacity}}>
-      <Background act={scene.act} />
+      {paper ? <Paper /> : <Background act={scene.act} />}
       {market ? <Ticker market={market} /> : null}
       {scene.eyebrow ? <Eyebrow label={scene.eyebrow} /> : null}
       {children}

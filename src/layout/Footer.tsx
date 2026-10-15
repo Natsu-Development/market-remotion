@@ -2,6 +2,7 @@ import React from 'react';
 import {Img, staticFile, useCurrentFrame} from 'remotion';
 import {FONTS} from '../fonts';
 import {COLORS, LAYOUT} from '../theme';
+import {HAND_FONT, PAPER, usePaper} from '../paper';
 import {enter} from '../lib/anim';
 
 /**
@@ -9,9 +10,11 @@ import {enter} from '../lib/anim';
  * it, set in the display face rather than the chart mono so it reads as a signature, not a source
  * line (the user, 2026-10-01: "optimize its style"). Without a logo a gold dot holds the ring's
  * place. The outro carries the full card and the disclaimer, so the shell skips this there.
+ * On paper the ring is an ink circle and the name is handwritten.
  */
 export const Footer: React.FC<{text: string; logo?: string}> = ({text, logo}) => {
   const frame = useCurrentFrame();
+  const paper = usePaper();
   const F = LAYOUT.footer;
   const mark = F.markSize;
   return (
@@ -34,9 +37,9 @@ export const Footer: React.FC<{text: string; logo?: string}> = ({text, logo}) =>
           height: mark,
           flex: 'none',
           borderRadius: '50%',
-          border: `1.5px solid ${COLORS.gold}B3`,
-          boxShadow: `0 0 14px ${COLORS.gold}33`,
-          backgroundColor: 'rgba(0, 0, 0, 0.45)',
+          border: paper ? `2px solid ${PAPER.ink}` : `1.5px solid ${COLORS.gold}B3`,
+          boxShadow: paper ? 'none' : `0 0 14px ${COLORS.gold}33`,
+          backgroundColor: paper ? PAPER.card : 'rgba(0, 0, 0, 0.45)',
           overflow: 'hidden',
           display: 'flex',
           alignItems: 'center',
@@ -46,16 +49,16 @@ export const Footer: React.FC<{text: string; logo?: string}> = ({text, logo}) =>
         {logo ? (
           <Img src={staticFile(logo)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         ) : (
-          <div style={{width: 8, height: 8, borderRadius: '50%', backgroundColor: COLORS.gold}} />
+          <div style={{width: 8, height: 8, borderRadius: '50%', backgroundColor: paper ? PAPER.red : COLORS.gold}} />
         )}
       </div>
       <div
         style={{
-          fontFamily: FONTS.display,
-          fontWeight: 700,
-          fontSize: F.fontSize,
-          letterSpacing: F.letterSpacing,
-          color: COLORS.inkSecondary,
+          fontFamily: paper ? HAND_FONT : FONTS.display,
+          fontWeight: paper ? 400 : 700,
+          fontSize: paper ? F.fontSize + 6 : F.fontSize,
+          letterSpacing: paper ? 2 : F.letterSpacing,
+          color: paper ? PAPER.ink : COLORS.inkSecondary,
           textTransform: 'uppercase',
           whiteSpace: 'nowrap',
           overflow: 'hidden',

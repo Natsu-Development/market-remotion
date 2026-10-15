@@ -16,8 +16,11 @@ import {copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync} from 'n
 import {spawnSync} from 'node:child_process';
 import {abs, readJson, tryJson, vi} from '../review/lib/common.mjs';
 
-const S = readJson('content/system/series.json');
-const links = tryJson('content/system/artifacts.json') ?? {};
+// --series=<file> / --links=<file>: the paper (whiteboard) edition of the chain keeps its own series and artifact files
+// (content/whiteboard/, 2026-10-15); a part's `from` names the dark part whose measured figures it tells
+const argOf = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
+const S = readJson(argOf('series', 'content/system/series.json'));
+const links = tryJson(argOf('links', 'content/system/artifacts.json')) ?? {};
 const OUT = process.argv.find((a) => a.startsWith('--out='))?.slice('--out='.length) ?? 'out/minervini/hub';
 mkdirSync(abs(`${OUT}/stills`), {recursive: true});
 mkdirSync(abs(`${OUT}/video`), {recursive: true});
@@ -60,7 +63,7 @@ const cards = [];
 let total = 0;
 for (const p of S.parts) {
   const reel = tryJson(`content/${p.name}.json`);
-  const f = tryJson(`content/${p.name}.system.json`);
+  const f = tryJson(`content/${p.from ?? p.name}.system.json`);
   if (!reel || !f) continue;
   const secs = reel.scenes.reduce((s, sc) => s + (sc.duration ?? 0), 0);
   total += secs;
@@ -134,9 +137,9 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
 </style>
 <div class="wrap">
 <header>
-  <span class="eyebrow">Chứng Vịt · mở đầu + ${S.parts.filter((p) => p.n > 0).length} phần · nhánh trading-system</span>
+  <span class="eyebrow">${esc(S.eyebrow ?? `Chứng Vịt · mở đầu + ${S.parts.filter((p) => p.n > 0).length} phần · nhánh trading-system`)}</span>
   <h1>${esc(S.series)}</h1>
-  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch; rồi ${S.parts.filter((p) => p.n > 0).length} phần của hệ thống SEPA của Mark Minervini theo thứ tự dùng, mỗi phần một reel dọc riêng (phần ${S.parts.find((p) => p.name === 'filter')?.n} là bộ lọc cổ phiếu: bảy điều kiện Trend Template gồm cả RS, rồi hai ví dụ ở cuối), kể trên mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần mở bằng bản đồ chuỗi (phần mấy, nối từ phần nào) và kết bằng lời hẹn phần sau; phần ${S.parts.find((p) => p.name === 'timing')?.n} thêm phiên 8/10 (phân phối thứ sáu), phần ${Math.max(...S.parts.map((p) => p.n))} ghép cả chuỗi. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
+  <p class="lede">${S.lede ? esc(S.lede) : `Phần mở đầu nói vì sao trader cần một hệ thống giao dịch; rồi ${S.parts.filter((p) => p.n > 0).length} phần của hệ thống SEPA của Mark Minervini theo thứ tự dùng, mỗi phần một reel dọc riêng (phần ${S.parts.find((p) => p.name === 'filter')?.n} là bộ lọc cổ phiếu: bảy điều kiện Trend Template gồm cả RS, rồi hai ví dụ ở cuối), kể trên mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần mở bằng bản đồ chuỗi (phần mấy, nối từ phần nào) và kết bằng lời hẹn phần sau; phần ${S.parts.find((p) => p.name === 'timing')?.n} thêm phiên 8/10 (phân phối thứ sáu), phần ${Math.max(...S.parts.map((p) => p.n))} ghép cả chuỗi. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.`}</p>
   <div class="meta"><span>Số liệu tới phiên <b>${esc(dmy(S.asOf))}</b></span><span>Tổng <b>${mmss(total)}</b></span><span><b>${cards.filter((c) => c.video).length}/${cards.length}</b> video · 1080×1920</span></div>
   ${notes._summary ? `<p class="lede">${esc(notes._summary)}</p>` : ''}
 </header>
@@ -146,7 +149,7 @@ ${cards.map((c) => `<li class="part" id="p${c.p.n}">
   <div class="body">
     <span class="num">${partName(c.p.n)} · ${esc(c.p.symbol)}</span>
     <h2>${esc(c.p.concept)}</h2>
-    <div class="figure">${esc(FIGURE[c.p.name]?.(c.f) ?? '')}</div>
+    <div class="figure">${esc(FIGURE[c.p.from ?? c.p.name]?.(c.f) ?? '')}</div>
     <p class="hook">Mở bằng: <b>${esc(c.headline)}</b></p>
     <div class="row"><span>${c.reel.scenes.length} scene · ${mmss(c.secs)}</span><span class="chip ${/lỗi/.test(c.state) ? 'bad' : 'ok'}">verify ${esc(c.state)}</span>${c.reel.status === 'reviewed' ? '<span class="chip ok">đã duyệt</span>' : ''}${notes[c.p.name]?.text ? `<span class="chip ${esc(notes[c.p.name].level ?? 'warn')}">${esc(notes[c.p.name].text)}</span>` : ''}</div>
     ${c.link ? `<a class="open" href="${esc(c.link)}">Mở trang duyệt · ${partName(c.p.n).toLowerCase()}</a>` : ''}

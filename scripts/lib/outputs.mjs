@@ -24,17 +24,23 @@ import {fileURLToPath} from 'node:url';
 const DATED = /(daily|weekly)-(\d{4}-\d{2}-\d{2})/;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SERIES = 'content/system/series.json';
-const PART_FILE = /(?:^|\/)p(\d+)-([a-z]+)[^/]*\.mp4$/i;
+/** Every series a composition may belong to, with where its videos go: the dark chain and its paper (whiteboard) edition. */
+const SERIES_FILES = [{path: SERIES, dir: 'out/minervini'}, {path: 'content/whiteboard/series.json', dir: 'out/whiteboard'}];
+const PART_FILE = /(?:^|\/)p(\d+)-([a-z][a-z-]*?)(?:-frames-[0-9-]+)?\.mp4$/i;
 
 /** The trading-system part rendered by this composition id ({n, name, …} from series.json), or null. */
 export const seriesPart = (id) => {
-  const p = resolve(ROOT, SERIES);
-  if (!existsSync(p)) return null;
-  return JSON.parse(readFileSync(p, 'utf8')).parts?.find((x) => x.id === id) ?? null;
+  for (const {path, dir} of SERIES_FILES) {
+    const p = resolve(ROOT, path);
+    if (!existsSync(p)) continue;
+    const part = JSON.parse(readFileSync(p, 'utf8')).parts?.find((x) => x.id === id);
+    if (part) return {...part, _dir: dir, _series: path};
+  }
+  return null;
 };
 
-/** out/minervini/p<n>-<name>.mp4 — the part's number as series.json has it now. */
-export const seriesVideo = (part) => `out/minervini/p${part.n}-${part.name}.mp4`;
+/** out/minervini/p<n>-<name>.mp4 (the paper edition: out/whiteboard/…) — the part's number as its series file has it now. */
+export const seriesVideo = (part) => `${part._dir ?? 'out/minervini'}/p${part.n}-${part.name}.mp4`;
 
 const slice = (frames) => `-frames-${String(frames).replace(/[^0-9-]/g, '')}`;
 

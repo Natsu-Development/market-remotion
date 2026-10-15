@@ -76,7 +76,7 @@ export const KINDS: WbKind[] = ['heading', 'text', 'icon', 'peep', 'stamp', 'box
 export const COLORS_WB: WbColor[] = ['ink', 'red', 'blue', 'green', 'grey', 'yellow'];
 
 /** Breath after a beat starts before the pen lands; room left before the next beat; the scene's own head and tail. */
-export const PACE = {firstBeatLeadIn: 0.9, beatLeadIn: 0.2, beforeNextBeat: 0.2, beforeSceneEnd: 0.7, gap: 0.08, travel: 0.14, travelFromPark: 0.3, minScale: 0.45, parkAfter: 1.4} as const;
+export const PACE = {firstBeatLeadIn: 0.7, beatLeadIn: 0.2, beforeNextBeat: 0.2, beforeSceneEnd: 0.7, gap: 0.08, travel: 0.14, travelFromPark: 0.3, minScale: 0.45, parkAfter: 1.4} as const;
 
 export const textLines = (t: string): string[] => String(t ?? '').split('\n');
 export const lineWidth = (line: string, size: number): number => line.length * size * FONT_ADVANCE;
@@ -402,7 +402,7 @@ export const handAt = (items: Item[], t: number, paths?: (Pt[] | null)[]): {x: n
       return null;
     }
   }
-  const leave = 0.4;
+  const leave = 0.3;
   if (t < last.t1 + leave) {
     const path = pathOf(last);
     return toFrame(lerp(path[path.length - 1], park, ease((t - last.t1) / leave)), false);

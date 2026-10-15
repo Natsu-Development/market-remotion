@@ -110,7 +110,7 @@ const Text: React.FC<{e: Extract<WbElement, {kind: 'text'}>; p: number; color: s
       <Lines lines={lines} widths={widths} size={size} color={color} p={Math.min(1, p / share)} x={x} y={e.y} shares={lineShares(lines)} />
       {e.mark === 'ring' && mp > 0 ? (
         <svg style={{position: 'absolute', left: bx - 24, top: by - 16, overflow: 'visible'}} width={wmax + 48} height={bh + 32}>
-          <ellipse cx={(wmax + 48) / 2} cy={(bh + 32) / 2} rx={(wmax + 44) / 2} ry={(bh + 10) / 2} fill="none" stroke={mc} strokeWidth={5} strokeLinecap="round" transform={`rotate(-100 ${(wmax + 48) / 2} ${(bh + 32) / 2})`} {...drawn(mp)} />
+          <ellipse cx={(wmax + 48) / 2} cy={(bh + 32) / 2} rx={(wmax + 44) / 2} ry={(bh + 10) / 2} fill="none" stroke={mc} strokeWidth={5} strokeLinecap="round" {...drawn(mp)} />
         </svg>
       ) : null}
       {e.mark === 'strike' && mp > 0 ? (

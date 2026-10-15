@@ -8,9 +8,8 @@ import reviewDaily from '../content/review-daily.json';
 import reviewWeekly from '../content/review-weekly.json';
 // trading-system series (branch trading-system, content/system/series.json): one reel per concept of Minervini's system.
 import intro from '../content/intro.json';
-import stages from '../content/stages.json';
-import template from '../content/template.json';
-import leaders from '../content/leaders.json';
+// part 2 since 2026-10-14: the old parts 2–4 (stages, template, leaders) merged into "Bộ lọc cổ phiếu"
+import filter from '../content/filter.json';
 import vcp from '../content/vcp.json';
 import pivot from '../content/pivot.json';
 import stoploss from '../content/stoploss.json';
@@ -29,13 +28,11 @@ const REELS: {id: string; content: ReelContent}[] = [
   // weekly-review skill (.claude/skills/weekly-review/): the latest weekly edition — first real one 2026-10-06 (the week
   // to Tuesday 6/10; the 28/9–2/10 test edition was removed that morning).
   {id: 'WeeklyReview', content: reviewWeekly as unknown as ReelContent},
-  // trading-system series — "Hệ thống Minervini", parts 1–8 (user 2026-10-07: "a chain of the video relate to the trading
-  // system of Minervini. Each part is the one concept and individual video").
+  // trading-system series — "Hệ thống Minervini", parts 1–6 (user 2026-10-07: "a chain of the video relate to the trading
+  // system of Minervini. Each part is the one concept and individual video"; 2026-10-14: parts 2–4 became one, M2Filter).
   // the opener, part 0 (user 2026-10-08): why a trading system, then Minervini's — the four questions the parts answer.
   {id: 'M0Intro', content: intro as unknown as ReelContent},
-  {id: 'M1Stages', content: stages as unknown as ReelContent},
-  {id: 'M2Template', content: template as unknown as ReelContent},
-  {id: 'M3Leaders', content: leaders as unknown as ReelContent},
+  {id: 'M2Filter', content: filter as unknown as ReelContent},
   {id: 'M4VCP', content: vcp as unknown as ReelContent},
   {id: 'M5Pivot', content: pivot as unknown as ReelContent},
   {id: 'M6StopLoss', content: stoploss as unknown as ReelContent},

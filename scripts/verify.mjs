@@ -798,15 +798,17 @@ function checkFacts(t, reel) {
     }
   }
   // An overridden ticker prints its own close and change on every scene (Ticker.tsx:
-  // integer points, change at 2dp). The series-derived default needs no pack.
-  const tk = reel.ticker;
-  if (tk && typeof tk.last === 'number') {
+  // integer points, change at 2dp). The series-derived default needs no pack. A scene's own
+  // `ticker` (a reel telling several stocks) is held to the same pack.
+  const tickers = [['reel', reel.ticker], ...reel.scenes.filter((s) => s.ticker).map((s) => [s.id, s.ticker])];
+  for (const [owner, tk] of tickers) {
+    if (!tk || typeof tk.last !== 'number') continue;
     // Ticker.tsx prints an index in whole points and a stock's quote (thousands of VND) at two decimals.
     const index = /INDEX|^VN\d+$|^HNX/.test(String(tk.symbol ?? '').toUpperCase().replace(/-/g, ''));
     const shown = [['ticker.last', tk.last, index ? 0 : 2]];
     if (typeof tk.prev === 'number') shown.push(['ticker change', Math.abs(((tk.last - tk.prev) / tk.prev) * 100), 2]);
     for (const [where, n, dp] of shown) {
-      if (!traced(Number(n.toFixed(dp)), dp)) bad.push(`reel ${where}: shows ${n.toFixed(dp)}, which is not in ${reel.facts}`);
+      if (!traced(Number(n.toFixed(dp)), dp)) bad.push(`${owner} ${where}: shows ${n.toFixed(dp)}, which is not in ${reel.facts}`);
     }
   }
   if (bad.length) add(t, 'facts', SEV.fail, `${bad.length} untraceable figure(s)`,

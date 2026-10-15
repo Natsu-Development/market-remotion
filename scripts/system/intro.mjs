@@ -38,10 +38,14 @@ const {estimate, starts} = estimator(R);
 const words = (t) => t.trim().split(/\s+/).length;
 const beatsOf = (rows, text) => rows.map(([line1, line2, accent], k) => ({atSentence: k, at: starts(text)[k] ?? R.audio.leadIn, line1, line2, accent}));
 
-/** The parts that count ("Phần N/8"); part 0 is the opener, which has its own design. */
+/** The parts that count ("Phần N/<count>"); part 0 is the opener, which has its own design. */
 const PARTS = S.parts.filter((p) => p.n >= 1);
-/** The map's header: the chain's shape, in words — the eyebrow and the first headline already name the system. */
-const SERIES_LINE = `${['', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười'][PARTS.length]} phần · mỗi phần một khái niệm`;
+/**
+ * The map's header: the chain's shape, in words — the eyebrow and the first headline already name the system. It said
+ * "… mỗi phần một khái niệm" until part 2 came to hold three (user 2026-10-14: parts 2–4 merged into "Bộ lọc cổ phiếu");
+ * now it says the order the chain is told in, the order it is used (reordered 2026-10-11, market first).
+ */
+const SERIES_LINE = `${['', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười'][PARTS.length]} phần · từ thị trường tới lúc bán`;
 const map = [
   ...(S.opener ? [{n: 0, title: S.opener.title, symbol: 'MỞ ĐẦU'}] : []),
   ...PARTS.map((p) => ({n: p.n, title: p.short, symbol: p.mapSymbol})),

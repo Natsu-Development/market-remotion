@@ -1,0 +1,486 @@
+{
+  "series": "Hệ thống Minervini",
+  "part": 2,
+  "concept": "Bộ lọc cổ phiếu — giai đoạn 2, Trend Template và sức mạnh RS",
+  "asOf": "2026-10-07",
+  "_comment": "Rebuilt 2026-10-15: `funnel` = the seven conditions applied one after another to the liquid stocks (≥ 10 bn VND a session over 20 sessions, the terminal's RS 52W), `left` = stocks still in after that condition; `power` = the stocks passing all seven that also closed higher on the index's low session (28/7) than on its all-time-high session (19/5), board rows by RS 52W; `pet`, `shb` = their seven conditions today. The old step blocks: `stages` (SHB), `template` (MSB, FPT), `leaders` (PET vs VN-Index). `tickers`: the close and change on the strip above each scene.",
+  "funnel": {
+    "stocks": 126,
+    "minValueBn": 10,
+    "steps": [
+      {
+        "condition": "priceOverMa200",
+        "left": 45
+      },
+      {
+        "condition": "ma200Rising",
+        "left": 36
+      },
+      {
+        "condition": "ma50OverMa200",
+        "left": 28
+      },
+      {
+        "condition": "priceOverMa50",
+        "left": 19
+      },
+      {
+        "condition": "aboveLow30",
+        "left": 15
+      },
+      {
+        "condition": "belowHigh25",
+        "left": 15
+      },
+      {
+        "condition": "rs70",
+        "left": 15
+      }
+    ],
+    "trendLeft": 19,
+    "rangeLeft": 15,
+    "rsLeft": 15,
+    "cutByFirst": 81,
+    "passersRsMin": 88,
+    "passersRsMax": 99
+  },
+  "power": {
+    "window": {
+      "from": "2026-05-19",
+      "to": "2026-07-28"
+    },
+    "risers": 20,
+    "risersRs70": 13,
+    "passers": 15,
+    "count": 5,
+    "rows": [
+      {
+        "symbol": "PET",
+        "close": 50.8,
+        "prev": 51,
+        "changePercent": -0.39,
+        "rs1m": 96,
+        "rs52w": 99,
+        "correctionChangePercent": 10.7
+      },
+      {
+        "symbol": "HHP",
+        "close": 17.6,
+        "prev": 17.75,
+        "changePercent": -0.85,
+        "rs1m": 76,
+        "rs52w": 98,
+        "correctionChangePercent": 2.36
+      },
+      {
+        "symbol": "ABB",
+        "close": 17.5,
+        "prev": 17.7,
+        "changePercent": -1.13,
+        "rs1m": 74,
+        "rs52w": 97,
+        "correctionChangePercent": 32.38
+      },
+      {
+        "symbol": "DHC",
+        "close": 39.5,
+        "prev": 39.5,
+        "changePercent": 0,
+        "rs1m": 88,
+        "rs52w": 92,
+        "correctionChangePercent": 0.56
+      },
+      {
+        "symbol": "MSB",
+        "close": 14.65,
+        "prev": 14.4,
+        "changePercent": 1.74,
+        "rs1m": 90,
+        "rs52w": 91,
+        "correctionChangePercent": 10.05
+      }
+    ]
+  },
+  "pet": {
+    "date": "2026-10-07",
+    "close": 50.8,
+    "ma50": 41.2,
+    "ma200": 32.87,
+    "ma200MonthAgo": 30.45,
+    "ma200RisingSince": "2025-07-30",
+    "ma200RisingSessions": 295,
+    "high52w": {
+      "value": 57.4,
+      "date": "2026-10-01"
+    },
+    "low52w": {
+      "value": 19.03,
+      "date": "2025-11-04"
+    },
+    "aboveLowPercent": 166.95,
+    "belowHighPercent": 11.5,
+    "rs52w": 99,
+    "criteria": {
+      "priceOverMa200": true,
+      "ma200Rising": true,
+      "ma50OverMa200": true,
+      "priceOverMa50": true,
+      "aboveLow30": true,
+      "belowHigh25": true,
+      "rs70": true
+    },
+    "pass": 7,
+    "rs1m": 96,
+    "fireant": {
+      "ma50": 41.2,
+      "ma200": 32.86,
+      "source": "FireAnt chart legend (fireant_ma.py)"
+    }
+  },
+  "shb": {
+    "date": "2026-10-07",
+    "close": 10.8,
+    "ma50": 11.65,
+    "ma200": 13.91,
+    "ma200MonthAgo": 14.45,
+    "ma200RisingSince": null,
+    "ma200RisingSessions": 0,
+    "high52w": {
+      "value": 18.18,
+      "date": "2025-10-09"
+    },
+    "low52w": {
+      "value": 10.65,
+      "date": "2026-10-06"
+    },
+    "aboveLowPercent": 1.41,
+    "belowHighPercent": 40.59,
+    "rs52w": 25,
+    "criteria": {
+      "priceOverMa200": false,
+      "ma200Rising": false,
+      "ma50OverMa200": false,
+      "priceOverMa50": false,
+      "aboveLow30": false,
+      "belowHigh25": false,
+      "rs70": false
+    },
+    "pass": 0,
+    "rs1m": 28,
+    "fireant": {
+      "ma50": 11.65,
+      "ma200": 13.91,
+      "source": "FireAnt chart legend (fireant_ma.py)"
+    }
+  },
+  "stages": {
+    "_comment": "SHB daily (SSI, adjusted, thousand VND). Stage boundaries by rule: 2 = close over a rising MA200 with MA50 over MA200 (holding 20 of 25 sessions), pulled back to the first close above MA200; 4 = close and MA50 under MA200 (20 of 25); 3 = from the cycle high to stage 4; 1 = the base shown before stage 2. MA values are simple averages of closes — equal to FireAnt's MA Cross legend.",
+    "symbol": "SHB",
+    "stage1": {
+      "from": "2024-10-03",
+      "to": "2025-02-12",
+      "high": 8.56,
+      "highDate": "2024-10-03",
+      "low": 7.61,
+      "lowDate": "2025-01-13",
+      "rangePercent": 12.48,
+      "ma200From": 8.3,
+      "ma200To": 8.1,
+      "ma200ChangePercent": -2.44
+    },
+    "stage2": {
+      "from": "2025-02-13",
+      "startClose": 8.14,
+      "to": "2025-08-18",
+      "peakHigh": 19.17,
+      "gainPercent": 135.5,
+      "ma200From": 8.1,
+      "ma200AtPeak": 10.07,
+      "sessions": 128
+    },
+    "stage3": {
+      "from": "2025-08-18",
+      "to": "2026-03-24",
+      "high": 19.17,
+      "low": 13.95,
+      "lowDate": "2026-03-10",
+      "rangePercent": 27.23,
+      "ma50Peak": {
+        "date": "2025-10-21",
+        "value": 17.42
+      },
+      "sessions": 148
+    },
+    "stage4": {
+      "from": "2026-03-25",
+      "startClose": 14.78,
+      "ma200AtStart": 15.47,
+      "ma50AtStart": 15.43,
+      "ma200Peak": {
+        "date": "2026-05-19",
+        "value": 15.99
+      },
+      "ma200TurnsDown": "2026-06-02",
+      "low": {
+        "date": "2026-10-06",
+        "value": 10.65
+      },
+      "peakToLowPercent": -44.44,
+      "peakToNowPercent": -43.66
+    },
+    "now": {
+      "date": "2026-10-07",
+      "open": 10.9,
+      "high": 10.9,
+      "low": 10.7,
+      "close": 10.8,
+      "volumeM": 29.14,
+      "ma50": 11.65,
+      "ma200": 13.91,
+      "belowMa200Percent": 22.37,
+      "fireant": {
+        "ma50": 11.65,
+        "ma200": 13.91,
+        "source": "FireAnt chart legend (fireant_ma.py)"
+      }
+    }
+  },
+  "template": {
+    "_comment": "Trend Template (Minervini; the user's seven conditions, 2026-10-11) on SSI daily bars of 2026-10-07. RS = the terminal's RS 52W (snapshot 2026-10-07, else the universe pull of 2026-10-07). Universe = stocks trading ≥ 10 bn VND a session over their last 20 sessions.",
+    "rules": {
+      "_comment": "Minervini's thresholds (Trade Like a Stock Market Wizard) in the user's seven conditions (2026-10-11): constants of the rule, printed beside the measured values",
+      "conditions": 7,
+      "aboveLowMinPercent": 30,
+      "belowHighMaxPercent": 25,
+      "rsMin": 70,
+      "rsLeaders": [
+        80,
+        90
+      ],
+      "ma200RisingMinSessions": 22,
+      "ma200RisingBestMonths": [
+        4,
+        5
+      ]
+    },
+    "universe": {
+      "minValueBn": 10,
+      "stocks": 126,
+      "pass7": 15,
+      "pass7List": [
+        "ABB",
+        "BSR",
+        "DGW",
+        "DHC",
+        "DRI",
+        "GMD",
+        "HHP",
+        "MSB",
+        "MSR",
+        "PET",
+        "PHP",
+        "PVP",
+        "PVT",
+        "QNS",
+        "VIC"
+      ],
+      "passAtMost3": 81,
+      "passAtLeast6": 27,
+      "pass7Percent": 11.9
+    },
+    "msb": {
+      "date": "2026-10-07",
+      "close": 14.65,
+      "ma50": 13.41,
+      "ma200": 11.64,
+      "ma200MonthAgo": 11.3,
+      "ma200RisingSince": "2025-05-15",
+      "ma200RisingSessions": 349,
+      "high52w": {
+        "value": 14.75,
+        "date": "2026-10-07"
+      },
+      "low52w": {
+        "value": 9,
+        "date": "2026-03-09"
+      },
+      "aboveLowPercent": 62.78,
+      "belowHighPercent": 0.68,
+      "rs52w": 91,
+      "criteria": {
+        "priceOverMa200": true,
+        "ma200Rising": true,
+        "ma50OverMa200": true,
+        "priceOverMa50": true,
+        "aboveLow30": true,
+        "belowHigh25": true,
+        "rs70": true
+      },
+      "pass": 7,
+      "rs1m": 90,
+      "fireant": {
+        "ma50": 13.41,
+        "ma200": 11.65,
+        "source": "FireAnt chart legend (fireant_ma.py)"
+      }
+    },
+    "fpt": {
+      "date": "2026-10-07",
+      "close": 59.7,
+      "ma50": 64.03,
+      "ma200": 71.12,
+      "ma200MonthAgo": 73.62,
+      "ma200RisingSince": null,
+      "ma200RisingSessions": 0,
+      "high52w": {
+        "value": 97.48,
+        "date": "2026-01-19"
+      },
+      "low52w": {
+        "value": 55.91,
+        "date": "2026-07-28"
+      },
+      "aboveLowPercent": 6.78,
+      "belowHighPercent": 38.76,
+      "rs52w": 33,
+      "criteria": {
+        "priceOverMa200": false,
+        "ma200Rising": false,
+        "ma50OverMa200": false,
+        "priceOverMa50": false,
+        "aboveLow30": false,
+        "belowHigh25": false,
+        "rs70": false
+      },
+      "pass": 0,
+      "rs1m": 25,
+      "fireant": {
+        "ma50": 64.03,
+        "ma200": 71.12,
+        "source": "FireAnt chart legend (fireant_ma.py)"
+      }
+    }
+  },
+  "leaders": {
+    "_comment": "VN-Index from content/review/vnindex.daily.json (SSI), PET from SSI bars; RS = the terminal's (snapshot 2026-10-07, else 2026-10-07). Correction window = the index's all-time high session to its lowest session after it.",
+    "rules": {
+      "rsMin": 70,
+      "rsLeaders": [
+        80,
+        90
+      ],
+      "_comment": "Minervini: RS at least 70 in the Trend Template, the leaders mostly 80–90 and up"
+    },
+    "vnindex": {
+      "ath": {
+        "date": "2026-05-19",
+        "high": 1933.11,
+        "close": 1912.93
+      },
+      "low": {
+        "date": "2026-07-28",
+        "low": 1651.2,
+        "close": 1680.62
+      },
+      "highToLowPercent": -14.58,
+      "closeToClosePercent": -12.14,
+      "sessions": 50,
+      "now": {
+        "date": "2026-10-07",
+        "close": 1753.39
+      },
+      "nowVsAthPercent": -9.3,
+      "fireant": {
+        "ma50": 1777.33,
+        "ma200": 1796.65,
+        "source": "FireAnt chart legend (fireant_ma.py)"
+      }
+    },
+    "pet": {
+      "closeAtIndexAth": 32.07,
+      "closeAtIndexLow": 35.5,
+      "changePercent": 10.7,
+      "windowHigh": {
+        "date": "2026-06-23",
+        "value": 40.35
+      },
+      "windowLow": {
+        "date": "2026-05-20",
+        "value": 31.45
+      },
+      "maxDrawdownPercent": -18.22,
+      "maxDrawdown": {
+        "from": {
+          "date": "2026-06-23",
+          "high": 40.35
+        },
+        "to": {
+          "date": "2026-07-22",
+          "low": 33
+        }
+      },
+      "lowAfterWindowLow": {
+        "date": "2026-06-03",
+        "value": 31.73
+      },
+      "firstNewHigh": {
+        "date": "2026-08-04",
+        "high": 40.65,
+        "close": 40,
+        "sessionsAfterIndexLow": 5
+      },
+      "high52w": {
+        "date": "2026-10-01",
+        "value": 57.4
+      },
+      "now": {
+        "date": "2026-10-07",
+        "open": 51,
+        "high": 52.5,
+        "low": 50.3,
+        "close": 50.8,
+        "volumeM": 0.67
+      },
+      "sinceIndexAthPercent": 58.4,
+      "rs52w": 99,
+      "rs1m": 96,
+      "fireant": {
+        "ma50": 41.2,
+        "ma200": 32.86,
+        "source": "FireAnt chart legend (fireant_ma.py)"
+      }
+    },
+    "universe": {
+      "minValueBn": 10,
+      "stocks": 126,
+      "roseInCorrection": 20,
+      "fellLessThanHalfIndex": 39
+    }
+  },
+  "tickers": {
+    "SHB": {
+      "date": "2026-10-07",
+      "last": 10.8,
+      "prev": 10.95,
+      "changePercent": -1.37
+    },
+    "MSB": {
+      "date": "2026-10-07",
+      "last": 14.65,
+      "prev": 14.4,
+      "changePercent": 1.74
+    },
+    "PET": {
+      "date": "2026-10-07",
+      "last": 50.8,
+      "prev": 51,
+      "changePercent": -0.39
+    },
+    "VNINDEX": {
+      "date": "2026-10-07",
+      "last": 1753.39,
+      "prev": 1759.08,
+      "changePercent": -0.32
+    }
+  }
+}

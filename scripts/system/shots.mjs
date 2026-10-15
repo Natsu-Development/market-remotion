@@ -17,6 +17,7 @@
  *
  *   node scripts/system/shots.mjs                       every photo of every part
  *   node scripts/system/shots.mjs --only=stages,vcp     those parts
+ *   node scripts/system/shots.mjs --only=vcp --photo=lpb-daily   that photo only (the part's other photos stay as shot)
  *   node scripts/system/shots.mjs --calib-only          keep the photos, redo calibration + MA reading
  *
  * Hands off the mouse and keyboard while it runs (~40 s per photo).
@@ -33,6 +34,8 @@ const R = rules();
 const FA = R.shots.fireantStock;
 const PY = process.env.TTS_PYTHON ?? resolve(ROOT, '../video-factory/.venv/bin/python');
 const ONLY = opt('only') ? new Set(opt('only').split(',')) : null;
+// one photo of a part (2026-10-14: part 3 added LPB beside the approved VHM photo, which a part-wide run would re-shoot)
+const PHOTO = opt('photo') ? new Set(opt('photo').split(',')) : null;
 const CALIB_ONLY = flag('calib-only');
 const dirOf = (part) => `shots/system/${part.name}`;
 
@@ -65,11 +68,14 @@ const wake = () => {
 
 const parts = S.parts.filter((p) => !ONLY || ONLY.has(p.name));
 if (!parts.length) die(`--only=${opt('only')}: no such part (${S.parts.map((p) => p.name).join(', ')})`);
-if (!CALIB_ONLY && parts.some((p) => p.photos.some((ph) => !ph.copyFrom))) wake();
+// a `schematic` photo is drawn, not shot (scripts/system/schematic.py)
+const chosen = (ph) => !ph.schematic && (!PHOTO || PHOTO.has(ph.name));
+if (PHOTO && !parts.some((p) => p.photos.some(chosen))) die(`--photo=${opt('photo')}: no such photo in ${parts.map((p) => p.name).join(', ')}`);
+if (!CALIB_ONLY && parts.some((p) => p.photos.some((ph) => chosen(ph) && !ph.copyFrom))) wake();
 
 for (const part of parts) {
   mkdirSync(abs(`public/${dirOf(part)}`), {recursive: true});
-  for (const ph of part.photos) {
+  for (const ph of part.photos.filter(chosen)) {
     const rel = `${dirOf(part)}/${ph.name}.png`;
     const base = rel.replace(/\.png$/, '');
     if (ph.copyFrom) {

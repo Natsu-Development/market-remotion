@@ -1,6 +1,6 @@
 {
   "title": "Hệ thống Minervini · Phần 2 · Bốn giai đoạn của cổ phiếu",
-  "status": "reviewed",
+  "status": "enriched",
   "rules": "content/system/rules.json",
   "brief": "brief/stages.md",
   "facts": "content/stages.facts.json",
@@ -255,21 +255,28 @@
     {
       "id": "stages-concept",
       "role": "concept",
-      "eyebrow": "Thước đo: MA200",
+      "eyebrow": "Thước đo: MA200 và MA50",
       "act": "blue",
-      "duration": 13.26,
-      "narration": "Minervini đọc xu hướng bằng MA200, đường màu cam trên chart. Bạn chỉ cần hỏi hai câu: giá nằm trên hay dưới nó, và nó đang lên hay xuống. Trên chart này, MA200 đi ngang, rồi dốc lên, rồi quay đầu sau đỉnh mười lăm phẩy chín chín.",
+      "duration": 13,
+      "narration": "Minervini đọc xu hướng bằng hai đường: MA200 màu cam và MA50 màu xanh lá. Bạn chỉ cần hỏi ba câu: giá trên hay dưới hai đường, MA50 trên hay dưới MA200, và MA200 đang lên hay xuống. Trên chart này, MA200 đi ngang, rồi dốc lên, rồi quay đầu sau đỉnh mười lăm phẩy chín chín.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "MA200 là thước đo",
-          "line2": "Giá trên hay dưới nó",
+          "line1": "MA200 cam, MA50 xanh lá",
+          "line2": "Hai đường đo xu hướng",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.65,
+          "line1": "Giá và MA50 trên MA200?",
+          "line2": "Đường cam lên hay xuống?",
           "accent": "gold"
         },
         {
           "atSentence": 2,
-          "at": 7.28,
+          "at": 8.71,
           "line1": "MA200 đỉnh 15,99 · 19/5",
           "line2": "Xu hướng dài hạn đảo chiều",
           "accent": "red"
@@ -278,7 +285,7 @@
       "visual": {
         "type": "image",
         "src": "shots/system/stages/shb-daily.png",
-        "caption": "MA200: ĐI NGANG → ĐI LÊN → ĐỈNH 15,99 (19/5/2026) → ĐI XUỐNG",
+        "caption": "MA200 CAM · MA50 XANH LÁ · ĐỈNH MA200 15,99 (19/5/2026)",
         "source": "fireant.vn",
         "fit": "contain",
         "crop": {
@@ -341,12 +348,30 @@
         "annotations": [
           {
             "kind": "label",
+            "x": 0.5096,
+            "y": 0.3974,
+            "text": "MA200",
+            "accent": "gold",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.3621,
+            "y": 0.3974,
+            "text": "MA50",
+            "accent": "green",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
             "x": 0.1874,
             "y": 0.3974,
             "text": "MA200 đi ngang",
             "accent": "gold",
-            "beat": 0,
-            "until": 0
+            "beat": 1,
+            "until": 1
           },
           {
             "kind": "label",
@@ -354,8 +379,8 @@
             "y": 0.3974,
             "text": "MA200 đi lên",
             "accent": "gold",
-            "beat": 0,
-            "until": 0
+            "beat": 1,
+            "until": 1
           },
           {
             "kind": "label",
@@ -363,8 +388,26 @@
             "y": 0.36,
             "text": "MA200 đi xuống",
             "accent": "gold",
-            "beat": 0,
-            "until": 0
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2201,
+            "y": 0.3532,
+            "text": "Giá > MA50 > MA200",
+            "accent": "green",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.6898,
+            "y": 0.3158,
+            "text": "Giá < MA50 < MA200",
+            "accent": "red",
+            "beat": 1,
+            "until": 1
           },
           {
             "kind": "circle",
@@ -373,7 +416,7 @@
             "r": 0.014,
             "label": "Đỉnh MA200 15,99 · 19/5/2026",
             "accent": "red",
-            "beat": 1
+            "beat": 2
           }
         ],
         "shots": [
@@ -386,23 +429,24 @@
           },
           {
             "beat": 1,
+            "x": 0.4815,
+            "y": 0.4458,
+            "zoom": 1.01,
+            "move": "pull_out"
+          },
+          {
+            "beat": 2,
             "x": 0.7475,
             "y": 0.3643,
             "zoom": 2.8,
-            "move": "pull_out"
+            "move": "push_in"
           }
         ]
       },
       "citedFacts": [
         "system.stage4.ma200Peak",
         "system.stage4.ma200TurnsDown"
-      ],
-      "sentenceStarts": [
-        0.25,
-        3.5,
-        7.28
-      ],
-      "audio": "voiceover/03-stages-concept.wav"
+      ]
     },
     {
       "id": "stages-chapter-3",
@@ -1022,8 +1066,8 @@
       "role": "action",
       "eyebrow": "Mỗi giai đoạn một việc",
       "act": "amber",
-      "duration": 11.76,
-      "narration": "Mỗi giai đoạn, mình làm một việc riêng. Giai đoạn một theo dõi, giai đoạn hai mua, giai đoạn ba chốt lời dần, giai đoạn bốn đứng ngoài. Minervini chỉ mua ở giai đoạn hai, khi giá nằm trên một MA200 đang đi lên.",
+      "duration": 11.13,
+      "narration": "Mỗi giai đoạn, mình làm một việc riêng. Giai đoạn một theo dõi, giai đoạn hai mua, giai đoạn ba chốt lời dần, giai đoạn bốn đứng ngoài. Minervini chỉ mua ở giai đoạn hai, khi giá nằm trên MA50, MA50 trên MA200, và MA200 đang đi lên.",
       "beats": [
         {
           "atSentence": 0,
@@ -1034,9 +1078,9 @@
         },
         {
           "atSentence": 2,
-          "at": 6.86,
+          "at": 6.63,
           "line1": "Chỉ mua ở giai đoạn 2",
-          "line2": "Khi xu hướng đang lên",
+          "line2": "Giá trên cả hai đường MA",
           "accent": "green"
         }
       ],
@@ -1175,27 +1219,21 @@
             "move": "static"
           }
         ]
-      },
-      "sentenceStarts": [
-        0.25,
-        2.08,
-        6.86
-      ],
-      "audio": "voiceover/08-stages-action.wav"
+      }
     },
     {
       "id": "stages-outro",
       "role": "outro",
-      "eyebrow": "Phần tiếp theo",
+      "eyebrow": "Hết phần 2",
       "act": "navy",
-      "duration": 6.1,
-      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem tiếp phần ba về Trend Template nhé.",
+      "duration": 8.84,
+      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để đón chờ phần tiếp theo trong chuỗi video cùng mình xây dựng hệ thống giao dịch của chính bạn nhé.",
       "beats": [
         {
           "atSentence": 0,
           "at": 0.25,
-          "line1": "Thả tim, chia sẻ, theo dõi",
-          "line2": "Phần 3 · Trend Template",
+          "line1": "Đón chờ phần tiếp theo",
+          "line2": "Cùng xây hệ thống của bạn",
           "accent": "gold"
         }
       ],
@@ -1204,7 +1242,7 @@
         "brand": "Chứng Vịt",
         "kicker": "Minervini",
         "pill": "Thả tim · Chia sẻ · Theo dõi",
-        "line": "Phần tiếp theo: Trend Template",
+        "line": "Cùng xây hệ thống giao dịch của chính bạn",
         "logo": "logo/chung-vit.png",
         "drift": true
       },
@@ -1212,12 +1250,9 @@
         "line1Baseline": 1338,
         "line2Baseline": 1418,
         "maxFontSize": 60,
-        "footnoteY": 1484
-      },
-      "sentenceStarts": [
-        0.25
-      ],
-      "audio": "voiceover/09-stages-outro.wav"
+        "footnoteY": 1484,
+        "align": "center"
+      }
     }
   ]
 }

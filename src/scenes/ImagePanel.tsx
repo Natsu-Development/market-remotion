@@ -138,7 +138,15 @@ const Mark: React.FC<{a: ImageAnnotation; g: Geo; view: View; s: number; ui: num
       // line draws itself. The dash pattern stays in layer units: scaled by the per-frame `ui` it would
       // slide along the line during every camera move.
       const dash = a.dashed ? {strokeDasharray: '8 6', opacity: s} : drawn(len);
-      return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={sw(2)} strokeLinecap="round" {...dash} />;
+      // `weight` thickens it and `halo` lifts it off the candles with a dark rim, like the block arrows (part 3's pattern
+      // geometry over FireAnt candles of the same colour, 2026-10-15) — both opt-in, every other line draws as before
+      const wt = typeof a.weight === 'number' ? a.weight : 1;
+      return (
+        <g>
+          {a.halo ? <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(4, 6, 10, 0.78)" strokeWidth={sw(2 * wt + 3)} strokeLinecap="round" {...dash} /> : null}
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={sw(2 * wt)} strokeLinecap="round" {...dash} />
+        </g>
+      );
     }
     case 'label':
       return null;

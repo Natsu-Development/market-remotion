@@ -31,7 +31,8 @@ export type ImageAnnotation =
   | {kind: 'arrow'; from: [number, number]; to: [number, number]; label?: string; accent?: AccentName; beat?: number; until?: number; weight?: number; style?: 'line' | 'block'}
   /** Straight segment between two photo points — a trendline or channel boundary. Extends nothing:
    *  give it the endpoints you want drawn. `dashed` for a projection; label sits at the `to` end. */
-  | {kind: 'line'; from: [number, number]; to: [number, number]; label?: string; labelAt?: 'from' | 'to'; dashed?: boolean; accent?: AccentName; beat?: number; until?: number}
+  | {kind: 'line'; from: [number, number]; to: [number, number]; label?: string; labelAt?: 'from' | 'to'; dashed?: boolean; accent?: AccentName; beat?: number; until?: number;
+      /** Stroke × the 2 px default; `halo` a dark rim under it (a pattern's geometry over candles, opt-in). */ weight?: number; halo?: boolean}
   /** Free text at a photo point; `anchor: 'end'` right-aligns it there so a label near the right
    *  edge grows leftwards instead of running off the photo. */
   | {kind: 'label'; x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end'; accent?: AccentName; beat?: number; until?: number; /** Scales the plate's type (1 = the 20 px label): a ticker standing in for a table's own column reads at the table's size. */ size?: number}
@@ -247,6 +248,12 @@ export type Scene = {
    * the track's usual tail, so the scene's last beat holds fully drawn before the cut (part 1's hook reveal, 12/10).
    */
   holdTail?: number;
+  /**
+   * This scene's market strip, in place of the reel's `ticker` (same shape; `false` hides it). A reel that tells several
+   * stocks shows each one's quote over its own scenes — the trading-system series' part 2, three parts merged into "Bộ lọc
+   * cổ phiếu" (user 2026-10-14): SHB, then MSB, then PET.
+   */
+  ticker?: Reel['ticker'];
   beats: Beat[];
   visual: Visual;
   /**

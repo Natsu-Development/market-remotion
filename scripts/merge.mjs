@@ -92,6 +92,8 @@ const scenes = reel.scenes.map((scene) => {
     beats,
     visual: w.visual,
     ...(scene.headline ? {headline: scene.headline} : {}),
+    // the director's per-scene ticker strip (a part showing several stocks, trading-system 2026-10-14) is not the writer's
+    ...(scene.ticker !== undefined ? {ticker: scene.ticker} : {}),
     ...(Array.isArray(w.citedFacts) && w.citedFacts.length ? {citedFacts: w.citedFacts} : {}),
     ...(keepTiming && audio ? {audio, sentenceStarts} : {}),
   };

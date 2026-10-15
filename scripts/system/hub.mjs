@@ -33,7 +33,13 @@ const FIGURE = {
   // the user's seven conditions (2026-10-11): the count of conditions is read from the pack, never typed
   template: (f) => `${f.universe.pass7}/${f.universe.stocks} mã thanh khoản qua đủ ${f.rules.conditions} điều kiện · MSB ${f.msb.pass}/${f.rules.conditions} · FPT ${f.fpt.pass}/${f.rules.conditions}`,
   leaders: (f) => `VN-Index ${pct(f.vnindex.highToLowPercent)} · PET ${pct(f.pet.changePercent, 1)} cùng cửa sổ · đỉnh mới ${dmy(f.pet.firstNewHigh.date)}`,
-  vcp: (f) => `VHM co ${f.contractions.map((t) => `${vi(t.depthPercent)}%`).join(' → ')} · pivot ${vi(f.pivot.value)} · ${pct(f.after60.gainFromPivotPercent)}`,
+  // part 2 since 2026-10-14 (user: "combine the part 2-3-4 to one part like: 'Bộ lọc cổ phiếu'"), one arc since 2026-10-15
+  // ("make it focus to the rule of filter the power stock … get 2 example on the end"): what the rules leave of the liquid
+  // stocks, the ones that also rose in the correction, then the two examples
+  filter: (f) => `${f.funnel.stocks} mã thanh khoản → ${f.funnel.trendLeft} qua xu hướng → ${f.funnel.rsLeft} qua đủ ${f.template.rules.conditions} điều kiện → ${f.power.count} vẫn tăng khi VN-Index ${pct(f.leaders.vnindex.highToLowPercent)} · ví dụ PET (RS ${f.pet.rs52w}) và MSB (${f.template.msb.pass}/${f.template.rules.conditions})`,
+  // part 3 since 2026-10-14 ("Các mẫu hình giá"): VHM's VCP at the top level, LPB's Wyckoff accumulation under `wyckoff`
+  vcp: (f) => `VHM co ${f.contractions.map((t) => `${vi(t.depthPercent)}%`).join(' → ')} · pivot ${vi(f.pivot.value)} · ${pct(f.after60.gainFromPivotPercent)}${f.wyckoff
+    ? ` · LPB Spring ${dmy(f.wyckoff.spring.date).replace(/\/\d{4}$/, '')} → SOS ${dmy(f.wyckoff.sos.date).replace(/\/\d{4}$/, '')} · ${pct(f.wyckoff.markup.gainFromCeilingPercent)}` : ''}`,
   pivot: (f) => `MSB pivot ${vi(f.pivot.value)} · KL ×${vi(f.breakout.volumeRatio)} ngày ${dmy(f.breakout.date)} · vùng mua tới ${vi(f.buyZone.to)}`,
   stoploss: (f) => `PVT mua ${vi(f.entry)} · dừng lỗ 7% ở ${vi(f.stop.price)} · nếu giữ ${pct(f.low.fromEntryPercent)}`,
   selling: (f) => `MSR ${pct(f.climax.maxExtension.aboveMa50Percent)} trên MA50 → ${pct(f.low.fromTopPercent, 1)} từ đỉnh · nay ${pct(f.now.aboveMa50Percent)}`,
@@ -44,6 +50,12 @@ const FIGURE = {
     : `nay ${f.now.activeDistributionDays} phiên — rất nguy hiểm`}`,
 };
 
+/**
+ * Optional `<out>/notes.json`, like a review page's: {"_summary": "a paragraph after the lede", "<name>": {"level": "ok|warn|bad",
+ * "text": "…"}} — where a part stands while the chain is rebuilt (2026-10-14: parts 2–4 merged, the later parts renumbered),
+ * shown as a chip under its card.
+ */
+const notes = tryJson(`${OUT}/notes.json`) ?? {};
 const cards = [];
 let total = 0;
 for (const p of S.parts) {
@@ -78,12 +90,12 @@ for (const p of S.parts) {
 const partName = (n) => (n === 0 ? 'Mở đầu' : `Phần ${n}`);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // The gallery lists an artifact by its <title> (user 2026-10-12: "also update the title part of each artifact to easy
-// visual"): the series name and how many videos it holds, counted from series.json (the opener + the eight parts).
+// visual"): the series name and how many videos it holds, counted from series.json (the opener + the parts).
 const html = `<title>${esc(S.series)} · ${S.parts.length} video</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap&subset=vietnamese">
 <style>
-/* Layout: one column of eight parts in order — the video (9:16) beside what the part teaches, stacked on a phone. */
+/* Layout: one column of the parts in order — the video (9:16) beside what the part teaches, stacked on a phone. */
 :root {
   --bg: #F4F6F9; --surface: #FFFFFF; --ink: #0E1726; --muted: #5B6778; --line: #DCE2EA;
   --gold: #9A7300; --up: #127A58; --down: #C2410C; --chip: #EEF2F7;
@@ -114,6 +126,7 @@ h2 { font: 800 21px/1.25 var(--display); margin: 0; text-wrap: balance; }
 .chip { font: 600 12px/1 var(--mono); padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); }
 .ok { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); }
 .bad { color: var(--down); border-color: color-mix(in srgb, var(--down) 45%, transparent); }
+.warn { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
 a.open { justify-self: start; font: 600 14px/1 var(--body); color: var(--gold); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 a.open:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
@@ -123,8 +136,9 @@ footer { color: var(--muted); font-size: 13px; max-width: 70ch; }
 <header>
   <span class="eyebrow">Chứng Vịt · mở đầu + ${S.parts.filter((p) => p.n > 0).length} phần · nhánh trading-system</span>
   <h1>${esc(S.series)}</h1>
-  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch; rồi tám khái niệm trong hệ thống SEPA của Mark Minervini, mỗi phần một reel dọc riêng, kể trên một mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần mở bằng bản đồ chuỗi (phần mấy, nối từ phần nào) và kết bằng lời hẹn phần sau; phần ${S.parts.find((p) => p.name === 'timing')?.n} thêm phiên 8/10 (phân phối thứ sáu), phần ${Math.max(...S.parts.map((p) => p.n))} ghép cả chuỗi. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
-  <div class="meta"><span>Số liệu tới phiên <b>${esc(dmy(S.asOf))}</b></span><span>Tổng <b>${mmss(total)}</b></span><span><b>${cards.length}</b> video · 1080×1920</span></div>
+  <p class="lede">Phần mở đầu nói vì sao trader cần một hệ thống giao dịch; rồi ${S.parts.filter((p) => p.n > 0).length} phần của hệ thống SEPA của Mark Minervini theo thứ tự dùng, mỗi phần một reel dọc riêng (phần ${S.parts.find((p) => p.name === 'filter')?.n} là bộ lọc cổ phiếu: bảy điều kiện Trend Template gồm cả RS, rồi hai ví dụ ở cuối), kể trên mã Việt Nam thật: ảnh FireAnt của bạn (tab có MA50/MA200), số đo từ dữ liệu ngày SSI, RS từ terminal. Mỗi phần mở bằng bản đồ chuỗi (phần mấy, nối từ phần nào) và kết bằng lời hẹn phần sau; phần ${S.parts.find((p) => p.name === 'timing')?.n} thêm phiên 8/10 (phân phối thứ sáu), phần ${Math.max(...S.parts.map((p) => p.n))} ghép cả chuỗi. Mỗi phần có trang duyệt riêng với khung hình từng beat và lời đọc.</p>
+  <div class="meta"><span>Số liệu tới phiên <b>${esc(dmy(S.asOf))}</b></span><span>Tổng <b>${mmss(total)}</b></span><span><b>${cards.filter((c) => c.video).length}/${cards.length}</b> video · 1080×1920</span></div>
+  ${notes._summary ? `<p class="lede">${esc(notes._summary)}</p>` : ''}
 </header>
 <ol class="parts">
 ${cards.map((c) => `<li class="part" id="p${c.p.n}">
@@ -134,7 +148,7 @@ ${cards.map((c) => `<li class="part" id="p${c.p.n}">
     <h2>${esc(c.p.concept)}</h2>
     <div class="figure">${esc(FIGURE[c.p.name]?.(c.f) ?? '')}</div>
     <p class="hook">Mở bằng: <b>${esc(c.headline)}</b></p>
-    <div class="row"><span>${c.reel.scenes.length} scene · ${mmss(c.secs)}</span><span class="chip ${/lỗi/.test(c.state) ? 'bad' : 'ok'}">verify ${esc(c.state)}</span>${c.reel.status === 'reviewed' ? '<span class="chip ok">đã duyệt</span>' : ''}</div>
+    <div class="row"><span>${c.reel.scenes.length} scene · ${mmss(c.secs)}</span><span class="chip ${/lỗi/.test(c.state) ? 'bad' : 'ok'}">verify ${esc(c.state)}</span>${c.reel.status === 'reviewed' ? '<span class="chip ok">đã duyệt</span>' : ''}${notes[c.p.name]?.text ? `<span class="chip ${esc(notes[c.p.name].level ?? 'warn')}">${esc(notes[c.p.name].text)}</span>` : ''}</div>
     ${c.link ? `<a class="open" href="${esc(c.link)}">Mở trang duyệt · ${partName(c.p.n).toLowerCase()}</a>` : ''}
   </div>
 </li>`).join('\n')}

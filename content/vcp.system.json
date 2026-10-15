@@ -1,7 +1,7 @@
 {
   "series": "Hệ thống Minervini",
-  "part": 4,
-  "concept": "VCP — mô hình co hẹp biên độ",
+  "part": 3,
+  "concept": "Các mẫu hình giá — VCP và tích luỹ Wyckoff",
   "asOf": "2026-10-07",
   "_comment": "VHM daily (SSI, adjusted). Base = from the highest high of the 30 sessions before the volume day (2/4); contractions = swing high → following swing low (no bar within 2 sessions goes past either); pivot = the high of the last contraction (Minervini); breakout = the first close above the pivot; confirmation = the director's volume day; volume against the 50 sessions before each day. HOSE moves at most 7 % a session: a \"ceiling\" session closes at +7 % (6,99–7,00 % after rounding); `lockedAtCeiling` = open = high = low = close.",
   "symbol": "VHM",
@@ -116,5 +116,283 @@
     "low": 67.9,
     "close": 68,
     "volumeM": 4.67
+  },
+  "wyckoff": {
+    "_comment": "LPB daily (SSI, adjusted) — Wyckoff accumulation. Climax = the director's (the decline's heaviest session); floor = the lowest low of the 15 sessions after it; ceiling = the highest high of the 15 sessions after the floor (the automatic rally); Spring = the first session after the ceiling whose low undercuts the floor and closes back above it; test = the quietest session between Spring and SOS; SOS = the first close over the ceiling after the Spring on ≥ 1,4 × the 50-session volume; back-up = the lowest low of the 20 sessions after the SOS; markup = the highest high of the 60 sessions after it. Volume against the 50 sessions before each day. Prices are SSI's adjusted series, as FireAnt draws them.",
+    "symbol": "LPB",
+    "decline": {
+      "high": {
+        "date": "2025-10-29",
+        "value": 51.41
+      },
+      "low": {
+        "date": "2026-01-05",
+        "value": 37.71
+      },
+      "fallPercent": 26.65,
+      "sessions": 46
+    },
+    "climax": {
+      "date": "2025-12-23",
+      "open": 41.82,
+      "high": 41.82,
+      "low": 38.98,
+      "close": 39.5,
+      "volumeM": 12.62,
+      "changePercent": -5,
+      "avg50VolumeM": 2.09,
+      "volumeRatio": 6.03,
+      "volumeVsAvgPercent": 503.04
+    },
+    "range": {
+      "floor": {
+        "date": "2026-01-05",
+        "value": 37.71
+      },
+      "ceiling": {
+        "date": "2026-01-21",
+        "value": 42.52
+      },
+      "heightPercent": 12.76,
+      "sessions": 60,
+      "sessionsFromClimax": 67,
+      "avgVolumeM": {
+        "climaxToCeiling": 2.73,
+        "ceilingToSpring": 1.52
+      },
+      "dryUpPercent": -44.13
+    },
+    "spring": {
+      "date": "2026-03-09",
+      "open": 39.69,
+      "high": 39.74,
+      "low": 37.33,
+      "close": 38.13,
+      "volumeM": 1.98,
+      "changePercent": -4.51,
+      "undercutPercent": 1.01,
+      "closeAboveFloor": true,
+      "sessionsAfterCeiling": 28,
+      "avg50VolumeM": 2.03,
+      "volumeRatio": 0.98,
+      "volumeVsAvgPercent": -2.22
+    },
+    "test": {
+      "date": "2026-03-26",
+      "open": 39.6,
+      "high": 39.69,
+      "low": 39.17,
+      "close": 39.5,
+      "volumeM": 0.64,
+      "sessionsAfterSpring": 13,
+      "avg50VolumeM": 1.76,
+      "volumeRatio": 0.36,
+      "volumeVsAvgPercent": -63.89
+    },
+    "sos": {
+      "date": "2026-04-06",
+      "open": 41.11,
+      "high": 43.56,
+      "low": 40.97,
+      "close": 43.56,
+      "volumeM": 4.02,
+      "changePercent": 6.95,
+      "aboveCeilingPercent": 2.45,
+      "sessionsAfterSpring": 20,
+      "avg50VolumeM": 1.66,
+      "volumeRatio": 2.43,
+      "volumeVsAvgPercent": 142.63
+    },
+    "backUp": {
+      "date": "2026-04-28",
+      "open": 43.75,
+      "high": 44.23,
+      "low": 42.67,
+      "close": 43.09,
+      "volumeM": 0.95,
+      "aboveCeilingPercent": 0.35,
+      "sessionsAfterSos": 15,
+      "avg50VolumeM": 1.7,
+      "volumeRatio": 0.56,
+      "volumeVsAvgPercent": -43.83
+    },
+    "markup": {
+      "high": {
+        "date": "2026-06-25",
+        "value": 58.5
+      },
+      "sessionsFromSos": 55,
+      "gainFromCeilingPercent": 37.58,
+      "gainFromSosClosePercent": 34.3,
+      "gainFromSpringLowPercent": 56.71,
+      "lowestClose": {
+        "date": "2026-04-28",
+        "value": 43.09
+      },
+      "closedUnderCeiling": false
+    },
+    "trendAtSos": {
+      "ma50": 39.87,
+      "ma200": 40.6,
+      "ma200MonthAgo": 39.54,
+      "priceOverMa200": true,
+      "ma50OverMa200": false,
+      "stage2": false,
+      "ma50CrossesMa200": {
+        "date": "2026-05-08",
+        "ma50": 42.13,
+        "ma200": 42.11,
+        "sessionsAfterSos": 21
+      }
+    },
+    "events": {
+      "_comment": "Wyckoff schematic #1 on LPB, in its order (see wyckoffOf): the points the reel's pattern path runs through. ST is the range floor and sits below the climax low; UA is the range ceiling.",
+      "top": {
+        "date": "2025-10-29",
+        "value": 51.41
+      },
+      "ps": {
+        "date": "2025-12-09",
+        "value": 41.2,
+        "changePercent": -4.96,
+        "avg50VolumeM": 2.43,
+        "volumeRatio": 1.91,
+        "volumeVsAvgPercent": 90.64
+      },
+      "sc": {
+        "date": "2025-12-23",
+        "value": 38.98,
+        "avg50VolumeM": 2.09,
+        "volumeRatio": 6.03,
+        "volumeVsAvgPercent": 503.04
+      },
+      "ar": {
+        "date": "2025-12-24",
+        "value": 41.44,
+        "aboveClimaxLowPercent": 6.31
+      },
+      "st": {
+        "date": "2026-01-05",
+        "value": 37.71,
+        "belowClimaxLowPercent": 3.26,
+        "volumeVsClimaxPercent": -67.06,
+        "avg50VolumeM": 2.14,
+        "volumeRatio": 1.94,
+        "volumeVsAvgPercent": 93.94
+      },
+      "ua": {
+        "date": "2026-01-21",
+        "value": 42.52
+      },
+      "stB": {
+        "date": "2026-02-06",
+        "value": 38.18,
+        "avg50VolumeM": 2.05,
+        "volumeRatio": 0.91,
+        "volumeVsAvgPercent": -8.65
+      },
+      "bHigh": {
+        "date": "2026-02-27",
+        "value": 41.86
+      },
+      "spring": {
+        "date": "2026-03-09",
+        "value": 37.33
+      },
+      "rally": {
+        "date": "2026-03-18",
+        "value": 42.05
+      },
+      "testLow": {
+        "date": "2026-03-23",
+        "value": 38.7,
+        "aboveSpringLowPercent": 3.67,
+        "avg50VolumeM": 1.91,
+        "volumeRatio": 0.39,
+        "volumeVsAvgPercent": -60.9
+      },
+      "sos": {
+        "date": "2026-04-06",
+        "value": 43.56,
+        "avg50VolumeM": 1.66,
+        "volumeRatio": 2.43,
+        "volumeVsAvgPercent": 142.63
+      },
+      "sosPeak": {
+        "date": "2026-04-13",
+        "value": 47.34
+      },
+      "lps": {
+        "date": "2026-04-28",
+        "value": 42.67,
+        "aboveCeilingPercent": 0.35,
+        "avg50VolumeM": 1.7,
+        "volumeRatio": 0.56,
+        "volumeVsAvgPercent": -43.83
+      },
+      "e1": {
+        "date": "2026-05-13",
+        "value": 55.09
+      },
+      "e2": {
+        "date": "2026-06-05",
+        "value": 45.1,
+        "fromE1Percent": -18.13,
+        "aboveCeilingPercent": 6.07
+      },
+      "markupTop": {
+        "date": "2026-06-25",
+        "value": 58.5
+      }
+    },
+    "phases": {
+      "A": {
+        "from": "2025-12-09",
+        "to": "2026-01-05",
+        "sessions": 18
+      },
+      "B": {
+        "from": "2026-01-06",
+        "to": "2026-03-06",
+        "sessions": 39
+      },
+      "C": {
+        "from": "2026-03-09",
+        "to": "2026-04-02",
+        "sessions": 19
+      },
+      "D": {
+        "from": "2026-04-03",
+        "to": "2026-04-28",
+        "sessions": 17
+      },
+      "E": {
+        "from": "2026-04-29",
+        "to": "2026-06-25",
+        "sessions": 40
+      }
+    },
+    "now": {
+      "date": "2026-10-07",
+      "open": 43.9,
+      "high": 43.95,
+      "low": 42,
+      "close": 42,
+      "volumeM": 1.56
+    }
+  },
+  "tickers": {
+    "VHM": {
+      "date": "2026-10-07",
+      "last": 68,
+      "prev": 69,
+      "changePercent": -1.45
+    },
+    "LPB": {
+      "date": "2026-10-07",
+      "last": 42,
+      "prev": 43.9,
+      "changePercent": -4.33
+    }
   }
 }

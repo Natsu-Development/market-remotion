@@ -1,416 +1,423 @@
 {
- "$comment": "The trading-system series (branch trading-system, user 2026-10-07: 'a chain of the video relate to the trading system of Minervini. Each part is the one concept and individual video'). One reel per concept of Mark Minervini's SEPA, each told on a real Vietnamese stock photographed on the user's FireAnt (their VNINDEX tab, which carries MA 50 / MA 200), numbers measured by scripts/system/measure.mjs from SSI bars. scripts/system/shots.mjs reads `photos`; measure.mjs writes content/<name>.system.json, which enrich adds to the fact pack as `system`. Since 2026-10-08 (user: \"Each part need the introduce of its content … each video not have linked together about the trading-system topic\") each part also carries its opening: `short` and `mapSymbol` (its row on the series map), `intro` (two sentences: which part, and how it follows the one before), `introBeats` (the two headlines), `hookEyebrow`, and `next` (how its outro names the following part; null on the last). scripts/system/intro.mjs writes them into content/<name>.json. Since the orchestrator's brief of 2026-10-08 23:37 (user: \"another video of each part need relate and mention its topic on the start of the video to easy know and identify\"): every intro opens \"Hệ thống Minervini, phần N: <topic>.\" so the topic is heard in the first three seconds, the second sentence links the part before (part 1: the opener `opener`, M0Intro, a general video on why a trader needs a system), the map carries the opener as an uncounted first row, and part 8's outro closes the chain (`closing`, `outroBeats`). Part 0, when it lands in `parts`, is skipped by intro.mjs and never counted in \"Phần N/8\". Round 1 of the orchestrator's director/viewer review (9/10 00:05): one title per part (`short` = the map row = \"Phần N · <short>\" on the intro's first headline and on the previous outro = the outro card \"Phần tiếp theo: <short>\"; the stages part keeps \"Bốn giai đoạn\" on that headline, agreed with the opener), the opener row reads `opener.title` exactly as the opener's own title, and part 8 gets `recap` — the whole map lit, the chain in the order it is used — before its outro. Reordered 2026-10-11 (user: \"I want move the market part: Thị trường chung — phiên phân phối và FTD to the part 1 of chain of this video since the market affect to mostly stock\"): timing is part 1 and links back to the opener, the other seven keep their order (stages 2 … selling 8), so the chain is told in the order it is used and selling, the last, carries the recap and the close. `n` here is the only numbering: composition ids (M8Timing …), content files and voice stems keep their old names, and renders go to out/minervini/p<n>-<name>.mp4 (scripts/lib/outputs.mjs reads `n` from this file).",
- "series": "Hệ thống Minervini",
- "asOf": "2026-10-07",
- "opener": {
-  "id": "M0Intro",
-  "title": "Vì sao cần hệ thống giao dịch"
- },
- "parts": [
-  {
-   "n": 0,
-   "name": "intro",
-   "id": "M0Intro",
-   "concept": "Vì sao cần hệ thống giao dịch",
-   "symbol": "VN-Index",
-   "$comment": "The opener, v2 (user 2026-10-08, via the orchestrator session: 'the intro just introduce about the trading-system and the importance of it, not need the content of Minervini system … purpose, importance, diff from not have trading-system and have trading-system, how's it working overall with the market and behavior of trader who have trading-system and not'; earlier the same day: no technical concepts, no stock examples). No stock and no indicator: VN-Index photos only — the monthly and weekly charts of the channel reel as unmarked footage, the 2026 daily chart (legend painted out) for the market-cycle and behaviour scenes, text marks without numbers. Minervini is named once, at the end, as the system the series follows. measure.mjs `intro` composes the market's 2026 turning points from the market part (`composes`: timing, part 1 since 2026-10-11), so the boxes sit on the dates that part prints.",
-   "composes": [
-    "timing"
-   ],
-   "photos": [
-    {
-     "name": "vnindex-monthly",
-     "symbol": "VNINDEX",
-     "copyFrom": "public/shots/vnindex-fireant-monthly"
-    },
-    {
-     "name": "vnindex-weekly",
-     "symbol": "VNINDEX",
-     "copyFrom": "public/shots/vnindex-fireant-weekly-wide"
-    },
-    {
-     "name": "vnindex-daily",
-     "symbol": "VNINDEX",
-     "copyFrom": "public/shots/system/timing/vnindex-daily",
-     "edited": "public/shots/system/timing/vnindex-daily-clean"
-    }
-   ]
+  "$comment": "The trading-system series (branch trading-system, user 2026-10-07: 'a chain of the video relate to the trading system of Minervini. Each part is the one concept and individual video'). One reel per concept of Mark Minervini's SEPA, each told on a real Vietnamese stock photographed on the user's FireAnt (their VNINDEX tab, which carries MA 50 / MA 200), numbers measured by scripts/system/measure.mjs from SSI bars. scripts/system/shots.mjs reads `photos`; measure.mjs writes content/<name>.system.json, which enrich adds to the fact pack as `system`. Since 2026-10-08 (user: \"Each part need the introduce of its content … each video not have linked together about the trading-system topic\") each part also carries its opening: `short` and `mapSymbol` (its row on the series map), `intro` (two sentences: which part, and how it follows the one before), `introBeats` (the two headlines), `hookEyebrow`, and `next` (how its outro names the following part; null on the last). scripts/system/intro.mjs writes them into content/<name>.json. Since the orchestrator's brief of 2026-10-08 23:37 (user: \"another video of each part need relate and mention its topic on the start of the video to easy know and identify\"): every intro opens \"Hệ thống Minervini, phần N: <topic>.\" so the topic is heard in the first three seconds, the second sentence links the part before (part 1: the opener `opener`, M0Intro, a general video on why a trader needs a system), the map carries the opener as an uncounted first row, and part 8's outro closes the chain (`closing`, `outroBeats`). Part 0, when it lands in `parts`, is skipped by intro.mjs and never counted in \"Phần N/8\". Round 1 of the orchestrator's director/viewer review (9/10 00:05): one title per part (`short` = the map row = \"Phần N · <short>\" on the intro's first headline and on the previous outro = the outro card \"Phần tiếp theo: <short>\"; the stages part keeps \"Bốn giai đoạn\" on that headline, agreed with the opener), the opener row reads `opener.title` exactly as the opener's own title, and part 8 gets `recap` — the whole map lit, the chain in the order it is used — before its outro. Reordered 2026-10-11 (user: \"I want move the market part: Thị trường chung — phiên phân phối và FTD to the part 1 of chain of this video since the market affect to mostly stock\"): timing is part 1 and links back to the opener, the other seven keep their order (stages 2 … selling 8), so the chain is told in the order it is used and selling, the last, carries the recap and the close. `n` here is the only numbering: composition ids (M8Timing …), content files and voice stems keep their old names, and renders go to out/minervini/p<n>-<name>.mp4 (scripts/lib/outputs.mjs reads `n` from this file). Merged 2026-10-14 (user: \"I want combine the part 2-3-4 to one part like: 'Bộ lọc cổ phiếu', it's the place to include all of the things of 3 part\"): stages, template and leaders are ONE part now, `filter` (M2Filter, 'Bộ lọc cổ phiếu', its entry says how), so the chain has six parts — 1 timing · 2 filter · 3 vcp · 4 pivot · 5 stoploss · 6 selling — and the map's header says what the chain is in order rather than 'one concept per part'. The compositions M1Stages, M2Template and M3Leaders left src/Root.tsx.",
+  "series": "Hệ thống Minervini",
+  "asOf": "2026-10-07",
+  "opener": {
+    "id": "M0Intro",
+    "title": "Vì sao cần hệ thống giao dịch"
   },
-  {
-   "n": 1,
-   "name": "timing",
-   "id": "M8Timing",
-   "concept": "Thị trường chung — phiên phân phối và FTD",
-   "symbol": "VNINDEX",
-   "photos": [
+  "parts": [
     {
-     "name": "vnindex-daily",
-     "symbol": "VNINDEX",
-     "copyFrom": "public/shots/review/2026-10-07/vnindex-daily"
-    },
-    {
-     "name": "vnindex-daily-v2",
-     "symbol": "VNINDEX",
-     "$comment": "Part 1's chart since 2026-10-12 (user: the painted legend left a ghost around the May top): FireAnt with its legend FOLDED (shoot_real --collapse-legend: only the OHLC row stays, above the 19/5 top), dragged right (--pan=84 --pan-step=12). FireAnt pins its latest bar to the pane's right edge (pans of 71 and 84 pt both stopped at 60 pt), so the 12/10 morning shot ends 8/10, 9/10, 12/10: the two after 8/10 are masked, not edited. `lastBar` is the last session the reel shows (bars and calibration through it, the 9/10 and 12/10 columns blanked for calib_auto by `calibBlank`); `ma: false` keeps FireAnt's MA50/MA200 of the pack from the 7/10 photo's legend (vnindex-daily above, as of 7/10). `masks` (fractions of the photo, added to every scene's visual.masks by place.mjs) hide everything dated after 8/10: the 9/10 + 12/10 strip through price, volume and MACD panes; the OHLC row (12/10 values; the crop keeps its top because the 19/5 DD arrow and plate reach into that row); the folded-legend toggle; the coloured value tags of the price axis (MA tags and MA Cross marker, last price, volume, MACD) — the plain grid prices stay.",
-     "lastBar": "2026-10-08",
-     "pan": 84,
-     "panStep": 12,
-     "collapseLegend": true,
-     "ma": false,
-     "calibBlank": [
-      [
-       0.888,
-       0.15,
-       0.9,
-       0.67
+      "n": 0,
+      "name": "intro",
+      "id": "M0Intro",
+      "concept": "Vì sao cần hệ thống giao dịch",
+      "symbol": "VN-Index",
+      "$comment": "The opener, v2 (user 2026-10-08, via the orchestrator session: 'the intro just introduce about the trading-system and the importance of it, not need the content of Minervini system … purpose, importance, diff from not have trading-system and have trading-system, how's it working overall with the market and behavior of trader who have trading-system and not'; earlier the same day: no technical concepts, no stock examples). No stock and no indicator: VN-Index photos only — the monthly and weekly charts of the channel reel as unmarked footage, the 2026 daily chart (legend painted out) for the market-cycle and behaviour scenes, text marks without numbers. Minervini is named once, at the end, as the system the series follows. measure.mjs `intro` composes the market's 2026 turning points from the market part (`composes`: timing, part 1 since 2026-10-11), so the boxes sit on the dates that part prints.",
+      "composes": [
+        "timing"
+      ],
+      "photos": [
+        {
+          "name": "vnindex-monthly",
+          "symbol": "VNINDEX",
+          "copyFrom": "public/shots/vnindex-fireant-monthly"
+        },
+        {
+          "name": "vnindex-weekly",
+          "symbol": "VNINDEX",
+          "copyFrom": "public/shots/vnindex-fireant-weekly-wide"
+        },
+        {
+          "name": "vnindex-daily",
+          "symbol": "VNINDEX",
+          "copyFrom": "public/shots/system/timing/vnindex-daily",
+          "edited": "public/shots/system/timing/vnindex-daily-clean"
+        }
       ]
-     ],
-     "masks": [
-      {
-       "x": 0.888,
-       "y": 0.1592,
-       "w": 0.0111,
-       "h": 0.7543,
-       "why": "9/10 and 12/10 candles, volume bars, MACD bars (x 959-970 px)"
-      },
-      {
-       "x": 0.0611,
-       "y": 0.1546,
-       "w": 0.513,
-       "h": 0.0231,
-       "why": "OHLC row, 12/10 values (y 135-151 px)"
-      },
-      {
-       "x": 0.0611,
-       "y": 0.1811,
-       "w": 0.0389,
-       "h": 0.0277,
-       "why": "folded-legend toggle (x 70-105, y 158-178 px)"
-      },
-      {
-       "x": 0.8972,
-       "y": 0.3322,
-       "w": 0.0694,
-       "h": 0.0623,
-       "why": "price-axis tags MA200 / MA Cross / MA50 as of 12/10, and the 1800 label under them (y 290-340 px)"
-      },
-      {
-       "x": 0.8972,
-       "y": 0.4325,
-       "w": 0.0694,
-       "h": 0.0288,
-       "why": "price-axis last-price tag 12/10, with the 1720 label it overlaps (y 377-398 px)"
-      },
-      {
-       "x": 0.8972,
-       "y": 0.624,
-       "w": 0.0694,
-       "h": 0.03,
-       "why": "volume tag 12/10, with the 1560 label it overlaps (y 543-565 px)"
-      },
-      {
-       "x": 0.8972,
-       "y": 0.7785,
-       "w": 0.0694,
-       "h": 0.0727,
-       "why": "MACD value tags 12/10, with the 0 and -20 labels they overlap (y 677-735 px)"
-      }
-     ]
-    }
-   ],
-   "short": "Thị trường chung",
-   "mapSymbol": "VN-INDEX",
-   "intro": "Chào mừng các bạn đến với chuỗi video xây dựng hệ thống giao dịch Minervini. Phần một là Ngài Thị Trường, người có sức ảnh hưởng rất lớn đến các cổ phiếu. Rồi cùng tìm hiểu hai khái niệm và tầm quan trọng của chúng: Distribution Day, phiên phân phối, và Follow-Through Day, phiên bùng nổ theo đà.",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 1 · Thị trường chung",
-     "gold"
-    ],
-    [
-     "Mr. Market · Ngài Thị Trường",
-     "Ảnh hưởng lớn tới cổ phiếu",
-     "green"
-    ],
-    [
-     "Distribution Day · DD",
-     "Follow-Through Day · FTD",
-     "gold"
-    ]
-   ],
-   "hookEyebrow": "Đỉnh tháng 5",
-   "next": "để đón chờ phần tiếp theo trong chuỗi video cùng mình xây dựng hệ thống giao dịch của chính bạn nhé.",
-   "outroBeats": [
-    [
-     "Đón chờ phần tiếp theo",
-     "Cùng xây hệ thống của bạn",
-     "gold"
-    ]
-   ],
-   "outroCard": "Cùng xây hệ thống giao dịch của chính bạn",
-   "outroEyebrow": "Hết phần 1"
-  },
-  {
-   "n": 2,
-   "name": "stages",
-   "id": "M1Stages",
-   "concept": "Bốn giai đoạn của một cổ phiếu — chỉ mua ở giai đoạn 2",
-   "symbol": "SHB",
-   "photos": [
-    {
-     "name": "shb-daily",
-     "symbol": "SHB",
-     "zoomOut": 12,
-     "zoomAt": 916
-    }
-   ],
-   "short": "Bốn giai đoạn của cổ phiếu",
-   "mapSymbol": "SHB",
-   "intro": "Hệ thống Minervini, phần hai: chu kỳ bốn giai đoạn của cổ phiếu. Phần một đọc pha của thị trường, còn từng cổ phiếu cũng có pha riêng: đang tích luỹ, đang tăng, đang tạo đỉnh hay đang giảm?",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 2 · Bốn giai đoạn",
-     "gold"
-    ],
-    [
-     "Sau pha của thị trường",
-     "Mã đang ở giai đoạn nào?",
-     "green"
-    ]
-   ],
-   "hookEyebrow": "Một mã, bốn giai đoạn",
-   "next": "để xem tiếp phần ba về Trend Template nhé."
-  },
-  {
-   "n": 3,
-   "name": "template",
-   "id": "M2Template",
-   "concept": "Trend Template — bảy điều kiện của một mã đang ở giai đoạn 2",
-   "symbol": "MSB",
-   "photos": [
-    {
-     "name": "msb-daily",
-     "symbol": "MSB",
-     "zoomOut": 4,
-     "zoomAt": 916
     },
     {
-     "name": "fpt-daily",
-     "symbol": "FPT"
-    }
-   ],
-   "short": "Trend Template",
-   "mapSymbol": "MSB · FPT",
-   "intro": "Hệ thống Minervini, phần ba: Trend Template, bộ lọc bảy điều kiện. Phần trước cho thấy chỉ mua ở giai đoạn hai, và bảy điều kiện này là cách nhận ra một mã đang ở giai đoạn đó.",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 3 · Trend Template",
-     "gold"
-    ],
-    [
-     "Nối từ giai đoạn 2",
-     "Bảy điều kiện nhận ra nó",
-     "green"
-    ]
-   ],
-   "hookEyebrow": "Bộ lọc bảy điều kiện",
-   "next": "để xem tiếp phần bốn về sức mạnh giá tương đối, RS nhé."
-  },
-  {
-   "n": 4,
-   "name": "leaders",
-   "id": "M3Leaders",
-   "concept": "Sức mạnh giá tương đối (RS) — mã dẫn dắt lộ diện khi thị trường điều chỉnh",
-   "symbol": "PET",
-   "photos": [
-    {
-     "name": "vnindex-daily",
-     "symbol": "VNINDEX",
-     "copyFrom": "public/shots/review/2026-10-07/vnindex-daily"
+      "n": 1,
+      "name": "timing",
+      "id": "M8Timing",
+      "concept": "Thị trường chung — phiên phân phối và FTD",
+      "symbol": "VNINDEX",
+      "photos": [
+        {
+          "name": "vnindex-daily",
+          "symbol": "VNINDEX",
+          "copyFrom": "public/shots/review/2026-10-07/vnindex-daily"
+        },
+        {
+          "name": "vnindex-daily-v2",
+          "symbol": "VNINDEX",
+          "$comment": "Part 1's chart since 2026-10-12 (user: the painted legend left a ghost around the May top): FireAnt with its legend FOLDED (shoot_real --collapse-legend: only the OHLC row stays, above the 19/5 top), dragged right (--pan=84 --pan-step=12). FireAnt pins its latest bar to the pane's right edge (pans of 71 and 84 pt both stopped at 60 pt), so the 12/10 morning shot ends 8/10, 9/10, 12/10: the two after 8/10 are masked, not edited. `lastBar` is the last session the reel shows (bars and calibration through it, the 9/10 and 12/10 columns blanked for calib_auto by `calibBlank`); `ma: false` keeps FireAnt's MA50/MA200 of the pack from the 7/10 photo's legend (vnindex-daily above, as of 7/10). `masks` (fractions of the photo, added to every scene's visual.masks by place.mjs) hide everything dated after 8/10: the 9/10 + 12/10 strip through price, volume and MACD panes; the OHLC row (12/10 values; the crop keeps its top because the 19/5 DD arrow and plate reach into that row); the folded-legend toggle; the coloured value tags of the price axis (MA tags and MA Cross marker, last price, volume, MACD) — the plain grid prices stay.",
+          "lastBar": "2026-10-08",
+          "pan": 84,
+          "panStep": 12,
+          "collapseLegend": true,
+          "ma": false,
+          "calibBlank": [
+            [
+              0.888,
+              0.15,
+              0.9,
+              0.67
+            ]
+          ],
+          "masks": [
+            {
+              "x": 0.888,
+              "y": 0.1592,
+              "w": 0.0111,
+              "h": 0.7543,
+              "why": "9/10 and 12/10 candles, volume bars, MACD bars (x 959-970 px)"
+            },
+            {
+              "x": 0.0611,
+              "y": 0.1546,
+              "w": 0.513,
+              "h": 0.0231,
+              "why": "OHLC row, 12/10 values (y 135-151 px)"
+            },
+            {
+              "x": 0.0611,
+              "y": 0.1811,
+              "w": 0.0389,
+              "h": 0.0277,
+              "why": "folded-legend toggle (x 70-105, y 158-178 px)"
+            },
+            {
+              "x": 0.8972,
+              "y": 0.3322,
+              "w": 0.0694,
+              "h": 0.0623,
+              "why": "price-axis tags MA200 / MA Cross / MA50 as of 12/10, and the 1800 label under them (y 290-340 px)"
+            },
+            {
+              "x": 0.8972,
+              "y": 0.4325,
+              "w": 0.0694,
+              "h": 0.0288,
+              "why": "price-axis last-price tag 12/10, with the 1720 label it overlaps (y 377-398 px)"
+            },
+            {
+              "x": 0.8972,
+              "y": 0.624,
+              "w": 0.0694,
+              "h": 0.03,
+              "why": "volume tag 12/10, with the 1560 label it overlaps (y 543-565 px)"
+            },
+            {
+              "x": 0.8972,
+              "y": 0.7785,
+              "w": 0.0694,
+              "h": 0.0727,
+              "why": "MACD value tags 12/10, with the 0 and -20 labels they overlap (y 677-735 px)"
+            }
+          ]
+        }
+      ],
+      "short": "Thị trường chung",
+      "mapSymbol": "VN-INDEX",
+      "intro": "Chào mừng các bạn đến với chuỗi video xây dựng hệ thống giao dịch Minervini. Phần một là Ngài Thị Trường, người có sức ảnh hưởng rất lớn đến các cổ phiếu. Rồi cùng tìm hiểu hai khái niệm và tầm quan trọng của chúng: Distribution Day, phiên phân phối, và Follow-Through Day, phiên bùng nổ theo đà.",
+      "introBeats": [
+        [
+          "Hệ thống Minervini",
+          "Phần 1 · Thị trường chung",
+          "gold"
+        ],
+        [
+          "Mr. Market · Ngài Thị Trường",
+          "Ảnh hưởng lớn tới cổ phiếu",
+          "green"
+        ],
+        [
+          "Distribution Day · DD",
+          "Follow-Through Day · FTD",
+          "gold"
+        ]
+      ],
+      "hookEyebrow": "Đỉnh tháng 5",
+      "next": "để đón chờ phần tiếp theo trong chuỗi video cùng mình xây dựng hệ thống giao dịch của chính bạn nhé.",
+      "outroBeats": [
+        [
+          "Đón chờ phần tiếp theo",
+          "Cùng xây hệ thống của bạn",
+          "gold"
+        ]
+      ],
+      "outroCard": "Cùng xây hệ thống giao dịch của chính bạn",
+      "outroEyebrow": "Hết phần 1"
     },
     {
-     "name": "pet-daily",
-     "symbol": "PET"
-    }
-   ],
-   "short": "Sức mạnh RS",
-   "mapSymbol": "PET",
-   "intro": "Hệ thống Minervini, phần bốn: sức mạnh giá tương đối, RS. Trend Template lọc ra những mã đang trong xu hướng tăng, và trong nhóm đó, mã dẫn dắt là mã mạnh hơn cả thị trường.",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 4 · Sức mạnh RS",
-     "gold"
-    ],
-    [
-     "Trong các mã qua lọc",
-     "Tìm mã dẫn dắt",
-     "green"
-    ]
-   ],
-   "hookEyebrow": "Khi chỉ số điều chỉnh",
-   "next": "để xem tiếp phần năm về mô hình VCP nhé."
-  },
-  {
-   "n": 5,
-   "name": "vcp",
-   "id": "M4VCP",
-   "concept": "VCP — mô hình co hẹp biên độ",
-   "symbol": "VHM",
-   "photos": [
+      "n": 2,
+      "name": "filter",
+      "id": "M2Filter",
+      "concept": "Bộ lọc cổ phiếu — giai đoạn 2, Trend Template và sức mạnh RS",
+      "symbol": "SHB · MSB · PET",
+      "short": "Bộ lọc cổ phiếu",
+      "mapSymbol": "SHB · MSB · PET",
+      "$comment": "Parts 2–4 merged into one (user 2026-10-14: \"I want combine the part 2-3-4 to one part like: 'Bộ lọc cổ phiếu', it's the place to include all of the things of 3 part\"). Its three steps are the old parts, every body scene kept with its id (the id names the voice file) and its words: step 1 · the four stages of SHB, buy only in stage 2 (was part 2, `stages`, M1Stages); step 2 · the Trend Template's seven conditions on the 126 liquid stocks, MSB 7/7 against FPT 0/7 (was part 3, `template`, M2Template); step 3 · RS, PET rising while VN-Index corrected (was part 4, `leaders`, M3Leaders). What changed: one intro and one outro instead of three each; the template and leaders hooks open their step (role `section`, content/system/rules.json) on one bridging sentence — the link the old intros carried — so their marks moved one beat on behind a wide establishing shot; 'phần bốn nói kỹ' became 'lát nữa mình nói kỹ'; the part numbers the template scenes print follow the new chain (VCP 3, pivot 4); each step shows its own stock in the ticker strip (scene `ticker`: SHB, MSB, PET). The photos are the old parts' files (`copyFrom`: scripts/system/shots.mjs --only=filter copies them with their sidecars and shoots nothing); measure.mjs `filter` runs the three old measures on them and adds each strip's quote under `tickers`; content/system/filter.marks.json is the three marks files merged. Rebuilt 2026-10-15 (user: \"Revamp all the scene of part 2, don't follow 3 parts and just combine all of it into 1 video, make it focus to the rule of filter the power stock and with a hook attractive, get 2 example on the end of the video (not the start)\"): one arc, no steps — the hook (VN-Index −14,58% while 20 of the 126 liquid stocks rose), the seven conditions in three groups on SHB's chart (it fails all seven today) with what each group leaves of the 126, the board of the five that pass all seven AND rose in the correction, then the two examples, PET and MSB, and the principle; brief/filter.md holds the arc. Same photos (FPT's is no longer used).",
+      "photos": [
+        {
+          "name": "shb-daily",
+          "symbol": "SHB",
+          "zoomOut": 12,
+          "zoomAt": 916,
+          "copyFrom": "public/shots/system/stages/shb-daily"
+        },
+        {
+          "name": "msb-daily",
+          "symbol": "MSB",
+          "zoomOut": 4,
+          "zoomAt": 916,
+          "copyFrom": "public/shots/system/template/msb-daily"
+        },
+        {
+          "name": "fpt-daily",
+          "symbol": "FPT",
+          "copyFrom": "public/shots/system/template/fpt-daily"
+        },
+        {
+          "name": "vnindex-daily",
+          "symbol": "VNINDEX",
+          "copyFrom": "public/shots/system/leaders/vnindex-daily",
+          "$comment": "the 7/10 market-review photo (public/shots/review/2026-10-07/vnindex-daily) as the RS part used it: FireAnt's legend text over the 19/5 top painted out (UI text only)"
+        },
+        {
+          "name": "pet-daily",
+          "symbol": "PET",
+          "copyFrom": "public/shots/system/leaders/pet-daily"
+        }
+      ],
+      "intro": "Hệ thống Minervini, phần hai: bộ lọc cổ phiếu. Sau khi đọc thị trường chung ở phần một, mình dùng bảy điều kiện để lọc ra những mã mạnh.",
+      "introBeats": [
+        [
+          "Hệ thống Minervini",
+          "Phần 2 · Bộ lọc cổ phiếu",
+          "gold"
+        ],
+        [
+          "Sau thị trường chung",
+          "Bảy điều kiện lọc mã mạnh",
+          "green"
+        ]
+      ],
+      "hookEyebrow": "Tăng ngược thị trường",
+      "next": "để đón chờ phần tiếp theo trong chuỗi video cùng mình xây dựng hệ thống giao dịch của chính bạn nhé.",
+      "outroBeats": [
+        [
+          "Đón chờ phần tiếp theo",
+          "Cùng xây hệ thống của bạn",
+          "gold"
+        ]
+      ],
+      "outroCard": "Cùng xây hệ thống giao dịch của chính bạn",
+      "outroEyebrow": "Hết phần 2"
+    },
     {
-     "name": "vhm-daily",
-     "symbol": "VHM",
-     "zoomOut": 2,
-     "zoomAt": 916
-    }
-   ],
-   "short": "Mô hình VCP",
-   "mapSymbol": "VHM",
-   "intro": "Hệ thống Minervini, phần năm: mô hình VCP. Có mã dẫn dắt rồi, việc tiếp theo là chờ điểm mua, và Minervini chờ một nền giá co hẹp dần.",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 5 · Mô hình VCP",
-     "gold"
-    ],
-    [
-     "Có mã dẫn dắt rồi",
-     "Chờ nền giá co hẹp",
-     "green"
-    ]
-   ],
-   "hookEyebrow": "Ba lần co của VHM",
-   "next": "để xem tiếp phần sáu về điểm pivot và vùng mua nhé."
-  },
-  {
-   "n": 6,
-   "name": "pivot",
-   "id": "M5Pivot",
-   "concept": "Điểm pivot — mua ở đâu, khối lượng xác nhận và vùng mua 5%",
-   "symbol": "MSB",
-   "photos": [
+      "n": 3,
+      "name": "vcp",
+      "id": "M4VCP",
+      "concept": "Các mẫu hình giá — VCP và tích luỹ Wyckoff",
+      "symbol": "VHM · LPB",
+      "$comment": "The pattern part (user 2026-10-14: \"The part 5 will be: 'Các mẫu hình ...' It includes other pattern of the stock like: VCP, Wick-off accumulate. 2 pattern first.\" — part 5 in the order of that morning; parts 2–4 merged into `filter` the same hour, so it is part 3). Two accumulation patterns, the user's order: 1 · VCP on VHM (the approved VCP reel's photo, marks and numbers, condensed), 2 · Wyckoff accumulation on LPB (Dec 2025 → Jun 2026: selling climax 23/12, range 37,71–42,52, Spring 9/3, SOS 6/4, back-up 28/4, high 58,50 on 25/6), found by a scan of the 145 cached liquid stocks (selling climax after a ≥ 25 % fall, range, Spring under the range floor closed back inside, SOS close over the range top on ≥ 1,4 × the 50-session volume, markup) — the cleanest recent one. Both bases broke out in the first week of April 2026, so the hook and the closing comparison are one VHM/LPB pair on one time axis (scripts/system/stack_photos.py). Title: the user's 'Các mẫu hình …' completed as 'Các mẫu hình giá' (more patterns may join; 'Phần 3 · Các mẫu hình giá' fits a headline line). Outro as part 1's (no next-part name). Every number: measure.mjs `vcp` (SSI bars).",
+      "photos": [
+        {
+          "name": "vhm-daily",
+          "symbol": "VHM",
+          "zoomOut": 2,
+          "zoomAt": 916,
+          "$comment": "shot 7/10 for the VCP reel; its marks are approved — re-shoot only on purpose (shots.mjs --photo=lpb-daily leaves it alone)"
+        },
+        {
+          "name": "lpb-daily",
+          "symbol": "LPB",
+          "zoomOut": 5,
+          "zoomAt": 916,
+          "collapseLegend": true,
+          "lastBar": "2026-10-14",
+          "$comment": "Wyckoff accumulation, shot 14/10: five notches out at the right edge (~245 sessions, late Oct 2025 → 14/10/2026, so the fall from the 29/10/2025 high shows), FireAnt's legend folded (shoot_real --collapse-legend) so no legend text sits over the late-2025 candles; `lastBar` 14/10 = the photo's last candle (FireAnt pins it to the right edge; the reel's crops end in July); FireAnt's MA tags are read only for calib_wide.py (five notches out, calib_auto's column spacing fails), the pack's MAs are SSI's (measure.mjs)",
+          "masks": [
+            {
+              "x": 0.0583,
+              "y": 0.6586,
+              "w": 0.837,
+              "h": 0.0115,
+              "why": "price-pane border and the top of the MACD pane under the LPB crop (y 571–581 px)"
+            }
+          ]
+        },
+        {
+          "name": "schematic-vcp",
+          "schematic": true,
+          "$comment": "the VCP drawn as its idealised shape (user 2026-10-15: \"let's get a image about this pattern\"): an uptrend with MA50 over MA200, three contractions each about half the one before (as VHM's 22,94 → 11,85 → 3,92 %), the pivot, the breakout on a volume spike — scripts/system/schematic.py from vcp.marks.json `schematics`; no figure is drawn on it"
+        },
+        {
+          "name": "schematic-wyckoff",
+          "schematic": true,
+          "$comment": "Wyckoff's accumulation schematic #1 drawn the same way: decline → PS, SC, AR, ST (phase A) → range with UA and ST (B) → Spring and its test (C) → SOS and LPS (D) → markup (E), the order LPB's events are measured in (measure.mjs wyckoff.events)"
+        }
+      ],
+      "short": "Các mẫu hình giá",
+      "mapSymbol": "VHM · LPB",
+      "intro": "Hệ thống Minervini, phần ba: các mẫu hình giá. Bộ lọc chỉ ra mã nào mạnh, còn mẫu hình cho biết lúc nào nền giá đã sẵn sàng. Phần này có hai mẫu hình tích luỹ: VCP và Wyckoff.",
+      "introBeats": [
+        [
+          "Hệ thống Minervini",
+          "Phần 3 · Các mẫu hình giá",
+          "gold"
+        ],
+        [
+          "Bộ lọc chọn mã mạnh",
+          "Mẫu hình chọn thời điểm",
+          "green"
+        ],
+        [
+          "Hai mẫu hình tích luỹ",
+          "VCP · Wyckoff",
+          "gold"
+        ]
+      ],
+      "hookEyebrow": "Hai kiểu tích luỹ",
+      "next": "để đón chờ phần tiếp theo trong chuỗi video cùng mình xây dựng hệ thống giao dịch của chính bạn nhé.",
+      "outroBeats": [
+        [
+          "Đón chờ phần tiếp theo",
+          "Cùng xây hệ thống của bạn",
+          "gold"
+        ]
+      ],
+      "outroCard": "Cùng xây hệ thống giao dịch của chính bạn",
+      "outroEyebrow": "Hết phần 3"
+    },
     {
-     "name": "msb-daily",
-     "symbol": "MSB",
-     "copyFrom": "public/shots/review/2026-10-07/msb-fireant"
-    }
-   ],
-   "short": "Pivot và vùng mua",
-   "mapSymbol": "MSB",
-   "intro": "Hệ thống Minervini, phần sáu: điểm pivot và vùng mua. Nền VCP cho mình mức giá phải canh, còn phần này chỉ ra mua ở đâu và khối lượng phải xác nhận thế nào.",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 6 · Pivot và vùng mua",
-     "gold"
-    ],
-    [
-     "Từ nền VCP",
-     "Tới đúng chỗ mua",
-     "green"
-    ]
-   ],
-   "hookEyebrow": "Phiên vượt pivot",
-   "next": "để xem tiếp phần bảy về cắt lỗ nhé."
-  },
-  {
-   "n": 7,
-   "name": "stoploss",
-   "id": "M6StopLoss",
-   "concept": "Cắt lỗ — khi một điểm mua đúng sách vẫn thất bại",
-   "symbol": "PVT",
-   "photos": [
+      "n": 4,
+      "name": "pivot",
+      "id": "M5Pivot",
+      "concept": "Điểm pivot — mua ở đâu, khối lượng xác nhận và vùng mua 5%",
+      "symbol": "MSB",
+      "photos": [
+        {
+          "name": "msb-daily",
+          "symbol": "MSB",
+          "copyFrom": "public/shots/review/2026-10-07/msb-fireant"
+        }
+      ],
+      "short": "Pivot và vùng mua",
+      "mapSymbol": "MSB",
+      "intro": "Hệ thống Minervini, phần bốn: điểm pivot và vùng mua. Nền VCP cho mình mức giá phải canh, còn phần này chỉ ra mua ở đâu và khối lượng phải xác nhận thế nào.",
+      "introBeats": [
+        [
+          "Hệ thống Minervini",
+          "Phần 4 · Pivot và vùng mua",
+          "gold"
+        ],
+        [
+          "Từ nền VCP",
+          "Tới đúng chỗ mua",
+          "green"
+        ]
+      ],
+      "hookEyebrow": "Phiên vượt pivot",
+      "next": "để xem tiếp phần năm về cắt lỗ nhé."
+    },
     {
-     "name": "pvt-daily",
-     "symbol": "PVT",
-     "copyFrom": "public/shots/review/2026-10-07/pvt-fireant"
-    }
-   ],
-   "short": "Cắt lỗ",
-   "mapSymbol": "PVT",
-   "intro": "Hệ thống Minervini, phần bảy: cắt lỗ. Phần sáu chỉ ra chỗ mua, còn phần này lo cho lúc điểm mua đó sai.",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 7 · Cắt lỗ",
-     "gold"
-    ],
-    [
-     "Nối từ điểm pivot",
-     "Khi điểm mua sai",
-     "red"
-    ]
-   ],
-   "hookEyebrow": "Điểm mua thất bại",
-   "next": "để xem phần cuối, khi nào bán nhé."
-  },
-  {
-   "n": 8,
-   "name": "selling",
-   "id": "M7Selling",
-   "concept": "Bán khi mạnh, bán khi yếu",
-   "symbol": "MSR",
-   "photos": [
+      "n": 5,
+      "name": "stoploss",
+      "id": "M6StopLoss",
+      "concept": "Cắt lỗ — khi một điểm mua đúng sách vẫn thất bại",
+      "symbol": "PVT",
+      "photos": [
+        {
+          "name": "pvt-daily",
+          "symbol": "PVT",
+          "copyFrom": "public/shots/review/2026-10-07/pvt-fireant"
+        }
+      ],
+      "short": "Cắt lỗ",
+      "mapSymbol": "PVT",
+      "intro": "Hệ thống Minervini, phần năm: cắt lỗ. Phần bốn chỉ ra chỗ mua, còn phần này lo cho lúc điểm mua đó sai.",
+      "introBeats": [
+        [
+          "Hệ thống Minervini",
+          "Phần 5 · Cắt lỗ",
+          "gold"
+        ],
+        [
+          "Nối từ điểm pivot",
+          "Khi điểm mua sai",
+          "red"
+        ]
+      ],
+      "hookEyebrow": "Điểm mua thất bại",
+      "next": "để xem phần cuối, khi nào bán nhé."
+    },
     {
-     "name": "msr-daily",
-     "symbol": "MSR",
-     "zoomOut": 2,
-     "zoomAt": 916
+      "n": 6,
+      "name": "selling",
+      "id": "M7Selling",
+      "concept": "Bán khi mạnh, bán khi yếu",
+      "symbol": "MSR",
+      "photos": [
+        {
+          "name": "msr-daily",
+          "symbol": "MSR",
+          "zoomOut": 2,
+          "zoomAt": 916
+        }
+      ],
+      "short": "Khi nào bán",
+      "mapSymbol": "MSR",
+      "intro": "Hệ thống Minervini, phần sáu: khi nào bán. Cắt lỗ giữ vốn khi mình sai, còn khi mình đúng thì có hai lúc bán: bán khi mạnh và bán khi yếu.",
+      "introBeats": [
+        [
+          "Hệ thống Minervini",
+          "Phần 6 · Khi nào bán",
+          "gold"
+        ],
+        [
+          "Cắt lỗ khi sai",
+          "Bán khi mạnh, khi yếu",
+          "green"
+        ]
+      ],
+      "hookEyebrow": "Cao trào tháng 3",
+      "next": null,
+      "closing": "Vậy là mình đã đi hết chuỗi hệ thống Minervini.",
+      "outroBeats": [
+        [
+          "Đã đi hết chuỗi",
+          "Hệ thống Minervini",
+          "gold"
+        ],
+        [
+          "Thả tim, chia sẻ, theo dõi",
+          "Nhịp mới, cập nhật ngay",
+          "gold"
+        ]
+      ],
+      "recap": {
+        "eyebrow": "Ghép cả chuỗi",
+        "act": "amber",
+        "narration": "Ghép lại theo đúng thứ tự dùng: thị trường khỏe trước đã, rồi mới tới mã ở giai đoạn hai, qua Trend Template và có RS cao. Chờ nền VCP, mua khi giá vượt pivot; sai thì cắt lỗ, đúng thì bán khi mạnh hoặc khi yếu.",
+        "beats": [
+          [
+            "Thị trường khỏe trước",
+            "Rồi giai đoạn 2, RS cao",
+            "green"
+          ],
+          [
+            "Chờ VCP, mua ở pivot",
+            "Sai cắt lỗ, đúng thì bán",
+            "gold"
+          ]
+        ],
+        "first": 1
+      },
+      "outroCard": "Hết chuỗi · xem lại từ phần mở đầu",
+      "outroEyebrow": "Hết chuỗi"
     }
-   ],
-   "short": "Khi nào bán",
-   "mapSymbol": "MSR",
-   "intro": "Hệ thống Minervini, phần tám: khi nào bán. Cắt lỗ giữ vốn khi mình sai, còn khi mình đúng thì có hai lúc bán: bán khi mạnh và bán khi yếu.",
-   "introBeats": [
-    [
-     "Hệ thống Minervini",
-     "Phần 8 · Khi nào bán",
-     "gold"
-    ],
-    [
-     "Cắt lỗ khi sai",
-     "Bán khi mạnh, khi yếu",
-     "green"
-    ]
-   ],
-   "hookEyebrow": "Cao trào tháng 3",
-   "next": null,
-   "closing": "Vậy là mình đã đi hết chuỗi hệ thống Minervini.",
-   "outroBeats": [
-    [
-     "Đã đi hết chuỗi",
-     "Hệ thống Minervini",
-     "gold"
-    ],
-    [
-     "Thả tim, chia sẻ, theo dõi",
-     "Nhịp mới, cập nhật ngay",
-     "gold"
-    ]
-   ],
-   "recap": {
-    "eyebrow": "Ghép cả chuỗi",
-    "act": "amber",
-    "narration": "Ghép lại theo đúng thứ tự dùng: thị trường khỏe trước đã, rồi mới tới mã ở giai đoạn hai, qua Trend Template và có RS cao. Chờ nền VCP, mua khi giá vượt pivot; sai thì cắt lỗ, đúng thì bán khi mạnh hoặc khi yếu.",
-    "beats": [
-     [
-      "Thị trường khỏe trước",
-      "Rồi giai đoạn 2, RS cao",
-      "green"
-     ],
-     [
-      "Chờ VCP, mua ở pivot",
-      "Sai cắt lỗ, đúng thì bán",
-      "gold"
-     ]
-    ],
-    "first": 1
-   },
-   "outroCard": "Hết chuỗi · xem lại từ phần mở đầu",
-   "outroEyebrow": "Hết chuỗi"
-  }
- ]
+  ]
 }

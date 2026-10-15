@@ -218,11 +218,17 @@ const panelText = (vis) => {
 
 // ------------------------------------------------------------------ scenes
 
+// A trading-system part opens on `<name>-intro` (the last part adds `-recap`): scripts/system/intro.mjs writes them from
+// series.json, so they have no brief section, and counting them put every intent one scene late (14/10).
+const fromSeries = new Set(['intro', 'recap']);
+const briefAt = [];
+for (let k = 0, i = 0; i < reel.scenes.length; i++) briefAt.push(fromSeries.has(reel.scenes[i].role) ? -1 : k++);
+
 const sceneHtml = reel.scenes.map((s, i) => {
   const vis = s.visual ?? {};
   const note = notes[s.id];
   const [lvlText, lvlClass] = LEVEL[note?.level] ?? [null, null];
-  const intent = intents[i]?.lines ?? [];
+  const intent = briefAt[i] >= 0 ? intents[briefAt[i]]?.lines ?? [] : [];
   const panel = panelText(vis);
   const ann = (vis.annotations ?? []).map((a) => `${esc(a.kind)} · beat ${(a.beat ?? 0) + 1}${a.label || a.text ? ` · ${esc(a.label ?? a.text)}` : ''}`);
   const unsup = (reel.unsupported ?? []).find((u) => u.id === s.id);

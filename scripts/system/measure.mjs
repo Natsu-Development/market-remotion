@@ -152,6 +152,166 @@ const liquidUniverse = async (U) => {
 
 // ---------------------------------------------------------------------------------------------------- parts
 
+/** VHM's base of February–April 2026 (the VCP reel, 2026-10-07): three contractions, then the breakout. */
+const vcpOf = async () => {
+  const B = await barsOf('VHM', AS_OF);
+  const brk = iOf(B, '2026-04-02');
+  const hi = highest(B, brk - 30, brk - 1);
+  // swings two sessions wide: VHM's third contraction (26/3 → 30/3) lasts three sessions, so a 3-session swing misses it
+  const T = contractions(B, hi, brk, 2);
+  // Minervini's pivot is the high of the FINAL contraction (50,22 on 26/3). The breakout is the first close above it:
+  // 1/4 opened at the ceiling and never left it (O = H = L = C 53,06, little volume — nobody sold at that price); the
+  // volume came the next session, 2/4, another ceiling on 2,37 × the 50-session average (the director's `brk`).
+  const pivotK = iOf(B, T.at(-1).high.date);
+  let gap = iOf(B, T.at(-1).low.date);
+  while (gap < B.length - 1 && !(B[gap].c > B[pivotK].h)) gap++;
+  const m50 = sma(B, 50), m200 = sma(B, 200);
+  const after = highest(B, gap, Math.min(B.length - 1, gap + 60));
+  const minAfter = lowest(B, gap, Math.min(B.length - 1, gap + 60));
+  const vol = (k) => {
+    const avg = avgVolBefore(B, k, 50);
+    return {avg50VolumeM: r2(avg / 1e6), volumeRatio: r2(B[k].v / avg), volumeVsAvgPercent: r2((B[k].v / avg - 1) * 100)};
+  };
+  const locked = (k) => B[k].o === B[k].h && B[k].h === B[k].l && B[k].l === B[k].c;
+  return {
+    _comment: 'VHM daily (SSI, adjusted). Base = from the highest high of the 30 sessions before the volume day (2/4); contractions = swing high → following swing low (no bar within 2 sessions goes past either); pivot = the high of the last contraction (Minervini); breakout = the first close above the pivot; confirmation = the director\'s volume day; volume against the 50 sessions before each day. HOSE moves at most 7 % a session: a "ceiling" session closes at +7 % (6,99–7,00 % after rounding); `lockedAtCeiling` = open = high = low = close.',
+    symbol: 'VHM',
+    base: {high: {date: B[hi].t, value: B[hi].h}, sessions: gap - hi},
+    contractions: T,
+    lowsRising: T.every((t, q) => q === 0 || t.low.value > T[q - 1].low.value),
+    dryUpPercent: r2((T.at(-1).avgVolumeM / T[0].avgVolumeM - 1) * 100),
+    pivot: {date: B[pivotK].t, value: B[pivotK].h},
+    breakout: {...bar(B[gap]), changePercent: pct(B[gap].c, B[gap - 1].c), abovePivotPercent: pct(B[gap].c, B[pivotK].h),
+      lockedAtCeiling: locked(gap), ...vol(gap)},
+    confirmation: {...bar(B[brk]), changePercent: pct(B[brk].c, B[brk - 1].c), abovePivotPercent: pct(B[brk].c, B[pivotK].h),
+      sessionsAfterBreakout: brk - gap, ...vol(brk)},
+    trendTemplateAtBreakout: {ma50: r2(m50[gap]), ma200: r2(m200[gap]), ma200MonthAgo: r2(m200[gap - 22]),
+      stage2: B[gap].c > m50[gap] && m50[gap] > m200[gap] && m200[gap] > m200[gap - 22]},
+    after60: {high: {date: B[after].t, value: B[after].h}, sessionsFromBreakout: after - gap, gainFromPivotPercent: pct(B[after].h, B[pivotK].h),
+      lowest: {date: B[minAfter].t, value: B[minAfter].l}, lowestVsPivotPercent: pct(B[minAfter].l, B[pivotK].h)},
+    now: bar(B.at(-1)),
+  };
+};
+
+/**
+ * LPB's Wyckoff accumulation, December 2025 – June 2026 (part 3, user 2026-10-14). Found by a scan of the cached liquid
+ * stocks (a climax low after a ≥ 25 % fall, a range, a Spring under its floor closed back inside, an SOS close over its
+ * top on ≥ 1,4 × the 50-session volume, a markup); the director names the climax, everything else is measured:
+ *   climax   the decline's heaviest session (23/12/2025, the director's)
+ *   decline  from the highest high of the 40 sessions before the climax to the range floor (the 29/10/2025 top)
+ *   floor    the lowest low of the 15 sessions after the climax; ceiling = the highest high of the 15 sessions after the
+ *            floor (Wyckoff's automatic rally) — the range is everything between them until the SOS
+ *   spring   the first session after the ceiling whose low undercuts the floor and whose close is back above it
+ *   test     the quietest session between the Spring and the SOS (supply gone)
+ *   sos      the first close over the ceiling after the Spring on ≥ 1,4 × the 50-session volume (sign of strength)
+ *   backUp   the lowest low of the 20 sessions after the SOS — the old ceiling tested from above (last point of support)
+ *   markup   the highest high of the 60 sessions after the SOS, as the VCP's `after60`
+ * Volume against the 50 sessions before each day, as everywhere in the series.
+ */
+const wyckoffOf = async () => {
+  const B = await barsOf('LPB', AS_OF);
+  const climax = iOf(B, '2025-12-23');
+  const top = highest(B, climax - 40, climax);
+  const floor = lowest(B, climax, climax + 15);
+  const ceiling = highest(B, floor + 1, floor + 15);
+  const F = B[floor].l, C = B[ceiling].h;
+  let spring = ceiling + 1;
+  while (spring < B.length && !(B[spring].l < F && B[spring].c >= F)) spring++;
+  if (spring >= B.length) die('LPB: no Spring under the range floor');
+  let sos = spring + 1;
+  while (sos < B.length && !(B[sos].c > C && B[sos].v >= 1.4 * avgVolBefore(B, sos, 50))) sos++;
+  if (sos >= B.length) die('LPB: no SOS over the range top');
+  let test = spring + 1;
+  for (let k = spring + 1; k < sos; k++) if (B[k].v < B[test].v) test = k;
+  const back = lowest(B, sos + 1, sos + 20);
+  const end = Math.min(B.length - 1, sos + 60);
+  const peak = highest(B, sos, end);
+  let lowClose = sos + 1;
+  for (let k = sos + 1; k <= end; k++) if (B[k].c < B[lowClose].c) lowClose = k;
+  const m50 = sma(B, 50), m200 = sma(B, 200);
+  let cross = sos;
+  while (cross < B.length && !(m50[cross] > m200[cross])) cross++;
+  const vol = (k) => {
+    const avg = avgVolBefore(B, k, 50);
+    return {avg50VolumeM: r2(avg / 1e6), volumeRatio: r2(B[k].v / avg), volumeVsAvgPercent: r2((B[k].v / avg - 1) * 100)};
+  };
+  const avgM = (k0, k1) => { let s = 0; for (let k = k0; k <= k1; k++) s += B[k].v; return s / (k1 - k0 + 1) / 1e6; };
+  // Wyckoff's schematic #1 events on the same sessions (user 2026-10-15: "draw exactly the pattern geometry on its price
+  // and its each phase correspond") — the points the reel's path runs through, in the schematic's order:
+  //   ps     preliminary support: the first down session of the 20 before the climax on ≥ 1,5 × the 50-session volume
+  //   sc     the climax (above); ar = the highest high between the climax and the floor (the automatic rally)
+  //   st     the floor: the secondary test, BELOW the climax low ("if the ST goes lower than the SC, one can anticipate
+  //          either new lows or prolonged consolidation" — Wyckoff; LPB went sideways 60 sessions)
+  //   ua     the ceiling (upthrust action of phase B); stB / bHigh = the lowest low after it and the highest high after that,
+  //          before the Spring
+  //   rally  the highest high between the Spring and the SOS; testLow = the lowest low between that rally and the SOS
+  //   sosPeak the highest high between the SOS and the back-up (the last point of support, LPS)
+  //   e1 / e2 phase E's swings: its deepest pullback from a running high (e2) and that high (e1), between the LPS and the top
+  // Phases: A = ps → st, B = after st → before the Spring, C = Spring → before the run that ends in the SOS (the SOS and
+  // the up closes right before it), D = that run → LPS, E = after the LPS → the markup top.
+  const firstOf = (k0, k1, ok) => { for (let k = k0; k <= k1; k++) if (ok(k)) return k; return -1; };
+  const ps = firstOf(climax - 20, climax - 1, (k) => B[k].c < B[k - 1].c && B[k].v >= 1.5 * avgVolBefore(B, k, 50));
+  if (ps < 0) die('LPB: no preliminary support before the climax');
+  const ar = highest(B, climax + 1, floor - 1);
+  const stB = lowest(B, ceiling + 1, spring - 1);
+  const bHigh = highest(B, stB + 1, spring - 1);
+  const rally = highest(B, spring + 1, sos - 1);
+  const testLow = lowest(B, rally + 1, sos - 1);
+  const sosPeak = highest(B, sos, back - 1);
+  let e1 = back + 1, ePull = back + 1;
+  for (let k = back + 1, run = back + 1; k < peak; k++) {
+    if (B[k].h > B[run].h) run = k;
+    if (B[k].l / B[run].h < B[ePull].l / B[e1].h) { e1 = run; ePull = k; }
+  }
+  let dStart = sos;
+  while (dStart > testLow + 1 && B[dStart - 1].c > B[dStart - 2].c) dStart--;
+  const pt = (k, f) => ({date: B[k].t, value: B[k][f]});
+  const span = (k0, k1) => ({from: B[k0].t, to: B[k1].t, sessions: k1 - k0 + 1});
+  return {
+    _comment: 'LPB daily (SSI, adjusted) — Wyckoff accumulation. Climax = the director\'s (the decline\'s heaviest session); floor = the lowest low of the 15 sessions after it; ceiling = the highest high of the 15 sessions after the floor (the automatic rally); Spring = the first session after the ceiling whose low undercuts the floor and closes back above it; test = the quietest session between Spring and SOS; SOS = the first close over the ceiling after the Spring on ≥ 1,4 × the 50-session volume; back-up = the lowest low of the 20 sessions after the SOS; markup = the highest high of the 60 sessions after it. Volume against the 50 sessions before each day. Prices are SSI\'s adjusted series, as FireAnt draws them.',
+    symbol: 'LPB',
+    decline: {high: {date: B[top].t, value: B[top].h}, low: {date: B[floor].t, value: F}, fallPercent: r2((1 - F / B[top].h) * 100), sessions: floor - top},
+    climax: {...bar(B[climax]), changePercent: pct(B[climax].c, B[climax - 1].c), ...vol(climax)},
+    range: {floor: {date: B[floor].t, value: F}, ceiling: {date: B[ceiling].t, value: C}, heightPercent: pct(C, F), sessions: sos - floor, sessionsFromClimax: sos - climax,
+      // volume in the range after the rally against the climax and the rally (Dec 23 → the ceiling)
+      avgVolumeM: {climaxToCeiling: r2(avgM(climax, ceiling)), ceilingToSpring: r2(avgM(ceiling + 1, spring - 1))},
+      dryUpPercent: r2((avgM(ceiling + 1, spring - 1) / avgM(climax, ceiling) - 1) * 100)},
+    spring: {...bar(B[spring]), changePercent: pct(B[spring].c, B[spring - 1].c), undercutPercent: r2((1 - B[spring].l / F) * 100),
+      closeAboveFloor: B[spring].c >= F, sessionsAfterCeiling: spring - ceiling, ...vol(spring)},
+    test: {...bar(B[test]), sessionsAfterSpring: test - spring, ...vol(test)},
+    sos: {...bar(B[sos]), changePercent: pct(B[sos].c, B[sos - 1].c), aboveCeilingPercent: pct(B[sos].c, C), sessionsAfterSpring: sos - spring, ...vol(sos)},
+    backUp: {...bar(B[back]), aboveCeilingPercent: pct(B[back].l, C), sessionsAfterSos: back - sos, ...vol(back)},
+    markup: {high: {date: B[peak].t, value: B[peak].h}, sessionsFromSos: peak - sos, gainFromCeilingPercent: pct(B[peak].h, C),
+      gainFromSosClosePercent: pct(B[peak].h, B[sos].c), gainFromSpringLowPercent: pct(B[peak].h, B[spring].l),
+      lowestClose: {date: B[lowClose].t, value: B[lowClose].c}, closedUnderCeiling: B[lowClose].c < C},
+    trendAtSos: {ma50: r2(m50[sos]), ma200: r2(m200[sos]), ma200MonthAgo: r2(m200[sos - 22]), priceOverMa200: B[sos].c > m200[sos],
+      ma50OverMa200: m50[sos] > m200[sos], stage2: B[sos].c > m50[sos] && m50[sos] > m200[sos] && m200[sos] > m200[sos - 22],
+      ma50CrossesMa200: cross < B.length ? {date: B[cross].t, ma50: r2(m50[cross]), ma200: r2(m200[cross]), sessionsAfterSos: cross - sos} : null},
+    events: {
+      _comment: 'Wyckoff schematic #1 on LPB, in its order (see wyckoffOf): the points the reel\'s pattern path runs through. ST is the range floor and sits below the climax low; UA is the range ceiling.',
+      top: pt(top, 'h'),
+      ps: {...pt(ps, 'l'), changePercent: pct(B[ps].c, B[ps - 1].c), ...vol(ps)},
+      sc: {...pt(climax, 'l'), ...vol(climax)},
+      ar: {...pt(ar, 'h'), aboveClimaxLowPercent: pct(B[ar].h, B[climax].l)},
+      st: {...pt(floor, 'l'), belowClimaxLowPercent: r2((1 - F / B[climax].l) * 100), volumeVsClimaxPercent: r2((B[floor].v / B[climax].v - 1) * 100), ...vol(floor)},
+      ua: pt(ceiling, 'h'),
+      stB: {...pt(stB, 'l'), ...vol(stB)},
+      bHigh: pt(bHigh, 'h'),
+      spring: pt(spring, 'l'),
+      rally: pt(rally, 'h'),
+      testLow: {...pt(testLow, 'l'), aboveSpringLowPercent: pct(B[testLow].l, B[spring].l), ...vol(testLow)},
+      sos: {...pt(sos, 'c'), ...vol(sos)},
+      sosPeak: pt(sosPeak, 'h'),
+      lps: {...pt(back, 'l'), aboveCeilingPercent: pct(B[back].l, C), ...vol(back)},
+      e1: pt(e1, 'h'),
+      e2: {...pt(ePull, 'l'), fromE1Percent: pct(B[ePull].l, B[e1].h), aboveCeilingPercent: pct(B[ePull].l, C)},
+      markupTop: pt(peak, 'h'),
+    },
+    phases: {A: span(ps, floor), B: span(floor + 1, spring - 1), C: span(spring, dStart - 1), D: span(dStart, back), E: span(back + 1, peak)},
+    now: bar(B.at(-1)),
+  };
+};
+
 const PARTS = {
   /**
    * 0 · the opener (v2, user 2026-10-08): what a trading system is and why it matters — no stock, no indicator. Its only
@@ -194,7 +354,7 @@ const PARTS = {
     };
   },
 
-  /** 1 · SHB: base, advance, top, decline — Minervini's four stages on one stock, 2024–2026. */
+  /** Part 2, step 1 (`filter`) · SHB: base, advance, top, decline — Minervini's four stages on one stock, 2024–2026. */
   async stages(part) {
     const B = await barsOf('SHB', AS_OF);
     const m50 = sma(B, 50), m200 = sma(B, 200);
@@ -232,7 +392,7 @@ const PARTS = {
     };
   },
 
-  /** 2 · the seven conditions on MSB against FPT, and how many liquid stocks pass all seven. */
+  /** Part 2, step 2 (`filter`) · the seven conditions on MSB against FPT, and how many liquid stocks pass all seven. */
   async template(part) {
     const U = universe();
     const L = await liquidUniverse(U);
@@ -252,7 +412,7 @@ const PARTS = {
     };
   },
 
-  /** 3 · relative strength: PET up while VN-Index fell 1933 → 1651, and its new high five sessions after the index low. */
+  /** Part 2, step 3 (`filter`) · relative strength: PET up while VN-Index fell 1933 → 1651, and its new high five sessions after the index low. */
   async leaders(part) {
     const V = readJson('content/review/vnindex.daily.json').filter((b) => b.t <= AS_OF);
     const ath = V.reduce((k, b, i) => (b.h > V[k].h ? i : k), 0);
@@ -278,7 +438,21 @@ const PARTS = {
         now: {date: V[n].t, close: V[n].c}, nowVsAthPercent: r2((V[n].c / V[ath].h - 1) * 100), fireant: maRead(part.name, 'vnindex-daily')},
       pet: {closeAtIndexAth: B[pa].c, closeAtIndexLow: B[pl].c, changePercent: pct(B[pl].c, B[pa].c),
         windowHigh: {date: B[pHigh].t, value: B[pHigh].h}, windowLow: {date: B[pLow].t, value: B[pLow].l},
-        maxDrawdownPercent: r2((B[pLow].l / Math.max(...B.slice(pa, pLow + 1).map((b) => b.h)) - 1) * 100),
+        // the deepest peak-to-trough inside the window. Until 2026-10-15 this divided the window's lowest low by the
+        // highest high BEFORE it — 19/5–20/5, one session's range (−5,58 %) — while PET's real pullback in the window
+        // ran 40,35 (23/6) → 33,00 (22/7): −18,22 %, deeper than the index's.
+        ...(() => {
+          let pk = pa, best = null;
+          for (let j = pa; j <= pl; j++) {
+            if (B[j].h > B[pk].h) pk = j;
+            const d = B[j].l / B[pk].h - 1;
+            if (!best || d < best.d) best = {d, pk, j};
+          }
+          return {maxDrawdownPercent: r2(best.d * 100),
+            maxDrawdown: {from: {date: B[best.pk].t, high: B[best.pk].h}, to: {date: B[best.j].t, low: B[best.j].l}}};
+        })(),
+        // the window's lowest low held: the lowest low after it, to the series' last session, stays above it
+        lowAfterWindowLow: (() => { const k = lowest(B, pLow + 1, B.length - 1); return {date: B[k].t, value: B[k].l}; })(),
         firstNewHigh: nh != null ? {date: B[nh].t, high: B[nh].h, close: B[nh].c, sessionsAfterIndexLow: nh - pl} : null,
         high52w: {date: B[hi52].t, value: B[hi52].h}, now: bar(B.at(-1)), sinceIndexAthPercent: pct(B.at(-1).c, B[pa].c),
         rs52w: U.rows.get('PET')?.rs52w ?? null, rs1m: U.rows.get('PET')?.rs1m ?? null, fireant: maRead(part.name, 'pet-daily')},
@@ -287,45 +461,71 @@ const PARTS = {
     };
   },
 
-  /** 4 · VHM's base of February–April 2026: three contractions, then the breakout. */
-  async vcp(part) {
-    const B = await barsOf('VHM', AS_OF);
-    const brk = iOf(B, '2026-04-02');
-    const hi = highest(B, brk - 30, brk - 1);
-    // swings two sessions wide: VHM's third contraction (26/3 → 30/3) lasts three sessions, so a 3-session swing misses it
-    const T = contractions(B, hi, brk, 2);
-    // Minervini's pivot is the high of the FINAL contraction (50,22 on 26/3). The breakout is the first close above it:
-    // 1/4 opened at the ceiling and never left it (O = H = L = C 53,06, little volume — nobody sold at that price); the
-    // volume came the next session, 2/4, another ceiling on 2,37 × the 50-session average (the director's `brk`).
-    const pivotK = iOf(B, T.at(-1).high.date);
-    let gap = iOf(B, T.at(-1).low.date);
-    while (gap < B.length - 1 && !(B[gap].c > B[pivotK].h)) gap++;
-    const m50 = sma(B, 50), m200 = sma(B, 200);
-    const after = highest(B, gap, Math.min(B.length - 1, gap + 60));
-    const minAfter = lowest(B, gap, Math.min(B.length - 1, gap + 60));
-    const vol = (k) => {
-      const avg = avgVolBefore(B, k, 50);
-      return {avg50VolumeM: r2(avg / 1e6), volumeRatio: r2(B[k].v / avg), volumeVsAvgPercent: r2((B[k].v / avg - 1) * 100)};
+  /**
+   * 2 · Bộ lọc cổ phiếu (user 2026-10-14: "I want combine the part 2-3-4 to one part like: 'Bộ lọc cổ phiếu'"), rebuilt
+   * 2026-10-15 (user: "Revamp all the scene of part 2, don't follow 3 parts and just combine all of it into 1 video, make it
+   * focus to the rule of filter the power stock and with a hook attractive, get 2 example on the end of the video (not the
+   * start)"). The rules come first, each with what it leaves of the liquid stocks (`funnel`, the seven conditions in the
+   * order the reel says them); then the stocks that pass all seven AND rose while VN-Index corrected (`power`, the board);
+   * then two examples, PET (`pet`: its seven conditions; its correction story is `leaders.pet`) and MSB (`template.msb`).
+   * SHB's chart shows the stages (`stages`; `shb` = its seven conditions today). The old step blocks stay, so every figure
+   * the photos and the hub print still traces; `tickers` holds the quote on the strip above each scene.
+   */
+  async filter(part) {
+    const quote = async (sym) => {
+      const B = await barsOf(sym, AS_OF);
+      return {date: B.at(-1).t, last: B.at(-1).c, prev: B.at(-2).c, changePercent: pct(B.at(-1).c, B.at(-2).c)};
     };
-    const locked = (k) => B[k].o === B[k].h && B[k].h === B[k].l && B[k].l === B[k].c;
+    const U = universe();
+    const L = await liquidUniverse(U);
+    // the correction the leaders block measures: VN-Index's all-time high session to its lowest session after it
+    const V = readJson('content/review/vnindex.daily.json').filter((b) => b.t <= AS_OF);
+    const ath = V.reduce((k, b, i) => (b.h > V[k].h ? i : k), 0);
+    const low = lowest(V, ath, V.length - 1);
+    const rows = L.map(({sym, B, rs}) => {
+      const a = B.findIndex((b) => b.t === V[ath].t), l = B.findIndex((b) => b.t === V[low].t);
+      return {sym, B, rs, t: templateOf(B, rs.rs52w), correction: a < 0 || l < 0 ? null : pct(B[l].c, B[a].c)};
+    });
+    const KEYS = ['priceOverMa200', 'ma200Rising', 'ma50OverMa200', 'priceOverMa50', 'aboveLow30', 'belowHigh25', 'rs70'];
+    let alive = rows;
+    const steps = KEYS.map((key) => { alive = alive.filter((r) => r.t.criteria[key]); return {condition: key, left: alive.length}; });
+    const passers = rows.filter((r) => r.t.pass === KEYS.length);
+    const risers = rows.filter((r) => r.correction != null && r.correction > 0);
+    const power = passers.filter((r) => risers.includes(r)).sort((a, b) => b.rs.rs52w - a.rs.rs52w || b.rs.rs1m - a.rs.rs1m);
+    const of = async (sym, photo) => ({...templateOf(await barsOf(sym, AS_OF), U.rows.get(sym)?.rs52w ?? null), rs1m: U.rows.get(sym)?.rs1m ?? null,
+      fireant: maRead(part.name, photo)});
+    const n = V.length - 1;
     return {
-      _comment: 'VHM daily (SSI, adjusted). Base = from the highest high of the 30 sessions before the volume day (2/4); contractions = swing high → following swing low (no bar within 2 sessions goes past either); pivot = the high of the last contraction (Minervini); breakout = the first close above the pivot; confirmation = the director\'s volume day; volume against the 50 sessions before each day. HOSE moves at most 7 % a session: a "ceiling" session closes at +7 % (6,99–7,00 % after rounding); `lockedAtCeiling` = open = high = low = close.',
-      symbol: 'VHM',
-      base: {high: {date: B[hi].t, value: B[hi].h}, sessions: gap - hi},
-      contractions: T,
-      lowsRising: T.every((t, q) => q === 0 || t.low.value > T[q - 1].low.value),
-      dryUpPercent: r2((T.at(-1).avgVolumeM / T[0].avgVolumeM - 1) * 100),
-      pivot: {date: B[pivotK].t, value: B[pivotK].h},
-      breakout: {...bar(B[gap]), changePercent: pct(B[gap].c, B[gap - 1].c), abovePivotPercent: pct(B[gap].c, B[pivotK].h),
-        lockedAtCeiling: locked(gap), ...vol(gap)},
-      confirmation: {...bar(B[brk]), changePercent: pct(B[brk].c, B[brk - 1].c), abovePivotPercent: pct(B[brk].c, B[pivotK].h),
-        sessionsAfterBreakout: brk - gap, ...vol(brk)},
-      trendTemplateAtBreakout: {ma50: r2(m50[gap]), ma200: r2(m200[gap]), ma200MonthAgo: r2(m200[gap - 22]),
-        stage2: B[gap].c > m50[gap] && m50[gap] > m200[gap] && m200[gap] > m200[gap - 22]},
-      after60: {high: {date: B[after].t, value: B[after].h}, sessionsFromBreakout: after - gap, gainFromPivotPercent: pct(B[after].h, B[pivotK].h),
-        lowest: {date: B[minAfter].t, value: B[minAfter].l}, lowestVsPivotPercent: pct(B[minAfter].l, B[pivotK].h)},
-      now: bar(B.at(-1)),
+      _comment: 'Rebuilt 2026-10-15: `funnel` = the seven conditions applied one after another to the liquid stocks (≥ 10 bn VND a session over 20 sessions, the terminal\'s RS 52W), `left` = stocks still in after that condition; `power` = the stocks passing all seven that also closed higher on the index\'s low session (28/7) than on its all-time-high session (19/5), board rows by RS 52W; `pet`, `shb` = their seven conditions today. The old step blocks: `stages` (SHB), `template` (MSB, FPT), `leaders` (PET vs VN-Index). `tickers`: the close and change on the strip above each scene.',
+      funnel: {stocks: rows.length, minValueBn: MIN_VALUE_BN, steps,
+        trendLeft: steps[3].left, rangeLeft: steps[5].left, rsLeft: steps[6].left, cutByFirst: rows.length - steps[0].left,
+        passersRsMin: Math.min(...passers.map((r) => r.rs.rs52w)), passersRsMax: Math.max(...passers.map((r) => r.rs.rs52w))},
+      power: {window: {from: V[ath].t, to: V[low].t}, risers: risers.length, risersRs70: risers.filter((r) => r.rs.rs52w >= 70).length,
+        passers: passers.length, count: power.length,
+        rows: power.map((r) => ({symbol: r.sym, close: r.B.at(-1).c, prev: r.B.at(-2).c, changePercent: pct(r.B.at(-1).c, r.B.at(-2).c),
+          rs1m: r.rs.rs1m, rs52w: r.rs.rs52w, correctionChangePercent: r.correction}))},
+      pet: await of('PET', 'pet-daily'),
+      shb: await of('SHB', 'shb-daily'),
+      stages: await PARTS.stages(part),
+      template: await PARTS.template(part),
+      leaders: await PARTS.leaders(part),
+      tickers: {SHB: await quote('SHB'), MSB: await quote('MSB'), PET: await quote('PET'),
+        VNINDEX: {date: V[n].t, last: V[n].c, prev: V[n - 1].c, changePercent: pct(V[n].c, V[n - 1].c)}},
     };
+  },
+
+  /**
+   * 3 · The pattern part (user 2026-10-14: "The part 5 will be: 'Các mẫu hình ...' It includes other pattern of the stock
+   * like: VCP, Wick-off accumulate. 2 pattern first."): VHM's VCP below, its fields at the top level as the VCP reel printed
+   * them (hub.mjs reads them there), and LPB's Wyckoff accumulation as `wyckoff`; `tickers` = the strip over each stock's
+   * scenes (scene `ticker`), the series' last session and the one before.
+   */
+  async vcp(part) {
+    const quote = async (sym) => {
+      const Q = await barsOf(sym, AS_OF);
+      return {date: Q.at(-1).t, last: Q.at(-1).c, prev: Q.at(-2).c, changePercent: pct(Q.at(-1).c, Q.at(-2).c)};
+    };
+    return {...await vcpOf(), wyckoff: await wyckoffOf(), tickers: {VHM: await quote('VHM'), LPB: await quote('LPB')}};
   },
 
   /** 5 · MSB's breakout of 23/9/2026: the pivot, the volume that confirmed it, the 5 % zone, and where the stock is now. */

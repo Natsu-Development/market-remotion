@@ -13,7 +13,9 @@
  *   photo   the photo's name under public/shots/system/<name>/ (series.json `photos`)
  *   crop    "chart" (default: price, volume and MACD panes, the panel's 1.42 ratio over the whole width) |
  *           "price" (price + volume only, right edge kept — the market-review leader frame) | {x, y, w, h}
- *   marks   hline {price} · vline {date} · line/arrow {from: [date, price], to: [date, price]} ·
+ *   marks   hline {price} · vline {date, offset? (sessions)} · line/arrow {from: [date, price], to: [date, price]} ·
+ *           path {points: [[date, price], …]} (a pattern's geometry: one drawn segment per swing, in order) ·
+ *           divider {date, offset?, low, high} (a dashed phase boundary over that price span, not a wall for labels) ·
  *           dd {date} / ftd {date} (market-review's block arrow onto a distribution day's high / up at an FTD's low) ·
  *           box {from, to (dates), low, high (prices)} · circle {date, price, r?} · label {date, price, text, anchor?}
  *           (or x/y fractions) · vol {date, pad?, stroke?, arrow?} (a box on the session's volume bar, its edges read
@@ -22,6 +24,9 @@
  *           or "up" adds the dd/ftd block arrow pointing down onto the box's top in that colour) — with accent, beat,
  *           until, label as ImagePanel takes them. A price may be "high", "low" or "close": that field of the session
  *           at `date`.
+ *           A photo marked `schematic` in series.json is a drawn pattern (scripts/system/schematic.py): its bars, events and
+ *           calibration come with it, a date may be one of its named sessions ("#SC"), and `volbox {from, to}` boxes its
+ *           drawn volume over that window.
  *   shots   {beat, from, to, low, high, move, pad?} frames that window of sessions and prices (zoom fitted, 1–2.8) ·
  *           {beat, wide: true, move} the whole crop · {beat, x, y, zoom, move} as is
  *
@@ -51,14 +56,25 @@ const DD_GAP = 0.0045;
 const r4 = (n) => Math.round(n * 1e4) / 1e4;
 const report = [];
 
-for (const [sceneId, sc] of Object.entries(spec.scenes)) {
+for (const [sceneId, spec0] of Object.entries(spec.scenes)) {
   const scene = reel.scenes.find((s) => s.id === sceneId) ?? die(`${reelPath}: no scene "${sceneId}"`);
-  const ph = part.photos.find((p) => p.name === sc.photo) ?? die(`${sceneId}: photo "${sc.photo}" is not in series.json`);
-  const base = `public/shots/system/${name}/${sc.photo}`;
+  const ph = part.photos.find((p) => p.name === spec0.photo) ?? die(`${sceneId}: photo "${spec0.photo}" is not in series.json`);
+  const base = `public/shots/system/${name}/${spec0.photo}`;
   const [W, H] = pngSize(`${base}.png`);
   const calib = readJson(`${base}.calib.json`);
   const ma = tryJson(`${base}.ma.json`);
-  const all = (await barsOf(ph.symbol, ph.lastBar ?? S.asOf)).filter((b) => b.t <= calib.last_bar);
+  // A pattern schematic (scripts/system/schematic.py, part 3 2026-10-15) is a drawn chart with a synthetic calibration:
+  // its bars come with it, it has no FireAnt furniture to mask, and its named sessions ("#SC", "#pivot") stand in for
+  // dates anywhere a mark or a shot takes one.
+  const schematic = !!ph.schematic;
+  const events = schematic ? readJson(`${base}.events.json`) : {};
+  const D = (d) => (typeof d === 'string' && d.startsWith('#') ? (events[d.slice(1)]?.date ?? die(`${sceneId}: no event "${d}" in ${base}.events.json`)) : d);
+  const DP = (v) => (Array.isArray(v) ? [D(v[0]), ...v.slice(1)] : D(v));
+  const sc = {...spec0,
+    marks: (spec0.marks ?? []).map((m) => ({...m, ...(m.date ? {date: D(m.date)} : {}), ...(m.from ? {from: DP(m.from)} : {}), ...(m.to ? {to: DP(m.to)} : {}),
+      ...(m.points ? {points: m.points.map(DP)} : {})})),
+    shots: (spec0.shots ?? []).map((sh) => ({...sh, ...(sh.from ? {from: D(sh.from)} : {}), ...(sh.to ? {to: D(sh.to)} : {})}))};
+  const all = schematic ? readJson(`${base}.bars.json`) : (await barsOf(ph.symbol, ph.lastBar ?? S.asOf)).filter((b) => b.t <= calib.last_bar);
   const vis = all.slice(-calib.n);
   if (vis[0].t !== calib.first_bar) report.push(`${sceneId}: calibration starts ${calib.first_bar}, the bars ${vis[0].t} — check the photo`);
   const idx = new Map(vis.map((b, i) => [b.t, i]));
@@ -133,7 +149,7 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   const clean = exists(`public/${cleanSrc}`);
   // a photo's own `masks` (series.json): what it shows after its lastBar, the folded legend's toggle (part 1, 12/10)
   const own = (ph.masks ?? []).map(({x, y, w, h}) => ({x, y, w, h}));
-  const masks = (clean ? [] : [...rows, ...collapse].flatMap(split)).concat(FA.fixedMasks, own)
+  const masks = (schematic ? own : (clean ? [] : [...rows, ...collapse].flatMap(split)).concat(FA.fixedMasks, own))
     .filter((m) => m.x < crop.x + crop.w && m.x + m.w > crop.x && m.y < crop.y + crop.h && m.y + m.h > crop.y);
 
   // ---------------------------------------------------------------- volume bars
@@ -161,7 +177,7 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
   };
 
   // ---------------------------------------------------------------- marks
-  const keep = (m) => Object.fromEntries(['label', 'labelSide', 'labelAt', 'accent', 'beat', 'until', 'dashed', 'anchor', 'weight', 'style', 'size']
+  const keep = (m) => Object.fromEntries(['label', 'labelSide', 'labelAt', 'accent', 'beat', 'until', 'dashed', 'anchor', 'weight', 'style', 'size', 'halo']
     .filter((k) => m[k] !== undefined).map((k) => [k, m[k]]));
   // The closest framing a mark is on screen in (its beat's shot and every later one it lives through, plus the hold's
   // ~6% drift) — ImagePanel draws a stroke of n px at n·zoom^-0.6 in the layer, so a stroke meant to be `px` photo px
@@ -187,7 +203,29 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
         return {kind: 'arrow', style: 'block', from: [x, r4(tip + DD_ARROW)], to: [x, r4(tip)], accent: 'up', ...keep(m)};
       }
       case 'hline': return {kind: 'hline', y: r4(Y(m.price, m.date)), ...keep(m)};
-      case 'vline': return {kind: 'vline', x: r4(X(m.date)), ...keep(m)};
+      // `offset` in sessions: a phase boundary between two candles sits half a bar spacing off either
+      case 'vline': return {kind: 'vline', x: r4(X(m.date) + ((m.offset ?? 0) * calib.d) / W), ...keep(m)};
+      // a phase boundary drawn only over [low, high]: a dashed segment, which plate-room does not treat as a wall the way
+      // it treats a vline (a vline spans the frame, so a label could not straddle it and a narrow phase had no room left)
+      case 'divider': {
+        const x = r4(X(m.date) + ((m.offset ?? 0) * calib.d) / W);
+        return {kind: 'line', from: [x, r4(Y(m.high, m.date))], to: [x, r4(Y(m.low, m.date))], dashed: true, ...keep({...m, label: undefined})};
+      }
+      // the pattern's geometry: straight from one swing point to the next, one drawn segment each, in order
+      case 'path': {
+        const pts = m.points.map(([d, p]) => [r4(X(d)), r4(Y(p, d))]);
+        return pts.slice(1).map((q, i) => ({kind: 'line', from: pts[i], to: q, ...keep({...m, label: undefined})}));
+      }
+      // a schematic's drawn volume over a window of sessions: its bars stand on the pane's foot, `volumeBand` of the pane
+      // at the largest one (scripts/system/schematic.py draws them by that rule, plate-room reads them by it)
+      case 'volbox': {
+        if (!schematic) die(`${sceneId}: volbox is for schematics — on a photo use vol`);
+        const k0 = at(m.from), k1 = at(m.to), vMax = Math.max(...vis.map((b) => b.v));
+        const top = Math.max(...vis.slice(k0, k1 + 1).map((b) => b.v)) / vMax * calib.volumeBand * (calib.pane[3] - calib.pane[1]);
+        const pad = m.pad ?? 0.006;
+        const x0 = X(m.from) - half, x1 = X(m.to) + half, y0 = (calib.pane[3] - top) / H, y1 = calib.pane[3] / H;
+        return {kind: 'box', x: r4(x0 - pad / 2), y: r4(y0 - pad), w: r4(x1 - x0 + pad), h: r4(y1 - y0 + pad), ...keep(m)};
+      }
       case 'line':
       case 'arrow': return {kind: m.kind, from: [r4(X(m.from[0])), r4(Y(m.from[1], m.from[0]))], to: [r4(X(m.to[0])), r4(Y(m.to[1], m.to[0]))], ...keep(m)};
       case 'box': {
@@ -223,7 +261,7 @@ for (const [sceneId, sc] of Object.entries(spec.scenes)) {
     return {beat: sh.beat, x: r4((x0 + x1) / 2), y: r4((ya + yb) / 2), zoom: fitZoom(sh), move, ...(sh.cut ? {cut: true} : {})};
   });
 
-  const room = plateRoom({photo: {W, H, calib}, bars: vis, unit: 1, crop, volumeBand: FA.volumeBand ?? 0.3});
+  const room = plateRoom({photo: {W, H, calib}, bars: vis, unit: 1, crop, volumeBand: calib.volumeBand ?? FA.volumeBand ?? 0.3});
   const settled = room.settle(marks, shots);
   for (const line of room.report) report.push(`${sceneId}: ${line}`);
   scene.visual = {...scene.visual, src: clean ? cleanSrc : `shots/system/${name}/${sc.photo}.png`, fit: 'contain', crop, masks, maskColor: '#161921',

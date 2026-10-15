@@ -16,7 +16,8 @@ Spec: content/system/<name>.marks.json → stacks.<sceneId> (place.mjs reads onl
   rows     [{photo: "<part>/<photo>", volume?: true}]  — public/shots/system/<part>/<photo>.png / .calib.json / .bars.json
   marks    vline {date} (every row) · hline {row, price} · circle {row, date, price, r?} ·
            label {row, date, price, text, anchor?} or {x, y, text} · ftd / dd {row, date} (the house block arrows) ·
-           box {row, from, to, low, high} · vol {row, date} (a box on that session's volume bar, read off the photo)
+           box {row, from, to, low, high} · vol {row, date} (a box on that session's volume bar, read off the photo) ·
+           line / arrow {row, from: [date, price], to: [date, price]} (part 3's breakout runs, 2026-10-14)
            — with accent, beat, until, label as ImagePanel takes them; price may be "high" / "low" / "close"
   shots    {beat, wide: true, move} · {beat, row, from, to, move, pad?} (that row's window, zoom fitted 1–2.8) ·
            {beat, x, y, zoom, move} as is
@@ -168,6 +169,10 @@ def main(name, scene_id):
             bx0, bx1 = fx(m['row'], m['from']) - half, fx(m['row'], m['to']) + half
             ya, yb = fy(m['row'], m['high'], m['from']), fy(m['row'], m['low'], m['from'])
             ann.append({'kind': 'box', 'x': r4(bx0), 'y': r4(min(ya, yb) - 0.006), 'w': r4(bx1 - bx0), 'h': r4(abs(yb - ya) + 0.012), **keep(m)})
+        elif kind in ('line', 'arrow'):
+            (d0, p0), (d1, p1) = m['from'], m['to']
+            ann.append({'kind': kind, 'from': [r4(fx(m['row'], d0)), r4(fy(m['row'], p0, d0))],
+                        'to': [r4(fx(m['row'], d1)), r4(fy(m['row'], p1, d1))], **keep(m)})
         elif kind == 'vol':
             rw = rows[m['row']]
             if rw['vtop'] is None:

@@ -33,9 +33,11 @@
       "Minervini": "Mi nơ vi ni",
       "SEPA": "xê pa",
       "Mark": "Mác",
-      "FOMO": "phô mô"
+      "FOMO": "phô mô",
+      "Wyckoff": "oai cóp",
+      "Spring": "xờ prinh"
     },
-    "_lexicon": "MACD → RS and the number forms are market-review's (rules.json voice.lexicon, user 2026-10-01 → 2026-10-05). Measured 2026-10-07 (OmniVoice, 2 takes per form, Whisper large-v3 plain): 'pi vốt' → pivot 2/2, 'Mi nơ vi ni' → Minervini 2/2, VCP spelled 'vê xê pê' → VCP 2/2; 'Trend Template' is read best as written (2/2 heard) — the respelling 'tren tem pờ lết' came back '10 template' / 'tên Template', so it has no entry. Added 2026-10-08 for the opener (part 0), unmeasured until scripts/tts_takes.py listens: SEPA → 'xê pa' (Minervini's method, said as a word, not spelled), Mark → 'Mác'. Added 2026-10-09 for the opener's hook (user: 'mua khi fomo'), unmeasured until scripts/tts_takes.py listens: FOMO → 'phô mô' (the trader's word said as a word, not spelled; fallbacks 'phô-mô', 'fô mô').",
+    "_lexicon": "MACD → RS and the number forms are market-review's (rules.json voice.lexicon, user 2026-10-01 → 2026-10-05). Measured 2026-10-07 (OmniVoice, 2 takes per form, Whisper large-v3 plain): 'pi vốt' → pivot 2/2, 'Mi nơ vi ni' → Minervini 2/2, VCP spelled 'vê xê pê' → VCP 2/2; 'Trend Template' is read best as written (2/2 heard) — the respelling 'tren tem pờ lết' came back '10 template' / 'tên Template', so it has no entry. Added 2026-10-08 for the opener (part 0), unmeasured until scripts/tts_takes.py listens: SEPA → 'xê pa' (Minervini's method, said as a word, not spelled), Mark → 'Mác'. Added 2026-10-09 for the opener's hook (user: 'mua khi fomo'), unmeasured until scripts/tts_takes.py listens: FOMO → 'phô mô' (the trader's word said as a word, not spelled; fallbacks 'phô-mô', 'fô mô'). Added 2026-10-14 for part 3 (Các mẫu hình giá: VCP and Wyckoff accumulation), unmeasured until scripts/tts_takes.py listens: Wyckoff → 'oai cóp' (English /ˈwaɪkɒf/), Spring → 'xờ prinh' (the trader's word for the shakeout under the range floor); SOS needs no entry — three capitals, spelled 'ét o ét' like a ticker.",
     "letters": {"A": "a", "B": "bê", "C": "xê", "D": "đê", "E": "e", "F": "ép", "G": "giê", "H": "hát", "I": "y", "J": "gi", "K": "ca", "L": "lờ", "M": "em", "N": "en", "O": "o", "P": "pê", "Q": "quy", "R": "rờ", "S": "ét", "T": "tê", "U": "u", "V": "vê", "W": "vê kép", "X": "ích", "Y": "i dài", "Z": "dét"},
     "letterJoin": " ",
     "_letters": "market-review's table (rules.json voice.letters; I is 'y', user 2026-10-05) joined by spaces (user 2026-10-01: 'solid and clearly not separate'). VCP is three capitals, so it is spelled like a ticker: vê xê pê."
@@ -48,6 +50,12 @@
         "act": "blue",
         "pace": "short"
       },
+      "section": {
+        "job": "Mở một bước của một phần gộp nhiều khái niệm (phần 2 · Bộ lọc cổ phiếu, người dùng 2026-10-14): câu đầu nối bước này với bước trước, rồi tới con số giữ người xem; eyebrow ghi \"Bước N · <tên bước>\".",
+        "act": "blue",
+        "pace": "mid",
+        "shots": ["push_in", "pull_out"]
+      },
       "recap": {
         "job": "Trước outro của phần cuối: cả chuỗi ghép lại theo thứ tự dùng — bản đồ sáng hết các phần, thị trường trước hết.",
         "act": "amber",
@@ -57,6 +65,6 @@
         "job": "Người làm kênh chào người xem: thả tim · chia sẻ · theo dõi. Trong chuỗi, outro gọi tên phần sau — tên phần được phép dù là thuật ngữ (Trend Template, RS, VCP) — và phần cuối khép chuỗi; không số."
       }
     },
-    "_arc": "The series opens every part on `intro` (user 2026-10-08: \"Each part need the introduce of its content … each video not have linked together\"), then the hook; the series' opener M0Intro (content/intro.json, same rules file) opens on its hook, so firstRole lists both and verify takes either. Part 8 adds `recap` before its outro (round 1, V8), and the outro's job is restated so the hand-off to the next part — a term like RS or VCP — is not \"fixed\" away (D13). deepMerge adds these to content-rules' arc.roles (outro keeps its act and pace) and replaces firstRole; every other story rule is content-rules'."
+    "_arc": "The series opens every part on `intro` (user 2026-10-08: \"Each part need the introduce of its content … each video not have linked together\"), then the hook; the series' opener M0Intro (content/intro.json, same rules file) opens on its hook, so firstRole lists both and verify takes either. Part 8 adds `recap` before its outro (round 1, V8), and the outro's job is restated so the hand-off to the next part — a term like RS or VCP — is not \"fixed\" away (D13). `section` opens a step inside a part that holds several concepts (user 2026-10-14: parts 2–4 merged into part 2, \"Bộ lọc cổ phiếu\" — the Trend Template and RS steps each open on one): a hook in the middle of a reel would claim the three-second promise again. deepMerge adds these to content-rules' arc.roles (outro keeps its act and pace) and replaces firstRole; every other story rule is content-rules'."
   }
 }

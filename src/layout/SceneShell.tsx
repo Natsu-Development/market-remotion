@@ -56,7 +56,8 @@ export const SceneShell: React.FC<{
 }> = ({scene, reel, durationInFrames, children}) => {
   const frame = useCurrentFrame();
   const opacity = sceneFade(frame, durationInFrames);
-  const market = marketOf(reel);
+  // a scene that names its own stock shows that stock's quote (scene.ticker, part 2 of the trading-system series)
+  const market = marketOf(scene.ticker !== undefined ? {ticker: scene.ticker} : reel);
   // The outro carries the full disclaimer under its headline; no footer there.
   const footer = scene.visual.type === 'outro' ? null : footerOf(reel);
 

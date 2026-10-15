@@ -358,7 +358,8 @@ const editionDmy = EDITION ? `${dmOf(EDITION)}/${EDITION.slice(0, 4)}` : null;
 // named, not numbered: "Minervini · Mở đầu · <concept>". "Duyệt reel M8Timing" named neither the series nor the part (the
 // ids kept their old numbers when the chain was reordered on 11/10). The h1 reads the same. Every other reel keeps its title.
 const PART = EDITION ? null : seriesPart(id);
-const partTitle = PART ? `Minervini · ${PART.n === 0 ? `Mở đầu · ${PART.concept}` : `Phần ${PART.n} · ${PART.short ?? PART.concept}`}` : null;
+// the paper (whiteboard) edition's pages carry their own prefix in the gallery, so the two chains never read as one page
+const partTitle = PART ? `${String(PART._series ?? '').includes('whiteboard') ? 'Bảng trắng' : 'Minervini'} · ${PART.n === 0 ? `Mở đầu · ${PART.concept}` : `Phần ${PART.n} · ${PART.short ?? PART.concept}`}` : null;
 
 // "Soi thêm mã" (user 2026-10-05: "edit for me i can choose and fill the symbol on the artifact to review beside existed
 // symbol on 3 filter"): on a market-review reel the page lets its owner type extra tickers. They are saved in the

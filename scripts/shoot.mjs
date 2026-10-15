@@ -43,6 +43,7 @@
  *   --dark                            emulate prefers-color-scheme: dark
  *   --range=5y|1y|6p|3p|1p|5n|1n      FireAnt (real mode): press that time-range button before capturing
  *   --interval=D|W|2W|M  --zoom-out=N FireAnt (real mode): click a pinned interval favourite; wheel N notches out
+ *   --zoom-at=916                     FireAnt (real mode): page x the wheel turns at (default 600); 916 keeps the latest candle at the right edge
  *   --reset-view                      FireAnt (real mode): ⌥R after the interval (TradingView reset view)
  *   --pan=-330                        FireAnt (real mode): drag the pane left by 330pt so later dates come into view (deterministic)
  *   --indicator=MACD                  FireAnt (real mode): add an indicator via the fx dialog — saved into the user's layout
@@ -51,6 +52,7 @@
  *                                     FireAnt (real mode): after the capture, paste the tab's own ticker back and
  *                                     re-activate the tab that was active — a photo of a stock on the user's stock tab
  *                                     leaves their layout as it was
+ *   --collapse-legend                 FireAnt (real mode): fold the legend rows (Volume, MA Cross) away for the capture, unfold after
  *   --hover-back=1                    FireAnt (real mode): also capture <out>.hover.png with the pointer on the candle N bars
  *                                     before the last — the legend then prints that bar's values (an edition older than the chart)
  *   --crop=chart|full|x,y,w,h         real mode: what to capture inside the page area (fireant defaults to chart)
@@ -397,12 +399,15 @@ if (REAL) {
   if (opt('interval')) args.push('--interval', opt('interval'));
   if (flag('reset-view')) args.push('--reset-view');
   if (opt('pan')) args.push('--pan', opt('pan'));
+  if (opt('pan-step')) args.push('--pan-step', opt('pan-step'));
   if (opt('zoom-out')) args.push('--zoom-out', opt('zoom-out'));
+  if (opt('zoom-at')) args.push('--zoom-at', opt('zoom-at'));
   if (opt('indicator')) args.push('--indicator', opt('indicator'));
   if (opt('tab')) args.push('--tab', opt('tab'));
   if (opt('restore-symbol')) args.push('--restore-symbol', opt('restore-symbol'));
   if (opt('restore-tab')) args.push('--restore-tab', opt('restore-tab'));
   if (opt('hover-back') != null) args.push('--hover-back', opt('hover-back'));
+  if (flag('collapse-legend')) args.push('--collapse-legend');
   // FireAnt: the panel wants the chart, not the header and order book around it.
   args.push('--crop', opt('crop', site === 'fireant' ? 'chart' : 'full'));
   if (KEEP) args.push('--keep-open');

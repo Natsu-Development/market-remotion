@@ -7,7 +7,7 @@ import {enter} from '../lib/anim';
 export type Market = {
   symbol: string;
   timeframe: string;
-  /** Latest close and the close before it, in index points. */
+  /** Latest close and the close before it: index points, or a stock's quote in thousands of VND. */
   last: number;
   prev: number;
   /** "2026-09" -> "T9/2026"; a session "2026-09-22" -> "22/9/2026". */
@@ -16,6 +16,12 @@ export type Market = {
 
 /** 1878 -> "1.878", 2.85 -> "2,85": Vietnamese digit grouping. */
 export const fmtInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+/**
+ * An index (VN-INDEX, VN30, HNX-INDEX…) prints whole points; a stock prints its quote in thousands of VND with two
+ * decimals, as FireAnt does (the trading-system series, 2026-10-07: MSB's 14,65 printed as "15").
+ */
+export const isIndex = (symbol: string) => /INDEX|^VN\d+$|^HNX/.test(symbol.toUpperCase().replace(/-/g, ''));
+export const fmtQuote = (symbol: string, n: number) => (isIndex(symbol) ? fmtInt(n) : n.toFixed(2).replace('.', ','));
 export const fmtPct = (n: number) => `${Math.abs(n).toFixed(2).replace('.', ',')}%`;
 export const fmtMonth = (t: string) => {
   const [y, m] = t.split('-');
@@ -68,7 +74,7 @@ export const Ticker: React.FC<{market: Market}> = ({market}) => {
       <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
         <span style={{color: COLORS.white, fontWeight: 700}}>{market.symbol}</span>
         <span>{market.timeframe}</span>
-        <span style={{color: COLORS.white, fontWeight: 700, letterSpacing: 0.5}}>{fmtInt(market.last)}</span>
+        <span style={{color: COLORS.white, fontWeight: 700, letterSpacing: 0.5}}>{fmtQuote(market.symbol, market.last)}</span>
         <span style={{display: 'flex', alignItems: 'center', gap: 8, color: dir, fontWeight: 700, letterSpacing: 0.5}}>
           <Arrow up={up} color={dir} size={H.fontSize * 0.6} />
           {fmtPct(change)}

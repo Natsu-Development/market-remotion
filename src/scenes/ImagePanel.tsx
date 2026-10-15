@@ -60,10 +60,12 @@ const Mark: React.FC<{a: ImageAnnotation; g: Geo; view: View; s: number; ui: num
   switch (a.kind) {
     case 'box': {
       const bw = a.w * rect.w, bh = a.h * rect.h;
+      // `weight` thickens the outline (part 1's volume-bar boxes, user 12/10: "highlight the volumn to easy visual")
+      const bk = typeof a.weight === 'number' ? a.weight : 1;
       return (
         <g>
           <rect x={X(a.x)} y={Y(a.y)} width={bw} height={bh} rx={6} fill={c} fillOpacity={0.08 * s} stroke="none" />
-          <rect x={X(a.x)} y={Y(a.y)} width={bw} height={bh} rx={6} fill="none" stroke={c} strokeWidth={sw(2)} {...drawn(2 * (bw + bh))} />
+          <rect x={X(a.x)} y={Y(a.y)} width={bw} height={bh} rx={6} fill="none" stroke={c} strokeWidth={sw(2 * bk)} {...drawn(2 * (bw + bh))} />
         </g>
       );
     }

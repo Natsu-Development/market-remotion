@@ -636,7 +636,10 @@ if soft:
           + '; '.join(f"{t['scene']}#{t['n']}" for t, _ in soft))
 if changed:
     ids = ','.join(changed)
-    cmd = ['node', 'scripts/voiceover.mjs', f"--content={manifest['content']}", '--reassemble', f'--only={ids}', '--retime']
+    # The reference the takes were recorded with: it is part of every sentence's cache key, so a checkout whose default
+    # path differs (a git worktree with assets/voices linked in) would look the takes up under other keys.
+    cmd = ['node', 'scripts/voiceover.mjs', f"--content={manifest['content']}", f"--ref={manifest['ref_audio']}",
+           '--reassemble', f'--only={ids}', '--retime']
     print(f"{sum(len(v) for v in changed.values())} take(s) swapped in {len(changed)} scene(s).")
     if REBUILD:
         print('rebuilding: ' + ' '.join(cmd), flush=True)

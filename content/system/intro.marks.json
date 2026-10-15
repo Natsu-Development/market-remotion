@@ -1,0 +1,208 @@
+{
+ "$comment": "Part 0 (intro) v2: marks and camera for the two scenes on VN-Index's 2026 daily photo, in sessions and prices; scripts/system/place.mjs turns them into photo fractions. Words only on the plates (no figure, no indicator): the market's three phases, then the two traders' behaviour across them. Phase edges are the dates content/intro.system.json `market` holds (part 8's top, low and FTD; the March low and the range read off the same bars). The four scenes on the monthly and weekly photos carry no mark: their crop, masks and camera are written into content/intro.json by hand (see the brief).",
+ "scenes": {
+  "intro-mechanism": {
+   "photo": "vnindex-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "box",
+     "from": "2026-03-23",
+     "to": "2026-05-19",
+     "low": 1586.44,
+     "high": 1933.11,
+     "accent": "green",
+     "beat": 0,
+     "label": "Tăng · mua và giữ"
+    },
+    {
+     "kind": "box",
+     "from": "2026-05-22",
+     "to": "2026-07-28",
+     "low": 1651.2,
+     "high": 1925,
+     "accent": "red",
+     "beat": 0,
+     "label": "Điều chỉnh · đứng ngoài"
+    },
+    {
+     "kind": "box",
+     "from": "2026-08-04",
+     "to": "2026-10-07",
+     "low": 1715.91,
+     "high": 1874.48,
+     "accent": "gold",
+     "beat": 1,
+     "label": "Đi ngang · mua ít, chờ hướng"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2026-03-16",
+     "to": "2026-08-01",
+     "low": 1570,
+     "high": 1960,
+     "move": "push_in",
+     "pad": 0.1
+    },
+    {
+     "beat": 1,
+     "from": "2026-07-20",
+     "to": "2026-10-07",
+     "low": 1680,
+     "high": 1900,
+     "move": "pull_out"
+    },
+    {
+     "beat": 2,
+     "from": "2026-05-04",
+     "to": "2026-08-07",
+     "low": 1630,
+     "high": 1965,
+     "move": "pan",
+     "pad": 0.1
+    }
+   ]
+  },
+  "intro-warning": {
+   "photo": "vnindex-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "circle",
+     "date": "2026-05-19",
+     "price": "high",
+     "r": 0.013,
+     "accent": "red",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "label",
+     "date": "2026-05-27",
+     "price": 1962,
+     "text": "Mua đuổi ở đỉnh",
+     "accent": "red",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "circle",
+     "date": "2026-06-08",
+     "price": "close",
+     "r": 0.012,
+     "accent": "red",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-05-18",
+      1712
+     ],
+     "to": [
+      "2026-06-08",
+      1782
+     ],
+     "accent": "red",
+     "beat": 0,
+     "until": 0,
+     "label": "Gồng lỗ, bình quân giá xuống"
+    },
+    {
+     "kind": "circle",
+     "date": "2026-07-28",
+     "price": "low",
+     "r": 0.013,
+     "accent": "red",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "label",
+     "date": "2026-07-23",
+     "price": 1638,
+     "text": "Bán tháo ở đáy",
+     "accent": "red",
+     "beat": 0,
+     "until": 0,
+     "anchor": "end"
+    },
+    {
+     "kind": "circle",
+     "date": "2026-06-02",
+     "price": "close",
+     "r": 0.012,
+     "accent": "green",
+     "beat": 1
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-05-08",
+      1748
+     ],
+     "to": [
+      "2026-06-01",
+      1820
+     ],
+     "accent": "green",
+     "beat": 1,
+     "label": "Thoát khi thị trường điều chỉnh"
+    },
+    {
+     "kind": "label",
+     "date": "2026-06-26",
+     "price": 1688,
+     "text": "Đứng ngoài",
+     "accent": "green",
+     "beat": 1
+    },
+    {
+     "kind": "circle",
+     "date": "2026-08-03",
+     "price": "close",
+     "r": 0.012,
+     "accent": "green",
+     "beat": 1
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-08-13",
+      1885
+     ],
+     "to": [
+      "2026-08-04",
+      1772
+     ],
+     "accent": "green",
+     "beat": 1,
+     "label": "Mua lại khi xu hướng trở lại"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2026-05-04",
+     "to": "2026-08-12",
+     "low": 1625,
+     "high": 1965,
+     "move": "pull_out",
+     "pad": 0.12
+    },
+    {
+     "beat": 1,
+     "from": "2026-05-11",
+     "to": "2026-08-21",
+     "low": 1625,
+     "high": 1965,
+     "move": "pan",
+     "pad": 0.12
+    }
+   ]
+  }
+ }
+}

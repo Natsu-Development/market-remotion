@@ -4,6 +4,7 @@ import {Panel} from '../layout/Panel';
 import {FONTS} from '../fonts';
 import {COLORS, LAYOUT} from '../theme';
 import {enter, ramp} from '../lib/anim';
+import {DRIFT} from '../lib/photoLayout';
 import type {Visual} from '../types';
 
 const MARK = 174;
@@ -18,9 +19,14 @@ type Props = Extract<Visual, {type: 'outro'}> & {
  * Sign-off card. `logo` points at a file under public/ — drop a brand mark
  * there and it replaces the generated monogram inside the ring; the channel
  * name stays printed under it either way.
+ *
+ * `drift` (the trading-system series, 9/10) pushes the card in slowly over the same DRIFT a photo shot drifts for, so a
+ * long sign-off — part 8 closes the chain before its call — never holds one still frame past ~5 s. Off by default: the
+ * other reels' outros are unchanged.
  */
-export const Outro: React.FC<Props> = ({logo, brand, kicker, pill, line, disclaimer, footnoteY}) => {
+export const Outro: React.FC<Props> = ({logo, brand, kicker, pill, line, drift, disclaimer, footnoteY}) => {
   const frame = useCurrentFrame();
+  const push = drift ? 1 + 0.03 * Math.min(1, frame / DRIFT) : 1;
   const initials = brand
     .split(/\s+/)
     .map((w) => w[0])
@@ -39,6 +45,7 @@ export const Outro: React.FC<Props> = ({logo, brand, kicker, pill, line, disclai
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
+            transform: push === 1 ? undefined : `scale(${push})`,
           }}
         >
           <div

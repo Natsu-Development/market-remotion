@@ -125,8 +125,9 @@ const STUB = {
   // The call to action the user approved for Channel (2026-09-28): like · share · follow, no numbers.
   outro: () => ({type: 'outro', brand: meta.brand ?? R.channel?.name ?? 'Kênh của bạn', kicker: 'Phân tích',
                  pill: 'Thả tim · Chia sẻ · Theo dõi', line: 'Cập nhật mỗi khi thị trường biến động',
-                 // brief `logo: logo/x.png` (a file under public/) takes the monogram's place inside the ring
-                 ...(meta.logo ? {logo: meta.logo} : {})}),
+                 // brief `logo: logo/x.png` (a file under public/) takes the monogram's place inside the ring; without one the
+                 // channel's own mark (content-rules channel.logo) does — a reel whose brief forgot it showed "CV" (2026-10-07)
+                 ...((meta.logo ?? R.channel?.logo) ? {logo: meta.logo ?? R.channel.logo} : {})}),
 };
 
 // A brief with an unknown role, act or panel stops here, before the fact pack or the scaffold
@@ -630,6 +631,12 @@ if (existsSync(dailyPath)) {
   };
 }
 
+// A part of the trading-system series (content/system/series.json, branch trading-system): what
+// scripts/system/measure.mjs measured for it on SSI bars — stages, the Trend Template, contractions, pivots,
+// stops — joins the pack as `system`, so the marks and headlines of that reel trace here like any other figure.
+const systemPath = resolve(ROOT, `content/${name}.system.json`);
+if (existsSync(systemPath)) facts.system = JSON.parse(readFileSync(systemPath, 'utf8'));
+
 const factsOut = resolve(ROOT, `content/${name}.facts.json`);
 mkdirSync(dirname(factsOut), {recursive: true});
 writeFileSync(factsOut, JSON.stringify(facts, null, 2) + '\n');
@@ -708,6 +715,8 @@ const tickerFromDaily = () => {
 const reel = {
   title: meta.title ?? name,
   status: 'scaffolded',
+  // `rules: <file>` in the brief: the reel is graded by that rules file (scripts/lib/rules.mjs), not content-rules.json
+  ...(meta.rules ? {rules: meta.rules} : {}),
   brief: briefPath,
   facts: `content/${name}.facts.json`,
   disclaimer: meta.disclaimer

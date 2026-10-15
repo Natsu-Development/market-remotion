@@ -26,7 +26,7 @@ export type Candle = {t: string; o: number; h: number; l: number; c: number; v: 
  * fades out, so a later beat can reuse the space (vox-director: one idea per framing).
  */
 export type ImageAnnotation =
-  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number}
+  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number; /** Outline thickness, × the 2 px default. */ weight?: number}
   | {kind: 'circle'; x: number; y: number; r: number; label?: string; accent?: AccentName; beat?: number; until?: number}
   | {kind: 'arrow'; from: [number, number]; to: [number, number]; label?: string; accent?: AccentName; beat?: number; until?: number; weight?: number; style?: 'line' | 'block'}
   /** Straight segment between two photo points — a trendline or channel boundary. Extends nothing:
@@ -215,7 +215,18 @@ export type Visual =
       maskColor?: string;
     }
   /** Sign-off card: avatar, pill, one line of copy. */
-  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string};
+  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string; drift?: boolean}
+  /**
+   * The map of a series of reels (the trading-system series, user 2026-10-08: "Each part need the introduce of its content
+   * … each video not have linked together"): every part as a row, the current one lit, the parts before it joined by a
+   * gold spine. Beat 0 lays the map out and lights the current part; beat 1 tags the part before it ("Phần trước") and
+   * the part after it ("Tiếp theo"), so each reel opens on where it sits in the chain.
+   */
+  | {type: 'series'; title?: string; current: number; parts: SeriesPart[]; done?: boolean; first?: number};
+
+/** One row of a series map: the part's number, its short title, the stock it is told on. */
+/** One row of a series map. `n: 0` is the series' opener: drawn first, without a number, never counted. */
+export type SeriesPart = {n: number; title: string; symbol?: string};
 
 export type Scene = {
   id: string;
@@ -231,6 +242,11 @@ export type Scene = {
   act: ActName;
   /** Seconds. Overwritten by scripts/voiceover.mjs when narration audio exists. */
   duration: number;
+  /**
+   * Seconds of held picture after the last word (0–3, optional): scripts/voiceover.mjs appends that much silence to
+   * the track's usual tail, so the scene's last beat holds fully drawn before the cut (part 1's hook reveal, 12/10).
+   */
+  holdTail?: number;
   beats: Beat[];
   visual: Visual;
   /**
@@ -242,6 +258,8 @@ export type Scene = {
     line2Baseline?: number;
     maxFontSize?: number;
     footnoteY?: number;
+    /** `center`: the headline on the card's axis (part 1's outro, user 2026-10-12: "Justify its content of scene 10"). */
+    align?: 'left' | 'center';
   };
   /** Spoken line. Drives TTS and, through it, `duration`. */
   narration?: string;

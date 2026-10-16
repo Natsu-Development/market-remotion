@@ -1,10 +1,10 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {SceneShell, activeBeatIndex} from './layout/SceneShell';
+import {PaperChrome, SceneShell, activeBeatIndex} from './layout/SceneShell';
 import {renderVisual} from './scenes';
 import type {Reel as ReelContent, Scene} from './types';
 import {FONTS} from './fonts';
-import {StyleContext} from './paper';
+import {PAPER, StyleContext} from './paper';
 
 export const sceneFrames = (scene: Scene, fps: number): number => Math.round(scene.duration * fps);
 
@@ -49,9 +49,12 @@ export const Reel: React.FC<{reel: ReelContent}> = ({reel}) => {
     return {scene, from, duration};
   });
 
+  const paper = reel.style === 'paper';
+
   return (
     <StyleContext.Provider value={reel.style ?? 'dark'}>
-    <AbsoluteFill style={{backgroundColor: '#000000', fontFamily: FONTS.text}}>
+    <AbsoluteFill style={{backgroundColor: paper ? PAPER.bg : '#000000', fontFamily: FONTS.text}}>
+      {paper ? <PaperChrome reel={reel} timeline={timeline} /> : null}
       {reel.music ? (
         <Audio src={staticFile(reel.music)} volume={reel.musicVolume ?? 0.12} loop />
       ) : null}

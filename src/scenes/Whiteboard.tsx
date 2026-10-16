@@ -5,7 +5,7 @@ import {HAND_FONT, PAPER, paperColor, type PaperColor} from '../paper';
 import {FONTS} from '../fonts';
 import iconSet from '../shared/tabler-icons.json';
 import {
-  BOARD, HAND, LINE_HEIGHT, SIZE, arrowControl, boxOf, handAt, handDraws, lineWidth, markShare, peepRatio, peepSrc, penPath, polyPath,
+  BOARD, HAND, LINE_HEIGHT, PHOTO_CAPTION, SIZE, arrowControl, boxOf, handAt, handDraws, isFaceSwap, lineWidth, markShare, peepRatio, peepSrc, penPath, polyPath,
   progressOf, schedule, smoothPath, textLines, type Item, type Pt, type WbElement,
 } from '../lib/boardSchedule';
 import type {ImageAnnotation, Visual} from '../types';
@@ -287,8 +287,10 @@ const Photo: React.FC<{e: Extract<WbElement, {kind: 'photo'}>; p: number}> = ({e
   const fw = e.w / crop.w, fh = e.h / crop.h;
   const marks = (e.annotations ?? []) as ImageAnnotation[];
   const n = Math.max(1, marks.length);
+  // the paper card grows under the photo to hold its handwritten caption, polaroid style (src/lib/boardSchedule.ts boxOf)
+  const capH = e.caption ? Math.round(PHOTO_CAPTION * 1.15) + 2 : 0;
   return (
-    <div style={{position: 'absolute', left: e.x - 12, top: e.y - 12, width: e.w + 24, height: e.h + 24, opacity: u, transform: `translateY(${(1 - u) * 24}px) rotate(${e.rot ?? -1}deg)`}}>
+    <div style={{position: 'absolute', left: e.x - 12, top: e.y - 12, width: e.w + 24, height: e.h + 24 + capH, opacity: u, transform: `translateY(${(1 - u) * 24}px) rotate(${e.rot ?? -1}deg)`}}>
       <div style={{position: 'absolute', inset: 0, backgroundColor: PAPER.card, border: `2px solid ${PAPER.ink}`, borderRadius: 6, boxShadow: `6px 8px 0 ${PAPER.shadow}`}} />
       <div style={{position: 'absolute', left: 12, top: 12, width: e.w, height: e.h, overflow: 'hidden', backgroundColor: '#131722'}}>
         <Img src={staticFile(e.src)} style={{position: 'absolute', left: -crop.x * fw, top: -crop.y * fh, width: fw, height: fh, maxWidth: 'none'}} />
@@ -302,7 +304,7 @@ const Photo: React.FC<{e: Extract<WbElement, {kind: 'photo'}>; p: number}> = ({e
         ) : null}
       </div>
       {e.caption ? (
-        <div style={{position: 'absolute', left: 12, top: e.h + 14, width: e.w, fontFamily: HAND_FONT, fontSize: 26, color: PAPER.grey, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{e.caption}</div>
+        <div style={{position: 'absolute', left: 12, top: e.h + 16, width: e.w, fontFamily: HAND_FONT, fontSize: PHOTO_CAPTION, lineHeight: 1.15, color: PAPER.grey, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{e.caption}</div>
       ) : null}
       <div style={{position: 'absolute', left: (e.w + 24) / 2 - 60, top: -12, width: 120, height: 26, backgroundColor: 'rgba(255, 226, 140, 0.8)', transform: 'rotate(-3deg)', boxShadow: '0 1px 2px rgba(0,0,0,0.12)'}} />
     </div>
@@ -334,6 +336,8 @@ export const Whiteboard: React.FC<Props> = ({elements, beatIndex, beatStarts}) =
   );
   const paths = useMemo(() => elements.map((e, i) => (handDraws(e) ? penPath(e, {widths: widths[i]}) : null)), [elements, widths]);
   const byIndex = new Map<number, Item>(sched.items.map((it) => [it.i, it]));
+  // a cast member redrawn on the same spot (a change of face): the old face goes once the new one is fully drawn
+  const swapOf = useMemo(() => elements.map((e, i) => elements.findIndex((f, j) => j > i && isFaceSwap(e, f))), [elements]);
   const hand = handAt(sched.items, t, paths);
   const push = 1 + 0.025 * Math.min(1, frame / Math.max(1, durationInFrames - 1));
   // the board scales about (50 %, 45 %) as it pushes in; the pen tip follows the same map so it stays on the ink
@@ -349,6 +353,11 @@ export const Whiteboard: React.FC<Props> = ({elements, beatIndex, beatStarts}) =
           const it = byIndex.get(i);
           const p = it ? progressOf(it, t) : 1;
           if (p <= 0) return null;
+          const j = swapOf[i];
+          if (j >= 0 && (elements[j].at ?? 0) <= beatIndex) {
+            const later = byIndex.get(j);
+            if (!later || progressOf(later, t) >= 1) return null;
+          }
           let opacity = 1;
           if (e.until != null && beatIndex > e.until) {
             const since = frame - (beatStarts[e.until + 1] ?? frame);

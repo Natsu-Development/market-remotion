@@ -63,12 +63,17 @@ Nhân vật nói bằng `bubble` (đuôi hướng về miệng); cảm xúc là 
 
 ## Nhịp (`src/lib/boardSchedule.ts`)
 
-- Beat k vẽ từ `at_k + 0,2 s` (beat đầu: + 0,9 s, chờ giấy hiện) tới `at_{k+1} − 0,2 s` (beat cuối: hết scene − 0,7 s).
+- Beat k vẽ từ `at_k + 0,2 s` (beat đầu: + 0,7 s, chờ giấy hiện) tới `at_{k+1} − 0,35 s` (beat cuối: hết scene − 0,7 s).
   Các phần tử của beat vẽ **nối tiếp nhau**, một bàn tay; thời gian mặc định theo cỡ (chữ ~0,026 s/ký tự, icon 0,45,
   peep 0,7, mũi tên theo chiều dài…). Không đủ thời gian thì mọi thứ co lại (tối thiểu 45 %); vẫn không đủ → lint
   FAIL "over by". Thường một beat 3–4 s chứa 2–4 phần tử; một câu đọc = một ý vẽ.
 - Beat nào không vẽ gì → WARN "nothing new": cho người xem thấy cái đang nghe (vox-director: khung hình đổi mỗi 3–5 s).
 - `start`/`dur` chỉ khi cần đồng bộ chính xác với một chữ trong câu; mặc định là đủ.
+
+- **Bàn tay** (đạo diễn 16/10): hết mỗi beat tay RỜI khung sang phải (0,22 s) và quay lại cho beat sau, nên lúc headline
+  mới hiện thì bảng sạch tay; trong một beat tay lướt từ nét này sang nét kia, chỉ rời khung khi nghỉ quá 0,8 s.
+- **Đổi nét mặt**: vẽ lại CÙNG nhân vật ở CÙNG `x`/`y`/`h` với `mood` khác (cùng beat hay beat sau) — mặt mới quét đè
+  lên, mặt cũ biến mất khi mặt mới vẽ xong; không cần `until`, lint không tính là chồng.
 
 ## Thiết kế cho đúng kiểu RDPD whiteboard
 

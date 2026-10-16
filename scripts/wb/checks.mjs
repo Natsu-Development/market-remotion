@@ -47,6 +47,8 @@ export const gradeScene = (B, s) => {
         const [ea, ja] = vis[a], [eb, jb] = vis[b];
         const key = `${ja}-${jb}`;
         if (seen.has(key) || !hit(boxes[ja], boxes[jb])) continue;
+        // the same cast member redrawn on the same spot is a change of face, not two things on top of each other
+        if (B.isFaceSwap(ea, eb)) continue;
         seen.add(key);
         const texty = TEXTY.has(ea.kind) || TEXTY.has(eb.kind);
         (texty ? fail : warn).push(`${s.id}: ${short(ea)} (element ${ja}) overlaps ${short(eb)} (element ${jb}) on beat ${k + 1}`);
@@ -61,14 +63,15 @@ export const gradeScene = (B, s) => {
     else if (w.count && w.beat > 0 === false && false) { /* placeholder */ }
     if (!w.count && w.beat > 0) warn.push(`${s.id} beat ${w.beat + 1}: nothing new is drawn on this beat — give the viewer something to look at while the headline turns`);
   }
-  // a beat that ends with the hand low on the board: the hand hangs ~380 px below its pen tip, so a last stroke at
-  // y ≥ 500 finishing right before the next beat leaves the wrist over the headline in the beat's last frames
+  // the hand must be off the board before the next headline comes in: it leaves (PACE.leaveAtBeat) after the beat's
+  // last stroke and the beat's still is 0.1 s before the next beat. A low last stroke (the hand hangs ~380 px below
+  // its pen tip) that cannot clear in time leaves the wrist over the headline as it turns.
   for (const w of sched.windows) {
     const mine = sched.items.filter((it) => it.beat === w.beat && it.hand);
-    if (!mine.length) continue;
+    if (!mine.length || w.beat + 1 >= beatsAt.length) continue;
     const last = mine[mine.length - 1];
     const r = boxes[last.i];
-    if (r && r.y + r.h >= 500 && w.end - last.t1 < 0.5) warn.push(`${s.id} beat ${w.beat + 1}: ends with the hand low on the board (${short(els[last.i])}, y to ${Math.round(r.y + r.h)}) ${r1(w.end - last.t1)} s before the next beat — the wrist sits over the headline; draw it earlier in the beat or end the beat on something higher`);
+    if (r && r.y + r.h >= 500 && last.t1 + B.PACE.leaveAtBeat > beatsAt[w.beat + 1] - 0.1) warn.push(`${s.id} beat ${w.beat + 1}: the hand is still over the board when the next headline comes in (${short(els[last.i])}, y to ${Math.round(r.y + r.h)}) — draw less in this beat or end it on something higher`);
   }
   // squeezed beats: the default pace cut below 65 %
   for (const w of sched.windows) {

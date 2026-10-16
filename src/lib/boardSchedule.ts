@@ -33,6 +33,8 @@ export const PARK = {x: 1180, y: 900} as const;
 export const FONT_ADVANCE = 0.42;
 export const LINE_HEIGHT = 1.18;
 export const SIZE = {heading: 84, text: 46, bubble: 42, stamp: 56, label: 34} as const;
+/** The handwritten caption under a pinned photo (was 26; director 16/10: under the 32 px floor of board text). */
+export const PHOTO_CAPTION = 30;
 
 export type WbColor = 'ink' | 'red' | 'blue' | 'green' | 'grey' | 'yellow';
 export type Pt = [number, number];
@@ -89,12 +91,24 @@ type PeepEl = Extract<WbElement, {kind: 'peep'}>;
 export const CAST_RATIO = 940.2702702702704 / 1130.5875;
 export const peepRatio = (e: PeepEl): number => (e.who ? CAST_RATIO : 240 / 324);
 /** The file under public/ a peep element draws. */
+/** The same cast member drawn again on the same spot: a change of face (sad → fear), not two things on top of each other. */
+export const isFaceSwap = (a: WbElement, b: WbElement): boolean =>
+  a.kind === 'peep' && b.kind === 'peep' && !!a.who && a.who === b.who && a.x === b.x && a.y === b.y && a.h === b.h;
 export const peepSrc = (e: PeepEl): string =>
   e.who ? `whiteboard/cast/${e.who}-${e.mood ?? 'calm'}${e.pose && e.pose !== 'stand' ? `-${e.pose}` : ''}.svg` : `whiteboard/peeps/${e.name}.svg`;
 export const COLORS_WB: WbColor[] = ['ink', 'red', 'blue', 'green', 'grey', 'yellow'];
 
-/** Breath after a beat starts before the pen lands; room left before the next beat; the scene's own head and tail. */
-export const PACE = {firstBeatLeadIn: 0.7, beatLeadIn: 0.2, beforeNextBeat: 0.2, beforeSceneEnd: 0.7, gap: 0.08, travel: 0.14, travelFromPark: 0.3, minScale: 0.45, parkAfter: 1.4} as const;
+/**
+ * Breath after a beat starts before the pen lands; room left before the next beat; the scene's own head and tail.
+ *
+ * The hand's rests (director 16/10, both batches: the hand idled over a character or the beat's key label while the
+ * next headline came in, because it only left the frame after pauses over 1.4 s):
+ * - at every BEAT CHANGE it leaves the frame (`leaveAtBeat` s, sideways off the right edge) and comes back for the next
+ *   beat's first stroke; a beat's drawing ends `beforeNextBeat` s before the next beat, so the hand is gone before the
+ *   headline turns (the review page's beat still is 3 frames before the beat);
+ * - inside a beat it glides from stroke to stroke, and leaves only for a pause longer than `parkAfter`.
+ */
+export const PACE = {firstBeatLeadIn: 0.7, beatLeadIn: 0.2, beforeNextBeat: 0.35, beforeSceneEnd: 0.7, gap: 0.08, travel: 0.14, travelFromPark: 0.3, minScale: 0.45, parkAfter: 0.8, leaveAtBeat: 0.22} as const;
 
 export const textLines = (t: string): string[] => String(t ?? '').split('\n');
 export const lineWidth = (line: string, size: number): number => line.length * size * FONT_ADVANCE;
@@ -178,7 +192,8 @@ export const boxOf = (e: WbElement): Rect => {
     case 'bubble':
       return {x: e.x, y: e.y, w: e.w, h: e.h + (e.tail === 'bottom' ? 28 : 0)};
     case 'photo':
-      return {x: e.x - 12, y: e.y - 12, w: e.w + 24, h: e.h + 24};
+      // the card, plus the caption line written under it
+      return {x: e.x - 12, y: e.y - 12, w: e.w + 24, h: e.h + 24 + (e.caption ? Math.round(PHOTO_CAPTION * 1.15) + 2 : 0)};
   }
 };
 
@@ -414,8 +429,11 @@ export const handAt = (items: Item[], t: number, paths?: (Pt[] | null)[]): {x: n
     if (t < next.t0) {
       const gap = next.t0 - it.t1;
       const a = path[path.length - 1], b = pathOf(next)[0];
-      if (gap <= PACE.parkAfter) return toFrame(lerp(a, b, ease((t - it.t1) / gap)), false);
-      const leave = 0.35, back = PACE.travelFromPark;
+      const newBeat = next.beat !== it.beat;
+      const leave = newBeat ? PACE.leaveAtBeat : 0.35, back = PACE.travelFromPark;
+      // between beats it always leaves when there is time to go and come back; inside a beat only after a long pause
+      const parks = newBeat ? gap >= leave + back : gap > PACE.parkAfter;
+      if (!parks) return toFrame(lerp(a, b, ease((t - it.t1) / gap)), false);
       if (t < it.t1 + leave) return toFrame(lerp(a, parkBy(a), ease((t - it.t1) / leave)), false);
       if (t > next.t0 - back) return toFrame(lerp(parkBy(b), b, ease((t - (next.t0 - back)) / back)), false);
       return null;

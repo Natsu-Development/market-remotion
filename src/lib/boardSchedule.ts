@@ -21,8 +21,13 @@ export const HAND = {
   /** On-screen height (the Introduction's render_scene.py lowered the tool's 493 px hand to 400 for a vertical frame). */
   height: 400,
 };
-/** Where the hand rests, in FRAME pixels: fully off the bottom-right edge. */
-export const PARK = {x: 1180, y: 2010} as const;
+/**
+ * Where the hand rests, in FRAME pixels: off the right edge (the hand is ~290 px wide with its pen tip at the
+ * top-left corner, so a tip at x 1180 puts all of it outside the 1080 px frame). It slides in and out sideways at the
+ * height of the stroke it comes to or leaves from, never down across the headline (director, 16/10: the wrist sat on
+ * the headline whenever a beat ended low on the board). `y` is only the fallback before the first stroke is known.
+ */
+export const PARK = {x: 1180, y: 900} as const;
 
 /** Patrick Hand's average advance per character, in em — measured on the Introduction's boards ("Which dad got rich?" at 100 px spans ~680 px: 0.36 em; Vietnamese with tone marks runs wider). Used only for estimates (hand path, lint). */
 export const FONT_ADVANCE = 0.42;
@@ -51,8 +56,13 @@ export type WbElement = Common & (
   | {kind: 'text'; x: number; y: number; text: string; size?: number; align?: 'left' | 'center' | 'right'; mark?: 'highlight' | 'ring' | 'strike' | 'box'; markColor?: WbColor}
   /** A Tabler outline icon (src/shared/tabler-icons.json, scripts/wb/icons.mjs), drawn stroke by stroke. */
   | {kind: 'icon'; name: string; x: number; y: number; size: number; stroke?: number}
-  /** An Open Peeps character (public/whiteboard/peeps/<name>.svg, a bust 240 × 324), wiped in top to bottom under a hatching hand. */
-  | {kind: 'peep'; name: string; x: number; y: number; h: number; flip?: boolean; dim?: boolean}
+  /**
+   * A character, wiped in top to bottom under a hatching hand: one of the chain's CAST (`who` = a role of
+   * content/whiteboard/cast.json, `mood` = its face, `pose` = its body; public/whiteboard/cast/<who>-<mood>[-<pose>].svg,
+   * composed by scripts/wb/cast.mjs — the same person on every board, their face chosen by what happens to them), or
+   * a loose Open Peeps bust by `name` (public/whiteboard/peeps/<name>.svg, 240 × 324) for extras.
+   */
+  | {kind: 'peep'; who?: string; mood?: string; pose?: string; name?: string; x: number; y: number; h: number; flip?: boolean; dim?: boolean}
   /** A rubber stamp: bordered red capitals that slam in (no hand). */
   | {kind: 'stamp'; x: number; y: number; text: string; size?: number; rot?: number}
   /** A rounded frame; `fill` tints the inside with the marker colour. */
@@ -73,6 +83,14 @@ export type WbElement = Common & (
 
 export type WbKind = WbElement['kind'];
 export const KINDS: WbKind[] = ['heading', 'text', 'icon', 'peep', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo'];
+
+type PeepEl = Extract<WbElement, {kind: 'peep'}>;
+/** The cast busts' width ÷ height (Open Peeps' Effigy viewBox, scripts/wb/cast.mjs); the loose busts are 240 × 324. */
+export const CAST_RATIO = 940.2702702702704 / 1130.5875;
+export const peepRatio = (e: PeepEl): number => (e.who ? CAST_RATIO : 240 / 324);
+/** The file under public/ a peep element draws. */
+export const peepSrc = (e: PeepEl): string =>
+  e.who ? `whiteboard/cast/${e.who}-${e.mood ?? 'calm'}${e.pose && e.pose !== 'stand' ? `-${e.pose}` : ''}.svg` : `whiteboard/peeps/${e.name}.svg`;
 export const COLORS_WB: WbColor[] = ['ink', 'red', 'blue', 'green', 'grey', 'yellow'];
 
 /** Breath after a beat starts before the pen lands; room left before the next beat; the scene's own head and tail. */
@@ -139,7 +157,7 @@ export const boxOf = (e: WbElement): Rect => {
     case 'icon':
       return {x: e.x, y: e.y, w: e.size, h: e.size};
     case 'peep':
-      return {x: e.x, y: e.y, w: e.h * (240 / 324), h: e.h};
+      return {x: e.x, y: e.y, w: e.h * peepRatio(e), h: e.h};
     case 'stamp': {
       const size = e.size ?? SIZE.stamp;
       return {x: e.x, y: e.y, w: lineWidth(e.text, size) * 1.1 + 40, h: size * 1.25 + 12};
@@ -381,11 +399,12 @@ export const handAt = (items: Item[], t: number, paths?: (Pt[] | null)[]): {x: n
   if (!strokes.length) return null;
   const pathOf = (it: Item): Pt[] => (paths ? paths[it.i] : it.path) as Pt[];
   const toFrame = (p: Pt, drawing: boolean) => ({x: p[0] + BOARD.x, y: p[1] + BOARD.y, drawing});
-  const park: Pt = [PARK.x - BOARD.x, PARK.y - BOARD.y];
+  /** The parking spot beside a point: off the right edge, at that point's height. */
+  const parkBy = (p: Pt): Pt => [PARK.x - BOARD.x, p[1]];
   const first = strokes[0], last = strokes[strokes.length - 1];
   const arrive = PACE.travelFromPark;
   if (t < first.t0 - arrive) return null;
-  if (t < first.t0) return toFrame(lerp(park, pathOf(first)[0], ease((t - (first.t0 - arrive)) / arrive)), false);
+  if (t < first.t0) { const b = pathOf(first)[0]; return toFrame(lerp(parkBy(b), b, ease((t - (first.t0 - arrive)) / arrive)), false); }
   for (let k = 0; k < strokes.length; k++) {
     const it = strokes[k];
     const path = pathOf(it);
@@ -397,15 +416,16 @@ export const handAt = (items: Item[], t: number, paths?: (Pt[] | null)[]): {x: n
       const a = path[path.length - 1], b = pathOf(next)[0];
       if (gap <= PACE.parkAfter) return toFrame(lerp(a, b, ease((t - it.t1) / gap)), false);
       const leave = 0.35, back = PACE.travelFromPark;
-      if (t < it.t1 + leave) return toFrame(lerp(a, park, ease((t - it.t1) / leave)), false);
-      if (t > next.t0 - back) return toFrame(lerp(park, b, ease((t - (next.t0 - back)) / back)), false);
+      if (t < it.t1 + leave) return toFrame(lerp(a, parkBy(a), ease((t - it.t1) / leave)), false);
+      if (t > next.t0 - back) return toFrame(lerp(parkBy(b), b, ease((t - (next.t0 - back)) / back)), false);
       return null;
     }
   }
   const leave = 0.3;
   if (t < last.t1 + leave) {
     const path = pathOf(last);
-    return toFrame(lerp(path[path.length - 1], park, ease((t - last.t1) / leave)), false);
+    const a = path[path.length - 1];
+    return toFrame(lerp(a, parkBy(a), ease((t - last.t1) / leave)), false);
   }
   return null;
 };

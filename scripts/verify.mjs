@@ -39,6 +39,10 @@ const BASE = loadRules(ROOT);
 let R = BASE;
 /** The Tabler icons a whiteboard may draw (scripts/wb/icons.mjs). */
 const ICONS = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'src/shared/tabler-icons.json'), 'utf8')); } catch { return {}; } })();
+/** The whiteboard chain's cast — roles, their moods and poses (content/whiteboard/cast.json, scripts/wb/cast.mjs). */
+const CAST = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'content/whiteboard/cast.json'), 'utf8')); } catch { return null; } })();
+/** The file a peep element draws (src/lib/boardSchedule.ts peepSrc). */
+const peepFile = (e) => (e.who ? `whiteboard/cast/${e.who}-${e.mood ?? 'calm'}${e.pose && e.pose !== 'stand' ? `-${e.pose}` : ''}.svg` : `whiteboard/peeps/${e.name}.svg`);
 
 const SEV = {pass: 'PASS', warn: 'WARN', fail: 'FAIL', skip: 'SKIP'};
 
@@ -338,6 +342,17 @@ function checkSchema(t, reel) {
           if (e.at !== undefined && !(Number.isInteger(e.at) && e.at >= 0)) errs.push(`${where}: at must be a beat index`);
           if (e.until !== undefined && !(Number.isInteger(e.until) && e.until >= (e.at ?? 0))) errs.push(`${where}: until must be a beat index at or after its beat (${e.at ?? 0})`);
           if (e.color !== undefined && !WB_COLORS.has(e.color)) errs.push(`${where}: color "${e.color}" not in ${[...WB_COLORS].join('|')}`);
+          if (e.kind === 'peep') {
+            // a character is a cast member (who + mood [+ pose], one fixed person per role) or a loose bust by name
+            if (e.who != null) {
+              const role = CAST?.roles?.[e.who];
+              if (!role) errs.push(`${where}: who "${e.who}" is not a role of content/whiteboard/cast.json (${Object.keys(CAST?.roles ?? {}).join('|')})`);
+              else {
+                if (!role.moods.includes(e.mood ?? 'calm')) errs.push(`${where}: ${e.who} has no mood "${e.mood}" (${role.moods.join('|')})`);
+                if (e.pose != null && !(role.poses ?? ['stand']).includes(e.pose)) errs.push(`${where}: ${e.who} has no pose "${e.pose}" (${(role.poses ?? ['stand']).join('|')})`);
+              }
+            } else if (!e.name) errs.push(`${where}: a peep needs who (a cast role) or name (a bust)`);
+          }
         }
       }
     for (const [k, b] of (s.beats ?? []).entries()) {
@@ -902,7 +917,7 @@ function checkVoiceAssets(t, reel) {
         if (!e.src || !existsSync(resolve(ROOT, 'public', e.src))) bad.push(`${s.id} element ${j}: photo public/${e.src} missing`);
         else if (!existsSync(resolve(ROOT, 'public', String(e.src).replace(/\.png$/, '') + '.json'))) bad.push(`${s.id} element ${j}: public/${e.src} has no .json sidecar — it was not taken by scripts/shoot.mjs`);
       }
-      if (e.kind === 'peep' && !existsSync(resolve(ROOT, 'public/whiteboard/peeps', `${e.name}.svg`))) bad.push(`${s.id} element ${j}: peep public/whiteboard/peeps/${e.name}.svg missing`);
+      if (e.kind === 'peep' && !existsSync(resolve(ROOT, 'public', peepFile(e)))) bad.push(`${s.id} element ${j}: peep public/${peepFile(e)} missing${e.who ? ' — node scripts/wb/cast.mjs build' : ''}`);
       if (e.kind === 'icon' && !ICONS[e.name]) bad.push(`${s.id} element ${j}: icon "${e.name}" is not in src/shared/tabler-icons.json — node scripts/wb/icons.mjs add ${e.name}`);
     }
   }

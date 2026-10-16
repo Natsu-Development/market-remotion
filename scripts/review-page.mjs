@@ -185,7 +185,7 @@ const panelText = (vis) => {
     case 'whiteboard': {
       // the hand's board: every element in drawing order, with the beat it lands on (src/scenes/Whiteboard.tsx)
       const els = vis.elements ?? [];
-      p.push(`Bảng vẽ tay · ${els.length} phần tử: ${els.map((e) => `${esc(e.kind)}${(e.at ?? 0) ? ` b${e.at + 1}` : ''}${e.text ? ` «${esc(String(e.text).replace(/\n/g, ' / '))}»` : e.name ? ` ${esc(e.name)}` : e.src ? ` ${esc(String(e.src).split('/').pop())}` : ''}`).join(' · ')}`);
+      p.push(`Bảng vẽ tay · ${els.length} phần tử: ${els.map((e) => `${esc(e.kind)}${(e.at ?? 0) ? ` b${e.at + 1}` : ''}${e.text ? ` «${esc(String(e.text).replace(/\n/g, ' / '))}»` : e.who ? ` ${esc(e.who)}·${esc(e.mood ?? 'calm')}${e.pose && e.pose !== 'stand' ? `·${esc(e.pose)}` : ''}` : e.name ? ` ${esc(e.name)}` : e.src ? ` ${esc(String(e.src).split('/').pop())}` : ''}`).join(' · ')}`);
       if (vis._design === 'placeholder') p.push('CHƯA THIẾT KẾ — bảng còn là khung trống của scaffold');
       break;
     }

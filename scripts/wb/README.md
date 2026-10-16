@@ -30,7 +30,7 @@ Trường chung: `at` (beat, mặc định 0) · `until` (beat cuối còn hiệ
 | `heading` | `text`, `y` (60), `size` (84), `underline` (true: gạch đỏ) | viết + gạch | tiêu đề bảng, 1 cái/scene, ≤ 940 px rộng (≈ 22 ký tự ở 84) |
 | `text` | `x`, `y`, `text`, `size`, `align` (left/center/right), `mark` (highlight/ring/strike/box), `markColor` | viết, rồi đánh dấu | mọi chữ; `highlight` = bút dạ vàng dưới chữ, `ring` = khoanh tròn đỏ, `strike` = gạch bỏ, `box` = đóng khung |
 | `icon` | `name` (Tabler outline), `x`, `y`, `size`, `stroke` (1.8) | tô nét | khái niệm: trending-up, scissors, shield, filter, target, alert-triangle… `node scripts/wb/icons.mjs list` / `add <tên>` |
-| `peep` | `name` (`peep-2`…), `x`, `y`, `h`, `flip`, `dim` | quét từ trên xuống | người: nhà đầu tư, cá mập, đám đông — `ls public/whiteboard/peeps` (49 bust 240 × 324) |
+| `peep` | `who` (vai trong dàn nhân vật), `mood` (cảm xúc), `pose`, `x`, `y`, `h`, `flip`, `dim` — hoặc `name` (`peep-2`…, bust lẻ cho vai quần chúng) | quét từ trên xuống | người: xem mục **Dàn nhân vật** dưới |
 | `stamp` | `x`, `y`, `text`, `size` (56), `rot` (−5) | đóng dấu (không tay) | phán quyết: MUA, BÁN, CẮT LỖ, ĐỨNG NGOÀI, NGUY HIỂM |
 | `box` | `x`, `y`, `w`, `h`, `r`, `dashed`, `fill`, `width` | kẻ khung | vùng, nhóm, "nền giá", cột so sánh |
 | `arrow` | `from`, `to`, `bend`, `head`, `dashed`, `width` | kéo mũi tên | quan hệ, chiều giá, "từ đây tới đây" |
@@ -39,6 +39,27 @@ Trường chung: `at` (beat, mặc định 0) · `until` (beat cuối còn hiệ
 | `photo` | `src`, `x`, `y`, `w`, `h`, `crop` {x,y,w,h} (phần trăm ảnh), `masks`, `rot`, `caption`, `annotations` | thả xuống (không tay), mark tự vẽ | ảnh FireAnt dán nhỏ trên bảng (≤ 3 mark; nhiều mark hơn thì để scene là `image`) |
 
 Màu của mark trên `photo`: accent của mark như ImagePanel (`gold` vàng, `red`, `green`, `up`/`down`).
+
+## Dàn nhân vật (`content/whiteboard/cast.json` → `public/whiteboard/cast/`, `node scripts/wb/cast.mjs sheet` để nhìn)
+
+Người dùng 2026-10-16: "the character must be consistent for each role … must have its emotion … with loss and win".
+Mỗi vai là MỘT người cố định — cùng đầu tóc, da, màu áo — trên mọi bảng của mọi phần; chỉ gương mặt (`mood`) và
+tư thế (`pose`) đổi theo chuyện xảy ra với họ. `{"kind": "peep", "who": "trader", "mood": "sad", "x": …, "y": …, "h": 240}`.
+
+| `who` | là ai | `mood` có | `pose` có |
+|---|---|---|---|
+| `trader` | nhà đầu tư cá nhân — người xem, nhân vật chính của cả chuỗi (áo xanh dương) | calm · happy · joy · sad · fear · tired · angry · think · awe · explain | stand · coffee (đứng ngoài, chờ) · computer (nhìn bảng điện) |
+| `shark` | cá mập — dòng tiền lớn (tóc bạc, kính đen, áo vest đen) | calm · sly · happy · joy · think | stand |
+| `crowd-a`, `crowd-b` | đám đông — mua theo tin, hoảng loạn khi giá đạp (áo xám) | calm · fear · awe · joy · sad · tired · angry | stand |
+
+Cảm xúc theo chuyện — đặt từ bảng ĐẦU của chuỗi (mở đầu) và giữ nguyên nghĩa suốt sáu phần:
+- **Thua lỗ** (giá rơi, chạm cắt lỗ, gồng lỗ, bình quân giá, −50 %): `trader` `sad`; hoảng loạn/bán tháo: `fear`; gồng lâu: `tired`;
+  đổ lỗi ("tại lái"): `angry`.
+- **Thắng** (phá vỡ thành công, bán khi mạnh, lãi): `trader` `happy`; lãi lớn/cao trào: `joy`.
+- **Đứng ngoài, tuân thủ, chờ FTD, ghi lý do trước lệnh**: `trader` `calm` (pose `coffee` khi "đứng ngoài"); cân nhắc theo luật: `think`.
+- **FOMO, mua đuổi**: `trader` hoặc `crowd` `awe`/`joy`; đám đông bán tháo: `crowd` `fear`.
+- **Cá mập**: gom hàng khi đám đông bán: `sly`; kéo giá, phân phối trên đỉnh: `happy`/`joy`; chờ: `calm`.
+Nhân vật nói bằng `bubble` (đuôi hướng về miệng); cảm xúc là gương mặt, không viết "buồn"/"vui" lên bảng.
 
 ## Nhịp (`src/lib/boardSchedule.ts`)
 
@@ -60,8 +81,8 @@ Màu của mark trên `photo`: accent của mark như ImagePanel (`gold` vàng, 
 4. **Số chỉ khi có trong fact pack** (`content/<tên>.facts.json` — verify `facts` soi mọi `text`/`caption`/mark):
    mốc luật (−0,5 %, 25 phiên, 3/4/5/6 phiên, 30 %, 25 %, RS ≥ 70, 5 %, −7 %, −10 %, lỗ 50 % → +100 %) và số đã
    đo của phần đó. Không bịa số; cần số mà không có → ghi chữ.
-5. **Peeps**: `peep-2` người trẻ, `peep-99` người lớn tuổi (cá mập/kinh nghiệm), `peep-83` nghiêm, `peep-14` trẻ con…
-   mở file SVG hoặc xem khung hình để chọn. Tối đa 2 nhân vật một bảng.
+5. **Nhân vật**: luôn là dàn nhân vật (`who` + `mood`), KHÔNG chọn bust lẻ cho một vai đã có người — xem mục
+   **Dàn nhân vật**. Tối đa 2 nhân vật một bảng; nhân vật cao 170–300 px, đặt ở mép bảng, mặt quay vào ý chính (`flip`).
 6. **Icon** vẽ nét, cỡ 90–160 px, màu mực; đặt nhãn dưới icon bằng `text` 32–36 màu `blue`.
 7. **Stamp** cho kết luận của hệ thống (hành động), nghiêng −5…+6 độ, đặt chỗ trống, không đè chữ.
 8. **Ảnh dán** (`photo`) khi lời nhắc tới một chi tiết thật trên chart: crop vào đúng vùng, 1–3 mark. Rộng 420–600 px.

@@ -14,7 +14,7 @@ let mod = null;
 export const boardLib = async (root) => (mod ??= await import(pathToFileURL(resolve(root, 'src/lib/boardSchedule.ts')).href));
 
 const TEXTY = new Set(['heading', 'text', 'bubble', 'stamp']);
-const short = (e) => `${e.kind}${e.text ? ` «${String(e.text).replace(/\n/g, ' / ').slice(0, 32)}»` : e.name ? ` ${e.name}` : e.src ? ` ${String(e.src).split('/').pop()}` : ''}`;
+const short = (e) => `${e.kind}${e.text ? ` «${String(e.text).replace(/\n/g, ' / ').slice(0, 32)}»` : e.who ? ` ${e.who}·${e.mood ?? 'calm'}` : e.name ? ` ${e.name}` : e.src ? ` ${String(e.src).split('/').pop()}` : ''}`;
 const hit = (a, b, tol = 6) => a.x + tol < b.x + b.w && b.x + tol < a.x + a.w && a.y + tol < b.y + b.h && b.y + tol < a.y + a.h;
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -60,6 +60,15 @@ export const gradeScene = (B, s) => {
     if (w.overflow > 0.05) fail.push(`${s.id} beat ${w.beat + 1}: the hand needs ${r1(w.drawEnd - w.start)} s but the beat gives it ${r1(w.end - w.start)} s (over by ${r1(w.overflow)} s) — fewer or shorter elements, or move some to the next beat`);
     else if (w.count && w.beat > 0 === false && false) { /* placeholder */ }
     if (!w.count && w.beat > 0) warn.push(`${s.id} beat ${w.beat + 1}: nothing new is drawn on this beat — give the viewer something to look at while the headline turns`);
+  }
+  // a beat that ends with the hand low on the board: the hand hangs ~380 px below its pen tip, so a last stroke at
+  // y ≥ 500 finishing right before the next beat leaves the wrist over the headline in the beat's last frames
+  for (const w of sched.windows) {
+    const mine = sched.items.filter((it) => it.beat === w.beat && it.hand);
+    if (!mine.length) continue;
+    const last = mine[mine.length - 1];
+    const r = boxes[last.i];
+    if (r && r.y + r.h >= 500 && w.end - last.t1 < 0.5) warn.push(`${s.id} beat ${w.beat + 1}: ends with the hand low on the board (${short(els[last.i])}, y to ${Math.round(r.y + r.h)}) ${r1(w.end - last.t1)} s before the next beat — the wrist sits over the headline; draw it earlier in the beat or end the beat on something higher`);
   }
   // squeezed beats: the default pace cut below 65 %
   for (const w of sched.windows) {

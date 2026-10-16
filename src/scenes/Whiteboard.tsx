@@ -5,8 +5,8 @@ import {HAND_FONT, PAPER, paperColor, type PaperColor} from '../paper';
 import {FONTS} from '../fonts';
 import iconSet from '../shared/tabler-icons.json';
 import {
-  BOARD, HAND, LINE_HEIGHT, SIZE, arrowControl, boxOf, handAt, handDraws, lineWidth, markShare, penPath, polyPath, progressOf, schedule,
-  smoothPath, textLines, type Item, type Pt, type WbElement,
+  BOARD, HAND, LINE_HEIGHT, SIZE, arrowControl, boxOf, handAt, handDraws, lineWidth, markShare, peepRatio, peepSrc, penPath, polyPath,
+  progressOf, schedule, smoothPath, textLines, type Item, type Pt, type WbElement,
 } from '../lib/boardSchedule';
 import type {ImageAnnotation, Visual} from '../types';
 
@@ -137,15 +137,16 @@ const Icon: React.FC<{e: Extract<WbElement, {kind: 'icon'}>; p: number; color: s
   );
 };
 
+/** A cast member (`who` + `mood`, scripts/wb/cast.mjs) or a loose Open Peeps bust (`name`). */
 const Peep: React.FC<{e: Extract<WbElement, {kind: 'peep'}>; p: number}> = ({e, p}) => (
   <Img
-    src={staticFile(`whiteboard/peeps/${e.name}.svg`)}
+    src={staticFile(peepSrc(e))}
     style={{
       position: 'absolute',
       left: e.x,
       top: e.y,
       height: e.h,
-      width: e.h * (240 / 324),
+      width: e.h * peepRatio(e),
       clipPath: `inset(0 0 ${(1 - clamp01(p)) * 100}% 0)`,
       transform: e.flip ? 'scaleX(-1)' : undefined,
       opacity: e.dim ? 0.4 : 1,
@@ -335,6 +336,9 @@ export const Whiteboard: React.FC<Props> = ({elements, beatIndex, beatStarts}) =
   const byIndex = new Map<number, Item>(sched.items.map((it) => [it.i, it]));
   const hand = handAt(sched.items, t, paths);
   const push = 1 + 0.025 * Math.min(1, frame / Math.max(1, durationInFrames - 1));
+  // the board scales about (50 %, 45 %) as it pushes in; the pen tip follows the same map so it stays on the ink
+  const ox = BOARD.x + BOARD.w * 0.5, oy = BOARD.y + BOARD.h * 0.45;
+  const tip = hand ? {x: ox + (hand.x - ox) * push, y: oy + (hand.y - oy) * push} : null;
 
   return (
     <>
@@ -368,14 +372,14 @@ export const Whiteboard: React.FC<Props> = ({elements, beatIndex, beatStarts}) =
           return <div key={e.id ?? i} style={{position: 'absolute', left: 0, top: 0, opacity}}>{node}</div>;
         })}
       </div>
-      {hand ? (
+      {hand && tip ? (
         <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, pointerEvents: 'none', zIndex: 60, overflow: 'hidden'}}>
           <Img
             src={staticFile(HAND.src)}
             style={{
               position: 'absolute',
-              left: hand.x - TIP_X,
-              top: hand.y - TIP_Y,
+              left: tip.x - TIP_X,
+              top: tip.y - TIP_Y,
               width: HAND_W,
               height: HAND.height,
               filter: 'drop-shadow(5px 9px 7px rgba(28, 28, 30, 0.22))',

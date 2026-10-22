@@ -291,7 +291,10 @@ def vectorize(path, name, height=900, preview=False, dark=100, solid_k=2.3, min_
             cs = sorted(find_contours(np.pad(m, 1).astype(float), 0.5), key=len, reverse=True)
             if cs:
                 pts = [(x - 1 + sl[1].start, y - 1 + sl[0].start) for y, x in cs[0]]
-                spots.append(rdp(pts, 0.4) if len(pts) > 8 else pts)
+                # a connected mark's other contours are its holes (an eye ring around its pupil): keep them, or the
+                # eye is filled in as a solid disc (vox copy, 2026-10-22)
+                holes = [rdp([(x - 1 + sl[1].start, y - 1 + sl[0].start) for y, x in c], 0.4) for c in cs[1:] if len(c) > 6]
+                spots.append((rdp(pts, 0.4) if len(pts) > 8 else pts, holes))
             ink[sl][m] = False
     r = max(3, round(solid_k * halfw))
     solid = opening(ink, disk(r)).astype(bool)
@@ -333,8 +336,9 @@ def vectorize(path, name, height=900, preview=False, dark=100, solid_k=2.3, min_
         w = lookup.get(key) or lookup.get(rkey) or (2 * halfw + 0.6)
         res.append({"pts": [[round(x, 1), round(y, 1)] for x, y in q], "w": w})
     fills = []
-    for pts in spots:
-        fills.append({"pts": [[round(x, 1), round(y, 1)] for x, y in pts], "holes": [], "color": "#1C1C1E", "spot": True})
+    for pts, holes in spots:
+        fills.append({"pts": [[round(x, 1), round(y, 1)] for x, y in pts],
+                      "holes": [[[round(x, 1), round(y, 1)] for x, y in h] for h in holes], "color": "#1C1C1E", "spot": True})
     # mid-grey areas (shaded shoes, hair, a tie) -> light grey fills, coloured in after the outlines
     grey = (a >= thr) & (a < grey_hi)
     grey = opening(grey, disk(3)).astype(bool)

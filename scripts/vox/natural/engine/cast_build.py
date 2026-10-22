@@ -186,6 +186,8 @@ def build(cid):
         P.update(fit_faces(d, Mg, E, blanks, box, full))
     if P.get("faces") and c.get("master_face") and c["master_face"] not in P["faces"]:
         P["faces"][c["master_face"]] = P["faces"]["neutral"]       # the master's own face under its card name (calm)
+        if "neutral" in P.get("eval", {}):
+            P["eval"][c["master_face"]] = P["eval"]["neutral"]
     lib = {"id": cid, "height": HEIGHT, "poses": {"base": P}}
     for pz in ch.get("poses", {}):
         if os.path.exists(os.path.join(d, f"{pz}.png")):
@@ -193,7 +195,7 @@ def build(cid):
             lib["poses"][pz] = {"file": f"{pz}.json"}
     json.dump(lib, open(os.path.join(d, "lib.json"), "w"), indent=1)
     ev = P.get("eval", {})
-    ok = [e for e, v in ev.items() if v["pass"] and e != "neutral"]
+    ok = [e for e, v in ev.items() if v["pass"] and e not in ("neutral", c.get("master_face"))]
     bad = {e: v["failed"] for e, v in ev.items() if not v["pass"]}
     print(f"{cid}: {len(ok)}/{len(E)} emotions fit ({', '.join(ok)})" + (f"; NOT fitting: {bad}" if bad else "") +
           f"; blank {P.get('blank')}; poses {list(lib['poses'])[1:]}")

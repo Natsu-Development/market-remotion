@@ -6,9 +6,9 @@ edited), keeping its layout:
 | here | from | what changed |
 | --- | --- | --- |
 | `engine/cast.py` | `natural-test/engine/cast.py` | `ROOT` = this repo, `CAST` = `assets/vox/cast/`; per-image seed overrides (`"seeds"` in a card, for retries); `export` copies `lib.json` + its stroke files to `public/vox/cast/<id>/` |
-| `engine/cast_build.py` | `natural-test/engine/cast_build.py` | `CAST` path; sets `cast_face.HEAD_FRAC` from the card's `head_frac`; the master's face is listed as `neutral` and under the card's `master_face` name (`calm`) |
+| `engine/cast_build.py` | `natural-test/engine/cast_build.py` | `CAST` path; sets `cast_face.HEAD_FRAC` from the card's `head_frac` (0.40 for both waist-up masters); the master's face and its eval are listed as `neutral` and also under the card's `master_face` name (`calm`) |
 | `engine/cast_face.py` | `natural-test/engine/cast_face.py` | the head's share of the figure (`HEAD_FRAC`, 0.34 in the reference) is a setting: waist-up figures have a bigger head |
-| `engine/vectorize.py` | `natural-test/engine/vectorize.py` | comment only |
+| `engine/vectorize.py` | `natural-test/engine/vectorize.py` | a small isolated mark keeps its holes. Without this, trader's fear eye (a ring around its pupil) was traced as a solid disc |
 | `chars/gen_dt.py` | `natural-test/chars/gen_dt.py` | usage line only (Draw Things API, `http://127.0.0.1:7860`) |
 | `chars/gen.py` | `natural-test/chars/gen.py` | usage line only (mflux; not used here) |
 

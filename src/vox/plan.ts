@@ -39,10 +39,12 @@ export const VPACE = {
   beforeNextBeat: 0.35,
   beforeSceneEnd: 0.75,
   /** An element may be drawn at most this much faster than its natural pace before the beat overflows. */
-  maxSpeedUp: 3.2,
+  maxSpeedUp: 3.6,
   /** Hops between strokes: handwriting is practised (small k); drawings hop like the reference. */
   hopText: 0.45,
   hopDraw: 0.8,
+  /** A figure's strokes are short and close together (the traced Draw Things cast has 40–90): small, practised hops. */
+  hopFigure: 0.4,
   dwell: 0.012,
   /** Leaving the frame and coming back. */
   leave: 0.22,
@@ -57,7 +59,7 @@ export const VPACE = {
  * How fast the pen moves for each kind of mark (px/s at full speed). Words are written much quicker than shapes are
  * ruled: the reference plays its Tegaki handwriting 5× faster than Tegaki's own pace for a whiteboard film.
  */
-export const SPEED = {text: 2800, title: 3400, shape: 1600, figure: 2000} as const;
+export const SPEED = {text: 2800, title: 3400, shape: 1600, figure: 2700} as const;
 
 // ---------------------------------------------------------------- colours of the vox edition
 
@@ -540,8 +542,10 @@ export const buildPlan = (
       const glides: number[] = [];
       for (const dr of mine) {
         const textish = dr.glyphs.length > 0;
+        const figure = dr.kind === 'peep';
         dr.strokes.forEach((st, i) => {
-          st.hop = i === 0 ? 0 : travel(dist(dr.strokes[i - 1].pts[dr.strokes[i - 1].pts.length - 1], st.pts[0]), textish ? VPACE.hopText : VPACE.hopDraw) + VPACE.dwell;
+          const k = textish ? VPACE.hopText : figure ? VPACE.hopFigure : VPACE.hopDraw;
+          st.hop = i === 0 ? 0 : travel(dist(dr.strokes[i - 1].pts[dr.strokes[i - 1].pts.length - 1], st.pts[0]), k) + VPACE.dwell * (figure ? 0.5 : 1);
           natural += st.T + st.hop;
         });
         if (dr.fills.some((f) => f.tint)) natural += VPACE.fill;

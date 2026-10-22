@@ -46,7 +46,7 @@ const phrases = (words: {w: string; t0: number; t1: number}[]) => {
  * Captions in the vox films' manner: the phrase being spoken, handwriting-sized, with the spoken word on a yellow marker.
  * Fixed to the glass (they do not move with the wall).
  */
-export const Captions: React.FC<{words: WordTimes; t: number; scenes: Scene[]; sceneStart: number[]}> = ({words, t, scenes, sceneStart}) => {
+export const Captions: React.FC<{words: WordTimes; t: number; scenes: Scene[]; sceneStart: number[]; ink?: string; mark?: string}> = ({words, t, scenes, sceneStart, ink = INKS.ink, mark = 'rgba(255, 216, 74, 0.9)'}) => {
   let i = 0;
   while (i + 1 < sceneStart.length && sceneStart[i + 1] <= t) i++;
   const scene = scenes[i];
@@ -59,13 +59,13 @@ export const Captions: React.FC<{words: WordTimes; t: number; scenes: Scene[]; s
   const ph = ps[p];
   const fadeIn = Math.min(1, (local - (ph.t0 - 0.08)) / 0.12);
   return (
-    <div style={{position: 'absolute', left: (1080 - CAPTION.width) / 2, top: CAPTION.y, width: CAPTION.width, textAlign: 'center', fontFamily: HAND_FONT, fontSize: CAPTION.size, lineHeight: 1.32, color: INKS.ink, opacity: fadeIn}}>
+    <div style={{position: 'absolute', left: (1080 - CAPTION.width) / 2, top: CAPTION.y, width: CAPTION.width, textAlign: 'center', fontFamily: HAND_FONT, fontSize: CAPTION.size, lineHeight: 1.32, color: ink, opacity: fadeIn}}>
       {ph.words.map((w, k) => {
         // one word at a time: each holds the marker until the next one starts
         const on = local >= (k === 0 ? -Infinity : w.t0 - 0.04) && local < (ph.words[k + 1] ? ph.words[k + 1].t0 - 0.04 : Infinity);
         return (
           <React.Fragment key={k}>
-            <span style={{padding: '0 8px', borderRadius: 8, backgroundColor: on ? 'rgba(255, 216, 74, 0.9)' : 'transparent', boxDecorationBreak: 'clone'}}>{w.w}</span>
+            <span style={{padding: '0 8px', borderRadius: 8, backgroundColor: on ? mark : 'transparent', boxDecorationBreak: 'clone'}}>{w.w}</span>
             {k < ph.words.length - 1 ? ' ' : null}
           </React.Fragment>
         );

@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React, {useContext, useMemo} from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {HAND_FONT} from '../paper';
 import {FONTS} from '../fonts';
@@ -10,6 +10,7 @@ import {
   type CastSet, type Drawable, type GlyphSet, type Plan, type SceneIn, type Stroke,
 } from './plan';
 import {viewExtras} from './views';
+import {mapInk, themeOf, THEMES, type VoxTheme} from './theme';
 import {Captions, type WordTimes} from './Captions';
 import glyphData from './glyphs.json';
 import castData from './cast.json';
@@ -32,12 +33,15 @@ const G = (glyphData as unknown as {glyphs?: object}).glyphs ? (glyphData as unk
 const CAST = Object.keys(castData as object).length ? (castData as unknown as CastSet) : null;
 const WORDS = wordData as unknown as WordTimes;
 
+const ThemeCtx = React.createContext<VoxTheme>(THEMES.paper);
+
 const svgPath = (pts: [number, number][]): string => (pts.length ? `M${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L')}` : '');
 const polyD = (pts: [number, number][], holes?: [number, number][][]): string =>
   [pts, ...(holes ?? [])].map((ring) => `${svgPath(ring)}Z`).join(' ');
 
 /** A stroke drawn up to time t: dash offset = what is still to come. */
 const InkStroke: React.FC<{st: Stroke; t: number; color?: string; width?: number; opacity?: number}> = ({st, t, color, width, opacity}) => {
+  const th = useContext(ThemeCtx);
   const drawn = drawnLength(st, t);
   if (drawn <= 0) return null;
   const done = drawn >= st.L - 0.01;
@@ -45,11 +49,11 @@ const InkStroke: React.FC<{st: Stroke; t: number; color?: string; width?: number
     <path
       d={svgPath(st.pts)}
       fill="none"
-      stroke={color ?? st.color}
+      stroke={color ?? mapInk(th, st.color)}
       strokeWidth={width ?? st.w}
       strokeLinecap="round"
       strokeLinejoin="round"
-      opacity={opacity ?? st.opacity}
+      opacity={opacity ?? (st.kind === 'marker' ? st.opacity * (th.markerOpacity / 0.9) : st.opacity)}
       {...(done ? {} : {strokeDasharray: `${st.L} ${st.L + 10}`, strokeDashoffset: st.L - drawn})}
     />
   );
@@ -57,6 +61,7 @@ const InkStroke: React.FC<{st: Stroke; t: number; color?: string; width?: number
 
 /** One drawable at time t: tints, marker swipes, lines, filled areas and handwriting, each revealed by its own strokes. */
 const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx: number}> = ({d, t, fadeAt, idx}) => {
+  const th = useContext(ThemeCtx);
   let opacity = 1;
   if (fadeAt != null && t > fadeAt) opacity = Math.max(0, 1 - (t - fadeAt) / 0.33);
   let faceGone = false;
@@ -100,7 +105,7 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
       </defs>
       {/* tints fade in after the strokes */}
       {d.fills.map((f, i) => (f.tint && t >= d.fillAt ? (
-        <path key={`t${i}`} d={polyD(f.pts, f.holes)} fill={f.color} fillOpacity={f.opacity * Math.min(1, (t - d.fillAt) / 0.22)} stroke="none" />
+        <path key={`t${i}`} d={polyD(f.pts, f.holes)} fill={mapInk(th, f.color)} fillOpacity={f.opacity * Math.min(1, (t - d.fillAt) / 0.22)} stroke="none" />
       ) : null))}
       {/* marker swipes under everything else */}
       {d.strokes.map((st, i) => (st.kind === 'marker' && visibleStroke(i) ? <InkStroke key={`mk${i}`} st={st} t={t} /> : null))}
@@ -110,7 +115,7 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
         if (f.tint || !visibleFill(i)) return null;
         const m = maskOf(`f${i}`);
         if (!m.any) return null;
-        return <path key={`f${i}`} d={polyD(f.pts, f.holes)} fill={f.color} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
+        return <path key={`f${i}`} d={polyD(f.pts, f.holes)} fill={mapInk(th, f.color)} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
       })}
       {/* handwriting: the real letters, uncovered along their strokes */}
       {d.glyphs.map((g, i) => {
@@ -123,7 +128,7 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
             y={g.y}
             fontFamily={HAND_FONT}
             fontSize={g.size}
-            fill={g.color}
+            fill={mapInk(th, g.color)}
             mask={m.id ? `url(#${m.id})` : undefined}
             transform={g.rot ? `rotate(${((g.rot.a * 180) / Math.PI).toFixed(2)} ${g.rot.cx.toFixed(1)} ${g.rot.cy.toFixed(1)})` : undefined}
             style={{whiteSpace: 'pre'}}
@@ -136,25 +141,47 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
   );
 };
 
+/** Chart-paper grid over the wall (a heavier line every `major` cells), drawn once as an SVG pattern. */
+const GridLayer: React.FC<{w: number; h: number; grid: NonNullable<VoxTheme['grid']>}> = ({w, h, grid}) => {
+  const M = grid.cell * grid.major;
+  return (
+    <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0}}>
+      <defs>
+        <pattern id="vox-grid-minor" width={grid.cell} height={grid.cell} patternUnits="userSpaceOnUse">
+          <path d={`M ${grid.cell} 0 L 0 0 0 ${grid.cell}`} fill="none" stroke={grid.minor} strokeWidth={grid.width} />
+        </pattern>
+        <pattern id="vox-grid" width={M} height={M} patternUnits="userSpaceOnUse">
+          <rect width={M} height={M} fill="url(#vox-grid-minor)" />
+          <path d={`M ${M} 0 L 0 0 0 ${M}`} fill="none" stroke={grid.majorColor} strokeWidth={grid.majorWidth} />
+        </pattern>
+      </defs>
+      <rect width={w} height={h} fill="url(#vox-grid)" />
+    </svg>
+  );
+};
+
 /** The paper of the wall: one seamless tile repeated, so it moves with the wall as the camera glides. */
 const PaperWall: React.FC<{w: number; h: number; color: string; tile: string}> = ({w, h, color, tile}) => (
   <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, backgroundColor: color, backgroundImage: `url(${staticFile(tile)})`, backgroundRepeat: 'repeat', backgroundSize: '512px 512px'}} />
 );
 
 const LogoCard: React.FC<{im: NonNullable<Drawable['image']>; t: number; t0: number}> = ({im, t, t0}) => {
+  const th = useContext(ThemeCtx);
   const u = Math.max(0, Math.min(1, (t - t0) / 0.35));
   if (u <= 0) return null;
   const e = 1 - Math.pow(1 - u, 3);
   return (
     <div style={{position: 'absolute', left: im.x, top: im.y, width: im.w, height: im.h, opacity: e, transform: `translateY(${(1 - e) * 28}px) rotate(${im.rot}deg)`}}>
-      <div style={{position: 'absolute', inset: -14, background: '#FFFFFF', border: `2px solid ${INKS.ink}`, borderRadius: 18, boxShadow: '7px 9px 0 rgba(28,28,30,0.12)'}} />
+      <div style={{position: 'absolute', inset: -14, background: th.card, border: `2px solid ${th.cardInk}`, borderRadius: 18, boxShadow: '7px 9px 0 rgba(28,28,30,0.12)'}} />
       <Img src={staticFile(im.src)} style={{position: 'absolute', inset: 0, width: im.w, height: im.h, borderRadius: '50%', objectFit: 'cover'}} />
       <div style={{position: 'absolute', left: im.w / 2 - 70, top: -30, width: 140, height: 30, background: 'rgba(255, 216, 74, 0.75)', transform: 'rotate(-4deg)'}} />
     </div>
   );
 };
 
-const StaticText: React.FC<{st: NonNullable<Drawable['staticText']>; opacity: number}> = ({st, opacity}) => (
+const StaticText: React.FC<{st: NonNullable<Drawable['staticText']>; opacity: number}> = ({st, opacity}) => {
+  const th = useContext(ThemeCtx);
+  return (
   <div
     style={{
       position: 'absolute',
@@ -165,16 +192,18 @@ const StaticText: React.FC<{st: NonNullable<Drawable['staticText']>; opacity: nu
       fontFamily: st.font === 'mono' ? FONTS.mono : HAND_FONT,
       fontSize: st.size,
       letterSpacing: st.font === 'mono' ? '0.08em' : undefined,
-      color: st.color,
+      color: mapInk(th, st.color),
       opacity,
       whiteSpace: 'nowrap',
     }}
   >
     {st.text}
   </div>
-);
+  );
+};
 
 const Hand: React.FC<{x: number; y: number; lift: number}> = ({x, y, lift}) => {
+  const th = useContext(ThemeCtx);
   const k = VOX.hand.height / VOX.hand.nat[1];
   return (
     <Img
@@ -187,19 +216,22 @@ const Hand: React.FC<{x: number; y: number; lift: number}> = ({x, y, lift}) => {
         height: VOX.hand.height,
         transformOrigin: `${VOX.hand.tip[0] * k}px ${VOX.hand.tip[1] * k}px`,
         transform: `translateY(${(-13 * lift).toFixed(2)}px) scale(${(1 + 0.025 * lift).toFixed(4)}) rotate(${(lift * -1.5).toFixed(2)}deg)`,
-        filter: 'drop-shadow(6px 10px 8px rgba(28, 28, 30, 0.20))',
+        filter: `drop-shadow(6px 10px 8px ${th.handShadow})`,
         zIndex: 60,
       }}
     />
   );
 };
 
-const Brand: React.FC<{logo?: string; name: string}> = ({logo, name}) => (
-  <div style={{position: 'absolute', left: VOX.brand.x, top: VOX.brand.y, display: 'flex', alignItems: 'center', gap: 14}}>
-    <Img src={staticFile(logo ?? 'logo/chung-vit.png')} style={{width: 52, height: 52, borderRadius: '50%', border: `2px solid ${INKS.ink}`}} />
-    <span style={{fontFamily: HAND_FONT, fontSize: 36, color: INKS.ink}}>{name}</span>
-  </div>
-);
+const Brand: React.FC<{logo?: string; name: string}> = ({logo, name}) => {
+  const th = useContext(ThemeCtx);
+  return (
+    <div style={{position: 'absolute', left: VOX.brand.x, top: VOX.brand.y, display: 'flex', alignItems: 'center', gap: 14}}>
+      <Img src={staticFile(logo ?? 'logo/chung-vit.png')} style={{width: 52, height: 52, borderRadius: '50%', border: `2px solid ${mapInk(th, INKS.ink)}`}} />
+      <span style={{fontFamily: HAND_FONT, fontSize: 36, color: mapInk(th, INKS.ink)}}>{name}</span>
+    </div>
+  );
+};
 
 export const planFor = (reel: ReelContent): Plan => {
   const scenes = reel.scenes as unknown as SceneIn[];
@@ -232,10 +264,12 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const plan = useMemo(() => planFor(reel), [reel]);
-  // a reel may try another paper (the comparison page shows the alternatives): {color, tile}
-  const paper = (reel as unknown as {voxPaper?: {color: string; tile: string}}).voxPaper ?? {color: VOX.bg, tile: VOX.paper};
+  // the background theme (src/vox/theme.ts; scripts/vox/bg-eval.mjs scores them); a reel or a preview may pick another
+  const th = themeOf((reel as unknown as {voxTheme?: string}).voxTheme);
   const scenes = reel.scenes as Scene[];
-  const cam = cameraAt(plan.sceneStart, plan.duration, t);
+  // whole pixels: a fine grid moved by fractions of a pixel would shimmer as it is resampled
+  const camF = cameraAt(plan.sceneStart, plan.duration, t);
+  const cam: [number, number] = [Math.round(camF[0]), Math.round(camF[1])];
   const hand = handAt(plan, t);
   let cur = 0;
   while (cur + 1 < plan.sceneStart.length && plan.sceneStart[cur + 1] <= t) cur++;
@@ -259,10 +293,12 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
   });
 
   return (
-    <AbsoluteFill style={{backgroundColor: paper.color, overflow: 'hidden'}}>
+    <ThemeCtx.Provider value={th}>
+    <AbsoluteFill style={{backgroundColor: th.bg, overflow: 'hidden'}}>
       {audio}
       <div style={{position: 'absolute', left: -cam[0], top: -cam[1], width: wallW, height: wallH}}>
-        <PaperWall w={wallW} h={wallH} color={paper.color} tile={paper.tile} />
+        <PaperWall w={wallW} h={wallH} color={th.bg} tile={th.tile} />
+        {th.grid ? <GridLayer w={wallW} h={wallH} grid={th.grid} /> : null}
         {plan.drawables.map((d, i) => {
           if (!near.has(d.scene)) return null;
           if (d.image) return <LogoCard key={d.key} im={d.image} t={t} t0={d.t0} />;
@@ -278,12 +314,13 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
         </svg>
       </div>
       {/* a soft vignette on the glass, not on the wall */}
-      <AbsoluteFill style={{background: 'radial-gradient(120% 80% at 50% 42%, transparent 60%, rgba(70, 60, 30, 0.10) 100%)', pointerEvents: 'none'}} />
-      <Captions words={WORDS} t={t} scenes={scenes} sceneStart={plan.sceneStart} />
+      <AbsoluteFill style={{background: `radial-gradient(120% 80% at 50% 42%, transparent 60%, ${th.vignette} 100%)`, pointerEvents: 'none'}} />
+      <Captions words={WORDS} t={t} scenes={scenes} sceneStart={plan.sceneStart} ink={th.captionInk} mark={th.captionMark} />
       {/* the badge steps aside on the ending card, which carries the logo itself */}
       {scenes[cur]?.visual.type === 'outro' ? null : <Brand logo={(reel as unknown as {logo?: string}).logo} name={typeof reel.footer === 'string' ? reel.footer : 'Chứng Vịt'} />}
       {hand ? <Hand x={hand.x - cam[0]} y={hand.y - cam[1]} lift={hand.lift} /> : null}
     </AbsoluteFill>
+    </ThemeCtx.Provider>
   );
 };
 

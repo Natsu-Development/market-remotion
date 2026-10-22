@@ -53,22 +53,14 @@ if (CAST_DIR && existsSync(CAST_DIR)) {
     castImgs.push(`cast/${f}`);
   }
 }
-// the paper options (scripts/vox/paper.py), each the same frame of scene 5 rendered on it
-const PAPERS = [
-  ['reference', 'Reference paper', 'In the video: the recycled sketch paper of the vox films'],
-  ['kraft', 'Kraft', 'Warmer and darker brown paper'],
-  ['sage', 'Sage', 'Pale green paper'],
-];
-const paperImgs = [];
-for (const [name, title, note] of PAPERS) {
-  const src = resolve(ROOT, `out/vox-preview/paper-${name}/wb-intro-counterpoint-b3.jpg`);
-  if (!existsSync(src)) continue;
-  ff(['-i', src, '-vf', 'crop=540:620:0:60', '-q:v', '4', resolve(OUT, 'papers', `${name}.jpg`)]);
-  paperImgs.push({file: `papers/${name}.jpg`, title, note});
-}
+// the background evaluation (scripts/vox/bg-eval.mjs): scores per theme and one sheet of the same scenes on each
+const EVAL = resolve(ROOT, 'out/vox-preview/bg-eval');
+const evalRows = existsSync(resolve(EVAL, 'report.json')) ? JSON.parse(readFileSync(resolve(EVAL, 'report.json'), 'utf8')) : [];
+const CHOSEN = opt('theme', 'chart');
+if (existsSync(resolve(EVAL, 'sheet.png'))) ff(['-i', resolve(EVAL, 'sheet.png'), '-q:v', '4', resolve(OUT, 'papers', 'eval-sheet.jpg')]);
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const changes = [
-  ['Background', 'Cream paper with fibres', 'The vox films\' recycled sketch paper: grey-beige with a soft mottle and a fine tooth (the white board of the first round is gone)'],
+  ['Background', 'Cream paper with fibres', 'Chart paper: warm graph paper with a faint blue grid, like a hand-kept price chart; red and green inks deepened so small labels stay readable (chosen by the evaluation below)'],
   ['Template', 'Eyebrow on top, two-line headline under the board, footer badge', 'Series label and a handwritten title with a yellow marker on top; captions of the narration with the spoken word marked; the channel badge underneath'],
   ['Layout', 'One board per scene, faded in and out', 'One long wall: the camera glides from scene to scene, everything drawn stays on the wall'],
   ['Drawing', 'Words uncovered by a sliding mask; the hand zig-zags over icons and characters', 'Every letter written stroke by stroke, every line ruled, the pen tip on the ink; the hand slows on curves and lifts between strokes'],
@@ -150,7 +142,13 @@ const html = `<title>Opener Two Versions</title>
     </table></div>
     <p>The same in both: narration and voice, beats and timing, each board's content and positions, the stamps' words.</p>
   </section>
-  ${paperImgs.length ? `<section aria-labelledby="paperH"><h2 id="paperH">Background</h2><p>The white board is replaced by paper. The video uses the first one; say the name of another and it is swapped in with no other change.</p><div class="papers">${paperImgs.map((p) => `<figure><img src="${esc(p.file)}" alt="Scene 5 on ${esc(p.title)}" loading="lazy"><figcaption><b>${esc(p.title)}</b><br>${esc(p.note)}</figcaption></figure>`).join('')}</div></section>` : ''}
+  ${evalRows.length ? `<section aria-labelledby="paperH"><h2 id="paperH">Background, evaluated before the render</h2>
+    <p>Four papers were drawn with the same scenes and measured: how strongly every ink stands out (WCAG contrast; 4.5:1 is the bar for small text), how well the caption reads on its highlight, how busy an empty patch is behind small text, and how many bits the same four seconds with a camera glide cost to encode (Facebook re-encodes at a lower rate, so lighter is safer).</p>
+    <div class="table-wrap"><table><thead><tr><th>Background</th><th>Weakest ink</th><th>Caption</th><th>Noise σ</th><th>kbps</th><th>Verdict</th></tr></thead><tbody>
+    ${evalRows.map((r) => `<tr><td>${esc(r.title)}${r.name === CHOSEN ? ' ✓' : ''}<br><span style="font-weight:400;color:var(--muted);font-size:13px">${esc(r.note)}</span></td><td>${r.minInk.toFixed(2)}:1</td><td>${r.caption.toFixed(2)}:1</td><td>${r.noise}</td><td>${r.kbps}</td><td>${esc(({chart: 'Chosen: reads as a price chart, every ink clears 4.5:1, a grid the hand draws on naturally', paper: 'Readable but plain; nothing says trading', ledger: 'Green paper muddies the green ink', slate: 'Strongest terminal feel, but the caption highlight fails and the chalk palette whitens the characters\' hair'})[r.name] ?? '')}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${existsSync(resolve(OUT, 'papers', 'eval-sheet.jpg')) ? '<img src="papers/eval-sheet.jpg" alt="The same three scenes on each background" loading="lazy" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--rule)">' : ''}
+  </section>` : ''}
   ${castImgs.length ? `<section aria-labelledby="castH"><h2 id="castH">${esc(opt('cast-title', 'The cast as pen lines'))}</h2><p>${esc(opt('cast-text', "Today's trader and crowd member, traced into pen strokes once: the lines that never change in one layer, one face per mood in another, so a change of mood redraws only the face. These stand in until Draw Things' API server is switched on; the Draw Things cast then replaces them with no other change."))}</p><div class="cast">${castImgs.map((f) => `<img src="${esc(f)}" alt="Cast sheet ${esc(basename(f))}" loading="lazy">`).join('')}</div></section>` : ''}
   <section aria-labelledby="scenes">
     <h2 id="scenes">Scene by scene</h2>

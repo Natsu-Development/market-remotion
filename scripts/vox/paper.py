@@ -15,6 +15,9 @@ SWATCHES = {
     'reference': (228, 227, 209),   # the reference films' recycled sketch paper
     'kraft': (221, 205, 175),       # brown kraft
     'sage': (220, 228, 214),        # pale sage
+    'chart': (236, 232, 220),       # warm graph paper (a grid is drawn over it by the renderer)
+    'ledger': (227, 237, 223),      # pale green columnar pad
+    'slate': (31, 42, 48),          # dark slate board, the colour of a trading terminal
 }
 N = 512
 rng = np.random.default_rng(20261022)

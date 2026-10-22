@@ -18,7 +18,7 @@ const B = resolve(ROOT, opt('b', 'out/vox/p0-vox-intro.mp4'));
 const CAST_DIR = opt('cast');
 const OUT = resolve(ROOT, opt('out', 'out/vox/compare'));
 const reel = JSON.parse(readFileSync(resolve(ROOT, opt('content', 'content/wb-intro.json')), 'utf8'));
-for (const d of ['video', 'stills', 'cast']) mkdirSync(resolve(OUT, d), {recursive: true});
+for (const d of ['video', 'stills', 'cast', 'papers']) mkdirSync(resolve(OUT, d), {recursive: true});
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const ff = (args) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args]);
 
@@ -53,9 +53,22 @@ if (CAST_DIR && existsSync(CAST_DIR)) {
     castImgs.push(`cast/${f}`);
   }
 }
+// the paper options (scripts/vox/paper.py), each the same frame of scene 5 rendered on it
+const PAPERS = [
+  ['reference', 'Reference paper', 'In the video: the recycled sketch paper of the vox films'],
+  ['kraft', 'Kraft', 'Warmer and darker brown paper'],
+  ['sage', 'Sage', 'Pale green paper'],
+];
+const paperImgs = [];
+for (const [name, title, note] of PAPERS) {
+  const src = resolve(ROOT, `out/vox-preview/paper-${name}/wb-intro-counterpoint-b3.jpg`);
+  if (!existsSync(src)) continue;
+  ff(['-i', src, '-vf', 'crop=540:620:0:60', '-q:v', '4', resolve(OUT, 'papers', `${name}.jpg`)]);
+  paperImgs.push({file: `papers/${name}.jpg`, title, note});
+}
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const changes = [
-  ['Background', 'Cream paper with fibres', 'A white board with the faint ghosts of erased marker'],
+  ['Background', 'Cream paper with fibres', 'The vox films\' recycled sketch paper: grey-beige with a soft mottle and a fine tooth (the white board of the first round is gone)'],
   ['Template', 'Eyebrow on top, two-line headline under the board, footer badge', 'Series label and a handwritten title with a yellow marker on top; captions of the narration with the spoken word marked; the channel badge underneath'],
   ['Layout', 'One board per scene, faded in and out', 'One long wall: the camera glides from scene to scene, everything drawn stays on the wall'],
   ['Drawing', 'Words uncovered by a sliding mask; the hand zig-zags over icons and characters', 'Every letter written stroke by stroke, every line ruled, the pen tip on the ink; the hand slows on curves and lifts between strokes'],
@@ -102,6 +115,11 @@ const html = `<title>Opener Two Versions</title>
   .scene p { color:var(--muted); font-size:15px; }
   .jump { font:500 13px var(--mono); color:var(--b); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
   .cast { display:grid; gap:12px; }
+  .papers { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+  .papers figure { margin:0; display:grid; gap:6px; }
+  .papers img { width:100%; height:auto; border-radius:10px; border:1px solid var(--rule); }
+  .papers figcaption { font-size:14px; color:var(--muted); }
+  .papers figcaption b { color:var(--fg); }
   .cast img { width:100%; height:auto; border-radius:10px; border:1px solid var(--rule); background:#fff; }
 </style>
 <div class="wrap">
@@ -132,6 +150,7 @@ const html = `<title>Opener Two Versions</title>
     </table></div>
     <p>The same in both: narration and voice, beats and timing, each board's content and positions, the stamps' words.</p>
   </section>
+  ${paperImgs.length ? `<section aria-labelledby="paperH"><h2 id="paperH">Background</h2><p>The white board is replaced by paper. The video uses the first one; say the name of another and it is swapped in with no other change.</p><div class="papers">${paperImgs.map((p) => `<figure><img src="${esc(p.file)}" alt="Scene 5 on ${esc(p.title)}" loading="lazy"><figcaption><b>${esc(p.title)}</b><br>${esc(p.note)}</figcaption></figure>`).join('')}</div></section>` : ''}
   ${castImgs.length ? `<section aria-labelledby="castH"><h2 id="castH">${esc(opt('cast-title', 'The cast as pen lines'))}</h2><p>${esc(opt('cast-text', "Today's trader and crowd member, traced into pen strokes once: the lines that never change in one layer, one face per mood in another, so a change of mood redraws only the face. These stand in until Draw Things' API server is switched on; the Draw Things cast then replaces them with no other change."))}</p><div class="cast">${castImgs.map((f) => `<img src="${esc(f)}" alt="Cast sheet ${esc(basename(f))}" loading="lazy">`).join('')}</div></section>` : ''}
   <section aria-labelledby="scenes">
     <h2 id="scenes">Scene by scene</h2>
@@ -160,6 +179,6 @@ const html = `<title>Opener Two Versions</title>
 `;
 writeFileSync(resolve(OUT, 'index.html'), html);
 const files = {};
-for (const d of ['video', 'stills', 'cast']) for (const f of readdirSync(resolve(OUT, d))) files[`${d}/${f}`] = `${d}/${f}`;
+for (const d of ['video', 'stills', 'cast', 'papers']) for (const f of readdirSync(resolve(OUT, d))) files[`${d}/${f}`] = `${d}/${f}`;
 writeFileSync(resolve(OUT, 'files.json'), JSON.stringify(files, null, 1));
 console.log(`wrote ${OUT.replace(ROOT + '/', '')}/index.html · ${Object.keys(files).length} files · ${fmt(t)}`);

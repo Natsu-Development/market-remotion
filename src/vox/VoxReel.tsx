@@ -17,9 +17,12 @@ import wordData from './words.json';
 
 /** The vox edition's look (user 2026-10-22: a new template, format and background colour). */
 export const VOX = {
-  /** A whiteboard, not paper: cool white with the faint ghosts of erased marker. */
-  bg: '#F6F7F5',
-  ghost: '#8A9099',
+  /**
+   * The wall is the reference films' recycled sketch paper (measured on natural-test cast_demo: #E4E3D1, a soft mottle
+   * and a fine tooth), a seamless tile from scripts/vox/paper.py. User 2026-10-22: the white board "is not suitable".
+   */
+  bg: '#E4E3D1',
+  paper: 'vox/paper-reference.png',
   hand: {src: 'whiteboard/hand.png', nat: [1069, 1472] as const, tip: [106, 60] as const, height: 430},
   brand: {x: 64, y: 1508},
 } as const;
@@ -133,25 +136,10 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
   );
 };
 
-/** The faint ghosts of erased marker on the wall: fixed, seeded, so every frame is the same board. */
-const Ghosts: React.FC<{w: number; h: number}> = ({w, h}) => {
-  const marks = useMemo(() => {
-    const out: string[] = [];
-    let seed = 7;
-    const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-    for (let i = 0; i < Math.round((w * h) / 260000); i++) {
-      const x = r() * w, y = r() * h, len = 160 + r() * 380, a = (r() - 0.5) * 0.8;
-      const mx = x + Math.cos(a) * len * 0.5, my = y + Math.sin(a) * len * 0.5 + (r() - 0.5) * 60;
-      out.push(`M${x.toFixed(0)},${y.toFixed(0)} Q${mx.toFixed(0)},${my.toFixed(0)} ${(x + Math.cos(a) * len).toFixed(0)},${(y + Math.sin(a) * len).toFixed(0)}`);
-    }
-    return out;
-  }, [w, h]);
-  return (
-    <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0}}>
-      {marks.map((d, i) => <path key={i} d={d} fill="none" stroke={VOX.ghost} strokeOpacity={0.045} strokeWidth={26} strokeLinecap="round" />)}
-    </svg>
-  );
-};
+/** The paper of the wall: one seamless tile repeated, so it moves with the wall as the camera glides. */
+const PaperWall: React.FC<{w: number; h: number; color: string; tile: string}> = ({w, h, color, tile}) => (
+  <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, backgroundColor: color, backgroundImage: `url(${staticFile(tile)})`, backgroundRepeat: 'repeat', backgroundSize: '512px 512px'}} />
+);
 
 const LogoCard: React.FC<{im: NonNullable<Drawable['image']>; t: number; t0: number}> = ({im, t, t0}) => {
   const u = Math.max(0, Math.min(1, (t - t0) / 0.35));
@@ -244,6 +232,8 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const plan = useMemo(() => planFor(reel), [reel]);
+  // a reel may try another paper (the comparison page shows the alternatives): {color, tile}
+  const paper = (reel as unknown as {voxPaper?: {color: string; tile: string}}).voxPaper ?? {color: VOX.bg, tile: VOX.paper};
   const scenes = reel.scenes as Scene[];
   const cam = cameraAt(plan.sceneStart, plan.duration, t);
   const hand = handAt(plan, t);
@@ -269,10 +259,10 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
   });
 
   return (
-    <AbsoluteFill style={{backgroundColor: VOX.bg, overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: paper.color, overflow: 'hidden'}}>
       {audio}
       <div style={{position: 'absolute', left: -cam[0], top: -cam[1], width: wallW, height: wallH}}>
-        <Ghosts w={wallW} h={wallH} />
+        <PaperWall w={wallW} h={wallH} color={paper.color} tile={paper.tile} />
         {plan.drawables.map((d, i) => {
           if (!near.has(d.scene)) return null;
           if (d.image) return <LogoCard key={d.key} im={d.image} t={t} t0={d.t0} />;
@@ -288,7 +278,7 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
         </svg>
       </div>
       {/* a soft vignette on the glass, not on the wall */}
-      <AbsoluteFill style={{background: 'radial-gradient(120% 80% at 50% 42%, transparent 62%, rgba(40, 46, 56, 0.07) 100%)', pointerEvents: 'none'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(120% 80% at 50% 42%, transparent 60%, rgba(70, 60, 30, 0.10) 100%)', pointerEvents: 'none'}} />
       <Captions words={WORDS} t={t} scenes={scenes} sceneStart={plan.sceneStart} />
       {/* the badge steps aside on the ending card, which carries the logo itself */}
       {scenes[cur]?.visual.type === 'outro' ? null : <Brand logo={(reel as unknown as {logo?: string}).logo} name={typeof reel.footer === 'string' ? reel.footer : 'Chứng Vịt'} />}

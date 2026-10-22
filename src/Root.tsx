@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {Reel, totalFrames} from './Reel';
+import {VoxReel} from './vox/VoxReel';
 import {CANVAS} from './theme';
 import type {Reel as ReelContent} from './types';
 import channel from '../content/channel.json';
@@ -55,6 +56,9 @@ const REELS: {id: string; content: ReelContent}[] = [
   {id: 'W4Pivot', content: wbPivot as unknown as ReelContent},
   {id: 'W5StopLoss', content: wbStoploss as unknown as ReelContent},
   {id: 'W6Selling', content: wbSelling as unknown as ReelContent},
+  // the vox edition (branch whiteboard-vox, user 2026-10-22): the same reel on one wall, drawn stroke by stroke by a hand
+  // that follows the ink (src/vox/), Draw Things characters, captions, a new template — V<n> mirrors W<n>
+  {id: 'V0Intro', content: wbIntro as unknown as ReelContent},
 ];
 
 export const RemotionRoot: React.FC = () => (
@@ -63,7 +67,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition
         key={id}
         id={id}
-        component={Reel}
+        component={id.startsWith('V') ? VoxReel : Reel}
         width={CANVAS.width}
         height={CANVAS.height}
         fps={CANVAS.fps}

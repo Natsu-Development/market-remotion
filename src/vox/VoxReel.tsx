@@ -1,0 +1,300 @@
+import React, {useMemo} from 'react';
+import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {HAND_FONT} from '../paper';
+import {FONTS} from '../fonts';
+import iconSet from '../shared/tabler-icons.json';
+import type {Reel as ReelContent, Scene} from '../types';
+import {sceneFrames} from '../Reel';
+import {
+  FRAME, INKS, WALL, buildPlan, cameraAt, drawnLength, handAt, viewOrigin,
+  type CastSet, type Drawable, type GlyphSet, type Plan, type SceneIn, type Stroke,
+} from './plan';
+import {viewExtras} from './views';
+import {Captions, type WordTimes} from './Captions';
+import glyphData from './glyphs.json';
+import castData from './cast.json';
+import wordData from './words.json';
+
+/** The vox edition's look (user 2026-10-22: a new template, format and background colour). */
+export const VOX = {
+  /** A whiteboard, not paper: cool white with the faint ghosts of erased marker. */
+  bg: '#F6F7F5',
+  ghost: '#8A9099',
+  hand: {src: 'whiteboard/hand.png', nat: [1069, 1472] as const, tip: [106, 60] as const, height: 430},
+  brand: {x: 64, y: 1508},
+} as const;
+
+const ICONS = iconSet as unknown as Record<string, string[]>;
+const G = (glyphData as unknown as {glyphs?: object}).glyphs ? (glyphData as unknown as GlyphSet) : null;
+const CAST = Object.keys(castData as object).length ? (castData as unknown as CastSet) : null;
+const WORDS = wordData as unknown as WordTimes;
+
+const svgPath = (pts: [number, number][]): string => (pts.length ? `M${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L')}` : '');
+const polyD = (pts: [number, number][], holes?: [number, number][][]): string =>
+  [pts, ...(holes ?? [])].map((ring) => `${svgPath(ring)}Z`).join(' ');
+
+/** A stroke drawn up to time t: dash offset = what is still to come. */
+const InkStroke: React.FC<{st: Stroke; t: number; color?: string; width?: number; opacity?: number}> = ({st, t, color, width, opacity}) => {
+  const drawn = drawnLength(st, t);
+  if (drawn <= 0) return null;
+  const done = drawn >= st.L - 0.01;
+  return (
+    <path
+      d={svgPath(st.pts)}
+      fill="none"
+      stroke={color ?? st.color}
+      strokeWidth={width ?? st.w}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity={opacity ?? st.opacity}
+      {...(done ? {} : {strokeDasharray: `${st.L} ${st.L + 10}`, strokeDashoffset: st.L - drawn})}
+    />
+  );
+};
+
+/** One drawable at time t: tints, marker swipes, lines, filled areas and handwriting, each revealed by its own strokes. */
+const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx: number}> = ({d, t, fadeAt, idx}) => {
+  let opacity = 1;
+  if (fadeAt != null && t > fadeAt) opacity = Math.max(0, 1 - (t - fadeAt) / 0.33);
+  let faceGone = false;
+  if (d.erase && t >= d.erase.at) {
+    if (d.erase.faceOnly) faceGone = true;
+    else opacity = Math.min(opacity, Math.max(0, 1 - (t - d.erase.at) / 0.12));
+  }
+  if (opacity <= 0) return null;
+  const started = d.strokes.length ? t >= d.strokes[0].t0 : t >= d.t0;
+  if (!started && !d.staticText && !d.image) return null;
+  const visibleStroke = (i: number) => !(faceGone && d.faceFrom != null && i >= d.faceFrom);
+  const visibleFill = (i: number) => !(faceGone && d.faceFillFrom != null && i >= d.faceFillFrom);
+
+  const reveals = new Map<string, Stroke[]>();
+  d.strokes.forEach((st, i) => {
+    if (st.kind !== 'reveal' || !st.target || !visibleStroke(i)) return;
+    const k = st.target.glyph != null ? `g${st.target.glyph}` : `f${st.target.fill}`;
+    if (!reveals.has(k)) reveals.set(k, []);
+    reveals.get(k)!.push(st);
+  });
+  const maskOf = (k: string): {id: string | null; any: boolean; all: boolean} => {
+    const list = reveals.get(k) ?? [];
+    if (!list.length) return {id: null, any: false, all: false};
+    const any = t >= list[0].t0;
+    const all = t >= list[list.length - 1].t1;
+    return {id: all ? null : `m${idx}-${k}`, any, all};
+  };
+
+  return (
+    <g opacity={opacity}>
+      <defs>
+        {[...reveals.entries()].map(([k, list]) => {
+          const m = maskOf(k);
+          if (!m.id || !m.any) return null;
+          return (
+            <mask key={k} id={m.id} maskUnits="userSpaceOnUse" x={-10000} y={-10000} width={40000} height={40000}>
+              {list.map((st, j) => <InkStroke key={j} st={st} t={t} color="#FFFFFF" opacity={1} />)}
+            </mask>
+          );
+        })}
+      </defs>
+      {/* tints fade in after the strokes */}
+      {d.fills.map((f, i) => (f.tint && t >= d.fillAt ? (
+        <path key={`t${i}`} d={polyD(f.pts, f.holes)} fill={f.color} fillOpacity={f.opacity * Math.min(1, (t - d.fillAt) / 0.22)} stroke="none" />
+      ) : null))}
+      {/* marker swipes under everything else */}
+      {d.strokes.map((st, i) => (st.kind === 'marker' && visibleStroke(i) ? <InkStroke key={`mk${i}`} st={st} t={t} /> : null))}
+      {d.strokes.map((st, i) => (st.kind === 'ink' && visibleStroke(i) ? <InkStroke key={`s${i}`} st={st} t={t} /> : null))}
+      {/* areas coloured in by their scribble */}
+      {d.fills.map((f, i) => {
+        if (f.tint || !visibleFill(i)) return null;
+        const m = maskOf(`f${i}`);
+        if (!m.any) return null;
+        return <path key={`f${i}`} d={polyD(f.pts, f.holes)} fill={f.color} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
+      })}
+      {/* handwriting: the real letters, uncovered along their strokes */}
+      {d.glyphs.map((g, i) => {
+        const m = maskOf(`g${i}`);
+        if (!m.any) return null;
+        return (
+          <text
+            key={`g${i}`}
+            x={g.x}
+            y={g.y}
+            fontFamily={HAND_FONT}
+            fontSize={g.size}
+            fill={g.color}
+            mask={m.id ? `url(#${m.id})` : undefined}
+            transform={g.rot ? `rotate(${((g.rot.a * 180) / Math.PI).toFixed(2)} ${g.rot.cx.toFixed(1)} ${g.rot.cy.toFixed(1)})` : undefined}
+            style={{whiteSpace: 'pre'}}
+          >
+            {g.ch}
+          </text>
+        );
+      })}
+    </g>
+  );
+};
+
+/** The faint ghosts of erased marker on the wall: fixed, seeded, so every frame is the same board. */
+const Ghosts: React.FC<{w: number; h: number}> = ({w, h}) => {
+  const marks = useMemo(() => {
+    const out: string[] = [];
+    let seed = 7;
+    const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let i = 0; i < Math.round((w * h) / 260000); i++) {
+      const x = r() * w, y = r() * h, len = 160 + r() * 380, a = (r() - 0.5) * 0.8;
+      const mx = x + Math.cos(a) * len * 0.5, my = y + Math.sin(a) * len * 0.5 + (r() - 0.5) * 60;
+      out.push(`M${x.toFixed(0)},${y.toFixed(0)} Q${mx.toFixed(0)},${my.toFixed(0)} ${(x + Math.cos(a) * len).toFixed(0)},${(y + Math.sin(a) * len).toFixed(0)}`);
+    }
+    return out;
+  }, [w, h]);
+  return (
+    <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0}}>
+      {marks.map((d, i) => <path key={i} d={d} fill="none" stroke={VOX.ghost} strokeOpacity={0.045} strokeWidth={26} strokeLinecap="round" />)}
+    </svg>
+  );
+};
+
+const LogoCard: React.FC<{im: NonNullable<Drawable['image']>; t: number; t0: number}> = ({im, t, t0}) => {
+  const u = Math.max(0, Math.min(1, (t - t0) / 0.35));
+  if (u <= 0) return null;
+  const e = 1 - Math.pow(1 - u, 3);
+  return (
+    <div style={{position: 'absolute', left: im.x, top: im.y, width: im.w, height: im.h, opacity: e, transform: `translateY(${(1 - e) * 28}px) rotate(${im.rot}deg)`}}>
+      <div style={{position: 'absolute', inset: -14, background: '#FFFFFF', border: `2px solid ${INKS.ink}`, borderRadius: 18, boxShadow: '7px 9px 0 rgba(28,28,30,0.12)'}} />
+      <Img src={staticFile(im.src)} style={{position: 'absolute', inset: 0, width: im.w, height: im.h, borderRadius: '50%', objectFit: 'cover'}} />
+      <div style={{position: 'absolute', left: im.w / 2 - 70, top: -30, width: 140, height: 30, background: 'rgba(255, 216, 74, 0.75)', transform: 'rotate(-4deg)'}} />
+    </div>
+  );
+};
+
+const StaticText: React.FC<{st: NonNullable<Drawable['staticText']>; opacity: number}> = ({st, opacity}) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: st.align === 'center' ? st.x - (st.maxWidth ?? 900) / 2 : st.x,
+      top: st.y,
+      width: st.align === 'center' ? st.maxWidth ?? 900 : undefined,
+      textAlign: st.align ?? 'left',
+      fontFamily: st.font === 'mono' ? FONTS.mono : HAND_FONT,
+      fontSize: st.size,
+      letterSpacing: st.font === 'mono' ? '0.08em' : undefined,
+      color: st.color,
+      opacity,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    {st.text}
+  </div>
+);
+
+const Hand: React.FC<{x: number; y: number; lift: number}> = ({x, y, lift}) => {
+  const k = VOX.hand.height / VOX.hand.nat[1];
+  return (
+    <Img
+      src={staticFile(VOX.hand.src)}
+      style={{
+        position: 'absolute',
+        left: x - VOX.hand.tip[0] * k,
+        top: y - VOX.hand.tip[1] * k,
+        width: VOX.hand.nat[0] * k,
+        height: VOX.hand.height,
+        transformOrigin: `${VOX.hand.tip[0] * k}px ${VOX.hand.tip[1] * k}px`,
+        transform: `translateY(${(-13 * lift).toFixed(2)}px) scale(${(1 + 0.025 * lift).toFixed(4)}) rotate(${(lift * -1.5).toFixed(2)}deg)`,
+        filter: 'drop-shadow(6px 10px 8px rgba(28, 28, 30, 0.20))',
+        zIndex: 60,
+      }}
+    />
+  );
+};
+
+const Brand: React.FC<{logo?: string; name: string}> = ({logo, name}) => (
+  <div style={{position: 'absolute', left: VOX.brand.x, top: VOX.brand.y, display: 'flex', alignItems: 'center', gap: 14}}>
+    <Img src={staticFile(logo ?? 'logo/chung-vit.png')} style={{width: 52, height: 52, borderRadius: '50%', border: `2px solid ${INKS.ink}`}} />
+    <span style={{fontFamily: HAND_FONT, fontSize: 36, color: INKS.ink}}>{name}</span>
+  </div>
+);
+
+export const planFor = (reel: ReelContent): Plan => {
+  const scenes = reel.scenes as unknown as SceneIn[];
+  const parts = scenes.filter((s) => s.visual.type !== 'outro').length;
+  const series = (reel as unknown as {voxLabel?: string}).voxLabel ?? 'MỞ ĐẦU';
+  const extras = viewExtras(ICONS);
+  let n = 0;
+  return buildPlan(scenes, {G, cast: CAST, icons: ICONS}, (i, scene, origin, g) => {
+    const heading = (scene.visual.elements ?? []).find((e) => e.kind === 'heading') as {text?: string} | undefined;
+    if (scene.visual.type !== 'outro') n++;
+    const outro = scene.visual as unknown as {brand?: string; line?: string; logo?: string};
+    return extras(i, scene, origin, g, {
+      label: `${series} · ${n}/${parts}`,
+      heading: heading?.text,
+      disclaimer: reel.disclaimer ?? 'Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.',
+      brand: outro.brand ?? (typeof reel.footer === 'string' ? reel.footer : 'Chứng Vịt'),
+      logo: outro.logo ?? (reel as unknown as {logo?: string}).logo,
+      outroLine: outro.line,
+    });
+  });
+};
+
+/**
+ * The vox edition of a whiteboard reel (V0Intro …): the same narration, voice and beats, drawn on ONE wall the camera
+ * glides across, every element written or drawn stroke by stroke by a hand that follows the ink, captions with the
+ * spoken word marked, and the like / share card at the end.
+ */
+export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const plan = useMemo(() => planFor(reel), [reel]);
+  const scenes = reel.scenes as Scene[];
+  const cam = cameraAt(plan.sceneStart, plan.duration, t);
+  const hand = handAt(plan, t);
+  let cur = 0;
+  while (cur + 1 < plan.sceneStart.length && plan.sceneStart[cur + 1] <= t) cur++;
+  const near = new Set([cur - 1, cur, cur + 1]);
+  const rows = Math.ceil(scenes.length / 2);
+  const wallW = 2 * FRAME.w + WALL.gap;
+  const wallH = rows * (FRAME.h + WALL.gap);
+  // the beat after `until` ends an element (it fades), in reel seconds
+  const fadeAtOf = (d: Drawable): number | null => {
+    if (d.until == null) return null;
+    const sc = scenes[d.scene];
+    const b = sc?.beats[d.until + 1];
+    return b ? plan.sceneStart[d.scene] + b.at : null;
+  };
+  let offset = 0;
+  const audio = scenes.map((s) => {
+    const from = offset;
+    const n = sceneFrames(s, fps);
+    offset += n;
+    return s.audio ? <Sequence key={s.id} from={from} durationInFrames={n}><Audio src={staticFile(s.audio)} /></Sequence> : null;
+  });
+
+  return (
+    <AbsoluteFill style={{backgroundColor: VOX.bg, overflow: 'hidden'}}>
+      {audio}
+      <div style={{position: 'absolute', left: -cam[0], top: -cam[1], width: wallW, height: wallH}}>
+        <Ghosts w={wallW} h={wallH} />
+        {plan.drawables.map((d, i) => {
+          if (!near.has(d.scene)) return null;
+          if (d.image) return <LogoCard key={d.key} im={d.image} t={t} t0={d.t0} />;
+          if (d.staticText) {
+            const from = d.key.endsWith('#label') ? plan.sceneStart[d.scene] : d.t0;
+            const op = Math.max(0, Math.min(1, (t - from) / 0.35));
+            return op > 0 ? <StaticText key={d.key} st={d.staticText} opacity={op} /> : null;
+          }
+          return null;
+        })}
+        <svg width={wallW} height={wallH} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+          {plan.drawables.map((d, i) => (near.has(d.scene) && d.strokes.length ? <DrawableView key={d.key} d={d} t={t} fadeAt={fadeAtOf(d)} idx={i} /> : null))}
+        </svg>
+      </div>
+      {/* a soft vignette on the glass, not on the wall */}
+      <AbsoluteFill style={{background: 'radial-gradient(120% 80% at 50% 42%, transparent 62%, rgba(40, 46, 56, 0.07) 100%)', pointerEvents: 'none'}} />
+      <Captions words={WORDS} t={t} scenes={scenes} sceneStart={plan.sceneStart} />
+      {/* the badge steps aside on the ending card, which carries the logo itself */}
+      {scenes[cur]?.visual.type === 'outro' ? null : <Brand logo={(reel as unknown as {logo?: string}).logo} name={typeof reel.footer === 'string' ? reel.footer : 'Chứng Vịt'} />}
+      {hand ? <Hand x={hand.x - cam[0]} y={hand.y - cam[1]} lift={hand.lift} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+export {viewOrigin};

@@ -13,8 +13,14 @@ export type VoxTheme = {
   note: string;
   bg: string;
   tile: string;
-  /** Chart-paper grid: cell size (px), a heavier line every `major` cells. */
-  grid?: {cell: number; major: number; minor: string; majorColor: string; width: number; majorWidth: number};
+  /** Chart-paper grid: cell size (px), a heavier line every `major` cells; `dots` = a dot at each crossing instead. */
+  grid?: {cell: number; major: number; minor: string; majorColor: string; width: number; majorWidth: number; dots?: boolean};
+  /** A faint candlestick chart printed across the paper. */
+  watermark?: {up: string; down: string; opacity: number};
+  /** The spoken word's colour on its highlight (dark papers need dark text on the amber marker). */
+  captionMarkInk?: string;
+  /** Solid black areas of a character (hair) on this paper; dark papers keep them dark instead of mapping to chalk. */
+  figureFill?: string;
   /** light-palette colour → this theme's colour */
   map: Record<string, string>;
   /** How strong the marker swipes and the caption highlight are on this paper. */
@@ -67,10 +73,59 @@ export const THEMES: Record<string, VoxTheme> = {
       [INKS.yellow]: '#E7BE3F',
       '#FFFFFF': '#283740',
     },
-    markerOpacity: 0.45,
-    captionInk: '#F1EFE6', captionMark: 'rgba(231, 190, 63, 0.55)', card: '#F1EFE6', cardInk: '#F1EFE6', bubble: '#283740',
+    markerOpacity: 0.45, captionMarkInk: '#1F2A30', figureFill: '#55626A',
+    captionInk: '#F1EFE6', captionMark: 'rgba(231, 190, 63, 0.95)', card: '#F1EFE6', cardInk: '#F1EFE6', bubble: '#283740',
     vignette: 'rgba(0, 0, 0, 0.28)', handShadow: 'rgba(0, 0, 0, 0.45)',
   },
+};
+
+THEMES.white = {
+  name: 'white', title: 'White board', note: 'The first round: a clean white board (the user found it not suitable)',
+  bg: '#F6F7F5', tile: 'vox/paper-white.png', map: LIGHT_MAP, markerOpacity: 0.9,
+  captionInk: INKS.ink, captionMark: 'rgba(255, 216, 74, 0.9)', card: '#FFFFFF', cardInk: INKS.ink, bubble: '#FFFFFF',
+  vignette: 'rgba(40, 46, 56, 0.07)', handShadow: 'rgba(28, 28, 30, 0.20)',
+};
+THEMES.kraft = {
+  name: 'kraft', title: 'Kraft paper', note: 'Warm brown wrapping paper',
+  bg: '#DDCDAF', tile: 'vox/paper-kraft.png',
+  map: {[INKS.red]: '#A82821', [INKS.green]: '#1F6A40', [INKS.grey]: '#55524C', [INKS.blue]: '#2650B8'}, markerOpacity: 0.9,
+  captionInk: INKS.ink, captionMark: 'rgba(255, 216, 74, 0.95)', card: '#FFFFFF', cardInk: INKS.ink, bubble: '#F6EEDD',
+  vignette: 'rgba(70, 50, 20, 0.12)', handShadow: 'rgba(28, 28, 30, 0.22)',
+};
+THEMES.sage = {
+  name: 'sage', title: 'Sage paper', note: 'Pale green paper, calm',
+  bg: '#DCE4D6', tile: 'vox/paper-sage.png',
+  map: {[INKS.red]: '#B42F28', [INKS.green]: '#1F6A40', [INKS.grey]: '#5A5F5A'}, markerOpacity: 0.9,
+  captionInk: INKS.ink, captionMark: 'rgba(255, 216, 74, 0.92)', card: '#FFFFFF', cardInk: INKS.ink, bubble: '#FFFFFF',
+  vignette: 'rgba(30, 50, 30, 0.10)', handShadow: 'rgba(28, 28, 30, 0.20)',
+};
+THEMES.dots = {
+  name: 'dots', title: 'Dot-grid journal', note: 'Warm journal paper with a dot grid, the page of a trading journal',
+  bg: '#EFEBE1', tile: 'vox/paper-dots.png',
+  grid: {cell: 36, major: 5, minor: 'rgba(60, 60, 70, 0.30)', majorColor: 'rgba(60, 60, 70, 0.42)', width: 2.6, majorWidth: 3.4, dots: true},
+  map: {[INKS.red]: '#BF312A', [INKS.green]: '#277549', [INKS.grey]: '#64666D'}, markerOpacity: 0.9,
+  captionInk: INKS.ink, captionMark: 'rgba(255, 216, 74, 0.92)', card: '#FFFFFF', cardInk: INKS.ink, bubble: '#FFFFFF',
+  vignette: 'rgba(60, 50, 30, 0.10)', handShadow: 'rgba(28, 28, 30, 0.20)',
+};
+THEMES.navy = {
+  name: 'navy', title: 'Navy terminal', note: 'Deep navy with a faint cyan chart grid, a trading screen at night',
+  bg: '#14233A', tile: 'vox/paper-navy.png',
+  grid: {cell: 36, major: 5, minor: 'rgba(120, 190, 255, 0.05)', majorColor: 'rgba(120, 190, 255, 0.10)', width: 1.4, majorWidth: 2},
+  map: {
+    [INKS.ink]: '#EEF3FA', [INKS.red]: '#FF8A80', [INKS.green]: '#6EE7A8', [INKS.blue]: '#8EC5FF', [INKS.grey]: '#A9B6C8',
+    [INKS.yellow]: '#FFC94A', '#FFFFFF': '#1D3150',
+  },
+  markerOpacity: 0.5, captionMarkInk: '#14233A', figureFill: '#4A5A73',
+  captionInk: '#EEF3FA', captionMark: 'rgba(255, 201, 74, 0.95)', card: '#EEF3FA', cardInk: '#EEF3FA', bubble: '#1D3150',
+  vignette: 'rgba(0, 0, 0, 0.30)', handShadow: 'rgba(0, 0, 0, 0.45)',
+};
+THEMES.candle = {
+  name: 'candle', title: 'Candle paper', note: 'Light paper with a faint candlestick chart printed across it',
+  bg: '#EDE9DE', tile: 'vox/paper-candle.png',
+  watermark: {up: '#2E8B57', down: '#D7372F', opacity: 0.13},
+  map: {[INKS.red]: '#BF312A', [INKS.green]: '#277549', [INKS.grey]: '#64666D'}, markerOpacity: 0.9,
+  captionInk: INKS.ink, captionMark: 'rgba(255, 216, 74, 0.92)', card: '#FFFFFF', cardInk: INKS.ink, bubble: '#FFFFFF',
+  vignette: 'rgba(60, 50, 30, 0.10)', handShadow: 'rgba(28, 28, 30, 0.20)',
 };
 
 /** The theme the edition uses (set after scripts/vox/bg-eval.mjs). */

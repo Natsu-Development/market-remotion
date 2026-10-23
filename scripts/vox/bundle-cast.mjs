@@ -43,9 +43,14 @@ for (const id of ids.length ? ids : readdirSync(CAST).filter((f) => !f.startsWit
   for (const [name, p] of Object.entries(lib.poses)) {
     if (name === 'base' || !p.file) continue;
     poses[name] = round(read(resolve(dir, p.file)));
+    // the flat colours under a pose's lines (scripts/vox/natural: a Draw Things colour edit sampled per closed region)
+    if (p.color && existsSync(resolve(dir, p.color))) poses[name].color = round(read(resolve(dir, p.color)));
   }
-  out[id] = {height: lib.height, base: {w: stable.w, h: stable.h, stable, faces, zone: base.zone, shifts: base.shifts ?? {}}, poses};
+  const color = base.color && existsSync(resolve(dir, base.color)) ? round(read(resolve(dir, base.color))) : undefined;
+  out[id] = {height: lib.height, base: {w: stable.w, h: stable.h, stable, faces, zone: base.zone, shifts: base.shifts ?? {}, ...(color ? {color} : {})}, poses};
   const n = (f) => f.strokes.length;
+  const nc = (f) => (f?.fills?.length ?? 0);
+  console.log(`${id}: colour regions base ${nc(color)}${Object.entries(poses).map(([k, f]) => ` ${k} ${nc(f.color)}`).join('')}`);
   console.log(`${id}: stable ${n(stable)} strokes · faces ${Object.entries(faces).map(([k, f]) => `${k} ${n(f)}+${f.fills.length}`).join(', ')} · poses ${Object.entries(poses).map(([k, f]) => `${k} ${n(f)}`).join(', ') || 'none'}`);
 }
 writeFileSync(resolve(ROOT, 'src/vox/cast.json'), JSON.stringify(out));

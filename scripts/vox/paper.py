@@ -18,6 +18,10 @@ SWATCHES = {
     'chart': (236, 232, 220),       # warm graph paper (a grid is drawn over it by the renderer)
     'ledger': (227, 237, 223),      # pale green columnar pad
     'slate': (31, 42, 48),          # dark slate board, the colour of a trading terminal
+    'white': (246, 247, 245),       # the first round's white board
+    'dots': (239, 235, 225),        # warm journal paper (a dot grid is drawn over it)
+    'navy': (20, 35, 58),           # deep navy, a terminal at night (a faint chart grid over it)
+    'candle': (237, 233, 222),      # light paper under a faint candlestick chart
 }
 N = 512
 rng = np.random.default_rng(20261022)

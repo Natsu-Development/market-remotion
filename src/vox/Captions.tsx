@@ -46,7 +46,7 @@ const phrases = (words: {w: string; t0: number; t1: number}[]) => {
  * Captions in the vox films' manner: the phrase being spoken, handwriting-sized, with the spoken word on a yellow marker.
  * Fixed to the glass (they do not move with the wall).
  */
-export const Captions: React.FC<{words: WordTimes; t: number; scenes: Scene[]; sceneStart: number[]; ink?: string; mark?: string}> = ({words, t, scenes, sceneStart, ink = INKS.ink, mark = 'rgba(255, 216, 74, 0.9)'}) => {
+export const Captions: React.FC<{words: WordTimes; t: number; scenes: Scene[]; sceneStart: number[]; ink?: string; mark?: string; markInk?: string}> = ({words, t, scenes, sceneStart, ink = INKS.ink, mark = 'rgba(255, 216, 74, 0.9)', markInk}) => {
   let i = 0;
   while (i + 1 < sceneStart.length && sceneStart[i + 1] <= t) i++;
   const scene = scenes[i];
@@ -65,7 +65,7 @@ export const Captions: React.FC<{words: WordTimes; t: number; scenes: Scene[]; s
         const on = local >= (k === 0 ? -Infinity : w.t0 - 0.04) && local < (ph.words[k + 1] ? ph.words[k + 1].t0 - 0.04 : Infinity);
         return (
           <React.Fragment key={k}>
-            <span style={{padding: '0 8px', borderRadius: 8, backgroundColor: on ? mark : 'transparent', boxDecorationBreak: 'clone'}}>{w.w}</span>
+            <span style={{padding: '0 8px', borderRadius: 8, backgroundColor: on ? mark : 'transparent', color: on && markInk ? markInk : undefined, boxDecorationBreak: 'clone'}}>{w.w}</span>
             {k < ph.words.length - 1 ? ' ' : null}
           </React.Fragment>
         );

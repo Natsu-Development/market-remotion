@@ -43,12 +43,12 @@ for (const name of names) {
   const inks = {};
   for (const k of ['ink', 'red', 'green', 'blue', 'grey']) inks[k] = +contrast(hex(T.mapInk(th, P.INKS[k])), bg).toFixed(2);
   const capBg = rgbaOver(th.captionMark, bg);
-  const caption = +contrast(hex(th.captionInk), capBg).toFixed(2);
+  const caption = +contrast(hex(th.captionMarkInk ?? th.captionInk), capBg).toFixed(2);
   // a reel file with this theme, for stills and the slice
   const props = resolve(ROOT, `.review-cache/staging/vox-theme-${name}.json`);
   writeFileSync(props, JSON.stringify({...content, voxTheme: name}));
   const sdir = `out/vox-preview/bg-eval/${name}`;
-  execFileSync('node', ['scripts/wb/preview.mjs', 'V0Intro', `--props=${props}`, '--scenes=wb-intro-hook,wb-intro-principle,wb-intro-counterpoint', `--out=${sdir}`], {cwd: ROOT, stdio: 'ignore', env: {...process.env, NODE_NO_WARNINGS: '1'}});
+  execFileSync('node', ['scripts/wb/preview.mjs', 'V0Intro', `--props=${props}`, '--scenes=wb-intro-counterpoint,wb-intro-principle,wb-intro-warning', `--out=${sdir}`], {cwd: ROOT, stdio: 'ignore', env: {...process.env, NODE_NO_WARNINGS: '1'}});
   // 4 s slice across the glide into scene 5 (53.25 s), same encoder settings for every theme
   const slice = resolve(OUT, `${name}.mp4`);
   // the CLI merges --props into the composition's props, so the reel goes under `reel` (preview.mjs wraps it itself)
@@ -74,7 +74,7 @@ execFileSync(PY, ['-c', `
 from PIL import Image, ImageDraw, ImageFont
 rows = ${JSON.stringify(rows)}
 names = ${JSON.stringify(report.map((r) => r.title))}
-files = ['wb-intro-hook-b1.jpg', 'wb-intro-principle-b4.jpg', 'wb-intro-counterpoint-b3.jpg']
+files = ['wb-intro-counterpoint-b3.jpg', 'wb-intro-principle-b4.jpg', 'wb-intro-warning-b2.jpg']
 W, H = 360, 640
 sheet = Image.new('RGB', (W * 3 + 180, H * len(rows)), (255, 255, 255))
 try:
@@ -89,5 +89,14 @@ for i, (row, nm) in enumerate(zip(rows, names)):
         sheet.paste(im, (180 + j * W, i * H))
 sheet.save('${OUT}/sheet.png')
 `]);
-writeFileSync(resolve(OUT, 'report.json'), JSON.stringify(report, null, 1));
+// re-scoring some themes keeps the others' rows (the gallery shows every theme ever tried)
+let merged = report;
+try {
+  const old = JSON.parse(readFileSync(resolve(OUT, 'report.json'), 'utf8'));
+  const order = Object.keys(T.THEMES);
+  const byName = new Map(old.map((r) => [r.name, r]));
+  for (const r of report) byName.set(r.name, r);
+  merged = [...byName.values()].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+} catch {}
+writeFileSync(resolve(OUT, 'report.json'), JSON.stringify(merged, null, 1));
 console.log('→ out/vox-preview/bg-eval/report.json, sheet.png');

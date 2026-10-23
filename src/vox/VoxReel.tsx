@@ -107,15 +107,23 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
       {d.fills.map((f, i) => (f.tint && t >= d.fillAt ? (
         <path key={`t${i}`} d={polyD(f.pts, f.holes)} fill={mapInk(th, f.color)} fillOpacity={f.opacity * Math.min(1, (t - d.fillAt) / 0.22)} stroke="none" />
       ) : null))}
+      {/* a character's flat colours, under all of its lines */}
+      {d.fills.map((f, i) => {
+        if (!f.under || !visibleFill(i)) return null;
+        const m = maskOf(`f${i}`);
+        if (!m.any) return null;
+        return <path key={`c${i}`} d={polyD(f.pts, f.holes)} fill={f.color} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
+      })}
       {/* marker swipes under everything else */}
       {d.strokes.map((st, i) => (st.kind === 'marker' && visibleStroke(i) ? <InkStroke key={`mk${i}`} st={st} t={t} /> : null))}
       {d.strokes.map((st, i) => (st.kind === 'ink' && visibleStroke(i) ? <InkStroke key={`s${i}`} st={st} t={t} /> : null))}
       {/* areas coloured in by their scribble */}
       {d.fills.map((f, i) => {
-        if (f.tint || !visibleFill(i)) return null;
+        if (f.tint || f.under || !visibleFill(i)) return null;
         const m = maskOf(`f${i}`);
         if (!m.any) return null;
-        return <path key={`f${i}`} d={polyD(f.pts, f.holes)} fill={mapInk(th, f.color)} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
+        const fillColor = d.kind === 'peep' && th.figureFill ? th.figureFill : mapInk(th, f.color);
+        return <path key={`f${i}`} d={polyD(f.pts, f.holes)} fill={fillColor} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
       })}
       {/* handwriting: the real letters, uncovered along their strokes */}
       {d.glyphs.map((g, i) => {
@@ -148,14 +156,49 @@ const GridLayer: React.FC<{w: number; h: number; grid: NonNullable<VoxTheme['gri
     <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0}}>
       <defs>
         <pattern id="vox-grid-minor" width={grid.cell} height={grid.cell} patternUnits="userSpaceOnUse">
-          <path d={`M ${grid.cell} 0 L 0 0 0 ${grid.cell}`} fill="none" stroke={grid.minor} strokeWidth={grid.width} />
+          {grid.dots
+            ? <circle cx={0.5} cy={0.5} r={grid.width / 2} fill={grid.minor} />
+            : <path d={`M ${grid.cell} 0 L 0 0 0 ${grid.cell}`} fill="none" stroke={grid.minor} strokeWidth={grid.width} />}
         </pattern>
         <pattern id="vox-grid" width={M} height={M} patternUnits="userSpaceOnUse">
           <rect width={M} height={M} fill="url(#vox-grid-minor)" />
-          <path d={`M ${M} 0 L 0 0 0 ${M}`} fill="none" stroke={grid.majorColor} strokeWidth={grid.majorWidth} />
+          {grid.dots
+            ? <circle cx={0.5} cy={0.5} r={grid.majorWidth / 2} fill={grid.majorColor} />
+            : <path d={`M ${M} 0 L 0 0 0 ${M}`} fill="none" stroke={grid.majorColor} strokeWidth={grid.majorWidth} />}
         </pattern>
       </defs>
       <rect width={w} height={h} fill="url(#vox-grid)" />
+    </svg>
+  );
+};
+
+/** A faint candlestick chart printed across the paper: seeded random walks, one band per view row. */
+const CandleWatermark: React.FC<{w: number; h: number; wm: NonNullable<VoxTheme['watermark']>}> = ({w, h, wm}) => {
+  const candles = useMemo(() => {
+    const out: {x: number; o: number; c: number; hi: number; lo: number}[] = [];
+    let seed = 11;
+    const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let band = 0; band * 700 < h; band++) {
+      let p = band * 700 + 350;
+      for (let x = 20; x < w; x += 34) {
+        const o = p, c = p + (r() - 0.5) * 70;
+        out.push({x, o, c, hi: Math.min(o, c) - r() * 30, lo: Math.max(o, c) + r() * 30});
+        p = c + (band * 700 + 350 - c) * 0.04;
+      }
+    }
+    return out;
+  }, [w, h]);
+  return (
+    <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0}} opacity={wm.opacity}>
+      {candles.map((k, i) => {
+        const col = k.c < k.o ? wm.up : wm.down;
+        return (
+          <g key={i}>
+            <line x1={k.x + 9} y1={k.hi} x2={k.x + 9} y2={k.lo} stroke={col} strokeWidth={3} />
+            <rect x={k.x} y={Math.min(k.o, k.c)} width={18} height={Math.max(3, Math.abs(k.c - k.o))} fill={col} />
+          </g>
+        );
+      })}
     </svg>
   );
 };
@@ -298,6 +341,7 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
       {audio}
       <div style={{position: 'absolute', left: -cam[0], top: -cam[1], width: wallW, height: wallH}}>
         <PaperWall w={wallW} h={wallH} color={th.bg} tile={th.tile} />
+        {th.watermark ? <CandleWatermark w={wallW} h={wallH} wm={th.watermark} /> : null}
         {th.grid ? <GridLayer w={wallW} h={wallH} grid={th.grid} /> : null}
         {plan.drawables.map((d, i) => {
           if (!near.has(d.scene)) return null;
@@ -315,7 +359,7 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
       </div>
       {/* a soft vignette on the glass, not on the wall */}
       <AbsoluteFill style={{background: `radial-gradient(120% 80% at 50% 42%, transparent 60%, ${th.vignette} 100%)`, pointerEvents: 'none'}} />
-      <Captions words={WORDS} t={t} scenes={scenes} sceneStart={plan.sceneStart} ink={th.captionInk} mark={th.captionMark} />
+      <Captions words={WORDS} t={t} scenes={scenes} sceneStart={plan.sceneStart} ink={th.captionInk} mark={th.captionMark} markInk={th.captionMarkInk} />
       {/* the badge steps aside on the ending card, which carries the logo itself */}
       {scenes[cur]?.visual.type === 'outro' ? null : <Brand logo={(reel as unknown as {logo?: string}).logo} name={typeof reel.footer === 'string' ? reel.footer : 'Chứng Vịt'} />}
       {hand ? <Hand x={hand.x - cam[0]} y={hand.y - cam[1]} lift={hand.lift} /> : null}

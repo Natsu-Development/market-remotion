@@ -84,12 +84,21 @@ export type GlyphSet = {
 };
 
 export type StrokeFile = {w: number; h: number; pen: number; strokes: {pts: Pt[]; w: number}[]; fills: {pts: Pt[]; holes?: Pt[][]; color?: string}[]};
+/** A drawing's flat colours: closed regions of its line art with the colour Draw Things gave them (scripts/vox/natural). */
+export type ColorFile = {w: number; h: number; fills: {pts: Pt[]; holes?: Pt[][]; color: string}[]};
 export type CastMember = {
   height: number;
   /** base pose: the stable lines and one face per emotion (calm = the master's own face); other poses whole. */
-  base: {w: number; h: number; stable: StrokeFile; faces: Record<string, StrokeFile>; zone: [number, number, number, number]};
-  poses: Record<string, StrokeFile>;
+  base: {w: number; h: number; stable: StrokeFile; faces: Record<string, StrokeFile>; zone: [number, number, number, number]; color?: ColorFile};
+  poses: Record<string, StrokeFile & {color?: ColorFile}>;
 };
+
+/**
+ * Which way each cast member's drawings face (their cards: the trader turned slightly right, the crowd member slightly
+ * left). User 2026-10-22: two characters on one screen face each other — a figure on the left half of the board turns
+ * to face right, one on the right half to face left; one alone faces the board's middle.
+ */
+export const CAST_FACING: Record<string, 'left' | 'right'> = {trader: 'right', 'crowd-a': 'left'};
 export type CastSet = Record<string, CastMember>;
 
 type BoardEl = Record<string, any> & {kind: string; at?: number; until?: number; color?: string; id?: string};
@@ -127,7 +136,7 @@ export type Stroke = {
 
 export type GlyphPlace = {ch: string; x: number; y: number; size: number; color: string; rot?: {a: number; cx: number; cy: number}};
 /** A filled area: coloured in by the hand with a scribble (`tint` false), or a tint that fades in after the strokes. */
-export type Fill = {pts: Pt[]; holes?: Pt[][]; color: string; opacity: number; tint?: boolean};
+export type Fill = {pts: Pt[]; holes?: Pt[][]; color: string; opacity: number; tint?: boolean; under?: boolean};
 
 export type Drawable = {
   key: string;
@@ -415,7 +424,11 @@ const buildElement = (e: BoardEl, ctx: Ctx, scene: number, key: string): Drawabl
       const W = srcW * k;
       const cxBox = ox + e.x + (e.h * 0.832) / 2;
       const left = cxBox - W / 2, top = oy + e.y - (H - e.h) * 0.6;
-      const place = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [e.flip ? left + (srcW - px) * k : left + px * k, top + py * k]);
+      // face the middle of the board: a figure left of centre looks right, one right of centre looks left
+      const wantsRight = e.x + (e.h * 0.832) / 2 < 500;
+      const art = CAST_FACING[e.who] ?? 'right';
+      const flip = wantsRight ? art === 'left' : art === 'right';
+      const place = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [flip ? left + (srcW - px) * k : left + px * k, top + py * k]);
       const addFile = (f: StrokeFile) => {
         for (const st of f.strokes) {
           const s = mkStroke(place(st.pts), Math.max(1.6, st.w * k), INKS.ink, 'ink', SPEED.figure);
@@ -434,10 +447,26 @@ const buildElement = (e: BoardEl, ctx: Ctx, scene: number, key: string): Drawabl
           if (s) strokes.push(s);
         }
       };
+      // flat colours under the lines, coloured in by quick marker scribbles once the outline is drawn
+      const addColor = (c?: ColorFile) => {
+        if (!c) return;
+        for (const fl of c.fills) {
+          const pts = place(fl.pts);
+          const fi = fills.length;
+          fills.push({pts, holes: fl.holes?.map(place), color: fl.color, opacity: 1, under: true});
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (const [px, py] of pts) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
+          const pen = Math.max(5, Math.min(14, Math.min(x1 - x0, y1 - y0) / 4));
+          const s = mkStroke(scribbleBox(x0, y0, x1, y1, pen), pen * 2.3, fl.color, 'reveal', SPEED.figure * 2.2, 1, {fill: fi});
+          if (s) strokes.push(s);
+        }
+      };
       if (file) {
         addFile(file);
+        addColor(file.color);
       } else {
         addFile(member.base.stable);
+        addColor(member.base.color);
         d.faceFrom = strokes.length;
         d.faceFillFrom = fills.length;
         const face = member.base.faces[moodFace] ?? member.base.faces.neutral;
@@ -521,7 +550,12 @@ export const buildPlan = (
           if (zone) {
             const [zx0, zy0, zx1, zy1] = zone;
             const rub = mkStroke(scribbleBox(zx0, zy0, zx1, zy1, Math.max(14, (zy1 - zy0) / 6)), 1, INKS.ink, 'erase', SPEED.figure * 1.6);
-            if (rub) dr.strokes.unshift(rub);
+            if (rub) {
+              dr.strokes.unshift(rub);
+              // every stroke moved one place along: the face layer starts one later (scene 2, 22/10: an erase of the
+              // face that started one stroke early hid the scribble that colours the hair in)
+              if (dr.faceFrom != null) dr.faceFrom += 1;
+            }
           }
           break;
         }

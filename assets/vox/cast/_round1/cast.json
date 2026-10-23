@@ -1,0 +1,84 @@
+{
+  "about": "The vox cast library (copied from vox-video-economics/natural-test/cast, adapted to waist-up figures): one card per character, one locked master drawing, and every pose and emotion made FROM that master by reference editing, so a character never drifts between scenes or films. Images are generated once and kept; films only read the traced stroke files in public/vox/cast/<id>/.",
+  "model": {
+    "name": "FLUX.2 klein 4B (Apache-2.0)",
+    "runner": "Draw Things API (flux_2_klein_4b_i8x.ckpt), 4 steps",
+    "size": [
+      768,
+      1024
+    ]
+  },
+  "style": "Drawn with one black marker on a white whiteboard, in the simple hand-drawn cartoon style of a whiteboard explainer video: clean continuous black outlines of even thickness, rounded friendly shapes, few details, no shading, no hatching, no grey, no colour fills, plain white background, no text, no frame. The figure is shown from the head down to the waist, centred, with white space around it.",
+  "emotion_prompt": "Edit this drawing: change only the {who}'s facial expression to {expr}. Keep everything else exactly the same: the same character, the same pose, the same clothes, the same position and size in the frame, the same black marker line art on a plain white background.",
+  "pose_prompt": "Draw this exact same character - identical face, hair, clothes, accessories and body proportions, the same black marker line-art style - in a new pose: {pose}. Shown from the head down to the waist, plain white background, no text.",
+  "emotions": {
+    "happy": "happy - a big warm smile, cheeks raised, eyes curved with joy",
+    "angry": "angry - eyebrows pulled down into a deep frown, glaring eyes, mouth a tight frown",
+    "sad": "sad - eyebrows raised in the middle, eyes looking down, mouth turned down",
+    "tired": "tired and exhausted - heavy drooping eyelids half closed, eyebrows sagging, mouth slack and turned down",
+    "fear": "fear - eyebrows raised and pulled together, wide frightened eyes, mouth tense and stretched",
+    "awe": "amazed and greedy - eyes wide open, eyebrows raised high, mouth open in excitement, as if watching a price shoot up",
+    "think": "thoughtful - one eyebrow raised, eyes looking up, mouth a small flat line"
+  },
+  "master_face": "calm",
+  "characters": {
+    "trader": {
+      "name": "Trader (the viewer)",
+      "who": "man",
+      "card": "A waist-up cartoon of a Vietnamese man in his early thirties, a retail stock investor: short neat black hair, a friendly ordinary face, a plain crew-neck T-shirt, standing relaxed, his body turned slightly to the right.",
+      "master": {
+        "seed": 202,
+        "candidates": [
+          101,
+          202,
+          303
+        ],
+        "from": "assets/vox/cast/trader/cand_202.png",
+        "face": "calm - neutral, relaxed",
+        "why": "202: the cleanest even outline (no black jaw shadow like 101/303, no stray grey sketch line like 101), calm closed-lip smile, dot eyes + brows + nose readable when small, turned slightly right"
+      },
+      "emotions": [
+        "sad",
+        "tired",
+        "fear",
+        "awe",
+        "think",
+        "angry",
+        "happy"
+      ],
+      "poses": {
+        "computer_fear": "holding an open laptop with both hands in front of his chest and staring at its screen in fear, wide frightened eyes, mouth tense",
+        "computer_calm": "holding an open laptop with both hands in front of his chest and looking at its screen, calm and focused",
+        "coffee_calm": "holding a cup of coffee in one hand in front of his chest, relaxed and calm"
+      },
+      "head_frac": 0.4
+    },
+    "crowd-a": {
+      "name": "Crowd member A",
+      "who": "woman",
+      "card": "A waist-up cartoon of a young Vietnamese woman in her twenties: shoulder-length black hair with bangs, round glasses, a hoodie, standing, her body turned slightly to the left.",
+      "master": {
+        "seed": 101,
+        "candidates": [
+          101,
+          202,
+          303
+        ],
+        "from": "assets/vox/cast/crowd-a/cand_101.png",
+        "face": "calm - neutral, relaxed",
+        "why": "101: the biggest, most readable face (pupils clear inside empty round glasses), turned slightly left, no grey artefact (202 has a grey hood lining), clean outline"
+      },
+      "emotions": [
+        "fear"
+      ],
+      "poses": {},
+      "keep": ", the same round glasses frames (left empty inside)",
+      "head_frac": 0.4
+    }
+  },
+  "blank_prompt": "Edit this drawing: erase the {who}'s eyebrows, eyes and mouth completely, leaving smooth blank skin where they were. Keep everything else exactly the same: the same head outline, hair, ears, nose{keep}, the same clothes, pose, position and size in the frame, the same black marker line art on a plain white background.",
+  "blank_seeds": [
+    7,
+    8
+  ]
+}

@@ -24,8 +24,24 @@ python3 scripts/vox/natural/engine/cast.py jobs trader          # emotions + bla
 python3 scripts/vox/natural/chars/gen_dt.py assets/vox/cast/jobs.json
 python3 scripts/vox/natural/engine/cast.py build trader         # trace + fit -> assets/vox/cast/trader/lib.json
 python3 scripts/vox/natural/engine/cast.py sheet trader
+/Users/zion/Documents/video-generation/.venv/bin/python scripts/vox/natural/engine/cast_color.py trader   # colour layers
 python3 scripts/vox/natural/engine/cast.py export trader        # -> public/vox/cast/trader/
 ```
+
+Colour (round 2, 2026-10-23): `cast.py jobs` also asks Draw Things to colour every whole drawing (the master and each
+pose) as an edit of it (`<name>__color.png`, from the card's `colors.describe`). After `build`, run
+`<ML venv python> scripts/vox/natural/engine/cast_color.py <id>`. It splits the line art into its closed white regions
+(the master is split on its stable lines, so the whole face is one skin region under every emotion) and snaps each
+region's median edit colour to the card's palette. It writes `<name>.C.json` = {w, h, strokes: [], fills: [{pts, holes,
+color, part}]} in the drawing's own frame and adds `"color"` keys to lib.json.
+- Each colour prompt names only what that drawing has (`colors.describe` + `colors.extra[<drawing>]`). Naming the cup for
+  the master made the model draw a cup into his hands.
+- `colors.only` limits an entry, such as the laptop or the cup, to the drawings that have it.
+- `colors.match` gives the colour the edit is asked to paint. White objects are asked in pale cyan so they can be told
+  from the paper.
+- Grey fills of the trace are dropped from a coloured character's stroke files, since the colour layer replaces them.
+  Run `cast_color.py` again after every `build`. Set `COLOR_SHEET=<dir>` to also get a
+`color_<id>.jpg` contact sheet.
 
 `build`/`sheet` run with the ML venv `/Users/zion/Documents/video-generation/.venv/bin/python` (numpy, scipy,
 scikit-image, PIL); `cast.py` calls it itself.

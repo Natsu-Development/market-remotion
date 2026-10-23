@@ -432,7 +432,8 @@ const buildElement = (e: BoardEl, ctx: Ctx, scene: number, key: string): Drawabl
       const addFile = (f: StrokeFile) => {
         for (const st of f.strokes) {
           const s = mkStroke(place(st.pts), Math.max(1.6, st.w * k), INKS.ink, 'ink', SPEED.figure);
-          if (s) strokes.push(s);
+          // specks under 3 px cannot be seen at this size and each costs the hand a hop
+          if (s && s.L >= 3) strokes.push(s);
         }
         // solid areas (hair, eyes, shoes) are coloured in by a quick scribble over each one, as the reference does
         for (const fl of f.fills) {
@@ -456,8 +457,9 @@ const buildElement = (e: BoardEl, ctx: Ctx, scene: number, key: string): Drawabl
           fills.push({pts, holes: fl.holes?.map(place), color: fl.color, opacity: 1, under: true});
           let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
           for (const [px, py] of pts) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
-          const pen = Math.max(5, Math.min(14, Math.min(x1 - x0, y1 - y0) / 4));
-          const s = mkStroke(scribbleBox(x0, y0, x1, y1, pen), pen * 2.3, fl.color, 'reveal', SPEED.figure * 2.2, 1, {fill: fi});
+          // a broad marker, quick: colouring in is the fast part of the drawing
+          const pen = Math.max(9, Math.min(26, Math.min(x1 - x0, y1 - y0) / 3));
+          const s = mkStroke(scribbleBox(x0, y0, x1, y1, pen), pen * 2.3, fl.color, 'reveal', SPEED.figure * 4.5, 1, {fill: fi});
           if (s) strokes.push(s);
         }
       };

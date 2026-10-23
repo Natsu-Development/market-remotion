@@ -80,6 +80,17 @@ def jobs(ids=None):
         for pose, desc in ch.get("poses", {}).items():
             out.append({"out": os.path.join(d, f"{pose}.png"), "refs": [base], "seed": seeds.get(pose, ch.get("pose_seed", 7)),
                         "prompt": c["pose_prompt"].format(pose=desc), "w": c["model"]["size"][0], "h": c["model"]["size"][1]})
+        # colour: Draw Things colours each whole drawing (the master, every pose) as an edit of it; cast_color.py snaps
+        # the regions of the line art to the card's palette (a pose's colour job appears once the pose exists)
+        col = ch.get("colors")
+        if col and c.get("color_prompt"):
+            for name in ["base"] + list(ch.get("poses", {})):
+                src = os.path.join(d, f"{name}.png")
+                extra = col.get("extra", {}).get(name)          # only what this drawing has, or the model draws it in
+                prompt = c["color_prompt"].format(colors=col["describe"] + (", " + extra if extra else ""))
+                if os.path.exists(src):
+                    out.append({"out": os.path.join(d, f"{name}__color.png"), "refs": [src], "prompt": prompt,
+                                "seed": seeds.get(f"{name}__color", 7), "w": c["model"]["size"][0], "h": c["model"]["size"][1]})
     todo = [j for j in out if not os.path.exists(j["out"])]
     json.dump(todo, open(os.path.join(CAST, "jobs.json"), "w"), indent=1)
     print(f"{len(todo)} images to make -> assets/vox/cast/jobs.json")
@@ -110,11 +121,13 @@ def export(ids=None):
         lib = json.load(open(lp))
         files = set()
         for P in lib["poses"].values():
-            for k in ("file", "stable"):
+            for k in ("file", "stable", "color"):
                 if P.get(k):
                     files.add(P[k])
             files.update(P.get("faces", {}).values())
         od = os.path.join(PUBLIC, cid)
+        if os.path.isdir(od):                       # the renderer's copy holds exactly this lib: no stale files
+            shutil.rmtree(od)
         os.makedirs(od, exist_ok=True)
         for f in sorted(files) + ["lib.json"]:
             shutil.copyfile(os.path.join(d, f), os.path.join(od, f))

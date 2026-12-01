@@ -27,6 +27,9 @@ import {sectorFacts, sectorLeaderOf} from './lib/sectors.mjs';
 import {structureOf} from './lib/symbol-review.mjs';
 import {weeklyBars} from './lib/week-fireant.mjs';
 import {readBars as readStockBars, weekChangePercent as stockWeekChange} from './lib/stock-bars.mjs';
+import {statusLabel, weeklistOrder, weeklistStatus, weeklyCandidates} from './lib/weeklist.mjs';
+import {readdirSync} from 'node:fs';
+import {abs} from './lib/common.mjs';
 
 const {opt, flag} = cli();
 const R = rules();
@@ -112,6 +115,25 @@ const session = {
   gap: last.l > prev.h ? {direction: 'up', from: round(prev.h, 2), to: round(last.l, 2), points: round(last.l - prev.h, 2)}
     : last.h < prev.l ? {direction: 'down', from: round(last.h, 2), to: round(prev.l, 2), points: round(prev.l - last.h, 2)}
       : null,
+  /**
+   * The latest gap an EARLIER session left that no session since has traded into (user 2026-10-29: "Đang có xu hướng lấp
+   * lại gap tăng trước đó." — the up-gap of 22/10, 1738,91 → 1746,15, today's low 1747,34 just above it), over the 20
+   * sessions before today. `distance`: points from today's low (up gap) / high (down gap) to the gap's near edge.
+   */
+  openGap: (() => {
+    for (let i = T - 1; i >= Math.max(1, T - 20); i--) {
+      const a = bars[i - 1];
+      const b = bars[i];
+      const up = b.l > a.h;
+      if (!up && !(b.h < a.l)) continue;
+      const from = up ? a.h : b.h;
+      const to = up ? b.l : a.l;
+      if (bars.slice(i + 1).some((x) => (up ? x.l <= to : x.h >= from))) continue;
+      return {direction: up ? 'up' : 'down', from: round(from, 2), to: round(to, 2), points: round(to - from, 2), date: b.t, dm: dm(b.t),
+        prevDate: a.t, prevDm: dm(a.t), distance: round(up ? last.l - to : from - last.h, 2)};
+    }
+    return null;
+  })(),
   /** Advancers and decliners of the session, per exchange, from the screener's universe (the hook's opener). */
   breadthToday: (() => {
     const uni = tryJson(`${PATHS.cache}/${date}-universe.json`)?.stocks ?? [];
@@ -369,14 +391,18 @@ const anyRow = (sym) => {
  * 2026-10-18: "allow me to select the stock on this artifact to add directly to this table scene"): appended after its rows,
  * in the order picked, `added: true` (FilterBoard draws the chip THÊM), with the filters that found them like any row.
  */
-const addedRows = (spec, top, kind) => {
-  const picks = REQ?.listed ?? REQ?.symbols ?? [];
-  if (!spec.board?.addRequested || !picks.length) return [];
+const addedRows = (spec, top, kind, scene) => {
   const on = new Set(top.map((x) => x.symbol));
+  const picks = spec.board?.addRequested ? (REQ?.listed ?? REQ?.symbols ?? []).filter((x) => !on.has(x)).slice(0, requestMax(R, FORMAT)) : [];
+  // The names the user asked the board's last beat to keep (requests `show`, user 2026-10-23: "print 6 symbols with the
+  // screen- beat 6 of scene 05") that the board does not list are appended the same way — STB and ACB of 23/10 came from the
+  // Volume spike board, not from RS Strong or Uptrend.
+  const shown = (REQ?.show?.find((x) => x.scene === scene)?.symbols ?? []).filter((x) => !on.has(x) && !picks.includes(x));
+  if (!picks.length && !shown.length) return [];
   const out = [];
-  for (const sym of picks.filter((x) => !on.has(x)).slice(0, requestMax(R, FORMAT))) {
+  for (const sym of [...picks, ...shown]) {
     const r = anyRow(sym);
-    if (!r) { console.warn(`watchlist: ${sym} (picked) is not in the ${date} universe — not added to the table`); continue; }
+    if (!r) { console.warn(`${scene}: ${sym} (picked) is not in the ${date} universe — not added to the table`); continue; }
     out.push({...show(r, top.length + out.length + 1), ...trendOf(r), rs3m: r.rs_3m ?? null, signal: signalOf(r, kind), weekChangePercent: weekOf(sym), added: true});
   }
   return out;
@@ -386,12 +412,27 @@ const ownTables = Object.fromEntries(Object.entries(ownScenes).map(([k, spec]) =
   const kind = spec.board?.signal ?? null;
   const rows = (snap.members[k] ?? []).map(rowOf);
   const weeks = rows.map((r) => weekOf(r.symbol)).filter((w) => w != null);
+  const added = addedRows(spec, t.top, kind, k);
   // A union scene (the weekly's watchlist, 2026-10-18): its count is the names ANY of its filters found, and it carries each
   // filter's own count — its `photo` is the table's name, not a saved filter.
   const union = spec.match === 'any' || spec.match === 'base' ? {count: (snap.members[k] ?? []).length, sources: spec.filters.map((n) => ({filter: n, count: snap.filters?.[n]?.count ?? null}))} : {};
+  // One page per filter (`board.groups`, the watchlist since 2026-10-25 — user: "Change the scene 06 image for me, each image
+  // with its filter to easy see", picked "Within the 59"): each other filter's names among the base filter's, then the names
+  // only the base found; RS 1M descending (RS 3M on a tie), EVERY name (user the same evening: "all stock not limited" — the
+  // board pages them, `perPage` a page). A name two filters found is on both pages; an empty group has no page.
+  const G = spec.board?.groups;
+  const groups = G ? (G.order ?? []).map((g) => {
+    const names = (snap.members[k] ?? []).filter((s) => (g === 'base'
+      ? !filtersOf(s).some((f) => spec.filters.includes(f) && f !== spec.base)
+      : filtersOf(s).includes(g)));
+    const top = names.map((s) => ({symbol: s, changePercent: round(snap.rows[s]?.changePercent, 2), rs1m: snap.rows[s]?.rs_1m, rs3m: snap.rows[s]?.rs_3m ?? null, weekChangePercent: weekOf(s)}))
+      .sort((a, b) => b.rs1m - a.rs1m || (b.rs3m ?? -1) - (a.rs3m ?? -1) || a.symbol.localeCompare(b.symbol));
+    return {filter: g === 'base' ? spec.base : g, only: g === 'base', label: G.labels?.[g] ?? String(g).toUpperCase(), count: names.length, top};
+  }).filter((g) => g.count > 0) : null;
   return [k, {
     ...t,
     ...union,
+    ...(groups ? {groups} : {}),
     signalKind: kind,
     confirmed: rows.filter((r) => signalOf(r, kind) === 'confirmed').length,
     potential: rows.filter((r) => signalOf(r, kind) === 'potential').length,
@@ -401,9 +442,10 @@ const ownTables = Object.fromEntries(Object.entries(ownScenes).map(([k, spec]) =
     universeSignals,
     top: [
       // A union / base table's chips are its own filters only (the daily's shortlist shows RS Strong and Uptrend, 2026-10-19 —
-      // the Volume spike board is a scene of its own).
-      ...t.top.map((x) => ({...x, ...(union.count != null ? {filters: (x.filters ?? []).filter((f) => spec.filters.includes(f))} : {}), rs3m: snap.rows[x.symbol]?.rs_3m ?? null, signal: signalOf(rowOf(x.symbol), kind), weekChangePercent: weekOf(x.symbol)})),
-      ...addedRows(spec, t.top, kind),
+      // the Volume spike board is a scene of its own). The added names always fit a scrolling table (lib/board.mjs
+      // BOARD_SCROLL_ROWS, 40): its own tail gives way to them (23/10: 38 of the 64 shortlist names, then STB and ACB).
+      ...t.top.slice(0, Math.max(0, (spec.board?.scroll ? 40 : spec.top ?? 10) - added.length)).map((x) => ({...x, ...(union.count != null ? {filters: (x.filters ?? []).filter((f) => spec.filters.includes(f))} : {}), rs3m: snap.rows[x.symbol]?.rs_3m ?? null, signal: signalOf(rowOf(x.symbol), kind), weekChangePercent: weekOf(x.symbol)})),
+      ...added,
     ],
   }];
 }));
@@ -435,12 +477,23 @@ const picksAll = snap.picks.leaders ?? [];
 // The edition's requests file may drop a rule pick (`skip`, user 2026-10-20: "Remove the ORS review") — that edition only.
 const skipped = new Set(REQ?.skip ?? []);
 const picksKept = picksAll.filter(inTiers).filter((s) => !skipped.has(s));
-if (picksAll.some((s) => skipped.has(s))) console.log(`${FORMAT}: ${picksAll.filter((s) => skipped.has(s)).join(', ')} not reviewed — skipped by ${REQ.path} (${REQ.source ?? 'requests file'})`);
+// The daily SUGGESTS the names its rule picks and reviews none of them on its own (user 2026-11-09: "Not review any
+// symbol, just suggest the symbol as the flow before and i will pick it to review, also modify the skill flow for this step
+// for me"; rules.formats.<fmt>.leaders.suggestOnly, from its `since` edition on). The rule still ranks them — the names in
+// all three filters, RS 1M order, at most rules.screener.leaders.top — but they go to leaders.suggested[]: the review page
+// lists them first with a «gợi ý» tag and a «Chọn» button, and only the names the user picks there (or in chat) are
+// reviewed (screener.requested → `pick` scenes right after the shortlist board). leaders.top stays EMPTY (byRule false): no
+// leader scene, no FireAnt chart, no symbol-reviewer agent until the user picks. An edition before `since` keeps its reviews.
+const SUGGEST = fmt.leaders?.suggestOnly ?? null;
+const suggestOnly = !!SUGGEST && !(SUGGEST.since && date < SUGGEST.since);
+const suggestedSyms = suggestOnly ? picksAll.filter(inTiers) : [];
+if (!suggestOnly && picksAll.some((s) => skipped.has(s))) console.log(`${FORMAT}: ${picksAll.filter((s) => skipped.has(s)).join(', ')} not reviewed — skipped by ${REQ.path} (${REQ.source ?? 'requests file'})`);
 const tierWords = (t) => filtersOfTier(t).join(' ∩ ');
 {
   const left = picksAll.filter((s) => !inTiers(s));
   if (left.length) console.log(`${FORMAT}: ${left.map((s) => `${s} (${tierWords(allTiers[(tierOf[s] ?? allTiers.length) - 1])})`).join(', ')} not reviewed — rules.formats.${FORMAT}.leaders keeps ${tiers.map(tierWords).join(' → ')} only`);
-  if (!picksKept.length) console.log(snap.unavailable ? `${FORMAT}: no screener (${snap.unavailable}) — no leader scene` : `${FORMAT}: no name in ${tiers.map(tierWords).join(' or ')} — no leader scene`);
+  if (suggestOnly) console.log(snap.unavailable ? `${FORMAT}: no screener (${snap.unavailable}) — nothing to suggest` : suggestedSyms.length ? `${FORMAT}: suggested, NOT reviewed (rules.formats.${FORMAT}.leaders.suggestOnly): ${suggestedSyms.join(', ')} — the reviews are the names the user picks on the review page` : `${FORMAT}: no name in ${tiers.map(tierWords).join(' or ')} — nothing to suggest (the user may still pick any name on the review page)`);
+  else if (!picksKept.length) console.log(snap.unavailable ? `${FORMAT}: no screener (${snap.unavailable}) — no leader scene` : `${FORMAT}: no name in ${tiers.map(tierWords).join(' or ')} — no leader scene`);
 }
 /**
  * The symbol-reviewer's review of each pick (.claude/agents/symbol-reviewer.md → content/review/symbols/<date>/<SYM>.json,
@@ -477,7 +530,9 @@ const leaders = {
   /** Each tier: its scenes, its filters, and the pool names that first qualified there (RS 1M order). */
   tiers: tiers.map((t, i) => ({scenes: t, filters: filtersOfTier(t), names: pool.filter((s) => tierOf[s] === i + 1)})),
   count: pool.length,
-  top: picksKept.map((s, i) => ({...leaderDetail(s, i + 1), review: reviewOf(s), tier: tierOf[s] ?? null, tierFilters: filtersOfTier(tiers[Math.min(tierOf[s] ?? tiers.length, tiers.length) - 1])})),
+  top: suggestOnly ? [] : picksKept.map((s, i) => ({...leaderDetail(s, i + 1), review: reviewOf(s), tier: tierOf[s] ?? null, tierFilters: filtersOfTier(tiers[Math.min(tierOf[s] ?? tiers.length, tiers.length) - 1])})),
+  // suggestOnly (above): the rule's picks as plain rows — what the old flow would have reviewed — and no review of them.
+  ...(suggestOnly ? {byRule: false, suggested: suggestedSyms.map((s, i) => ({...show(rowOf(s), i + 1), tier: tierOf[s] ?? null}))} : {}),
   // Every name of the pool (not only the picks) that is also in the spike filter — the material of
   // loop 2 (spike → leader #1); scaffold's hookTwo picks the branch the day supports.
   alsoSpiking: pool.filter((s) => snap.members.spike.includes(s)),
@@ -520,6 +575,91 @@ const weeklyLeaders = fmt.screener?.leaders ? (() => {
     alsoSpiking: [],
   };
 })() : null;
+/**
+ * The daily's "Danh sách các mã cần quan tâm trong tuần" (role weeklist — user 2026-11-22: "add another scene about the stock
+ * must be consider on the weekly review and be have any stock be excluded by the end of the session today on the scene before
+ * the scene 04. If the stock be excluded on the consider listing also have the review with this stock for me. Follow the
+ * listing weekly review already do in end of each week to fill this scene."; lib/weeklist.mjs, rules.formats.daily.weeklist):
+ * the latest weekly's picks list strictly before this session — its names, types, VƯỢT and THỦNG as that weekly's pack has
+ * them — and each name's state today: dropped on its first close under THỦNG since that weekly (out until the next weekly
+ * list), or above VƯỢT, or still watched. The names dropped on THIS session are reviewed right after the board (`reviews`,
+ * built like a pick: /analyze, FireAnt photo, symbol review); they leave the user's requested names, so a name is reviewed once.
+ */
+const WL = fmt.roles?.includes('weeklist') ? fmt.weeklist ?? {} : null;
+const weeklist = (() => {
+  if (!WL || snap.unavailable) return null;
+  const live = R.formats.weekly?.content?.replace(/\.json$/, '.facts.json');
+  const packs = [
+    ...(live && exists(live) ? [{path: live, pack: tryJson(live), live: true}] : []),
+    ...(exists(PATHS.archive) ? readdirSync(abs(PATHS.archive)) : [])
+      .filter((f) => /^\d{4}-\d{2}-\d{2}-weekly\.facts\.json$/.test(f))
+      .map((f) => ({path: `${PATHS.archive}/${f}`, pack: tryJson(`${PATHS.archive}/${f}`)})),
+  ];
+  const [W] = weeklyCandidates(date, packs);
+  if (!W) return {week: null, why: `no weekly edition before ${date}`, count: 0, rows: [], groups: [], reviews: []};
+  const PL = W.pack.screener?.picklist;
+  if (!PL?.rows?.length) return {week: W.week, weekDm: dm(W.week), source: W.path, why: `the ${dm(W.week)} weekly lists no pick (${W.path})`, count: 0, rows: [], groups: [], reviews: []};
+  const sessions = bars.filter((b) => b.t > W.week && b.t <= date).map((b) => b.t);
+  // A session's close: this session's row (the boards' own source), else that session's universe cache (pull.mjs keeps one
+  // per session), else the name's /analyze bars of this edition when pulled — else unknown, said below, never guessed.
+  const uniOf = new Map();
+  const uni = (s) => {
+    if (!uniOf.has(s)) uniOf.set(s, new Map((tryJson(`${PATHS.cache}/${s}-universe.json`)?.stocks ?? []).map((x) => [x.symbol, x])));
+    return uniOf.get(s);
+  };
+  const barsOf = new Map();
+  const closeOn = (sym, s) => {
+    if (s === date) { const r = anyRow(sym); if (r?.price > 0) return r.price; }
+    const u = uni(s).get(sym)?.current_price;
+    if (u > 0) return u;
+    if (!barsOf.has(sym)) barsOf.set(sym, new Map((tryJson(`${PATHS.analyze}/${date}/${sym}.json`)?.price_history ?? []).map((b) => [String(b.t).slice(0, 10), b.c])));
+    return barsOf.get(sym).get(s) ?? null;
+  };
+  const typeOf = new Map((PL.groups ?? []).map((g) => [g.key, g]));
+  // The types never dropped (user 2026-11-22: "never exclude the co phieu co ban since its price already low"); the rows still
+  // on the list first, then today's drops, then the earlier ones ("piority the stock not be excluded order first").
+  const rows = weeklistOrder(weeklistStatus({rows: PL.rows, sessions, closeOn, date, neverDrop: WL.neverDrop ?? []})).flatMap((x) => {
+    const r = anyRow(x.symbol);
+    if (!r) { console.warn(`weeklist: ${x.symbol} is not in the ${date} universe — not listed`); return []; }
+    return [{
+      ...show(r, 0), group: x.group ?? null, groupName: typeOf.get(x.group)?.name ?? null,
+      watchUp: x.watchUp ?? null, watchDown: x.watchDown ?? null, weekPrice: x.price ?? null,
+      status: x.status, label: statusLabel(x, WL.status), outOn: x.outOn, outDm: x.outOn ? dm(x.outOn) : null, outClose: x.outClose,
+      ...(x.unknown.length ? {unknown: x.unknown} : {}), ...(x.noDown ? {noDown: true} : {}),
+    }];
+  }).map((x, i) => ({...x, rank: i + 1}));
+  for (const x of rows) {
+    if (x.unknown) console.warn(`weeklist: ${x.symbol} has no close for ${x.unknown.join(', ')} (no ${PATHS.cache}/<date>-universe.json, no /analyze bar) — a drop on that session cannot be seen`);
+    if (x.noDown) console.warn(`weeklist: ${x.symbol} has no THỦNG price on the ${dm(W.week)} weekly list — it can never be dropped`);
+  }
+  // A page per type, as the weekly's board (the types its pack carries; one page when the list has none).
+  const groups = (PL.groups?.length ? PL.groups : [{key: 'all', name: WL.title ?? 'Danh sách', label: (WL.list ?? 'mã cần quan tâm').toUpperCase(), color: null}])
+    .map((g) => ({key: g.key, name: g.name, label: g.label, color: g.color ?? null, symbols: rows.filter((r) => (PL.groups?.length ? r.group === g.key : true)).map((r) => r.symbol)}))
+    .filter((g) => g.symbols.length)
+    .map((g) => ({...g, count: g.symbols.length}));
+  const of = (st) => rows.filter((r) => r.status === st).map((r) => r.symbol);
+  // The names dropped on this session: a chart review each, right after the board (user: "If the stock be excluded on the
+  // consider listing also have the review with this stock for me"), in the board's order.
+  const reviews = rows.filter((r) => r.status === 'out').map((r, i) => {
+    const rel = `${PATHS.analyze}/${date}/${r.symbol}.json`;
+    if (!exists(rel)) console.warn(`weeklist: ${r.symbol} dropped today, no ${rel} — run node scripts/review/pull.mjs --symbols=${r.symbol} --analyze-only, then facts.mjs`);
+    return {
+      ...leaderDetail(r.symbol, i + 1, anyRow(r.symbol), exists(rel) ? rel : null), review: reviewOf(r.symbol),
+      weeklist: {week: W.week, weekDm: dm(W.week), watchDown: r.watchDown, watchUp: r.watchUp, close: r.price, group: r.group, groupName: r.groupName},
+    };
+  });
+  return {
+    week: W.week, weekDm: dm(W.week), source: W.path, sessions, count: rows.length, neverDrop: WL.neverDrop ?? [],
+    left: rows.filter((r) => r.status === 'in' || r.status === 'above' || r.status === 'low').length,
+    out: of('out'), outBefore: of('outBefore'), above: of('above'), low: of('low'), rows, groups, reviews,
+  };
+})();
+if (weeklist?.rows?.length) {
+  const W = weeklist;
+  const f = (n) => String(n).replace('.', ',');
+  console.log(`weeklist  ${W.weekDm} list (${W.count}, ${W.source}): còn ${W.left} · loại hôm nay ${W.rows.filter((r) => r.status === 'out').map((r) => `${r.symbol} ${f(r.price)} < ${f(r.watchDown)}`).join(', ') || '—'} · đã loại ${W.rows.filter((r) => r.status === 'outBefore').map((r) => `${r.symbol} ${r.outDm}`).join(', ') || '—'} · mạnh lên ${W.above.join(', ') || '—'} · vùng giá thấp (không loại: ${W.neverDrop.join(', ') || '—'}) ${W.low.join(', ') || '—'}${W.reviews.length ? ` — review next: ${W.reviews.map((x) => `${x.symbol}${x.review ? '' : ' (no review yet)'}`).join(', ')}` : ''}`);
+} else if (weeklist) console.log(`weeklist  no weekly list scene — ${weeklist.why}`);
+const dropped = new Set(weeklist?.reviews?.map((x) => x.symbol) ?? []);
 // The names the user asked for on the review page (user 2026-10-05: "… i can choose and fill the symbol on the artifact
 // to review beside existed symbol on 3 filter"; lib/requested.mjs): each one reviewed like a leader, in a `pick` scene
 // after the leader scenes. The row comes from the snapshot when it kept one, else from the session's universe cache; the
@@ -535,6 +675,7 @@ const requested = (() => {
   if (REQ.invalid.length) console.warn(`requests: ${REQ.invalid.join(', ')} are not tickers — ignored`);
   return REQ.symbols.flatMap((sym) => {
     if (leaderSyms.has(sym)) { console.warn(`requests: ${sym} is already a leader of ${date} — it has its scene`); return []; }
+    if (dropped.has(sym)) { console.log(`requests: ${sym} dropped off the ${weeklist.weekDm} weekly list today — reviewed right after that board, not again among the picks`); return []; }
     const u = uni.find((x) => x.symbol === sym);
     const row = snap.rows?.[sym] ? rowOf(sym) : u ? {symbol: sym, ...compactRow(u)} : null;
     if (!row) { console.warn(`requests: ${sym} is not in the ${date} universe (${PATHS.cache}/${date}-universe.json) — skipped`); return []; }
@@ -551,14 +692,20 @@ const requested = (() => {
  * with no valid review is listed without prices.
  */
 const PRICE_RE = /(?<![\p{L}\d.,])(\d{1,3}(?:\.\d{3})*(?:,\d+)?)(?![\p{L}\d])/u;
-const levelOf = (branches, keyRe, notRe = null) => {
+// `keep` holds the price on its side of the close (2026-11-21, week of 16/11): TCH's first "trên" branch was a hold
+// condition under the close ("Nếu giữ được trên 13,75", close 13,90) and HPG's first "thủng" sat inside a recovery branch
+// ("… trên MA50 20,83 và trendline vừa thủng 20,85", close 20,45) — the list printed VƯỢT 13,75 and THỦNG 20,85. A level to
+// break is above the close, a level to lose below it; the next branch on the right side is taken (TCH 14,10, HPG 20,15).
+const levelOf = (branches, keyRe, notRe = null, keep = () => true) => {
   for (const b of branches ?? []) {
     const t = String(b?.if ?? '');
     if (notRe?.test(t)) continue;
     const k = keyRe.exec(t);
     if (!k) continue;
     const m = PRICE_RE.exec(t.slice(k.index + k[0].length));
-    if (m) return {price: Number(m[1].replace(/\./g, '').replace(',', '.')), if: t};
+    if (!m) continue;
+    const price = Number(m[1].replace(/\./g, '').replace(',', '.'));
+    if (keep(price)) return {price, if: t};
   }
   return null;
 };
@@ -571,8 +718,12 @@ const picklist = (() => {
     const raw = loadReview(date, sym);
     const ok = !!raw && !validateReview(raw).length;
     if (!ok) console.warn(`picklist: ${sym} has no valid symbol review (${reviewPath(date, sym)}) — listed without prices`);
-    const up = ok ? levelOf(raw.branches, /vượt|trên/iu, /dưới|thủng/iu) : null;
-    const down = ok ? levelOf(raw.branches, /dưới|thủng/iu) : null;
+    // The user's own prices win (requests `levels`, 2026-10-25); else the review's first branch above / below.
+    const L = (REQ.levels ?? []).find((x) => x.symbol === sym);
+    const close = Number(r.price);
+    const above = (p) => !(close > 0) || p > close, below = (p) => !(close > 0) || p < close;
+    const up = L?.up != null ? {price: L.up, if: `giá vượt người dùng đặt (${REQ.path})`} : ok ? levelOf(raw.branches, /vượt|trên/iu, /dưới|thủng/iu, above) : null;
+    const down = L?.down != null ? {price: L.down, if: `giá thủng người dùng đặt (${REQ.path})`} : ok ? levelOf(raw.branches, /dưới|thủng/iu, null, below) : null;
     return [{
       ...show(r, 0), weekChangePercent: weekOf(sym), reviewed: REQ.symbols.includes(sym), setup: ok ? raw.detail?.kind ?? null : null,
       ...(up ? {watchUp: up.price, upIf: up.if} : {}), ...(down ? {watchDown: down.price, downIf: down.if} : {}),
@@ -580,7 +731,35 @@ const picklist = (() => {
   }).map((x, i) => ({...x, rank: i + 1}));
   return {count: rows.length, reviewed: rows.filter((x) => x.reviewed).map((x) => x.symbol), rows};
 })();
-if (picklist) console.log(`picklist  ${picklist.rows.map((x) => `${x.symbol}${x.reviewed ? '*' : ''} ▲${x.watchUp ?? '—'} ▼${x.watchDown ?? '—'}`).join(' · ')}`);
+// The picks list by type (user 2026-11-15: "With the bang danh sach ma, i want separate it like the scene 06 with 2 type: Cổ phiếu
+// cơ bản, Cổ phiếu có sức mạnh giá tốt … i will design what symbol on its type later"; rules.formats.<format>.picklist.groups):
+// each row's type — the user's (requests `groups`), else the rule's default (the terminal's filter found it → `in`, else `out`)
+// — then the rows type by type (the order inside a type kept) and the chart reviews in the board's order, so the pick scenes
+// follow the pages (review-picklist compares the lit rows with the reviews, in order).
+const GT = fmt.picklist?.groups;
+if (picklist && GT?.types?.length) {
+  const keys = GT.types.map((t) => t.key);
+  const userOf = new Map(Object.entries(REQ.groups ?? {}).flatMap(([k, syms]) => (keys.includes(k) ? syms.map((s) => [s, k]) : [])));
+  const D = GT.default ?? {};
+  for (const r of picklist.rows) {
+    const mine = userOf.get(r.symbol);
+    r.group = mine ?? ((r.filters ?? []).includes(D.filter) ? D.in : D.out) ?? keys[0];
+    r.groupBy = mine ? 'user' : 'default';
+  }
+  const idx = (r) => Math.max(0, keys.indexOf(r.group));
+  picklist.rows.sort((a, b) => idx(a) - idx(b) || a.rank - b.rank).forEach((r, i) => { r.rank = i + 1; });
+  picklist.reviewed = picklist.rows.filter((x) => x.reviewed).map((x) => x.symbol);
+  const at = new Map(picklist.rows.map((r, i) => [r.symbol, i]));
+  requested.sort((a, b) => (at.get(a.symbol) ?? 1e9) - (at.get(b.symbol) ?? 1e9)).forEach((x, i) => { x.rank = i + 1; });
+  picklist.groups = GT.types
+    .map((t) => ({key: t.key, name: t.name, label: t.label, color: t.color ?? null, symbols: picklist.rows.filter((r) => r.group === t.key).map((r) => r.symbol)}))
+    .filter((g) => g.symbols.length)
+    .map((g) => ({...g, count: g.symbols.length}));
+  const by = new Set(picklist.rows.map((r) => r.groupBy));
+  picklist.groupsBy = by.size > 1 ? 'mixed' : [...by][0];
+  if (picklist.groupsBy !== 'user') console.log(`picklist  types ${picklist.groupsBy === 'default' ? 'PROVISIONAL' : 'partly provisional'} — ${D.filter} found it → ${D.in}, else ${D.out} (rules.formats.${FORMAT}.picklist.groups.default) until the user assigns them (requests \`groups\`)`);
+}
+if (picklist) console.log(`picklist  ${picklist.groups ? picklist.groups.map((g) => `${g.name}: ${picklist.rows.filter((x) => x.group === g.key).map((x) => `${x.symbol}${x.reviewed ? '*' : ''} ▲${x.watchUp ?? '—'} ▼${x.watchDown ?? '—'}`).join(' · ')}`).join(' | ') : picklist.rows.map((x) => `${x.symbol}${x.reviewed ? '*' : ''} ▲${x.watchUp ?? '—'} ▼${x.watchDown ?? '—'}`).join(' · ')}`);
 // What each table board highlights (user 2026-10-01 evening: "If the symbol have both on RS strong and Uptrend
 // highlight it"), counted on the rows the board shows: `both` = in every filter of the last tier (RS Strong and
 // Uptrend), `all3` = in every filter of the first tier (also Volume spike), `only` = shown but not in both. The
@@ -665,11 +844,15 @@ const breadth = fmt.roles.includes('breadth') && snap.breadth
         const prior = [...rows].reverse().find((r) => r.t < ws);
         if (prior) {
           const ps = floor === 0 ? tryJson(`${PATHS.snapshots}/${prior.t}.json`)?.breadth : null;
+          // The two counts compare only on the same set: 23/10 came from another terminal instance (824 names with an
+          // SMA200 against 897 on 16/10), and 250 → 238 read as a falling count while the line rose 203 → 230.
+          const sameSet = ps?.aboveSma200 != null && (ps.withSma200 == null || Math.abs(ps.withSma200 - b.count.with) <= 0.02 * b.count.with);
           b.week = {
             from: prior.t, fromDm: prior.dm,
             lineFrom: prior.above, lineTo: last.above, lineChange: last.above - prior.above,
             percentFrom: prior.percent, percentTo: last.percent, changePoints: round(last.percent - prior.percent, 1),
-            ...(ps?.aboveSma200 != null ? {screenerFrom: ps.aboveSma200, screenerWithFrom: ps.withSma200 ?? null, screenerChange: b.count.above - ps.aboveSma200} : {}),
+            ...(sameSet ? {screenerFrom: ps.aboveSma200, screenerWithFrom: ps.withSma200 ?? null, screenerChange: b.count.above - ps.aboveSma200} : {}),
+            ...(ps?.aboveSma200 != null && !sameSet ? {screenerSetChanged: {from: ps.withSma200, to: b.count.with}} : {}),
           };
         }
       }
@@ -1007,6 +1190,7 @@ const pack = {
     ...ownTables,
     leaders: weeklyLeaders ?? leaders,
     ...(REQ ? {requested} : {}),
+    ...(weeklist ? {weeklist} : {}),
     ...(picklist ? {picklist} : {}),
     ...(sectorLeader ? {sectorLeader} : {}),
     ...(breadth ? {breadth} : {}),
@@ -1031,12 +1215,17 @@ pack.anchors = [
   ...Object.entries(tables).map(([k, t]) => ({label: `${t.filter} (${t.count} mã · ${t.up} tăng · ${t.down} giảm)`, value: t.top.map((s) => `${s.symbol} RS1M ${s.rs1m} · ${s.changePercent >= 0 ? '+' : ''}${v(s.changePercent)}%`).join(' · ') || '—', path: `screener.${k}.top`})),
   // The weekly's own reviews (one per Momentum filter, 2026-10-06) when the format has them, else the shared leaders.
   // (No anchor when the format picks no name by rule — the weekly since 2026-10-09: its reviews are the requested rows below.)
+  // The daily's suggestions (leaders.suggestOnly, user 2026-11-09): listed for the user to pick from, not reviewed.
+  ...(!weeklyLeaders && leaders.suggested?.length ? [{label: `Gợi ý soi · ${leaders.from.map((t) => [].concat(t).map((k) => sceneSpec(k)?.photo ?? k).join(' ∩ ')).join(' → ')} (${leaders.count} mã) — chưa soi, người dùng chọn`, value: leaders.suggested.map((s) => `${s.symbol} RS1M ${s.rs1m} · ${s.changePercent >= 0 ? '+' : ''}${v(s.changePercent)}%`).join(' · '), path: 'screener.leaders.suggested'}] : []),
   ...[weeklyLeaders ?? leaders].filter((LD) => LD.byRule !== false).map((LD) => ({label: `${weeklyLeaders ? 'Soi mã mỗi bộ lọc' : 'Dẫn dắt'} · ${LD.from.map((t) => [].concat(t).map((k) => sceneSpec(k)?.photo ?? k).join(' ∩ ')).join(' → ')} (${LD.count} mã)`, value: LD.top.map((s) => `${s.symbol} RS1M ${s.rs1m} · ${s.changePercent >= 0 ? '+' : ''}${v(s.changePercent)}%${s.tierScene ? ` (${sceneSpec(s.tierScene)?.photo ?? s.tierScene})` : s.filters?.length ? ` (${s.filters.join(', ')})` : ''}`).join(' · ') || '—', path: 'screener.leaders.top'})),
+  // The weekly list the daily tracks (user 2026-11-22): what is left of it and what dropped today — those are reviewed next.
+  ...(weeklist?.rows?.length ? [{label: `Danh sách tuần ${weeklist.weekDm} (${weeklist.count} mã · còn ${weeklist.left})`, value: `${weeklist.rows.map((r) => `${r.symbol} ${v(r.price)} (▲${r.watchUp == null ? '—' : v(r.watchUp)} ▼${r.watchDown == null ? '—' : v(r.watchDown)}) ${r.label}`).join(' · ')}`, path: 'screener.weeklist.rows'}] : weeklist ? [{label: 'Danh sách tuần', value: `không có scene — ${weeklist.why}`, path: 'screener.weeklist'}] : []),
+  ...(weeklist?.reviews ?? []).map((s, i) => ({label: `Soi mã bị loại · ${s.symbol} (thủng ${v(s.weeklist.watchDown)} hôm nay)`, value: `${s.price} · ${s.changePercent >= 0 ? '+' : ''}${v(s.changePercent)}% · RS1M ${s.rs1m ?? '—'} — ${s.review ? `${s.review.setup} — ${s.review.detail}` : 'chưa có bản soi của symbol-reviewer'}`, path: `screener.weeklist.reviews[${i}]`})),
   ...requested.map((s) => ({label: `Soi thêm · ${s.symbol} (người dùng chọn)`, value: `${s.price} · ${s.changePercent >= 0 ? '+' : ''}${v(s.changePercent)}% · RS1M ${s.rs1m ?? '—'}${s.filters.length ? ` · ${s.filters.join(', ')}` : ' · ngoài ba bộ lọc'} — ${s.review ? `${s.review.setup} — ${s.review.detail}` : 'chưa có bản soi của symbol-reviewer'}`, path: `screener.requested[${s.rank - 1}]`})),
   // The pack's own review rows (a format with its own leaders — the weekly — never lists the daily's pool here).
   ...(weeklyLeaders ?? leaders).top.map((s, i) => ({label: `Soi mã · ${s.symbol}`, value: s.review ? `${s.review.setup} — ${s.review.detail}${s.review.pending.length ? ` (chờ: ${s.review.pending.join(', ')})` : ''}` : 'chưa có bản soi của symbol-reviewer', path: `screener.leaders.top[${i}].review`})),
   ...(breadth ? [{label: 'Độ rộng', value: `${breadth.count.above}/${breadth.count.with} mã${breadth.count.floor ? ' có thanh khoản' : ''} trên SMA200 (${v(breadth.count.percent, 1)}%, terminal)${breadth.week?.screenerChange != null ? ` · tuần ${breadth.week.screenerChange >= 0 ? '+' : ''}${breadth.week.screenerChange} từ ${breadth.week.fromDm}` : breadth.week ? ` · đường tuần ${breadth.week.lineChange >= 0 ? '+' : ''}${breadth.week.lineChange} từ ${breadth.week.fromDm}` : ''} · ${breadth.up} tăng · ${breadth.down} giảm${breadth.line ? ` · đường SSI ${breadth.line.sessions} phiên: ${breadth.line.countFirst} (${breadth.line.fromDm}) → ${breadth.line.countLast} mã (lệch ${breadth.line.residual ?? '—'} so với terminal) trong khi chỉ số ${breadth.line.indexChangePercent >= 0 ? '+' : ''}${v(breadth.line.indexChangePercent, 1)}%` : ''}`, path: 'screener.breadth'}] : []),
-  ...(flow ? [{label: `Biến động thị trường (FireAnt, ${flow.ok ? `HOSE ${flow.dm}` : 'không dùng được'})`, value: flow.ok ? `${flow.up} tăng · ${flow.down} giảm · ${flow.flat} đứng giá (${flow.countWord}) · tiền ${v(flow.money.up, 1)} / ${v(flow.money.down, 1)} / ${v(flow.money.flat, 1)} tỷ (${flow.moneyWord}, ×${v(flow.moneyLeadRatio)}${flow.agree ? `, ${flow.agree === 'same' ? 'cùng chiều' : 'NGƯỢC chiều'} số mã` : ''}) · ảnh ${flow.fetchedIct} ICT` : flow.why, path: 'flow'}] : []),
+  ...(flow ? [{label: `Biến động thị trường (FireAnt, ${flow.ok ? `HOSE ${flow.dm}` : 'không dùng được'})`, value: flow.ok ? `${flow.up} tăng · ${flow.down} giảm · ${flow.flat} đứng giá (${flow.countWord}) · ${flow.money ? `tiền ${v(flow.money.up, 1)} / ${v(flow.money.down, 1)} / ${v(flow.money.flat, 1)} tỷ (${flow.moneyWord}, ×${v(flow.moneyLeadRatio)}${flow.agree ? `, ${flow.agree === 'same' ? 'cùng chiều' : 'NGƯỢC chiều'} số mã` : ''})` : `thanh khoản ${v(flow.liquidity.value)} tỷ (${v(flow.liquidity.vsAvg20Percent)}% so TB20) · khối ngoại ${flow.foreign.side ?? ''} ${v(flow.foreign.net, 1)} tỷ${flow.impact ? ` · kéo ${flow.impact.up.map((x) => `${x.symbol} ${v(x.points)}`).join(', ')} · ghì ${flow.impact.down.map((x) => `${x.symbol} ${v(x.points)}`).join(', ')}` : ''}`} · ảnh ${flow.fetchedIct} ICT` : flow.why, path: 'flow'}] : []),
   {label: 'Kịch bản VN-Index', value: `đóng ${v(scenario.close)} · lên: ${scenario.up.map((z) => z.members.map((m) => `${m.name} ${v(m.price)}`).join(' + ')).join(' → ') || '—'} · xuống: ${scenario.down.map((z) => z.members.map((m) => `${m.name} ${v(m.price)}`).join(' + ')).join(' → ') || '—'}`, path: 'scenario'},
   {label: 'Bộ lọc terminal', value: snap.unavailable ? `KHÔNG CÓ — ${snap.unavailable}` : `cache ${pack.source.screenerCachedIct} ICT · ${snap.universe} mã · volume_vs_sma đọc là ${snap.volumeVsSmaUnit === 'percent' ? '% trên TB20' : 'bội số TB20'}`, path: 'screener'},
   {label: `Backtest FTD (${bars.length} phiên)`, value: bt.map((r) => `+${String(r.threshold).replace('.', ',')}%: ${r.ftds} FTD, ${r.higherPercent}% cao hơn sau ${R.followThrough.backtestForwardSessions} phiên`).join(' · '), path: 'backtest.rows'},

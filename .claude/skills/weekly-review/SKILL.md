@@ -239,11 +239,12 @@ Scene theo `rules.formats.weekly.roles`, 9 scene + 0–6 scene soi mã người 
 
 1. **hook** — SỐ trước, rồi câu hỏi không ngày (người dùng 2026-10-18: "Remove: Tuần từ mười hai đến mười sáu tháng mười on the
    intro" — eyebrow mang ngày), rồi lời mời (2026-10-09; ~46 chữ, trần 64, `rules.formats.weekly.hook`): "VN-Index
-   đóng tuần ở <điểm đủ hai số lẻ> điểm, <tăng/giảm> <x> phần trăm so với tuần trước ("so với (cuối) tuần trước" bắt buộc — F4). Thị trường còn khỏe không?
+   đóng tuần ở <điểm đủ hai số lẻ> điểm, <tăng/giảm> <x> phần trăm so với tuần trước ("so với (cuối) tuần trước" bắt buộc — F4). Sức khỏe của thị trường đang như thế nào?
    Cùng mình điểm lại tuần qua và lên kế hoạch giao dịch cho tuần tới nhé." — điểm đóng tuần đọc ĐỦ, không làm tròn (người dùng
    2026-10-18: "1705.91 not round up/down this number" — "một nghìn bảy trăm linh năm phẩy chín mươi mốt điểm"); lời mời là chữ người dùng ("With weekly the
    intro must have the sentence like: cung minh review va ke hoach giao dich cho tuan toi nhe."; "tuần này" / `inviteOpen`
-   khi tuần chưa khép lại). Đạo diễn: số trước, câu hỏi "Thị trường còn khỏe không?" (`hook.question`) thay "Tiền đang chảy
+   khi tuần chưa khép lại). Đạo diễn: số trước, câu hỏi "Sức khỏe của thị trường đang như thế nào?" (`hook.question`, người dùng 2026-10-25 —
+   trước là "Thị trường còn khỏe không?"; headline "Sức khỏe thị trường?" = `hook.questionHeadline`) thay "Tiền đang chảy
    vào đâu?" — bản tuần không có scene flow nên không ai trả lời câu cũ; scene market trả lời câu mới ở mọi trạng thái. Người
    xem trader: ảnh không còn nhãn "+x%" (headline mang nó). Beat 1 ← câu số, beat 2 ← câu hỏi (headline "Thị trường còn khỏe
    không?" / "Kế hoạch tuần tới"). Phiên FTD mất TRONG tuần của bản (8/10) thì câu mở của bản phiên 8/10
@@ -265,7 +266,7 @@ Scene theo `rules.formats.weekly.roles`, 9 scene + 0–6 scene soi mã người 
    chịu áp lực / nguy hiểm: "… hiện tại đang có <n> phiên phân phối" + "thêm <k> so với tuần trước"), mũi tên phân phối và MỘT
    nhãn đếm trả nợ thuật ngữ ("6/25 phiên phân phối" + "Giảm ≥ 0,5%, KL cao hơn phiên trước"); beat 4 ← s3 điều chỉnh: phiên
    FTD 3/8 thất bại, tìm phiên FTD mới (nhãn "FTD 3/8 · thất bại", đường đáy điều chỉnh) / nguy hiểm: "Hệ thống mình báo nguy
-   hiểm, rà lại từng mã và rủi ro"; s4 câu người dùng chốt của trạng thái; s5 "Nhìn rộng ra thì sao?". Beat 4 chỉ có nhãn của
+   hiểm, rà lại từng mã và rủi ro"; s4 câu người dùng chốt của trạng thái; s5 `market.bridge` "Bao nhiêu cổ phiếu đang khỏe?" (người dùng 2026-10-25, thay "Nhìn rộng ra thì sao?"). Beat 4 chỉ có nhãn của
    nó; KHÔNG đồng hồ hết hạn, KHÔNG thang ngưỡng ở mọi trạng thái, KHÔNG nhãn "Nguy hiểm" khi điều chỉnh. Ảnh ngày của hook /
    market / watch cắt ở đáy khung khối lượng (`formats.weekly.indexPhoto`, ~0,50 chiều cao ảnh, giữ tỉ lệ 1,42 của panel): khung
    MACD không còn hiện. verify `narration`/`style` đọc ngân sách ở `formats.weekly.market`; `review-timeframes`, `review-state`.
@@ -274,6 +275,10 @@ Scene theo `rules.formats.weekly.roles`, 9 scene + 0–6 scene soi mã người 
    mỗi đáy đã thủng (đường đỏ "Đáy nỗ lực 9/10 · 1724,17 · thủng 12/10") + nhãn trắng "Thủng đáy nỗ lực = nỗ lực thất bại" THAY
    mũi tên và nhãn đếm phiên phân phối; s2 kể các nỗ lực thất bại, headline "2 nỗ lực phục hồi thất bại" / "Thủng đáy 12/10 và
    14/10". Khuôn cũ ("thứ … là phiên phân phối thứ sáu") chỉ còn cho tuần đổi trạng thái vì phiên phân phối.
+   **Xu hướng tăng xác nhận dưới `rules.distribution.ladderFrom`** (0–1 phiên phân phối; từ 2026-11-15, tuần 9/11 ở 1/25 — bản tuần
+   đọc đúng câu người dùng đã bỏ ở bản phiên 9/11: "until the market have 2 DD, the sentence appear"): KHÔNG beat 4, KHÔNG câu
+   "Chỉ cần thêm … phiên phân phối nữa là …", KHÔNG headline "Thêm … phiên → …" — ba beat (cấu trúc → MA → đếm + chuyện quy tắc
+   của tuần, nhãn FTD và đáy nhịp hồi), rồi câu dẫn (scaffold `noDd`, không còn chỉ của bản phiên).
 4. **breadth** — SỐ mã trên SMA200 (§3). 2026-10-09: ≤ 28 chữ — câu đếm của terminal, chiều của đường bằng chữ, "Nhóm
    ngành nào còn khỏe?"; khung dưới không in số trên trục (người xem: 288/255/221 cạnh 244/898 là "hai con số cho một sự thật").
    Chiều của đường tính từ LẦN ĐỔI CHIỀU LỚN cuối cùng — cực trị muộn nhất của 60 phiên, khi từ đó tới nay đổi ≥ 10 mã và ≥ 5%
@@ -301,7 +306,24 @@ Scene theo `rules.formats.weekly.roles`, 9 scene + 0–6 scene soi mã người 
    câu cuối khác lời mời đó, WARN khi thiếu hay thừa mã.
    → (tới 2026-10-18) 1 scene **pick** mã ngành (§4) ngay sau sectors — đã bỏ: bảng theo dõi đứng ngay sau sectors, scene
    sectors kết bằng "Mã nào cần theo dõi?".
-6. **watchlist** — Bảng theo dõi tuần tới (từ 2026-10-18, THAY mục breakdown/breakout cũ bên dưới): mọi mã của RS Strong, mã
+6. **watchlist** — Bảng theo dõi tuần tới. **Từ tối 2026-10-25** (người dùng: "the scene … just the filter all stock not limited the stock",
+   chọn "Yes, 20 per page"): MỌI mã của từng nhóm, hai mươi mã một trang (hai cột mười), nhóm dài sang trang sau (CHỈ RS STRONG 40 = hai
+   trang, `groups.perPage`); lời là câu của người dùng, đúng chữ (`groups.say`, `groups.close` "Có thể giải ngân dần với tỷ trọng nhỏ ở các
+   cổ phiếu nằm trong danh sách và khỏe hơn thị trường chung." — chỉ khi nỗ lực phục hồi / xu hướng tăng; điều chỉnh, mức nguy hiểm giữ "Cứ
+   theo dõi, chưa phải lúc hành động."). Ngay sau là **picklist** đổi tên "Danh sách các mã cần quan tâm trong tuần tới" (người dùng 2026-10-25,
+   chọn "My picks from the page"; `formats.weekly.picklist.title`): mọi mã người dùng chọn (tối đa 12, `requested.max`), chưa có bản soi
+   thì bảng in % tuần · RS 1M · chip bộ lọc (người dùng: "Not need review with all the stock before, just create the scene with this list
+   first"), đủ bản soi thì giá · chip · VƯỢT · THỦNG như cũ. Lời scene này (người dùng cùng tối, "enrich it … Các mã trong danh sách này đã được
+   lọc từ danh sách ở trên theo sức mạnh và hệ thống của mình"): tên scene + số mã → `picklist.intro` ("phần lớn" khi có mã ngoài RS Strong) →
+   `picklist.watchSay` → "<n> mã đầu bảng, cùng mình xem kỹ trên chart." (beat 2 tô các mã soi chart ngay sau). Giá người dùng đặt cho một mã
+   (requests `levels`: `{symbol, up, down}` — người dùng 25/10 "ANV(giá vượt 19.4, giá thủng 17.5) …") vào `numbers` của bản soi là `userUp` /
+   `userDown` (nguồn user), là nhánh "vượt" / "dưới" đầu tiên, là VƯỢT / THỦNG của danh sách. Kịch bản VN-Index trong NỖ LỰC PHỤC HỒI dùng ba
+   câu người dùng (`formats.weekly.watch.rally`: holder, notHolder, close "Thị trường chưa xác định khi chưa có phiên FTD."). **Từ 2026-10-25** (người dùng: "Change the scene 06 image for me, each image with its
+   filter to easy see", chọn "Within the 59"): MỖI TRANG MỘT BỘ LỌC trong các mã của RS Strong — UPTREND → BREAKOUT → BREAKDOWN →
+   CHỈ RS STRONG, mỗi beat một trang, chip tên bộ lọc + số mã ở đầu trang, mười mã RS 1M cao nhất, không chip trên dòng
+   (`screener.scenes.watchlist.board.groups`, facts `screener.watchlist.groups`, lib/board.mjs `groupedBoardOf`, FilterBoard
+   `GroupedBoard`, verify `review-momentum` soát từng trang); lời một câu mỗi trang bằng chữ thường (`groups.lead` / `say`). Đoạn dưới
+   là thiết kế 18/10 → 25/10 (một bảng cuộn, chip trên dòng) (từ 2026-10-18, THAY mục breakdown/breakout cũ bên dưới): mọi mã của RS Strong, mã
    có thêm bộ lọc khác xếp trước, chip bộ lọc mỗi dòng, mười dòng một trang, mỗi beat một trang; plate "Thị
    trường: <trạng thái> · danh sách theo dõi tuần tới" dưới khung, caption "RS STRONG · <n> MÃ · CÓ THÊM BỘ LỌC XẾP TRƯỚC"; lời
    MỖI TRANG MỘT CÂU (~44 chữ cho 2 trang, ~58 cho 4; trần 62, `formats.weekly.watchlist`): số mã của RS Strong và cách xếp, chip
@@ -328,7 +350,9 @@ Scene theo `rules.formats.weekly.roles`, 9 scene + 0–6 scene soi mã người 
    hàng thì rà lại điểm cắt lỗ của từng mã. Chưa có hàng thì không mua đuổi." Headline "Vượt <mốc> → MA200" / "Kế hoạch tuần
    tới"; "Thủng <mốc> → <mốc>" / "Chờ phiên FTD mới" (nguy hiểm: "Rà lại từng mã và rủi ro"); nhãn "Chờ FTD từ ngày 4, +1,25%"
    ở trạng thái điều chỉnh. Scene ngay trước kết bằng `watch.bridge` "Vậy tuần tới canh gì?" (thay "Còn VN-Index thì sao?").
-   Lời thiếu "tuần tới" / "tuần sau" thì `review-plan` WARN.
+   Lời thiếu "tuần tới" / "tuần sau" thì `review-plan` WARN. Xu hướng tăng xác nhận dưới `ladderFrom` (từ 2026-11-15): câu thứ ba
+   là "Thủng đáy nhịp hồi thì phiên FTD thất bại.", không câu và không nhãn "Thêm … phiên phân phối → …"; `review-payoff` đòi
+   mức làm hỏng xu hướng ("Thủng <đáy nhịp hồi> → FTD thất bại") như bản phiên.
 9. **outro** — hứa "mỗi cuối tuần".
 
 Không scene nào nói một mã có ở bộ lọc kia (5/10: PVS, ABB ở cả hai) — verify `review-overlap`, `review-momentum`. Id
@@ -340,11 +364,19 @@ verify của MỌI reel báo `registration` FAIL. Bản tuần trước được
 như bản phiên. Nhìn khung hình từng beat rồi mới cho người viết. Nhãn chồng nhau hay rơi khỏi khung thì sửa ở
 `scaffold.mjs`, không sửa JSON tay.
 
-## 6. Một người viết cho cả reel
+## 6. Một người viết cho cả reel — kèm content pass bốn skill
 
-Một agent, prompt = [writer.md](../market-review/writer.md) (đọc cả mục "Bản tuần") + tên reel + thư mục ghi
-(`.review-cache/writer/<ngày>-weekly/`) + ghi chú giọng của đạo diễn (kết luận của TUẦN, số nào là nhân vật chính).
-Đọc `_script.md` thành tiếng, soi bằng `/humanizer`, rồi:
+Người dùng 2026-10-25: "for weekly reels, use marketing-psychology, content-research-writer, copy-editing, content-creator
+to optimize all the content of the video." Thứ tự, cách dùng và giới hạn ở [content-pass.md](content-pass.md); tóm tắt:
+
+1. Đạo diễn viết `_angle.md` vào thư mục ghi bằng `/content-research-writer` (luận điểm, outline từ fact pack, ba phương án
+   hook trong khuôn đã khoá), `/marketing-psychology` (2–4 mô hình gọi tên cảm giác của người xem, không thúc mua) và
+   `/content-creator` (khung video giáo dục; headline tự đứng được khi xem tắt tiếng).
+2. Một agent viết, prompt = [writer.md](../market-review/writer.md) (đọc cả mục "Bản tuần") + tên reel + thư mục ghi
+   (`.review-cache/writer/<ngày>-weekly/`) + `_angle.md` làm ghi chú giọng của đạo diễn (kết luận của TUẦN, số nào là nhân
+   vật chính).
+3. Một agent KHÁC chạy `/copy-editing` (Seven Sweeps, không đọc `_angle.md`) → `_copyedit.md`; đạo diễn gộp, giữ một giọng.
+4. Đọc `_script.md` thành tiếng, soi bằng `/humanizer`, rồi:
 
 ```bash
 node scripts/merge.mjs content/review-weekly.json --from=.review-cache/writer/<ngày>-weekly
@@ -360,7 +392,8 @@ Cùng các check của skill (`scripts/review/checks.mjs`) với bản phiên. T
 
 ## 8. Trang duyệt: điểm dừng duy nhất
 
-Viết `out/review/review-weekly/notes.json` (kết luận của tuần, tiền đề nào số đỡ, verify còn gì), rồi
+Viết `out/review/review-weekly/notes.json` (kết luận của tuần, tiền đề nào số đỡ, verify còn gì, content pass đổi câu nào
+và skill nào đề xuất — content-pass.md bước 5), rồi
 `npm run review-page -- WeeklyReview`. Đăng bằng tool Artifact (`file_path=out/review/review-weekly/index.html`,
 `root`, `files` từ `files.json`, icon `chart`). Bản tuần có MỘT link riêng, khác link bản phiên, và tuần sau đăng lại
 đúng link đó. Trả lời ngắn: trạng thái theo quy tắc, tuần tăng hay giảm, verify còn WARN gì, `unsupported`, ảnh độ

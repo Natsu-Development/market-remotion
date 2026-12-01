@@ -13,6 +13,8 @@
  *   npm run build -- --out=out/x.mp4
  *   npm run build -- --frames=0-300    render a slice while iterating
  *   npm run build -- --unheard         skip the listening gate (scripts/tts_takes.py + voice-heard) — throwaway only
+ *   npm run build -- --props=<file>    a variant of the reel ({"reel": {...}}, e.g. the vox edition on another paper:
+ *                                      voxTheme), handed to `remotion render`; the gates still read the content file
  *
  * After the voice, every sentence take is listened to (scripts/tts_takes.py --rebuild) and the render refuses a reel
  * whose tracks hold a take in which a figure, ticker or term was not heard (scripts/lib/heard.mjs; user 2026-10-06).
@@ -112,7 +114,8 @@ if (!flag('no-voice')) {
 step(
   `rendering ${id} -> ${out}`,
   'npx',
-  ['remotion', 'render', id, out, ...(frames ? [`--frames=${frames}`] : [])],
+  // --concurrency=N overrides remotion.config.ts's 4 for one render (2026-11-01: a rush render with the machine to itself).
+  ['remotion', 'render', id, out, ...(frames ? [`--frames=${frames}`] : []), ...(opt('concurrency') ? [`--concurrency=${opt('concurrency')}`] : []), ...(opt('props', null) ? [`--props=${opt('props', null)}`] : [])],
 );
 
 console.log(`\n✓ ${out}`);

@@ -41,6 +41,35 @@ import {compactRow} from './lib/requested.mjs';
 
 /** Fields of past VNINDEX bars that win over SSI (index lows read on FireAnt — see the bars block below). */
 const OVERRIDES = 'content/review/vnindex.daily.overrides.json';
+/**
+ * Per-stock universe fields that win over the terminal (2026-11-18: its 18/11 price_change_pct for 123 stocks was the
+ * TWO-day change from 16/11 — their 17/11 bar was missing; VCB −4,51% vs −2,50% on VNDirect and FireAnt). A listed
+ * `prevClose` recomputes price_change_pct = current_price / prevClose − 1; the terminal's own value stays in
+ * price_change_pct_terminal. Applied on the online pull AND --rebuild, and written into the cached universe that
+ * facts.mjs, requested.mjs and symbol-review.mjs read.
+ */
+const STOCK_OVERRIDES = 'content/review/stocks.daily.overrides.json';
+const fixUniverse = (rows, date) => {
+  const list = tryJson(STOCK_OVERRIDES)?.[date] ?? {};
+  const fixed = [];
+  for (const row of rows) {
+    const o = list[row.symbol];
+    if (!o) continue;
+    if (o.prevClose > 0 && row.current_price > 0) {
+      row.price_change_pct_terminal = row.price_change_pct_terminal ?? row.price_change_pct;
+      row.price_change_pct = Math.round((row.current_price / o.prevClose - 1) * 1e6) / 1e4;
+    }
+    // volumeSma20: the 20 sessions before the edition (the terminal's own window) when its average skipped a session.
+    if (o.volumeSma20 > 0) {
+      row.volume_sma20_terminal = row.volume_sma20_terminal ?? row.volume_sma20;
+      row.volume_sma20 = o.volumeSma20;
+    }
+    fixed.push(row.symbol);
+  }
+  return fixed;
+};
+const logFixed = (fixed) =>
+  fixed.length && console.log(`stock override ${fixed.length} change % from prevClose (${STOCK_OVERRIDES}): ${fixed.slice(0, 16).join(', ')}${fixed.length > 16 ? ', …' : ''}`);
 
 const {flag, opt} = cli();
 const R = rules();
@@ -177,6 +206,9 @@ if (REBUILD) {
   const cached = tryJson(`${PATHS.cache}/${session}-universe.json`) ?? die(`--rebuild: no cached universe at ${PATHS.cache}/${session}-universe.json (an online pull writes it; the directory is git-ignored)`);
   universe = cached.stocks ?? [];
   if (!universe.length) die(`--rebuild: the cached universe for ${session} is empty`);
+  const fixedStocks = fixUniverse(universe, session);
+  if (fixedStocks.length) writeJson(`${PATHS.cache}/${session}-universe.json`, {...cached, stocks: universe});
+  logFixed(fixedStocks);
   info = {cached_at: cached.cachedAt ?? prior.cachedAt, total_stocks: universe.length};
   saved = (tryJson(PATHS.filters)?.filters ?? die(`--rebuild: no ${PATHS.filters} — it is written by an online pull`)).map(pick);
   // A filter the snapshot never pulled (the weekly's Momentum filters before 2026-10-06) may come from a capture of the
@@ -224,6 +256,7 @@ if (!REBUILD) {
   };
   universe = (await zionle(R.screener.endpoint, {body: R.screener.universeBody}).catch((e) => die(`terminal: ${e.message}`))).stocks ?? [];
   if (!universe.length) die('the universe query returned no stocks');
+  logFixed(fixUniverse(universe, session));
   writeJson(`${PATHS.cache}/${session}-universe.json`, {cachedAt: info.cached_at, stocks: universe});
   for (const name of needed) {
     const f = saved.find((x) => x.name === name);

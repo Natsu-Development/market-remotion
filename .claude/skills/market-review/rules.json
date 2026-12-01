@@ -22,6 +22,8 @@
   "underPressureAt": 4,
   "correctionAt": 6,
   "dangerAt": 5,
+  "ladderFrom": 2,
+  "_ladderFrom": "User 2026-11-09, on the 9/11 daily (1/25, confirmed uptrend): 'Remove for me the sentence: Chỉ cần thêm ba phiên phân phối nữa là xu hướng bắt đầu chịu áp lực on scene 02, just update the skill and its workflow until the market have 2 DD, the sentence appear.' The threshold ladder of a confirmed uptrend — the market scene's beat 3 (ladder plate, push-in shot, 'Chỉ cần thêm N phiên phân phối nữa là …') and, with it as on 2026-11-05, the watch scene's 'Thêm N phiên phân phối → …' plate and rule line — is shown only from this many distribution days on the count. Below it (0 since 2026-11-05 — '… since the market not have any DD session'; now 0 and 1) the daily says the count and names the state, and the payoff is the uptrend's failure level (its rally low → FTD thất bại). scripts/review/scaffold.mjs noDd, checks.mjs review-payoff. The weekly follows it too from 2026-11-15 (week of 9/11 at 1/25): its merged market scene ended on that very sentence (beat 4, 'Chỉ cần thêm ba phiên phân phối nữa là chịu áp lực') and its plan on 'Thêm ba phiên phân phối nữa là …' with the plate — below ladderFrom the weekly market has three beats (structure, MA, the count + the week's rule story) and the plan's third sentence is the uptrend's failure level ('Thủng đáy nhịp hồi thì phiên FTD thất bại.'); scaffold.mjs noDd is no longer daily-only, checks.mjs review-payoff likewise.",
   "danger": {
    "short": "Nguy hiểm",
    "vi": "Mức nguy hiểm",
@@ -55,7 +57,8 @@
    "say": "Thị trường đã mất phiên FTD {dm} và đang trong trạng thái nguy hiểm.",
    "headline": ["Mất phiên FTD {dm}", "Thị trường đang nguy hiểm"]
   },
-  "_lost": "User 2026-10-08, the session the 3/8 FTD was lost to the sixth distribution day: 'Emphasize about the failure of FTD 3/8 and mention the market is so dangerous right now on scene 1 and 3. On scene 1: Start with hook: Thị trường đã mất phiên FTD 3/8 & đang trong trạng thái nguy hiểm - append with existed content for me. On scene 3 also Emphasize the failure FTD and find the another FTD.' On the session the FTD is lost (state.lastFtd.ended is that session), the daily hook OPENS with `say` ({dm} = the FTD's day/month; 'và' for the user's '&') on the FTD candle, then the usual hook follows unchanged; the market scene says the FTD failed, the market is very dangerous, and a new FTD has to be found. scripts/review/scaffold.mjs (ftdLostToday) writes both briefs; the FTD plate reads 'FTD <dm> … · thất bại' while the state is a correction."
+  "_lost": "User 2026-10-08, the session the 3/8 FTD was lost to the sixth distribution day: 'Emphasize about the failure of FTD 3/8 and mention the market is so dangerous right now on scene 1 and 3. On scene 1: Start with hook: Thị trường đã mất phiên FTD 3/8 & đang trong trạng thái nguy hiểm - append with existed content for me. On scene 3 also Emphasize the failure FTD and find the another FTD.' On the session the FTD is lost (state.lastFtd.ended is that session), the daily hook OPENS with `say` ({dm} = the FTD's day/month; 'và' for the user's '&') on the FTD candle, then the usual hook follows unchanged; the market scene says the FTD failed, the market is very dangerous, and a new FTD has to be found. scripts/review/scaffold.mjs (ftdLostToday) writes both briefs; the FTD plate reads 'FTD <dm> … · thất bại' while the state is a correction.",
+  "_ftdDay": "User 2026-11-04, on the 4/11 FTD reel: 'Remove the sentence: Chỉ cần thêm bốn phiên phân phối nữa là xu hướng bắt đầu chịu áp lực on an reel since all the DD already ignore and cancel'. On the FTD session itself (daily, session.isFtd, state CONFIRMED_UPTREND, count 0) the follow-through has just cleared the distribution count: the market scene has no beat-3 ladder (plate, shot, threshold sentence) and the watch scene no 'Thêm N phiên phân phối → …' plate or rule line. scripts/review/scaffold.mjs ftdDay; checks.mjs review-payoff asks that day for the FTD's failure level (its rally low) instead of the distribution-day tripwire. Extended 2026-11-05 (user, the session after that FTD: 'Remove the word: Chỉ cần thêm bốn phiên phân phối nữa là xu hướng bắt đầu chịu áp lực on the scene 02, 08 for me since the market not have any DD session?'): the same holds on EVERY daily session of a confirmed uptrend with 0 distribution days on the count (scaffold.mjs noDd) — the FTD session only adds why the count went to zero."
  },
  "status": {
   "CONFIRMED_UPTREND": {
@@ -207,7 +210,11 @@
       "uptrend"
      ]
     ],
-    "since": "2026-10-06"
+    "since": "2026-10-06",
+    "suggestOnly": {
+     "since": "2026-11-09",
+     "_why": "User 2026-11-09, word for word: 'Not review any symbol, just suggest the symbol as the flow before and i will pick it to review, also modify the skill flow for this step for me.' From this edition on the daily reviews NO name by rule. The rule above still ranks its names (all three filters, RS 1M order, at most rules.screener.leaders.top = 4 — exactly what the flow reviewed before) but facts.mjs puts them in screener.leaders.suggested[] and leaves screener.leaders.top EMPTY (byRule false): no leader scene, no FireAnt chart (shots.mjs), no symbol-reviewer agent. The review page lists the suggestions first in its 'Mã cần cân nhắc · Soi thêm mã' box with a «gợi ý» tag, every row with a «Chọn» button (the pool of names in two or more filters below them, as since 2026-10-05); only the names the user picks there (doc requests/<date>) or in chat are reviewed — SKILL.md §3 'Soi mã người dùng chọn': pull --analyze-only, shots --only=requested, one symbol-reviewer per pick, facts, scaffold --force, the writer for the pick scenes (role `pick`, right after the shortlist board, which lights them and invites them). The weekly works this way since 2026-10-09 (formats.weekly.screener.leaders). An edition before `since` rebuilt with --date keeps the leaders it was published with. Delete this block to go back to rule reviews."
+    }
    },
    "_leaders": "User 2026-10-06: 'When i trigger the daily review with review market daily, remove the stock not in all 3 filter, only keep the stock on all 3 filters' — asked which rule that meant, the user picked 'All 3 filters only': the daily's symbol reviews (role leader) come ONLY from the names in Volume spike ∩ RS Strong ∩ Uptrend, ranked by RS 1M, at most four (screener.leaders.top and the four leader roles above; two until the user raised it later that day); no RS Strong ∩ Uptrend fallback; a name reviewed the edition before is reviewed again whenever it is still in all three; a day without such a name has no leader scene (the names typed in 'Soi thêm mã' keep their pick scenes). `from` must be the first tier(s) of screener.leaders.from: pull.mjs ranks ONE pool per session for every format and facts.mjs keeps this format's tiers (formats.<fmt>.leaders is per format — this one is daily-only). `since` = the first edition it applies to: an edition before it, rebuilt with --date, keeps the tiers it was published with (5/10: MSR and DGW), and checks.mjs review-picks grades the tier guard only from it on.",
    "roles": [
@@ -220,12 +227,16 @@
     "leader",
     "leader",
     "leader",
+    "weeklist",
     "watch",
     "outro"
    ],
    "_roles": "User 2026-10-19, word for word: 'Only keep the volume spike screen, with 2 scressn of RS  strong and Uptend, combine it to one scene piority the RS strong 1M sort DESC and both existed on 2 filter. And naming this screen like Ma can chu y trong các phien toi.', then 'Remove 2 old screen about the RS strong and Uptrend.' — the RS Strong and Uptrend boards became one board, role shortlist ('Mã cần chú ý trong các phiên tới'), right after the Volume spike board; it opens the symbol reviews.",
-   "screener": {"scenes": {"shortlist": {"filters": ["RS Strong", "Uptrend"], "match": "any", "order": "overlapFirst", "photo": "Mã cần chú ý trong các phiên tới", "sortBy": "rs_1m", "tieBreak": "rs_3m", "top": 40, "visual": "board", "bridge": "Mã nào cần chú ý trong các phiên tới?", "board": {"list": "danh sách theo dõi", "caption": "RS STRONG + UPTREND · {n} MÃ · CÓ Ở 2 BỘ LỌC XẾP TRƯỚC", "scroll": true, "columns": ["change", "rs1m", "filters"]}, "_why": "User 2026-10-19, word for word: 'Only keep the volume spike screen, with 2 scressn of RS  strong and Uptend, combine it to one scene piority the RS strong 1M sort DESC and both existed on 2 filter. And naming this screen like Ma can chu y trong các phien toi.', then 'Remove 2 old screen about the RS strong and Uptrend.' — ONE board in place of the RS Strong and Uptrend boards: `match: any` = every name either saved filter found (the union: no name of the two screens is lost), `order: overlapFirst` = the names BOTH found first, then the names only one found, each group by RS 1M descending (ties RS 3M, as the weekly's watchlist); a chip per filter on each row (RS STRONG, UPTREND — src/scenes/FilterBoard.tsx); ten rows a page, a page per beat (lib/board.mjs pagesOf), not cut at ten, as the user asked of the weekly's table (2026-10-18: 'Not limit to 10 symbol'); the names reviewed next light on the last beat and the scene closes on the invitation. The shared scenes rs and uptrend (rules.screener.scenes) stay defined: pull.mjs ranks them and the leaders' tiers read them (formats.daily.leaders), but the daily builds no scene for them."}}},
+   "weeklist": {"title": "Danh sách các mã cần quan tâm trong tuần", "eyebrow": "Mã cần quan tâm trong tuần", "caption": "DANH SÁCH TUẦN {wdm} · CÒN {left}/{n} MÃ", "list": "mã cần quan tâm trong tuần", "status": {"in": "THEO DÕI", "above": "MẠNH LÊN", "low": "VÙNG GIÁ THẤP", "out": "LOẠI HÔM NAY", "outBefore": "ĐÃ LOẠI {dm}"}, "neverDrop": ["basic"], "perPage": 12, "words": 48, "maxWords": 64, "warnWords": [20, 62], "maxSentences": 5, "maxSpokenNumbers": 2, "_round2": "User 2026-11-22, after the first preview, word for word: 'With the stock be excluded, make it the color to easy identify be excluded and sort it with the stock not be excluded(piority the stock not be excluded order first), never exclude the co phieu co ban since its price already low. Move 2 new scene after the scene soi ma, before the kich ban VN-Index for me.' — dropped rows are RED (ticker, chip and a red band; no dimming), the rows still on the list come first, then today's drops, then the earlier drops (lib/weeklist.mjs weeklistOrder); the types in `neverDrop` (Cổ phiếu cơ bản) are never dropped — under THỦNG they wear `status.low` ('VÙNG GIÁ THẤP', gold); the role moved from right after market to right before watch (after the user's pick reviews), so the board ends on the scenario bridge ('Còn VN-Index thì sao?') when no name dropped today, and the last dropped review ends on its two roles like any review before the scenario.", "_why": "User 2026-11-22, word for word: 'add another scene about the stock must be consider on the weekly review and be have any stock be excluded by the end of the session today on the scene before the scene 04. If the stock be excluded on the consider listing also have the review with this stock for me. Follow the listing weekly review already do in end of each week to fill this scene.' — asked, they picked 'Close under THỦNG' (a name is dropped on its first close under its weekly THỦNG price and stays out until the next weekly list, both types alike) and 'Right after the list' (each name dropped on the edition's own session gets its chart review right after this board, before Volume spike); and kept scene 5 (the shortlist) as it was: 'Not change the scene 5, let's keep it since the scene 04 already handle the volumn spike'. The list is the latest weekly edition's picks list strictly before the session (its pack's screener.picklist — the archived content/review/archive/<week>-weekly.facts.json, or the live weekly pack): the same names, types (a page per type, `perPage` a page), VƯỢT and THỦNG; each row shows today's close and change and a status chip (`status`: in, above = a close over VƯỢT, out = dropped today, outBefore = dropped on an earlier session). lib/weeklist.mjs, facts.mjs screener.weeklist, scaffold buildWeeklist, FilterBoard status column, checks review-weeklist. The scene ends on the hand-off to the first dropped name's review, else on `bridge` into the Volume spike board; the last dropped review ends on `bridge`."},
+   "pick": {"eyebrow": "Soi mã biến động mạnh", "invite": "Cùng mình xem kỹ các mã biến động mạnh trong phiên hôm nay.", "_why": "User 2026-11-22, word for word: 'The scene soi ma become: soi ma bien dong manh trong phien hom nay.' — the user's pick reviews (role pick, after the shortlist) wear the eyebrow 'Soi mã biến động mạnh · <MÃ>' and the shortlist's invitation for more than three of them is this sentence ('xem kỹ', never 'soi' in speech — the voice reads it 'xoay', 2026-10-04); the reviews of the names dropped off the weekly list wear 'Soi mã bị loại · <MÃ>'. The sector leader's and the weekly's picks keep 'Soi mã · <MÃ>'."},
+   "screener": {"requested": {"max": 10, "_max": "User 2026-11-26: \"/market-review Review market today, render and push to the artifact to review. Review for me symbol: GMD, MWG, GEX, TCH, CII, VIX, SSI, MBB, CTG, VCB\" — ten picks on one daily, so the daily cap is 10. User 2026-11-18: \"/market-review Review market today, review stock: CTS, TCH, CTG, VCB, BID, MBB, VPB, HDB, render and publish to the artifact for me\", then mid-run \"also review for me the MSR\" — nine picks on one daily, so the daily cap is 9. User 2026-11-06: \"Only review: VND, CTS, KDH, TCH, CTG, VPB, HDB\" — seven picks on one daily, so the daily cap is 7. Before that, user 2026-11-05: after MSR (15:40, \"Also review the MSR symbol for me\") they asked at 16:10 \"Also review for me the CTS, SSI, TCH.\" — four picks on one daily; the shared cap rules.screener.requested.max (3) would have dropped the fourth, so the daily takes four (lib/requested.mjs requestMax reads this first). The weekly keeps its own cap."}, "scenes": {"shortlist": {"filters": ["RS Strong"], "match": "any", "photo": "Mã cần chú ý trong các phiên tới", "sortBy": "rs_1m", "tieBreak": "rs_3m", "top": 40, "visual": "board", "bridge": "Mã nào cần chú ý trong các phiên tới?", "board": {"list": "danh sách theo dõi", "caption": "RS STRONG · {n} MÃ · XẾP THEO RS 1M", "scroll": true, "columns": ["change", "rs1m", "rs52w", "volume"]}, "_uptrend": "User 2026-11-22, word for word: 'Remove the uptrend filter since all the stock of this filter already filter by me on the weekend. If in a week have any stock adapt my system, i will add it to the weekly list later' — the board lists the RS Strong filter only: every name it found, by RS 1M descending (ties RS 3M); no `order: overlapFirst` and no filter chip (one filter: the chip would say RS STRONG on every row) — the columns are the ones the user approved for the RS Strong board on 2026-10-01 ('must have the RS1M column, price change & more info'): % hôm nay · RS 1M · RS 52W · KL so TB20. The Uptrend filter stays defined for the weekly's watchlist and for the daily's suggestions (formats.daily.leaders.from).", "_why": "User 2026-10-19, word for word: 'Only keep the volume spike screen, with 2 scressn of RS  strong and Uptend, combine it to one scene piority the RS strong 1M sort DESC and both existed on 2 filter. And naming this screen like Ma can chu y trong các phien toi.', then 'Remove 2 old screen about the RS strong and Uptrend.' — ONE board in place of the RS Strong and Uptrend boards: `match: any` = every name either saved filter found (the union: no name of the two screens is lost), `order: overlapFirst` = the names BOTH found first, then the names only one found, each group by RS 1M descending (ties RS 3M, as the weekly's watchlist); a chip per filter on each row (RS STRONG, UPTREND — src/scenes/FilterBoard.tsx); ten rows a page, a page per beat (lib/board.mjs pagesOf), not cut at ten, as the user asked of the weekly's table (2026-10-18: 'Not limit to 10 symbol'); the names reviewed next light on the last beat and the scene closes on the invitation. The shared scenes rs and uptrend (rules.screener.scenes) stay defined: pull.mjs ranks them and the leaders' tiers read them (formats.daily.leaders), but the daily builds no scene for them."}}},
    "shortlist": {"words": 50, "maxWords": 64, "warnWords": [20, 62], "maxSentences": 6, "maxSpokenNumbers": 1, "_why": "A sentence per page of the table (scaffold buildShortlist): ~37 names on 19/10 = 4 pages — what the table is, the names only one filter found, 'Cứ theo dõi, chưa phải lúc hành động.', then the invitation that names the reviews ('Cùng mình xem kỹ TCB và VPB.') — hence above the 58-word cap of one scene; it replaces two scenes of ~75 words."},
+   "market": {"maxWords": 80, "warnWords": [20, 76], "maxSentences": 6, "_budget": "User 2026-10-27, word for word: 'Edit the scene: Chỉ số giảm quá nhẹ, chưa đủ để tính => Các cổ phiếu giảm khá nhiều, riêng VIC tăng gánh chỉ số. Hiện tại các phiên breakout của cổ phiếu đang bị fail khá nhiều, đang trong giai đoạn nhạy cảm.' — 31 words in place of 9, then 'render the video and push to the Facebook for me': the scene ran 80 words, six sentences. Under the reel-wide 58 (narration.maxWordsPerScene) the user's sentences would have cost their own count line ('hiện tại đang có <n> phiên phân phối', 1/10) or the rally attempt's locked line (status.RALLY_ATTEMPT.say); as for `pick` and `watchlist` (25/10) the room is for the user's lines. No `words`: the writer still aims at the role's pace (targetWords). On 12/10, asked about a one-word overflow, the user shortened their own sentence instead of lifting the cap."},
    "totalSeconds": [
     70,
     160
@@ -252,10 +263,8 @@
    "_watchlist": "User 2026-10-18 (three rounds): ONE table, 'Bảng theo dõi tuần tới', replaces the two Momentum boards (breakdown, then breakout, 2026-10-09 → 2026-10-17): `screener.scenes.watchlist` — EVERY name of the saved filter RS Strong (≤ 40), the names Uptrend, Momentum breakout or Momentum breakdown also found first, each group by RS 1M (ties RS 3M), a chip per filter; ten rows a page, a page per beat. It sits RIGHT AFTER the sector ranking (user 18/10 afternoon); the user's picks (selected on the review page, ≤ screener.requested.max) light up on its last beat — a pick that is not an RS Strong row is added to it — and their reviews play right after it. The breakout/breakdown scene specs stay as data (pull.mjs still ranks them), not as roles.",
    "_order": "2026-10-09 (director + trader-viewer review, merged): breakdown BEFORE breakout — the warning list first, the watch list second, so the reel never ends its filters on a list of names to buy; the picks (user-chosen) follow the LAST board, now breakout, which invites them (scaffold.mjs picksAfter; checks.mjs review-momentum). The viewer: a 2-name breakout board with no review 'reads as a tip list — I would screenshot MSB/PVS and buy Monday'.",
    "_roles": "User 2026-10-09, two sentences: 'Combine the scene 03 and 04 to one scene but still keep it meaningful' — the `daily` scene (VN-Index · Khung ngày) is gone, the market scene opens on the daily frame (`market` below); and 'Remove the soi ma first, i will select the symbol to review with weekly not follow by the filter value and rule' — both `leader` roles are gone (screener.leaders picks nothing): the names the user types in the review page's 'Soi thêm mã' box (artifact db requests/<date>-weekly → content/review/requests/<date>-weekly.json, at most screener.requested.max) become `pick` scenes right after the last board (breakout since the board swap below, `_order`), which invites them. 9 fixed scenes + 0–4 picks.",
-   "totalSeconds": [
-    80,
-    180
-   ],
+   "totalSeconds": [80, 210],
+   "_totalSeconds210": "180 → 210 on 2026-10-25: the user's week of 23/10 carries the eleven-pick list ('Danh sách các mã cần quan tâm trong tuần tới') and four chart reviews ('Review for me the symbol: ANV …, DGW …, VOS …, HDB …'), plus their own longer sentences in scenes 06 and 08 — about 200 s.",
    "_totalSeconds": "120 until 2026-10-18: the user picked six reviews for the week of 16/10 ('Bang theo doi co phieu must be after the xep hang nganh scene with my pick: 4 symbols and my plus symbol: GMD, ANV. Also edit the artifact to allow me to select the stock on this artifact to add directly to this table scene.') — 9 fixed scenes ≈ 80 s + ~14 s a review → ~165 s; the cap follows screener.requested.max." ,
    "market": {
     "daily": true,
@@ -267,7 +276,8 @@
     ],
     "maxSentences": 6,
     "maxSpokenNumbers": 2,
-    "bridge": "Nhìn rộng ra thì sao?",
+    "bridge": "Bao nhiêu cổ phiếu đang khỏe?",
+    "_bridge": "User 2026-10-25 on the week of 23/10: 'Change the sentence: Nhìn rộng ra thì sao? => Another sentence better.' The market scene hands over to the breadth scene, whose first sentence answers it with the terminal's count of stocks closing above MA200; it carries the hook's question about the market's health ('Sức khỏe của thị trường đang như thế nào?') down to the stocks. Six words, so the six-sentence scene stays inside warnWords.",
     "headlines": {
      "CORRECTION": [
       "Tìm phiên FTD mới",
@@ -325,9 +335,9 @@
       }
      },
      "watchlist": {
-      "filters": ["RS Strong", "Uptrend", "Momentum breakout", "Momentum breakdown"],
+      "filters": ["RSI cross"],
       "match": "base",
-      "base": "RS Strong",
+      "base": "RSI cross",
       "order": "overlapFirst",
       "photo": "theo dõi tuần tới",
       "sortBy": "rs_1m",
@@ -337,12 +347,18 @@
       "bridge": "Mã nào cần theo dõi?",
       "board": {
        "list": "danh sách theo dõi tuần tới",
-       "caption": "RS STRONG · {n} MÃ · CÓ THÊM BỘ LỌC XẾP TRƯỚC",
+       "eyebrow": "Các cổ phiếu có thể phục hồi",
+       "caption": "{n} MÃ CÓ THỂ PHỤC HỒI",
+       "_caption": "User 2026-10-25: 'remove the word: \"RS Strong\" on scene 06 and \"mã có thêm bộ lọc khác xếp trước.\" … make it easy to understand by remove some technical term' — the caption was 'RS STRONG · {n} MÃ · CÓ THÊM BỘ LỌC XẾP TRƯỚC'. The rows' filter chips stay (the user's 18/10 table).",
        "scroll": true,
        "addRequested": true,
        "_addRequested": "User 2026-10-18: 'allow me to select the stock on this artifact to add directly to this table scene' — a name the user picks on the review page that is NOT one of RS Strong's rows is appended to the table (facts.mjs, `added: true`, chip THÊM), after the RS Strong rows, in the order picked; its filter chips are the filters that found it. The picks on the table light up on the last beat (the table clears to just them, lib/board.mjs collapse) and their reviews follow.",
-       "columns": ["weekChange", "rs1m", "filters"]
+       "columns": ["weekChange", "rs1m", "filters"],
+       "groups": {"order": ["base"], "perPage": 20, "_perPage": "User 2026-10-25 evening ('the scene … just the filter all stock not limited the stock', picked 'Yes, 20 per page'): EVERY name of each group, twenty a page in two columns of ten (a group of ten or fewer stays one column); a longer group turns over more pages (CHỈ RS STRONG 40 = two pages).", "labels": {"base": "CÓ THỂ PHỤC HỒI"}, "lead": {"base": "cổ phiếu có thể phục hồi"}, "say": {"base": "Các cổ phiếu có thể phục hồi thì quan sát và hành động khi giá xác nhận phục hồi."}, "close": "Có thể giải ngân dần với tỷ trọng nhỏ ở các cổ phiếu nằm trong danh sách khi giá xác nhận phục hồi.", "_say": "The page sentences. User 2026-10-25 evening, word for word: 'Mã vừa phá vỡ trendline giảm để quan sát và hành động khi giá pullback.' (breakout), 'Mã đang gãy hoặc sắp gãy xu hướng tăng thì canh thoát hàng hoặc hạ tỷ trọng.' (breakdown), 'Các mã mạnh hơn thị trường thì quan sát và hành động khi thị trường chính thức xác nhận.' (the base's own names) and, in place of the rule's 'Cứ theo dõi, chưa phải lúc hành động.', `close` 'Có thể giải ngân dần với tỷ trọng nhỏ ở các cổ phiếu nằm trong danh sách và khỏe hơn thị trường chung.' — said in a rally attempt or an uptrend; in a correction or at the danger tier the scene keeps 'Cứ theo dõi, chưa phải lúc hành động.' (the user said it on a rally attempt's day 4). Page 1 = 'Danh sách theo dõi tuần tới có <n> mã, trước hết là <lead>.', each later group its `say`, a group's second page the next sentence (the `close`), then the bridge or the user's invitation.", "_close1129": "Director 2026-11-29: the user's 25/10 closing line (\"Có thể giải ngân dần với tỷ trọng nhỏ ở các cổ phiếu nằm trong danh sách và khỏe hơn thị trường chung.\") described the RS Strong list (\"khỏe hơn thị trường chung\"); with the RSI cross list its end is \"khi giá xác nhận phục hồi\" — offered to the user, who may reword it."},
+       "_groups": "User 2026-10-25 on the week of 23/10: 'Change the scene 06 image for me, each image with its filter to easy see, also change the sentence of this scene to make-sense with this change.' — asked which list each page shows, picked 'Within the 59': the board turns ONE PAGE PER FILTER, a page per beat, inside the base filter's names: Uptrend's, Momentum breakout's, Momentum breakdown's, then the names only the base found ('base'); RS 1M descending (RS 3M on a tie), `rows` (10) a page — a longer group shows its strongest ten and its title says the whole count; a name two filters found is on both pages; an empty group has no page. facts.mjs builds screener.watchlist.groups, lib/board.mjs the visual `groups` (no chips: the page's title is the filter), src/scenes/FilterBoard.tsx draws the title as the filter's chip, in the chip colours (RS STRONG blue, UPTREND white, BREAKOUT green, BREAKDOWN red). The narration speaks one sentence a page in plain words. `columns` stays the pack's and the review page's (the picks box lists the rows with their filters); `scroll` and the overlapFirst `top` order stay for the picks and the review page."
       },
+      "_recover": "User 2026-11-29 (week of 23/11, round 3), word for word: \"Preapre the screen: Các cổ phiếu có thể phục hồi base on the RSI cross filter for me, replace for the scene stock co da tang truong screen, keep co ban and co the phuc hoi\". Scene 06 is no longer the RS Strong list (the stocks with growth momentum, «mạnh hơn thị trường») but «Các cổ phiếu có thể phục hồi»: every name of the terminal's saved filter \"RSI cross\" (KL TB20 ≥ 1 000 000 and RSI crossing above its moving average, daily or weekly — never said in words), one page, RS 1M down; eyebrow board.eyebrow. «Cổ phiếu cơ bản» (picklist) stays. The RS Strong design is kept in _rsStrongRetired: put those keys back to revert.",
+      "_rsStrongRetired": {"filters": ["RS Strong", "Uptrend", "Momentum breakout", "Momentum breakdown"], "base": "RS Strong", "caption": "{n} MÃ MẠNH HƠN THỊ TRƯỜNG", "groups": {"order": ["Uptrend", "Momentum breakout", "Momentum breakdown", "base"], "perPage": 20, "_perPage": "User 2026-10-25 evening ('the scene … just the filter all stock not limited the stock', picked 'Yes, 20 per page'): EVERY name of each group, twenty a page in two columns of ten (a group of ten or fewer stays one column); a longer group turns over more pages (CHỈ RS STRONG 40 = two pages).", "labels": {"Uptrend": "UPTREND", "Momentum breakout": "BREAKOUT", "Momentum breakdown": "BREAKDOWN", "base": "CHỈ RS STRONG"}, "lead": {"Uptrend": "mã trong xu hướng tăng", "Momentum breakout": "mã vừa phá vỡ trendline giảm", "Momentum breakdown": "mã đang gãy hoặc sắp gãy xu hướng tăng", "base": "các mã mạnh hơn thị trường"}, "say": {"Uptrend": "Mã trong xu hướng tăng thì theo dõi sát.", "Momentum breakout": "Mã vừa phá vỡ trendline giảm để quan sát và hành động khi giá pullback.", "Momentum breakdown": "Mã đang gãy hoặc sắp gãy xu hướng tăng thì canh thoát hàng hoặc hạ tỷ trọng.", "base": "Các mã mạnh hơn thị trường thì quan sát và hành động khi thị trường chính thức xác nhận."}, "close": "Có thể giải ngân dần với tỷ trọng nhỏ ở các cổ phiếu nằm trong danh sách và khỏe hơn thị trường chung.", "_say": "The page sentences. User 2026-10-25 evening, word for word: 'Mã vừa phá vỡ trendline giảm để quan sát và hành động khi giá pullback.' (breakout), 'Mã đang gãy hoặc sắp gãy xu hướng tăng thì canh thoát hàng hoặc hạ tỷ trọng.' (breakdown), 'Các mã mạnh hơn thị trường thì quan sát và hành động khi thị trường chính thức xác nhận.' (the base's own names) and, in place of the rule's 'Cứ theo dõi, chưa phải lúc hành động.', `close` 'Có thể giải ngân dần với tỷ trọng nhỏ ở các cổ phiếu nằm trong danh sách và khỏe hơn thị trường chung.' — said in a rally attempt or an uptrend; in a correction or at the danger tier the scene keeps 'Cứ theo dõi, chưa phải lúc hành động.' (the user said it on a rally attempt's day 4). Page 1 = 'Danh sách theo dõi tuần tới có <n> mã, trước hết là <lead>.', each later group its `say`, a group's second page the next sentence (the `close`), then the bridge or the user's invitation."}},
       "_why": "User 2026-10-18: 'Also include the RS strong to this video, combine it with the moment breakout/breakdown, Uptrend filter, and give me 10 of symbol raking by the RS1M sorting DESC, Listing for me the table with each symbol and the filter find it? If the symbol have many fiter listing it on the table for me. The table be using for select the stock to review and need notice and monitor for the next week scene without each filter scene (reduce annoy from all filter scene)'. Same evening the user corrected it: 'Why i don't see the 10 symbol of RS1M strong sorting DESC? I mean setting the RS1M strong of the RS strong filter to base and expand the list of symbol? Not limit to 10 symbol on the stock list to monitor? Just piority the stock have RS strong and another filter also find it at first?' — so `match: base` + `base: RS Strong` = EVERY name of RS Strong (not cut at ten; `top` 40 is only a safety cap — 33 names on 16/10 once the user lowered RS Strong's volume floor on the terminal, 18/10 15:31: KL TB20 ≥ 1 000 000, was 2 000 000), `order: overlapFirst` = the names another of `filters` also found come first, each group by RS 1M then RS 3M; the other three filters only tag and order (a name only they found is not listed); `board.scroll` = ten rows in view, a page per beat (lib/board.mjs pagesOf: 19 rows = 2 pages, 33 rows = 4 pages — rows 1–10, 9–18, 16–25, 24–33; a turn moves ≤ 9 rows), each page pinned to its own sentence so a viewer has ~3 s to read it. The first version that day (`match: any`) was the union of the four filters, top ten (pull.mjs reads each filter as its own scene would, the MA test only where the filter uses an average); `tieBreak` = RS 3M before the symbol, as the sector board breaks RS 1M ties; `photo` here is the table's name, not a saved filter (pull.mjs does not fetch it). The `filters` column draws one chip per filter that found the name (RS STRONG, UPTREND, BREAKOUT green, BREAKDOWN red — src/scenes/FilterBoard.tsx). `bridge` = the question the scene before it ends on when no table names it."
      }
     },
@@ -352,7 +368,10 @@
      "_why": "User 2026-10-09: 'Remove the soi ma first, i will select the symbol to review with weekly not follow by the filter value and rule.' The weekly picks NO name by rule (until then: the highest RS 1M of Momentum breakout, then of Momentum breakdown — 'Top of each filter', 2026-10-06, `from: [[breakout], [breakdown]], perTier 1, top 2, order tier`). top 0 / from [] = pull.mjs ranks no weekly picks (no snapshot.leadersByFormat.weekly) and facts.mjs carries an empty screener.leaders (top []) for the weekly — it never falls back to the daily's all-three-filter leaders. The reviews are the user's own picks (`requested` below)."
     },
     "requested": {
-     "max": 6,
+     "max": 15,
+     "_max15": "User 2026-11-21 (week of 16/11) in chat: 'Review for me VCB, MBB, BID, HPG as co ban / TCH, HDC, NLG, CTS, SSI, VND, STB, MSB, HDB, VPB, GMD as remain type' — fifteen picks, every one a chart review (no `review` subset), groups basic 4 / leader 11 (each type page fits FilterBoard MAX_FIT_ROWS 12). Raised from 14 the same way as 15/11.",
+     "_max14": "User 2026-11-15 (week of 9/11) in chat: 'Review for me STB, HDB, TCB, VPB, BID, CTG, VCB, ORS, CTS, VHM, TCH, NLG, GMD, BSR' — fourteen picks, every one a chart review. The list scene holds more than one page then (src/scenes/FilterBoard.tsx MAX_FIT_ROWS 12): scaffold buildPicklist scrolls it like the watchlist did (lib/board.mjs pagesOf — 14 rows: 1–10, then 5–14), a page per beat. Fourteen chart scenes run the reel past formats.weekly.totalSeconds (verify WARN only).",
+     "_max12": "User 2026-10-25 (week of 23/10) picked eleven in chat: 'I pick: DGW, ANV, GMD, ORS, VPB, TCB, PVD, VOS, GEX, HDB, STB' — the list scene ('Danh sách các mã cần quan tâm trong tuần tới') holds up to twelve rows; chart scenes stay the user's subset (requests `review`).",
      "_max": "4 until 2026-10-18 — the user picked four on the page and two more in chat ('Bang theo doi co phieu must be after the xep hang nganh scene with my pick: 4 symbols and my plus symbol: GMD, ANV. Also edit the artifact to allow me to select the stock on this artifact to add directly to this table scene.'); the page's box takes six since.",
      "listMinFilters": 1,
      "_requested": "User 2026-10-09: the weekly reviews only the names the user picks on the review page's 'Soi thêm mã' box (scripts/review-page.mjs reads max; lib/requested.mjs requestMax caps content/review/requests/<date>-weekly.json at it), at most 4 — the cap of the daily's reviews (user 2026-10-06: 'the number i want is 4'). listMinFilters 1 = the box lists every name of Momentum breakout or breakdown (a name in both tagged), as since 2026-10-06; the user may also type a name of neither. Each becomes a `pick` scene right after the last board (breakout since 2026-10-09, `_order`), in the order typed. Since 2026-10-10 the sector leader (formats.weekly.sectors.leader) is a fifth review on top of these 4 — not counted against max, played right after the sectors scene, before them; a requested name that is also the sector leader is reviewed once, as the user's pick (the leader falls to the next group)."
@@ -361,6 +380,9 @@
    },
    "breadth": {
     "words": 28,
+    "maxWords": 64,
+    "warnWords": [20, 62],
+    "_maxWords": "User 2026-11-01 on the week of 30/10: 'Modify the scene 04: Also add the sentence: … Các cổ phiếu điều chỉnh và bị fail-breakout rất nhiều, nên nâng cao cảnh giác và hạ tỷ trọng. Nhóm ngành nào còn khỏe?' — the user's four sentences, word for word, are 59 words against the reel-wide cap 58 (rules.narration.maxWordsPerScene): the weekly breadth's own cap 64 (warn above 62) so the user's sentence stays whole, as the daily market's 58 → 80 did for the user's sentences on 27/10. Back to the reel-wide cap = delete maxWords / warnWords.",
     "minVolumeSma20": 0,
     "maxResidualPercent": 2,
     "_breadth": "User 2026-10-06: 'Also include … amount of stock have price better than its SMA200'. The breadth scene says the terminal's own COUNT (stocks with an SMA200 whose price closes above it — 247/901 on 5/10, what the user gets filtering price > SMA200 on the terminal); scripts/review/breadth.mjs redraws its history from SSI closes (SMA200 of closes carried forward over market sessions), because the screener keeps none. minVolumeSma20 0 = the terminal's whole set; above 0 the count AND the line are both taken on stocks with volume_sma20 ≥ it and the scene says 'mã có thanh khoản'. Measured 5/10: whole set line 237/899 vs terminal 247/901 (residual −10, −1,1% of the set — the ~170 near-untradable names whose SMA200 SSI's bars do not reproduce); ≥ 10 000 shares 100 vs 99 of 454; ≥ 50 000 72 vs 71 of 294. checks.mjs WARNs when the line's last point is more than maxResidualPercent of the set away from the count."
@@ -370,7 +392,9 @@
     "inviteOpen": "Cùng mình điểm lại tuần này và lên kế hoạch giao dịch cho tuần tới nhé.",
     "headline": "Kế hoạch tuần tới",
     "mustSay": "kế hoạch giao dịch cho tuần tới",
-    "question": "Thị trường còn khỏe không?",
+    "question": "Sức khỏe của thị trường đang như thế nào?",
+    "questionHeadline": "Sức khỏe thị trường?",
+    "_question": "User 2026-10-25 on the week of 23/10: 'Change the sentence: Thị trường khỏe lại chưa? => Sức khỏe của thị trường đang như thế nào?' (the content pass of that morning had replaced the rule's 'Thị trường còn khỏe không?' with 'Thị trường khỏe lại chưa?', which only fits a market that is not healthy). The user's question fits every state; the market scene answers it. questionHeadline = line 1 of the hook's beat-2 headline: the spoken question is 41 characters and a headline line shrinks past layout.headlineWarnChars (26).",
     "words": 46,
     "maxWords": 64,
     "warnWords": [30, 58],
@@ -386,14 +410,13 @@
      "tuần sau"
     ],
     "words": 66,
-    "maxWords": 76,
-    "warnWords": [
-     44,
-     70
-    ],
+    "maxWords": 100,
+    "warnWords": [44, 98],
     "maxSentences": 5,
     "maxSpokenNumbers": 3,
     "maxSpokenNumbersPerSentence": 2,
+    "rally": {"holder": "Có hàng thì xem xét hành động của thị trường và tuân thủ kỉ luật và kế hoạch.", "notHolder": "Chưa có hàng thì có thể giải ngân dần với tỷ trọng thấp với danh sách ở trên, không nên mua đuổi và fomo vào các cổ phiếu đã tăng quá mạnh ở nhịp hồi.", "close": "Thị trường chưa xác định khi chưa có phiên FTD."},
+    "_rally": "User 2026-10-25 evening on the week of 23/10 (a rally attempt, day 4), word for word: 'Edit the scene: Kịch bản VN-Index: Có hàng thì hạ tỷ trọng và tuân thủ cắt lỗ. Chưa có hàng thì đứng ngoài, không mua đuổi nhịp hồi, chờ phiên FTD mới. => Có hàng thì xem xét hành động của thị trường và tuân thủ kỉ luật và kế hoạch. Chưa có hàng thì có thể giải ngân dần với tỷ trọng thấp với danh sách ở trên, không nên mua đuổi và fomo vào các cổ phiếu đã tăng quá mạnh ở nhịp hồi. Thị trường chưa xác định khi chưa có phiên FTD.' In a RALLY ATTEMPT the plan is: level up → level down → `holder` → `notHolder` → `close` (the close replaces 'Trạng thái chỉ đổi khi có phiên FTD mới.'); a correction keeps the 8/10 lines. 94 words on 23/10 — maxWords 76 → 100, warnWords [44, 70] → [44, 98].",
     "bridge": "Vậy tuần tới canh gì?",
     "_plan": "2026-10-09, the director's and the trader-viewer's reviews merged: the plan in five sentences, ~16 s — level up → level down → what changes the state → the holder line → the not-holder line; general terms, no price call, no order. A correction (trimmed F4 2026-10-09 — five sentences were 86 words against the cap 68): 'Tuần tới, nếu vượt lại vùng <mốc trên> thì <mốc kế> là mốc kế. Nếu thủng <mốc dưới> thì về <mốc kế dưới>. Trạng thái chỉ đổi khi có phiên FTD mới. Có hàng thì hạ tỷ trọng và tuân thủ cắt lỗ. Chưa có hàng thì đứng ngoài, không mua đuổi nhịp hồi, chờ phiên FTD mới.' (71 words on 8/10; the two role lines are kept intact — words 66, maxWords 76, warnWords [44, 70]) (the user's own 8/10 line 'hạ tỷ trọng và tuân thủ cắt lỗ'; the role lines mirror the holder / not-holder roles of 7/10). Under pressure / danger: the same first two, 'thêm một phiên phân phối nữa là điều chỉnh' as the state change, 'Có hàng thì rà lại điểm cắt lỗ của từng mã. Chưa có hàng thì không mua đuổi.' `bridge` = the hand-off the scene before watch ends on (the last pick, or the last board when no pick follows it — scaffold.mjs WATCH_BRIDGE, read by countdownBrief and asPick; the board builders and lib/board.mjs read the same key), replacing 'Còn VN-Index thì sao?'. words / maxWords / warnWords / maxSentences: scaffold's target and verify narration's budget for this format's watch; maxSpokenNumbers 3 / maxSpokenNumbersPerSentence 2: the plan speaks the level up, then the level down and the next one in one 'nếu thủng … thì về …' (verify style).",
     "_watch": "The hook's promise paid off (vox-director loop_close, user 2026-10-09): the weekly 'Kịch bản VN-Index' is next week's plan — scaffold.mjs buildWatch tells the writer to open it on the plan ('Kế hoạch cho tuần tới: nếu … thì …'), the branches stay conditional, never a price call; headline = line 2 of beat 1, the hook's beat-2 words again. checks.mjs review-plan WARNs when the watch narration says none of mustSay."
@@ -422,8 +445,9 @@
    },
    "breakout": {"words": 24},
    "breakdown": {"words": 26},
-   "picklist": {"words": 40, "maxWords": 54, "warnWords": [20, 52], "maxSpokenNumbers": 2, "caption": "MÃ ĐÁNG CHÚ Ý · {n} MÃ · GIÁ THEO DÕI VÀ LƯU Ý", "list": "mã đáng chú ý tuần sau", "_why": "The picks' board (see _picklist): what the list is, what the two price columns mean (a close above VƯỢT, a close under THỦNG), then the hand-off to the chart reviews ('Mã đầu tiên là …' is the first review's opener). Up to two spoken numbers: how many names, how many get a chart."},
-   "watchlist": {"invite": "Cùng mình review những mã đáng chú ý cho tuần sau nhé.", "_invite": "User 2026-10-18 evening, word for word: 'Edit Cùng mình xem kỹ DCL, rồi MSB, rồi VPB, rồi HDB, rồi GMD và ANV. to Cung minh review nhung ma dang chu y cho tuan sau nhe. And just review the HDB, VPB, GMD and DCL not need review all my picked stock.'. The watchlist's LAST sentence when the picks list follows it; it names no ticker. 'review' stays in the text — the voice reads it from voice.lexicon.", "words": 58, "maxWords": 72, "warnWords": [20, 70], "maxSentences": 6, "maxSpokenNumbers": 1, "_why": "A sentence per page of the table (scaffold buildWatchlist): 2 pages (19 rows) read in ~44 words, 4 pages (33 rows, 16/10 after RS Strong's volume floor went to 1 000 000) in ~58 — what the table is, the breakdown chips, the RS Strong-only names, 'Cứ theo dõi, chưa phải lúc hành động.', then the bridge — or the invitation that names every pick (six on 16/10, ~15 words: 'Cùng mình xem kỹ DCL, rồi MSB, …'), hence the 72 cap."},
+   "pick": {"maxWords": 90, "warnWords": [20, 86], "maxSentences": 6, "_budget": "User 2026-10-25 night: their own role lines on the four chart reviews ('Edit the ANV review: Chưa có hàng thì đứng ngoài, giá dưới MA200 => Chưa có hàng thì chờ giá vượt 19.4 với khối lượng lớn thì tham gia với tỷ trọng nhỏ', DGW, VOS, and HDB's holder on the long trendline) run 66–84 words a scene; the reel-wide 58 (narration.maxWordsPerScene) failed them. No `words`: the writer still aims at the role's pace (targetWords) — the room is for the user's lines. Six sentences: the last review ends on the bridge to the plan ('Vậy tuần tới canh gì?')."},
+   "picklist": {"words": 60, "maxWords": 70, "groups": {"types": [{"key": "basic", "name": "Cổ phiếu cơ bản", "label": "CỔ PHIẾU CƠ BẢN", "color": "white", "roles": {"holder": {"then": "canh nhịp hồi để cơ cấu, hoặc gom thêm khi giá dưới vùng định giá của cổ phiếu", "plate": "Đang giữ: hồi thì cơ cấu", "headline": "Đang giữ: hồi thì cơ cấu", "say": "Đang giữ thì canh nhịp hồi để cơ cấu, hoặc gom thêm khi giá dưới vùng định giá của cổ phiếu."}, "notHolder": {"then": "gom dần từng phần khi giá đã về vùng định giá thấp, nhất là những phiên thị trường biến động mạnh", "plate": "Chưa mua: gom dần khi rẻ", "headline": "Chưa mua: gom dần khi rẻ", "say": "Chưa có hàng thì có thể gom dần từng phần khi giá đã về vùng định giá thấp, nhất là những phiên thị trường biến động mạnh."}}, "_roles": "User 2026-11-22 (weekly 20/11, round 3): 'With the section of cac co phieu co ban, note co the gom dan khi gia da o vung dinh gia thap va khi co bien dong manh(enrich this sentence for me) with role chua co hang, with role co hang: canh nhip hoi de co cau hoac gom them khi gia duoi vung dinh gia cua co phieu' — a pick the user puts in this type (requests `groups`, never facts.mjs's provisional split) ends on these two role lines in place of the method's (symbol-review.mjs measure(), case 'user', no price, plates by the last candle); a note on the name itself still wins. holder.say is the user's sentence with the scene's role opener 'Đang giữ thì'; notHolder.say is the director's enrichment of theirs ('gom dần' → 'gom dần từng phần', 'khi có biến động mạnh' → 'nhất là những phiên thị trường biến động mạnh'). Plates and headlines ≤ 26 characters (layout.headlineWarnChars), the validator's 'Đang giữ:' / 'Chưa mua:' openers."}, {"key": "leader", "name": "Cổ phiếu dẫn dắt", "label": "CỔ PHIẾU DẪN DẮT", "color": "signal"}], "default": {"filter": "RS Strong", "in": "leader", "out": "basic"}, "perPage": 12, "_groups": "User 2026-11-15 (week of 9/11): 'With the bang danh sach ma, i want separate it like the scene 06 with 2 type: Cổ phiếu cơ bản, Cổ phiếu có sức mạnh giá tốt(find another word to replace this word for suitable for me), i will design what symbol on its type later' — the picks list turns a page per type like the watchlist (scene 06): the type's chip and count on top, its picks under it (price · filter chips · VƯỢT · THỦNG), and the chart reviews follow the board, type by type. The second type's name is the director's pick for 'có sức mạnh giá tốt': 'Cổ phiếu dẫn dắt' (the O'Neil/Minervini price leader; offered with 'Cổ phiếu khỏe hơn thị trường' and 'Cổ phiếu động lượng'). The user assigns each pick (requests `groups` {basic: [...], leader: [...]}, or the review page's type button); a pick they have not assigned goes where `default` puts it — the terminal's RS Strong filter found it → leader, else basic — and facts.mjs marks the split provisional (picklist.groupsBy). A type with no pick has no page. perPage 12 (the one-page picks board's MAX_FIT_ROWS, rows at 44–46 px): the user's first assignment put eleven names in 'dẫn dắt' (15/11: 'Cơ bản for: CTG, BID, VCB, remain for other type'); a longer type turns a second page."}, "warnWords": [20, 68], "maxSpokenNumbers": 2, "title": "Danh sách các mã cần quan tâm trong tuần tới", "intro": "Các mã trong danh sách này {most}được lọc từ danh sách ở trên, theo sức mạnh và hệ thống của mình.", "watchSay": "Đây là những mã mình sẽ theo dõi sát, chờ thị trường xác nhận để hành động.", "_intro": "User 2026-10-25 evening: 'CHange the text: Danh sách các mã cần quan tâm trong tuần tới có mười một mã. Nhãn cạnh mỗi mã cho biết tín hiệu của mã đó. Vậy tuần tới canh gì? to suitable with review scene after and enrich it for me, remove Nhãn cạnh mỗi mã cho biết tín hiệu của mã đó — i want something like: Danh sách các mã cần quan tâm trong tuần tới có mười một mã. Các mã trong danh sách này đã được lọc từ danh sách ở trên theo sức mạnh và hệ thống của mình....' — the scene says what the list is, then intro ({most} = 'phần lớn ' when a pick is not on the watchlist — STB on 23/10, RS 1M 19), then watchSay, then hands over to the chart reviews ('<n> mã đầu bảng, cùng mình xem kỹ trên chart.', the beat that lights them) or, with no review, the bridge. 64 words on 23/10 — words 40 → 60, maxWords 54 → 70.", "_title": "User 2026-10-25: 'Also add for me the scene after the scene 06, it name: Danh sách các mã cần quan tâm trong tuần tới' — picked 'My picks from the page': the picks list (was 'Mã đáng chú ý tuần sau') takes that name: eyebrow and caption. Before the picks have symbol reviews (user the same evening: 'Not need review with all the stock before, just create the scene with this list first') the board shows % tuần · RS 1M · filter chips; with every pick's two prices it shows price · chips · VƯỢT · THỦNG.", "caption": "MÃ CẦN QUAN TÂM TUẦN TỚI · {n} MÃ", "list": "mã cần quan tâm trong tuần tới", "_why": "The picks' board (see _picklist): what the list is, what the two price columns mean (a close above VƯỢT, a close under THỦNG), then the hand-off to the chart reviews ('Mã đầu tiên là …' is the first review's opener). Up to two spoken numbers: how many names, how many get a chart."},
+   "watchlist": {"invite": "Cùng mình review những mã đáng chú ý cho tuần sau nhé.", "_invite": "User 2026-10-18 evening, word for word: 'Edit Cùng mình xem kỹ DCL, rồi MSB, rồi VPB, rồi HDB, rồi GMD và ANV. to Cung minh review nhung ma dang chu y cho tuan sau nhe. And just review the HDB, VPB, GMD and DCL not need review all my picked stock.'. The watchlist's LAST sentence when the picks list follows it; it names no ticker. 'review' stays in the text — the voice reads it from voice.lexicon.", "words": 100, "maxWords": 110, "warnWords": [20, 106], "_budget": "User 2026-10-25 evening wrote the scene's sentences word for word (one per filter page, then 'Có thể giải ngân dần với tỷ trọng nhỏ ở các cổ phiếu nằm trong danh sách và khỏe hơn thị trường chung.'): 103 words with the invitation — the cap rose from 72 (58 target) to fit them.", "maxSentences": 6, "maxSpokenNumbers": 1, "_why": "A sentence per page of the table (scaffold buildWatchlist): 2 pages (19 rows) read in ~44 words, 4 pages (33 rows, 16/10 after RS Strong's volume floor went to 1 000 000) in ~58 — what the table is, the breakdown chips, the RS Strong-only names, 'Cứ theo dõi, chưa phải lúc hành động.', then the bridge — or the invitation that names every pick (six on 16/10, ~15 words: 'Cùng mình xem kỹ DCL, rồi MSB, …'), hence the 72 cap."},
    "outro": {"words": 31},
    "indexPhoto": {
     "bottom": "volumePane",
@@ -489,11 +513,12 @@
    "volumeBand": 0.3,
    "_volumeBand": "Share of the calibration pane height (calib.pane) that the FireAnt volume overlay can fill at its bottom: TradingView keeps a 0.7 top margin on it; measured 2026-10-03 on the 1/10 photo, tallest bar at 0.287. scaffold keeps label plates out of it (lib/plate-room.mjs).",
    "crop": "full",
+   "_layout": "2026-11-02: FireAnt moved its chart page to /b/charts with a new app shell — the chart frame now ends at x 1030 of the 1080 page (was 1049): price scale and its tags start at x 951 (was 971), the axis gear at 983 (was 1003); candles, legend rows (dynamic, fireant_ma.py) and panes kept their places (within 5 px). So the crop ends at 1025 (w 0.8917, h 0.781 keeps 1.42), the gear mask moved 20 px left, the calibration pane stops at x 0.876 (946: the old 0.896 took the coloured price tags for candles, median 42 px), scaleX 0.8852. Photos shot before 2026-11-02 keep their crop and masks in their own content files.",
    "cropRect": {
     "x": 0.0574,
     "y": 0.1592,
-    "w": 0.9102,
-    "h": 0.7982
+    "w": 0.8917,
+    "h": 0.781
    },
    "masks": [
     {
@@ -539,7 +564,7 @@
      "h": 0.0507
     },
     {
-     "x": 0.9287,
+     "x": 0.9102,
      "y": 0.9181,
      "w": 0.0278,
      "h": 0.03
@@ -549,7 +574,7 @@
     "paneFrac": [
      0.058,
      0.21,
-     0.896,
+     0.876,
      0.66
     ]
    },
@@ -574,7 +599,7 @@
      "h": 0.0507
     },
     {
-     "x": 0.9287,
+     "x": 0.9102,
      "y": 0.9181,
      "w": 0.0278,
      "h": 0.03
@@ -589,11 +614,12 @@
    "interval": "W",
    "resetView": true,
    "crop": "full",
+   "_layout": "2026-11-02: FireAnt moved its chart page to /b/charts with a new app shell — the chart frame now ends at x 1030 of the 1080 page (was 1049): price scale and its tags start at x 951 (was 971), the axis gear at 983 (was 1003); candles, legend rows (dynamic, fireant_ma.py) and panes kept their places (within 5 px). So the crop ends at 1025 (w 0.8917, h 0.781 keeps 1.42), the gear mask moved 20 px left, the calibration pane stops at x 0.876 (946: the old 0.896 took the coloured price tags for candles, median 42 px), scaleX 0.8852. Photos shot before 2026-11-02 keep their crop and masks in their own content files.",
    "calib": {
     "paneFrac": [
      0.058,
      0.18,
-     0.896,
+     0.876,
      0.655
     ]
    },
@@ -602,14 +628,18 @@
    "_measured": "2026-10-05, first weekly photo (vnindex-weekly.png of the 28/9–2/10 test week, 1080x867 page area): the user's VNINDEX tab at W + reset view shows ~125 weeks (2024-05 → 2026-10), last week at the right edge, in the same layout as the daily photo of that tab — legend rows OHLC y 0.165, Volume 0.194, MA Cross 0.22 (the WEEKLY MA50/MA200), price pane to ~0.655 with the volume overlay at its base, MACD pane below — so it is calibrated like a leader photo of that tab (pane above the volume floor, legend rows blanked). `range: 1y` is gone: a range preset resets the resolution and an interval click after it keeps the bar count anchored left (shoot_real.py --reset-view note), and the recipe had no reset view. scaffold's buildWeek crops price + volume at the panel's ratio, right edge kept: ~75 weeks. A run leaves the tab on 1W; the next daily or leader shot clicks D again."
   },
   "fireantFlow": {
-   "url": "https://fireant.vn/thi-truong/thong-ke-san",
+   "url": "https://fireant.vn/thi-truong",
+   "js": "scripts/review/js/fireant-market.js",
+   "width": 640,
    "exchange": "HSX",
-   "viewport": "880x1200",
+   "viewport": "1440x2400",
    "scale": 2,
    "wait": 8000,
-   "aspect": 1.42,
+   "aspect": 1.33,
    "pieShare": 0.57,
    "matchTolerance": 0.02,
+   "_aspect": "1.33 = the photo box of an image scene without a caption (LAYOUT.imagePanel 1000×752, ImagePanel imageH = H). v1 used 1.42, so at zoom 2 a card lost ~3% on each side (seen on the 13/11 v2 draft: 'so với TB20' clipped); v2 stacks two 1.33 cards so each fills the box exactly at zoom 2.",
+   "_v2": "User 2026-11-13: 'Why not have the scene for fireant page: bien dong thi truong and dong tien?' → 'add it to today's video for me'. FireAnt removed 'Thống kê sàn' around 2026-11-02 (its URL opens /thi-truong; no pie, no money bars, no ECharts), so the flow scene had been dropped since. v2 photographs the new public market page /thi-truong, headless + dark: js/fireant-market.js reads its cards' own text — 'Độ rộng' (HOSE/HNX/UPCOM up · flat · down; header = HOSE row), 'Thanh khoản' (tỷ, % vs TB20), 'Khối ngoại' (HOSE net, buy, sell), 'Tác động lên VN-Index' (four names each way, points), the VN-Index tile and the page stamp 'Thứ Sáu, 13/11/2026 · cập nhật 17:11' — and stacks clones of those cards in #fireant-flow-card like v1: top = Độ rộng | Thanh khoản over Khối ngoại, bottom = Tác động lên VN-Index, each `width` × width/aspect (640 CSS px ≈ the cards' own width; aspect 1.33, see _aspect). 'Ngành dẫn dắt' is read but left out of the photo (its lead line does not paint in a clone). The old money split (tiền vào mã tăng / giảm) no longer exists on FireAnt. The page shows its LATEST session: the photo counts only when its stamp date is the edition's and its VN-Index tile equals the close within matchTolerance.",
    "_why": "User 2026-10-05: the flow scene (daily edition, right after market — 'Daily; old chart → weekly'; first built for the weekly's breadth slot the same afternoon) is FireAnt's own chart of how many stocks rose/fell/stood still and where the money went — section 'Biến động theo sàn' of the public 'Thống kê sàn' page: the pie 'Số lượng CP Tăng, Giảm, Không đổi' and the bars 'Phân bổ dòng tiền' (tỷ đồng). Public, so the HEADLESS shell takes it (shoot.mjs --profile=none), never the user's Chrome. scripts/review/js/fireant-flow.js picks the exchange tab, reads both ECharts options from their React props (the canvas holds no text), grows the two chart containers until the card is `aspect` wide per unit of height (ECharts redraws; the option is untouched), gives the pie `pieShare` of the card's width (at 50/50 ECharts truncated the 'Tăng (162)' label to 'Tăng (...', measured 2026-10-05) and returns each bar's box from its colour. 880 px is the narrowest viewport that keeps the two cards side by side (md: ≥ 768) with the pie labels whole; 2× scale keeps FireAnt's 12 px chart text sharp under the camera. The page shows only its LATEST session (live during trading hours), so a photo counts only when its HSX tile equals the edition's close within `matchTolerance`.",
    "_impact": "User 2026-10-05 evening: beat 2 of the flow scene is FireAnt's 'Top cổ phiếu tác động' (the points each stock added to / took from the index, top five each way — the user calls it 'Tác động đến Index'). js/fireant-flow.js stacks it under the money card in one wrapper, each card at `aspect`, so the photo is one card wide and two tall (1664×2344 at 2×); its numbers come from the chart component's React hook state (betarest /symbols/contribute-to-index), not its option prop, and each bar's box from the canvas colours. The scene fits the photo whole (contain) and holds zoom 2: one card per beat, the camera tilting from the money card to the impact card."
   },
@@ -618,14 +648,15 @@
    "interval": "D",
    "resetView": true,
    "crop": "full",
+   "_layout": "2026-11-02: FireAnt moved its chart page to /b/charts with a new app shell — the chart frame now ends at x 1030 of the 1080 page (was 1049): price scale and its tags start at x 951 (was 971), the axis gear at 983 (was 1003); candles, legend rows (dynamic, fireant_ma.py) and panes kept their places (within 5 px). So the crop ends at 1025 (w 0.8917, h 0.781 keeps 1.42), the gear mask moved 20 px left, the calibration pane stops at x 0.876 (946: the old 0.896 took the coloured price tags for candles, median 42 px), scaleX 0.8852. Photos shot before 2026-11-02 keep their crop and masks in their own content files.",
    "tab": "VNINDEX",
    "restoreSymbol": "VNINDEX",
    "restoreTab": null,
    "cropRect": {
     "x": 0.0574,
     "y": 0.1592,
-    "w": 0.9102,
-    "h": 0.7982
+    "w": 0.8917,
+    "h": 0.781
    },
    "fixedMasks": [
     {
@@ -647,20 +678,20 @@
      "h": 0.0507
     },
     {
-     "x": 0.9287,
+     "x": 0.9102,
      "y": 0.9181,
      "w": 0.0278,
      "h": 0.03
     }
    ],
-   "scaleX": 0.9037,
+   "scaleX": 0.8852,
    "floorY": 0.63,
    "maskAfterEdition": true,
    "calib": {
     "paneFrac": [
      0.058,
      0.18,
-     0.896,
+     0.876,
      0.655
     ]
    },
@@ -843,6 +874,15 @@
      "pull_out"
     ]
    },
+   "weeklist": {
+    "job": "DANH SÁCH CÁC MÃ CẦN QUAN TÂM TRONG TUẦN — chỉ bản phiên, sau các scene soi mã người dùng chọn, NGAY TRƯỚC kịch bản VN-Index (người dùng 2026-11-22: 'add another scene about the stock must be consider on the weekly review and be have any stock be excluded by the end of the session today … Follow the listing weekly review already do in end of each week to fill this scene', rồi 'Move 2 new scene after the scene soi ma, before the kich ban VN-Index'): đúng danh sách 'Danh sách các mã cần quan tâm trong tuần tới' của bản tuần gần nhất — cùng mã, cùng nhóm (một trang mỗi nhóm), cùng giá VƯỢT và THỦNG — mỗi dòng giá đóng cửa và % hôm nay và một chip trạng thái: THEO DÕI, MẠNH LÊN (đóng cửa trên VƯỢT), VÙNG GIÁ THẤP (cổ phiếu cơ bản dưới THỦNG — nhóm này KHÔNG BAO GIỜ bị loại, người dùng: 'never exclude the co phieu co ban since its price already low'), LOẠI HÔM NAY (phiên này đóng cửa dưới THỦNG), ĐÃ LOẠI <ngày> (thủng ở phiên trước — bị loại tới danh sách tuần sau). Mã bị loại tô ĐỎ, xếp SAU các mã còn trong danh sách ('piority the stock not be excluded order first'). Lời: danh sách của tuần còn bao nhiêu mã, mã nào bị loại hôm nay (thủng giá lưu ý) và mã nào mạnh lên; mã bị loại hôm nay được soi chart NGAY SAU scene này, câu cuối trao sang mã đó; không mã nào bị loại hôm nay thì câu cuối dẫn sang kịch bản VN-Index. KHÔNG đọc từng giá (bảng đã in), KHÔNG nói mã có ở bộ lọc nào, KHÔNG gọi mua bán, KHÔNG giảng luật loại mã quá một câu.",
+    "act": "amber",
+    "pace": "short",
+    "shots": [
+     "push_in",
+     "pull_out"
+    ]
+   },
    "watchlist": {
     "job": "BẢNG THEO DÕI TUẦN TỚI — chỉ bản tuần, THAY hai bảng Momentum (người dùng 2026-10-18: 'combine it with the moment breakout/breakdown, Uptrend filter … without each filter scene (reduce annoy from all filter scene)'; sửa cùng tối: 'setting the RS1M strong of the RS strong filter to base and expand the list of symbol? Not limit to 10 symbol … Just piority the stock have RS strong and another filter also find it at first?'): GỐC là bộ lọc RS Strong đã lưu trên terminal — MỌI mã của nó, không cắt ở mười; mã được Uptrend, Momentum breakout hoặc Momentum breakdown cùng tìm ra xếp TRƯỚC, rồi các mã chỉ có RS Strong, mỗi nhóm theo RS một tháng giảm dần; mỗi dòng một chip cho MỖI bộ lọc đã tìm ra mã. Mười dòng một trang, mỗi beat một trang. Lời: bảng này là gì (bao nhiêu mã của bộ lọc RS Strong, mã có thêm bộ lọc khác xếp trước), rằng chip BREAKDOWN là cảnh báo (mã mạnh đang gãy hoặc sắp gãy trendline tăng), phần còn lại chỉ có RS Strong, rằng đây là danh sách theo dõi cho tuần tới — chưa phải lúc hành động; mỗi trang một câu đủ dài để đọc kịp; câu cuối mời các mã người dùng chọn (scene soi theo ngay sau) hoặc, không có mã nào, dẫn sang kế hoạch tuần tới. KHÔNG đọc tên bộ lọc cạnh mã trong cùng một câu (bảng đã in chip), KHÔNG 'cả hai / cả ba bộ lọc', KHÔNG gọi mua bán.",
     "act": "amber",
@@ -894,7 +934,7 @@
      "pull_out"
     ]
    },
-   "shortlist": {"job": "MÃ CẦN CHÚ Ý TRONG CÁC PHIÊN TỚI — chỉ bản phiên, THAY hai bảng RS Strong và Uptrend (người dùng 2026-10-19: 'combine it to one scene piority the RS strong 1M sort DESC and both existed on 2 filter. And naming this screen like Ma can chu y trong các phien toi', rồi 'Remove 2 old screen about the RS strong and Uptrend'): MỌI mã mà bộ lọc RS Strong hoặc Uptrend đã lưu trên terminal tìm ra; mã CẢ HAI bộ lọc cùng tìm ra xếp TRƯỚC, rồi mã chỉ một bộ lọc tìm ra, mỗi nhóm theo RS một tháng giảm dần; mỗi dòng một chip cho mỗi bộ lọc đã tìm ra mã. Mười dòng một trang, mỗi beat một trang. Lời: bảng này là gì (bao nhiêu mã, mã có ở hai bộ lọc xếp trước — câu không mang mã), phần còn lại chỉ có một bộ lọc, rằng đây là danh sách theo dõi cho các phiên tới — chưa phải lúc hành động; mỗi trang một câu đủ dài để đọc kịp; câu cuối là LỜI MỜI gọi tên các mã sẽ soi ngay sau ('Cùng mình xem kỹ TCB và VPB.'), không có mã nào để soi thì dẫn sang kịch bản VN-Index. KHÔNG đọc tên bộ lọc cạnh mã trong cùng một câu (bảng đã in chip), KHÔNG 'cả hai / cả ba bộ lọc' (verify review-overlap), KHÔNG giải thích điều kiện của bộ lọc (người dùng 2026-10-12), KHÔNG gọi mua bán.", "act": "amber", "pace": "short", "shots": ["push_in", "pull_out"]},
+   "shortlist": {"job": "MÃ CẦN CHÚ Ý TRONG CÁC PHIÊN TỚI — chỉ bản phiên (người dùng 2026-10-19: 'combine it to one scene piority the RS strong 1M sort DESC … And naming this screen like Ma can chu y trong các phien toi'; từ 2026-11-22 CHỈ bộ lọc RS Strong — người dùng: 'Remove the uptrend filter since all the stock of this filter already filter by me on the weekend'): MỌI mã mà bộ lọc RS Strong đã lưu trên terminal tìm ra, theo RS một tháng giảm dần; mỗi dòng % hôm nay, RS 1M, RS 52W, khối lượng so TB20 (không chip bộ lọc). Mười dòng một trang, mỗi beat một trang. Lời: bảng này là gì (bao nhiêu mã, xếp từ mạnh đến yếu — câu không mang mã), một nhận xét từ cột % hôm nay, rằng đây là danh sách theo dõi cho các phiên tới — chưa phải lúc hành động; mỗi trang một câu đủ dài để đọc kịp; câu cuối là LỜI MỜI gọi tên các mã sẽ soi ngay sau ('Cùng mình xem kỹ TCB và VPB.'), không có mã nào để soi thì dẫn sang kịch bản VN-Index. KHÔNG đọc tên bộ lọc cạnh mã trong cùng một câu (bảng đã in chip), KHÔNG 'cả hai / cả ba bộ lọc' (verify review-overlap), KHÔNG giải thích điều kiện của bộ lọc (người dùng 2026-10-12), KHÔNG gọi mua bán.", "act": "amber", "pace": "short", "shots": ["push_in", "pull_out"]},
    "rs": {
     "job": "Bộ lọc RS Strong của terminal, MỘT MÌNH (không gộp với Uptrend — người dùng tách 2026-09-30), gọi đúng tên 'bộ lọc RS Strong' (người dùng 2026-10-01: 'keep the RS strong verb', không 'RS mạnh'): MỘT bảng một cột xếp theo RS 1M, bao nhiêu mã, một nhận xét từ cột % (bao nhiêu mã tăng hay giữ giá khi thị trường rơi), một hai mã đầu bảng; beat 2 tô và tạo hiệu ứng cho mã sẽ soi ngay sau (người dùng 2026-10-05: 'decoration and animation with the symbol need focused') và câu ghim beat 2 nói về chúng TRÊN BẢNG NÀY. Không nói mã nào có ở bộ lọc khác (người dùng 2026-10-05). Kết bằng câu cầu không mang mã sang Uptrend. Chưa soi mã.",
     "act": "amber",
@@ -963,7 +1003,7 @@
    "minRun": "warn",
    "shots": "warn"
   },
-  "sceneIdPattern": "^r[dw]-\\d{6}-[a-z]+(-\\d)?$",
+  "sceneIdPattern": "^r[dw]-\\d{6}-[a-z]+(-\\d{1,2})?$", "_sceneIdPattern": "Two-digit suffix since 2026-11-15: the weekly of 9/11 has fourteen pick scenes (rw-261113-pick-10 … pick-14).",
   "_sceneIds": "rd-260929-hook: format, session date (yymmdd), role (+ -1..-3 for the leaders). The date keeps each edition's voice files apart in public/voiceover/, so yesterday's wav can never play over today's words.",
   "acts": [
    "blue",
@@ -1113,11 +1153,22 @@
    "trăm linh": "trăm lẻ",
   "bảy trăm bảy mươi": "bảy trăm, bảy mươi",
   "_bay_tram_bay_muoi_2026_10_22": "Measured on the 22/10 daily watch line (tts_takes.py, 18 + 18 takes): 'một ngàn, bảy trăm bảy mươi hai' came back 'một nghìn, bảy bảy mươi hai' in every take — the voice swallows 'trăm' between two 'bảy'. A breath after 'trăm' (TTS only; narration and headlines keep the plain number), as 'một nghìn' got its comma on 2026-10-03.",
+  "bảy trăm sáu mươi": "bảy trăm, sáu mươi",
+  "_bay_tram_sau_muoi_2026_10_28": "Measured on the 28/10 daily hook close (tts_takes.py, 18 takes, the hook voiced at requests `pace` ×1,15): 'một ngàn, bảy trăm sáu mươi sáu chấm sáu mươi lăm' came back 'một ngàn bảy sáu sáu …' in 16 of 18 takes and 'bảy trăm sáu sáu' / 'bảy sáu mươi sáu' in the rest — 'trăm' and 'mươi' swallowed. The same breath after 'trăm' as 'bảy trăm bảy mươi' (22/10); TTS only.",
    "Momentum": "mô men tum",
    "breakout": "brếch ao",
    "breakdown": "brếch đao",
   "review": "ri viu",
   "gap": "gáp",
+  "pullback": "pullback",
+  "fomo": "phô mô",
+  "_fomo_2026_10_25": "Was 'fomo' (spelled as written, 23/10). On the weekly of 23/10 OmniVoice said it 'phô mô' in all 18 takes of the user's sentence ('… không nên mua đuổi và fomo vào các cổ phiếu …') and Whisper wrote 'phô mô' every time, so the listener (tts_takes.py, word items = the lexicon's spoken form) never heard 'fomo' — the spoken form is now the one the voice already says and a Vietnamese trader says.",
+  "bull trap": "bull trap",
+  "fail": "fail",
+  "_fail_2026_10_27": "The user's sentence on the 27/10 daily market scene keeps the English trader word: '… các phiên breakout của cổ phiếu đang bị fail khá nhiều …'. Entered AS WRITTEN like 'pullback' and 'bull trap' (23/10), so scripts/tts_takes.py requires Whisper to hear it in every take it keeps; not measured before that edition.",
+  "test": "test",
+  "_test_2026_10_28": "The user's ORS not-holder line on the 28/10 daily ('Hành động giá hiện tại ổn, đang test lại hỗ trợ, có thể thăm dò khi re-test lại hỗ trợ quanh vùng 14.6 - 15') keeps the English trader word 'test' (and 're-test'). Entered AS WRITTEN like 'fail', 'pullback' and 'bull trap', so scripts/tts_takes.py requires Whisper to hear 'test' in every take it keeps; not measured before that edition.",
+  "_bulltrap_2026_10_23": "The user's notes on the 23/10 daily keep three English trader words in the role sentences: 'có thể thăm dò & mua khi giá pullback 15, tuyệt đối không fomo …' (ORS) and '… nếu không sẽ là nhịp bull trap' (STB, ACB). Entered AS WRITTEN — the voice reads the English word, nothing is respelled — so that scripts/tts_takes.py requires Whisper to hear each of them in every run, the render's own listening pass included: with no entry (or only --terms on one run) the render pass re-picked the widest-pitch takes, which were heard 'boot trap'. Measured 23/10: 'pullback' and 'FOMO' heard on the first take; 'bull trap' heard on STB take 13 and ACB take 3, 'boot trap' on the takes before.",
   "_gap_watchlist_2026_10_22": "The user's own sentences on the 22/10 daily keep two trader words: 'thanh khoản cao nhưng hiện tại đang có gap khoảng giá' (market) and 'Cứ theo dõi theo watchlist, chờ phiên FTD và thị trường xác nhận' (shortlist). Read as Vietnamese syllables like 'review' → 'ri viu'. Measured on the 22/10 daily (tts_takes.py, 18 takes each): 'gáp' heard; 'oát lít' heard as 'AdLit' / 'oadlist' in every take, so 'watchlist' has NO entry — OmniVoice reads the English word, and tts_takes.py --terms=watchlist requires Whisper to write it.",
   "_review_2026_10_18": "The user's own sentence for the watchlist's last line keeps 'review' ('Cùng mình review những mã đáng chú ý cho tuần sau nhé.', 18/10); until then the narration said 'điểm lại' / 'xem kỹ' instead because the voice reads English words unpredictably. 'ri viu' is how the word is said in Vietnamese — not measured yet: tts_takes.py listens for it.",
    "_momentum_2026_10_09": "Measured 2026-10-09 (scripts/voice-checks/weekly_words.py + tts_takes.py on the 6/10 weekly, lane 11:14–12:11): the 6/10 guesses 'bờ rếch ao' / 'bờ rếch đao' were heard as 'bờ rách ao/đao' in 9/9 strict takes (breakout heard 3/20, breakdown 1/12 — the gate reached take 11 of 18), while 'mô men tum' / 'brếch ao' / 'brếch đao' were heard 15/15 (no entry at all: 13/15, but then the gate cannot require the word). 'Momentum' was heard 6/6 under both spellings. Group names: the voice reads a written '&' as 'y' (4/4) — the narration spells sector names out in full ('Xây dựng và vật liệu'); MA50/MA200 'tuần', SMA200 and W 'vê kép' were heard whole and stay."

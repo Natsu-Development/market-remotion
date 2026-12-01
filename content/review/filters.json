@@ -1,50 +1,7 @@
 {
-  "fetchedAt": "2026-10-22T11:14:31.862Z",
+  "fetchedAt": "2026-12-01T08:11:40.822Z",
   "_note": "names and conditions only, taken from GET /api/config/{id}.metrics_filter",
   "filters": [
-    {
-      "name": "Breakout Momentum",
-      "match": "and",
-      "conditions": [
-        {
-          "field": "rs_1m",
-          "op": ">=",
-          "value": 70
-        },
-        {
-          "field": "rs_3m",
-          "op": ">=",
-          "value": 70
-        },
-        {
-          "field": "rs_52w",
-          "op": ">=",
-          "value": 70
-        },
-        {
-          "field": "volume_sma20",
-          "op": ">=",
-          "value": 1000000
-        }
-      ],
-      "groups": [
-        {
-          "match": "or",
-          "conditions": [
-            {
-              "field": "has_breakout_confirmed",
-              "op": "=",
-              "value": 1
-            },
-            {
-              "field": "has_breakout_potential",
-              "op": "=",
-              "value": 1
-            }
-          ]
-        }
-      ]
-    },
     {
       "name": "Momentum breakout",
       "match": "and",
@@ -136,14 +93,26 @@
       "match": "and",
       "conditions": [
         {
-          "field": "has_bullish_rsi",
-          "op": "=",
-          "value": 1
-        },
-        {
           "field": "volume_sma20",
           "op": ">=",
           "value": 1000000
+        }
+      ],
+      "groups": [
+        {
+          "match": "or",
+          "conditions": [
+            {
+              "field": "has_bullish_rsi",
+              "op": "=",
+              "value": 1
+            },
+            {
+              "field": "has_bullish_rsi_1w",
+              "op": "=",
+              "value": 1
+            }
+          ]
         }
       ]
     },
@@ -170,10 +139,10 @@
         {
           "field": "current_price",
           "op": ">",
-          "rhs_field": "ema_50"
+          "rhs_field": "sma_200"
         },
         {
-          "field": "ema_50",
+          "field": "sma_50",
           "op": ">",
           "rhs_field": "sma_200"
         },
@@ -196,7 +165,7 @@
         {
           "field": "volume_sma20",
           "op": ">=",
-          "value": 1500000
+          "value": 1000000
         }
       ]
     },
@@ -223,17 +192,17 @@
         {
           "field": "ema_21",
           "op": ">",
-          "rhs_field": "ema_50"
+          "rhs_field": "sma_50"
         },
         {
-          "field": "ema_50",
+          "field": "sma_50",
           "op": ">",
           "rhs_field": "sma_200"
         },
         {
           "field": "current_price",
           "op": ">",
-          "rhs_field": "ema_50"
+          "rhs_field": "sma_50"
         },
         {
           "field": "current_price",
@@ -249,6 +218,34 @@
           "field": "volume_sma20",
           "op": ">=",
           "value": 1500000
+        }
+      ]
+    },
+    {
+      "name": "RSI cross",
+      "match": "and",
+      "conditions": [
+        {
+          "field": "volume_sma20",
+          "op": ">=",
+          "value": 1000000
+        }
+      ],
+      "groups": [
+        {
+          "match": "or",
+          "conditions": [
+            {
+              "field": "rsi_cross_above_ma",
+              "op": "=",
+              "value": 1
+            },
+            {
+              "field": "rsi_cross_above_ma_1w",
+              "op": "=",
+              "value": 1
+            }
+          ]
         }
       ]
     }

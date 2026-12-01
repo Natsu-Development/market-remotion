@@ -1,0 +1,4591 @@
+{
+  "title": "Hệ thống Minervini · Phần 3 · Các mẫu hình giá — VCP và tích luỹ Wyckoff",
+  "status": "enriched",
+  "rules": "content/system/rules.json",
+  "brief": "brief/vcp.md",
+  "facts": "content/vcp.facts.json",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "ticker": {
+    "symbol": "VHM",
+    "timeframe": "1D",
+    "last": 68,
+    "prev": 69,
+    "asOf": "2026-10-07"
+  },
+  "footer": "Chứng Vịt",
+  "logo": "logo/chung-vit.png",
+  "scenes": [
+    {
+      "id": "vcp-intro",
+      "role": "intro",
+      "eyebrow": "Hệ thống Minervini · Phần 3/6",
+      "act": "blue",
+      "duration": 9.86,
+      "narration": "Hệ thống Minervini, phần ba: các mẫu hình giá. Bộ lọc chỉ ra mã nào mạnh, còn mẫu hình cho biết lúc nào nền giá đã sẵn sàng. Phần này có hai mẫu hình tích luỹ: VCP và Wyckoff.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Hệ thống Minervini",
+          "line2": "Phần 3 · Các mẫu hình giá",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.42,
+          "line1": "Bộ lọc chọn mã mạnh",
+          "line2": "Mẫu hình chọn thời điểm",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.67,
+          "line1": "Hai mẫu hình tích luỹ",
+          "line2": "VCP · Wyckoff",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "series",
+        "title": "Sáu phần · từ thị trường tới lúc bán",
+        "current": 3,
+        "parts": [
+          {
+            "n": 0,
+            "title": "Vì sao cần hệ thống giao dịch",
+            "symbol": "MỞ ĐẦU"
+          },
+          {
+            "n": 1,
+            "title": "Thị trường chung",
+            "symbol": "VN-INDEX"
+          },
+          {
+            "n": 2,
+            "title": "Bộ lọc cổ phiếu",
+            "symbol": "SHB · MSB · PET"
+          },
+          {
+            "n": 3,
+            "title": "Các mẫu hình giá",
+            "symbol": "VHM · LPB"
+          },
+          {
+            "n": 4,
+            "title": "Pivot và vùng mua",
+            "symbol": "MSB"
+          },
+          {
+            "n": 5,
+            "title": "Cắt lỗ",
+            "symbol": "PVT"
+          },
+          {
+            "n": 6,
+            "title": "Khi nào bán",
+            "symbol": "MSR"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vcp-hook",
+      "role": "hook",
+      "eyebrow": "Hai kiểu tích luỹ",
+      "act": "blue",
+      "duration": 11.2,
+      "narration": "Hai nền giá này trông khác hẳn nhau. Nhưng cả hai đều là dấu chân cá mập gom hàng, và cùng phá vỡ đầu tháng tư. Từ đó, VHM tăng hơn sáu mươi sáu phần trăm. LPB thì hơn ba mươi bảy phần trăm.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "VCP và tích luỹ Wyckoff",
+          "line2": "Hai cách gom hàng",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.26,
+          "line1": "VHM +66,15% · LPB +37,58%",
+          "line2": "Sau phá vỡ đầu tháng tư",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/pair-hook.png",
+        "caption": "VHM · LPB · NẾN NGÀY 2/2026 → 6/2026",
+        "source": "fireant.vn",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "annotations": [
+          {
+            "kind": "label",
+            "x": 0.012,
+            "y": 0.04,
+            "text": "VHM",
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.012,
+            "y": 0.5443,
+            "text": "LPB",
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "box",
+            "x": 0.1343,
+            "y": 0.3192,
+            "w": 0.2405,
+            "h": 0.1446,
+            "label": "Nền VCP",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "box",
+            "x": 0.004,
+            "y": 0.8474,
+            "w": 0.4008,
+            "h": 0.1114,
+            "label": "Tích luỹ Wyckoff",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.3397,
+              0.3693
+            ],
+            "to": [
+              0.6303,
+              0.016
+            ],
+            "label": "+66,15%",
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.4098,
+              0.8534
+            ],
+            "to": [
+              0.9609,
+              0.5233
+            ],
+            "label": "+37,58%",
+            "accent": "green",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "pull_out"
+          }
+        ],
+        "fit": "contain",
+        "maskColor": "#161921"
+      },
+      "citedFacts": [
+        "system.after60.gainFromPivotPercent",
+        "system.wyckoff.markup.gainFromCeilingPercent",
+        "system.breakout.date",
+        "system.wyckoff.sos.date"
+      ]
+    },
+    {
+      "id": "vcp-concept-2",
+      "role": "concept",
+      "eyebrow": "Mẫu hình 1 · VCP",
+      "act": "blue",
+      "duration": 12.65,
+      "narration": "VCP của Minervini là mẫu hình co hẹp biên độ. Trong xu hướng tăng, giá co lại với đỉnh thấp dần, đáy cao dần. Điểm mua là lúc giá vượt pivot, đỉnh lần co cuối, với khối lượng lớn. Dừng lỗ ngay dưới đáy lần co đó, nên rủi ro nhỏ.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Mẫu hình VCP",
+          "line2": "Nền giá giữa sóng tăng",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.63,
+          "line1": "Biên độ hẹp dần",
+          "line2": "Giá bị nén lại",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 5.84,
+          "line1": "Vượt pivot, KL tăng vọt",
+          "line2": "Điểm mua rủi ro thấp",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/schematic-vcp.png",
+        "caption": "SƠ ĐỒ MINH HOẠ · MẪU HÌNH VCP",
+        "source": "Chứng Vịt",
+        "fit": "contain",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "line",
+            "from": [
+              0.2859,
+              0.3981
+            ],
+            "to": [
+              0.3517,
+              0.5482
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3517,
+              0.5482
+            ],
+            "to": [
+              0.4308,
+              0.4315
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4308,
+              0.4315
+            ],
+            "to": [
+              0.4769,
+              0.5065
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4769,
+              0.5065
+            ],
+            "to": [
+              0.5297,
+              0.444
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5297,
+              0.444
+            ],
+            "to": [
+              0.556,
+              0.469
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.556,
+              0.469
+            ],
+            "to": [
+              0.5824,
+              0.4515
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5824,
+              0.4515
+            ],
+            "to": [
+              0.5955,
+              0.4548
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.1672,
+            "y": 0.2314,
+            "text": "VCP · co hẹp biên độ",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2859,
+              0.3981
+            ],
+            "to": [
+              0.4308,
+              0.4315
+            ],
+            "accent": "red",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4308,
+              0.4315
+            ],
+            "to": [
+              0.5297,
+              0.444
+            ],
+            "accent": "red",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3517,
+              0.5482
+            ],
+            "to": [
+              0.4769,
+              0.5065
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4769,
+              0.5065
+            ],
+            "to": [
+              0.556,
+              0.469
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.4308,
+            "y": 0.3481,
+            "text": "Đỉnh thấp dần",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4769,
+            "y": 0.5815,
+            "text": "Đáy cao dần",
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "hline",
+            "y": 0.444,
+            "label": "Pivot",
+            "accent": "gold",
+            "beat": 2,
+            "labelSide": "left"
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5955,
+              0.4548
+            ],
+            "to": [
+              0.6087,
+              0.3981
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6087,
+              0.3981
+            ],
+            "to": [
+              0.6483,
+              0.3398
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6483,
+              0.3398
+            ],
+            "to": [
+              0.668,
+              0.3606
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.668,
+              0.3606
+            ],
+            "to": [
+              0.7273,
+              0.2814
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7273,
+              0.2814
+            ],
+            "to": [
+              0.7537,
+              0.3064
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7537,
+              0.3064
+            ],
+            "to": [
+              0.8196,
+              0.2231
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8196,
+              0.2231
+            ],
+            "to": [
+              0.8459,
+              0.2481
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8459,
+              0.2481
+            ],
+            "to": [
+              0.925,
+              0.1647
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "box",
+            "x": 0.5958,
+            "y": 0.7781,
+            "w": 0.0126,
+            "h": 0.1807,
+            "label": "KL tăng vọt",
+            "accent": "green",
+            "beat": 2
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.4407,
+            "y": 0.4565,
+            "zoom": 2.53,
+            "move": "pan"
+          },
+          {
+            "beat": 2,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "ticker": false
+    },
+    {
+      "id": "vcp-mechanism-3",
+      "role": "mechanism",
+      "eyebrow": "VCP · Cá mập làm gì",
+      "act": "blue",
+      "duration": 13.07,
+      "narration": "Minervini giải thích: cá mập gom hàng ở mỗi nhịp điều chỉnh, khi người yếu tay bán ra. Hàng trôi nổi ít đi, nên lần co sau nông hơn, khối lượng cạn dần. Đến khi gần hết người bán, giá vượt pivot. Khối lượng tăng vọt là dấu chân cá mập mua mạnh.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Cá mập mua từ từ",
+          "line2": "Hấp thụ nguồn cung",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.29,
+          "line1": "Cung cạn dần",
+          "line2": "Bên bán yếu dần",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 7.71,
+          "line1": "Phá vỡ trên KL lớn",
+          "line2": "Lực mua của cá mập",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/schematic-vcp.png",
+        "caption": "SƠ ĐỒ MINH HOẠ · VCP · HÀNH VI DÒNG TIỀN LỚN",
+        "source": "Chứng Vịt",
+        "fit": "contain",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "circle",
+            "x": 0.3517,
+            "y": 0.5482,
+            "r": 0.016,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.4769,
+            "y": 0.5065,
+            "r": 0.016,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.556,
+            "y": 0.469,
+            "r": 0.016,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2856,
+            "y": 0.5992,
+            "text": "Người yếu tay bán · cá mập gom",
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "box",
+            "x": 0.2796,
+            "y": 0.8181,
+            "w": 0.0785,
+            "h": 0.1407,
+            "label": "Co sâu · KL lớn",
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "box",
+            "x": 0.5563,
+            "y": 0.9286,
+            "w": 0.0455,
+            "h": 0.0302,
+            "label": "KL cạn",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5955,
+              0.4548
+            ],
+            "to": [
+              0.6087,
+              0.3981
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6087,
+              0.3981
+            ],
+            "to": [
+              0.6483,
+              0.3398
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "box",
+            "x": 0.5958,
+            "y": 0.7781,
+            "w": 0.0126,
+            "h": 0.1807,
+            "label": "Cá mập mua mạnh",
+            "accent": "green",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.6546,
+            "y": 0.4004,
+            "text": "Hết người bán · giá bứt lên",
+            "accent": "green",
+            "beat": 2
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.4407,
+            "y": 0.4898,
+            "zoom": 2.53,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.4143,
+            "y": 0.6649,
+            "zoom": 1.42,
+            "move": "tilt"
+          },
+          {
+            "beat": 2,
+            "x": 0.6021,
+            "y": 0.6065,
+            "zoom": 1.19,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "ticker": false
+    },
+    {
+      "id": "vcp-concept-4",
+      "role": "concept",
+      "eyebrow": "VCP · Từng phần",
+      "act": "blue",
+      "duration": 12.03,
+      "narration": "Trước hết phải có xu hướng tăng, với MA50 nằm trên MA200. Các lần co rũ bỏ người yếu tay. Sát pivot, giá đi chặt và khối lượng cạn, dấu hiệu nguồn cung đã hết. Phá vỡ trên khối lượng lớn xác nhận cầu đã áp đảo cung.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Xu hướng tăng",
+          "line2": "Điều kiện để có VCP",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.04,
+          "line1": "Các lần co",
+          "line2": "Mỗi lần nông hơn",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 5.01,
+          "line1": "Pivot · KL cạn",
+          "line2": "Điểm mua rõ ràng",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 3,
+          "at": 8.43,
+          "line1": "Phá vỡ",
+          "line2": "Tín hiệu xác nhận",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/schematic-vcp.png",
+        "caption": "SƠ ĐỒ MINH HOẠ · VCP · BỐN PHẦN",
+        "source": "Chứng Vịt",
+        "fit": "contain",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "line",
+            "from": [
+              0.2826,
+              0.1314
+            ],
+            "to": [
+              0.2826,
+              0.9649
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.1672,
+            "y": 0.3314,
+            "text": "Xu hướng tăng",
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.075,
+              0.6482
+            ],
+            "to": [
+              0.1277,
+              0.5815
+            ],
+            "accent": "green",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1277,
+              0.5815
+            ],
+            "to": [
+              0.1475,
+              0.6023
+            ],
+            "accent": "green",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1475,
+              0.6023
+            ],
+            "to": [
+              0.2068,
+              0.4898
+            ],
+            "accent": "green",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2068,
+              0.4898
+            ],
+            "to": [
+              0.2266,
+              0.5106
+            ],
+            "accent": "green",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2266,
+              0.5106
+            ],
+            "to": [
+              0.2859,
+              0.3981
+            ],
+            "accent": "green",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.2068,
+            "y": 0.6315,
+            "text": "MA50 > MA200",
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5593,
+              0.1314
+            ],
+            "to": [
+              0.5593,
+              0.9649
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4176,
+            "y": 0.3314,
+            "text": "Các lần co",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2859,
+              0.3981
+            ],
+            "to": [
+              0.3517,
+              0.5482
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3517,
+              0.5482
+            ],
+            "to": [
+              0.4308,
+              0.4315
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4308,
+              0.4315
+            ],
+            "to": [
+              0.4769,
+              0.5065
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4769,
+              0.5065
+            ],
+            "to": [
+              0.5297,
+              0.444
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5297,
+              0.444
+            ],
+            "to": [
+              0.556,
+              0.469
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2859,
+              0.3981
+            ],
+            "to": [
+              0.3517,
+              0.5482
+            ],
+            "label": "Lần co 1",
+            "accent": "red",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.4308,
+              0.4315
+            ],
+            "to": [
+              0.4769,
+              0.5065
+            ],
+            "label": "Lần co 2",
+            "accent": "red",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.5297,
+              0.444
+            ],
+            "to": [
+              0.556,
+              0.469
+            ],
+            "label": "Lần co 3",
+            "accent": "red",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5988,
+              0.1314
+            ],
+            "to": [
+              0.5988,
+              0.9649
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.5836,
+            "y": 0.3193,
+            "text": "Pivot",
+            "accent": "gold",
+            "beat": 2
+          },
+          {
+            "kind": "hline",
+            "y": 0.444,
+            "accent": "gold",
+            "beat": 2
+          },
+          {
+            "kind": "box",
+            "x": 0.5563,
+            "y": 0.9286,
+            "w": 0.0455,
+            "h": 0.0302,
+            "label": "KL cạn",
+            "accent": "gold",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.7734,
+            "y": 0.1481,
+            "text": "Phá vỡ",
+            "accent": "green",
+            "beat": 3
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5955,
+              0.4548
+            ],
+            "to": [
+              0.6087,
+              0.3981
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6087,
+              0.3981
+            ],
+            "to": [
+              0.6483,
+              0.3398
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6483,
+              0.3398
+            ],
+            "to": [
+              0.668,
+              0.3606
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.668,
+              0.3606
+            ],
+            "to": [
+              0.7273,
+              0.2814
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7273,
+              0.2814
+            ],
+            "to": [
+              0.7537,
+              0.3064
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7537,
+              0.3064
+            ],
+            "to": [
+              0.8196,
+              0.2231
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8196,
+              0.2231
+            ],
+            "to": [
+              0.8459,
+              0.2481
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8459,
+              0.2481
+            ],
+            "to": [
+              0.925,
+              0.1647
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "box",
+            "x": 0.5958,
+            "y": 0.7781,
+            "w": 0.0126,
+            "h": 0.1807,
+            "label": "KL tăng vọt",
+            "accent": "green",
+            "beat": 3
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.1804,
+            "y": 0.5232,
+            "zoom": 2.05,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.4209,
+            "y": 0.4565,
+            "zoom": 2.8,
+            "move": "pan"
+          },
+          {
+            "beat": 2,
+            "x": 0.5692,
+            "y": 0.6398,
+            "zoom": 1.31,
+            "move": "push_in"
+          },
+          {
+            "beat": 3,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "ticker": false
+    },
+    {
+      "id": "vcp-evidence-5",
+      "role": "evidence",
+      "eyebrow": "VCP trên VHM",
+      "act": "blue",
+      "duration": 13.28,
+      "narration": "Trên khung ngày của VHM, MA50 nằm trên MA200, và giá tăng mạnh trong tháng hai. Rồi nền giá co lại ba lần, lần đầu sâu hai mươi hai phẩy chín bốn phần trăm. Lần cuối chưa tới bốn phần trăm. Bạn thấy đỉnh thấp dần, đáy cao dần, khớp đúng với sơ đồ.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "MA50 trên MA200",
+          "line2": "VHM trong xu hướng tăng",
+          "accent": "green"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.88,
+          "line1": "Ba lần co: 22,94% → 3,92%",
+          "line2": "Nông dần mỗi lần",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/vhm-daily-clean.png",
+        "caption": "VHM · NẾN NGÀY · NỀN VCP VÀ CÁC LẦN CO",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "label",
+            "x": 0.2123,
+            "y": 0.4631,
+            "text": "MA50",
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.1031,
+            "y": 0.4222,
+            "text": "MA50 > MA200",
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1286,
+              0.5975
+            ],
+            "to": [
+              0.1781,
+              0.4906
+            ],
+            "accent": "green",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1759,
+              0.1728
+            ],
+            "to": [
+              0.1759,
+              0.657
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2794,
+              0.1728
+            ],
+            "to": [
+              0.2794,
+              0.657
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2223,
+            "y": 0.4416,
+            "text": "Các lần co",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1781,
+              0.4906
+            ],
+            "to": [
+              0.1961,
+              0.6159
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1961,
+              0.6159
+            ],
+            "to": [
+              0.2411,
+              0.5264
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2411,
+              0.5264
+            ],
+            "to": [
+              0.2546,
+              0.5869
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2546,
+              0.5869
+            ],
+            "to": [
+              0.2681,
+              0.5322
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2681,
+              0.5322
+            ],
+            "to": [
+              0.2771,
+              0.552
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.1781,
+              0.4906
+            ],
+            "to": [
+              0.1961,
+              0.6159
+            ],
+            "label": "−22,94%",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2411,
+              0.5264
+            ],
+            "to": [
+              0.2546,
+              0.5869
+            ],
+            "label": "−11,85%",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2681,
+              0.5322
+            ],
+            "to": [
+              0.2771,
+              0.552
+            ],
+            "label": "−3,92%",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.1984,
+            "y": 0.5294,
+            "zoom": 2.8,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.2299,
+            "y": 0.542,
+            "zoom": 2.8,
+            "move": "pan"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.contractions[0].depthPercent",
+        "system.contractions[1].depthPercent",
+        "system.contractions[2].depthPercent",
+        "system.contractions[0..2].high.value",
+        "system.contractions[0..2].low.value",
+        "system.lowsRising",
+        "system.base.high",
+        "system.trendTemplateAtBreakout.ma50",
+        "system.trendTemplateAtBreakout.ma200",
+        "system.trendTemplateAtBreakout.stage2"
+      ]
+    },
+    {
+      "id": "vcp-evidence-6",
+      "role": "evidence",
+      "eyebrow": "VCP trên VHM · Pivot và phá vỡ",
+      "act": "blue",
+      "duration": 13.48,
+      "narration": "Để ý khối lượng: qua ba lần co, nó giảm hơn sáu mươi tám phần trăm. Đỉnh lần co cuối, năm mươi phẩy hai hai, là pivot. Giá vượt pivot ngày một tháng tư, và phiên sau khối lượng tăng vọt xác nhận phá vỡ. Tới đỉnh tháng năm, giá không về lại mức này.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "KL 8,42 → 2,62 triệu",
+          "line2": "Lần co nào cũng ít hơn",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.88,
+          "line1": "Pivot 50,22",
+          "line2": "Mức giá phải vượt",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.46,
+          "line1": "Phiên sau xác nhận",
+          "line2": "+66,15% từ pivot",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/vhm-daily-clean.png",
+        "caption": "VHM · NẾN NGÀY · PIVOT VÀ PHÁ VỠ",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9287,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "box",
+            "x": 0.1759,
+            "y": 0.565,
+            "w": 0.0225,
+            "h": 0.0954,
+            "label": "KL 8,42 triệu",
+            "accent": "white",
+            "beat": 0,
+            "until": 1
+          },
+          {
+            "kind": "box",
+            "x": 0.2389,
+            "y": 0.605,
+            "w": 0.018,
+            "h": 0.0554,
+            "label": "5,46 triệu",
+            "accent": "white",
+            "beat": 0,
+            "until": 1
+          },
+          {
+            "kind": "box",
+            "x": 0.2659,
+            "y": 0.631,
+            "w": 0.0135,
+            "h": 0.0294,
+            "label": "2,62 triệu · −68,88%",
+            "accent": "gold",
+            "beat": 0,
+            "until": 1
+          },
+          {
+            "kind": "hline",
+            "y": 0.5322,
+            "label": "Pivot 50,22",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.2681,
+            "y": 0.5322,
+            "r": 0.011,
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2839,
+              0.1728
+            ],
+            "to": [
+              0.2839,
+              0.657
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.1965,
+            "y": 0.2096,
+            "text": "Phá vỡ",
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "circle",
+            "x": 0.2906,
+            "y": 0.4664,
+            "r": 0.011,
+            "accent": "green",
+            "beat": 2
+          },
+          {
+            "kind": "box",
+            "x": 0.2884,
+            "y": 0.542,
+            "w": 0.0045,
+            "h": 0.1184,
+            "label": "2/4 · KL gấp 2,37 lần",
+            "accent": "green",
+            "beat": 2
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.2681,
+              0.5322
+            ],
+            "to": [
+              0.3986,
+              0.1985
+            ],
+            "accent": "green",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.5494,
+            "y": 0.2096,
+            "text": "83,44 · +66,15%",
+            "accent": "green",
+            "beat": 2,
+            "anchor": "end"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.235,
+            "y": 0.53,
+            "zoom": 2.4,
+            "move": "tilt"
+          },
+          {
+            "beat": 1,
+            "x": 0.255,
+            "y": 0.52,
+            "zoom": 2.4,
+            "move": "push_in"
+          },
+          {
+            "beat": 2,
+            "x": 0.2906,
+            "y": 0.4189,
+            "zoom": 1.39,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.contractions[0..2].avgVolumeM",
+        "system.dryUpPercent",
+        "system.pivot.value",
+        "system.pivot.date",
+        "system.breakout.date",
+        "system.breakout.volumeRatio",
+        "system.confirmation.date",
+        "system.confirmation.volumeRatio",
+        "system.after60.high",
+        "system.after60.lowest",
+        "system.after60.gainFromPivotPercent"
+      ]
+    },
+    {
+      "id": "vcp-section",
+      "role": "section",
+      "eyebrow": "Mẫu hình 2 · Tích luỹ Wyckoff",
+      "act": "blue",
+      "duration": 12.15,
+      "narration": "VCP là nhịp nghỉ giữa xu hướng tăng, còn tích luỹ Wyckoff đến sau một xu hướng giảm dài. Giá đi ngang ở đáy, trong một vùng tích luỹ. Mẫu hình này giúp bạn nhận ra đáy đang hình thành, rồi chờ giá vượt biên trên với khối lượng lớn.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Mẫu hình Wyckoff",
+          "line2": "Tích luỹ ở vùng đáy",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.5,
+          "line1": "Đi ngang nhiều tuần",
+          "line2": "Nơi cá mập gom hàng",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.88,
+          "line1": "Vượt biên trên, KL lớn",
+          "line2": "Tín hiệu cần chờ",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/schematic-wyckoff.png",
+        "caption": "SƠ ĐỒ MINH HOẠ · TÍCH LUỸ WYCKOFF",
+        "source": "Chứng Vịt",
+        "fit": "contain",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "line",
+            "from": [
+              0.065,
+              0.2159
+            ],
+            "to": [
+              0.1059,
+              0.3125
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1059,
+              0.3125
+            ],
+            "to": [
+              0.1234,
+              0.2823
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1234,
+              0.2823
+            ],
+            "to": [
+              0.1701,
+              0.397
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1701,
+              0.397
+            ],
+            "to": [
+              0.1876,
+              0.3668
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1876,
+              0.3668
+            ],
+            "to": [
+              0.2285,
+              0.4936
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2285,
+              0.4936
+            ],
+            "to": [
+              0.2518,
+              0.4574
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2518,
+              0.4574
+            ],
+            "to": [
+              0.281,
+              0.6445
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.1351,
+            "y": 0.1918,
+            "text": "Xu hướng giảm",
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "box",
+            "x": 0.2781,
+            "y": 0.4574,
+            "w": 0.362,
+            "h": 0.1931,
+            "label": "Vùng tích luỹ",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.281,
+              0.6445
+            ],
+            "to": [
+              0.3161,
+              0.4634
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3161,
+              0.4634
+            ],
+            "to": [
+              0.3569,
+              0.6204
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3569,
+              0.6204
+            ],
+            "to": [
+              0.3978,
+              0.4996
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3978,
+              0.4996
+            ],
+            "to": [
+              0.4329,
+              0.5962
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4329,
+              0.5962
+            ],
+            "to": [
+              0.4737,
+              0.4453
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4737,
+              0.4453
+            ],
+            "to": [
+              0.5146,
+              0.6143
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5146,
+              0.6143
+            ],
+            "to": [
+              0.5496,
+              0.5117
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5496,
+              0.5117
+            ],
+            "to": [
+              0.5847,
+              0.6868
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5847,
+              0.6868
+            ],
+            "to": [
+              0.608,
+              0.56
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.608,
+              0.56
+            ],
+            "to": [
+              0.6372,
+              0.6083
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6372,
+              0.6083
+            ],
+            "to": [
+              0.6839,
+              0.397
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6839,
+              0.397
+            ],
+            "to": [
+              0.7131,
+              0.4574
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7131,
+              0.4574
+            ],
+            "to": [
+              0.7482,
+              0.3608
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7482,
+              0.3608
+            ],
+            "to": [
+              0.7715,
+              0.4091
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7715,
+              0.4091
+            ],
+            "to": [
+              0.8182,
+              0.2884
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8182,
+              0.2884
+            ],
+            "to": [
+              0.8416,
+              0.3246
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8416,
+              0.3246
+            ],
+            "to": [
+              0.8883,
+              0.2159
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8883,
+              0.2159
+            ],
+            "to": [
+              0.9116,
+              0.2521
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.9116,
+              0.2521
+            ],
+            "to": [
+              0.935,
+              0.1555
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.851,
+            "y": 0.363,
+            "text": "Tăng giá",
+            "accent": "green",
+            "beat": 2
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.4591,
+            "y": 0.5661,
+            "zoom": 2.21,
+            "move": "pan"
+          },
+          {
+            "beat": 2,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "ticker": false
+    },
+    {
+      "id": "vcp-mechanism-8",
+      "role": "mechanism",
+      "eyebrow": "Wyckoff · Cá mập làm gì",
+      "act": "blue",
+      "duration": 13.28,
+      "narration": "Theo Wyckoff, cuối xu hướng giảm, đám đông bán tháo còn cá mập gom hàng. Trong vùng đi ngang, họ mua ở biên dưới và bán bớt ở biên trên. Rồi họ đạp giá thủng đáy để quét lệnh cắt lỗ và gom nốt hàng rẻ. Hết hàng trôi nổi, họ mới kéo giá.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Bán tháo cao trào",
+          "line2": "Cá mập đỡ giá",
+          "accent": "red"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.67,
+          "line1": "Hai biên của vùng",
+          "line2": "Gom mà không lộ",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 7.09,
+          "line1": "Thủng đáy vùng",
+          "line2": "Phép thử cuối cùng",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 3,
+          "at": 10.71,
+          "line1": "Cung trôi nổi cạn",
+          "line2": "Bắt đầu kéo giá",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/schematic-wyckoff.png",
+        "caption": "SƠ ĐỒ MINH HOẠ · WYCKOFF · HÀNH VI DÒNG TIỀN LỚN",
+        "source": "Chứng Vịt",
+        "fit": "contain",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "circle",
+            "x": 0.281,
+            "y": 0.6445,
+            "r": 0.016,
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "box",
+            "x": 0.2751,
+            "y": 0.7781,
+            "w": 0.0118,
+            "h": 0.1807,
+            "label": "KL lớn nhất",
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.235,
+            "y": 0.7287,
+            "text": "Đám đông bán tháo · cá mập gom",
+            "accent": "white",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "hline",
+            "y": 0.6445,
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "hline",
+            "y": 0.4634,
+            "label": "Bán bớt ở biên trên",
+            "accent": "red",
+            "beat": 1,
+            "labelSide": "left"
+          },
+          {
+            "kind": "circle",
+            "x": 0.5847,
+            "y": 0.6868,
+            "r": 0.016,
+            "accent": "gold",
+            "beat": 2,
+            "until": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.4382,
+            "y": 0.7404,
+            "text": "Đạp thủng đáy · quét cắt lỗ",
+            "accent": "gold",
+            "beat": 2,
+            "until": 2
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6372,
+              0.6083
+            ],
+            "to": [
+              0.6839,
+              0.397
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6839,
+              0.397
+            ],
+            "to": [
+              0.7131,
+              0.4574
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7131,
+              0.4574
+            ],
+            "to": [
+              0.7482,
+              0.3608
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7482,
+              0.3608
+            ],
+            "to": [
+              0.7715,
+              0.4091
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7715,
+              0.4091
+            ],
+            "to": [
+              0.8182,
+              0.2884
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8182,
+              0.2884
+            ],
+            "to": [
+              0.8416,
+              0.3246
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8416,
+              0.3246
+            ],
+            "to": [
+              0.8883,
+              0.2159
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8883,
+              0.2159
+            ],
+            "to": [
+              0.9116,
+              0.2521
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.9116,
+              0.2521
+            ],
+            "to": [
+              0.935,
+              0.1555
+            ],
+            "accent": "green",
+            "beat": 3,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.623,
+            "y": 0.1371,
+            "text": "Hết hàng trôi nổi · kéo giá",
+            "accent": "green",
+            "beat": 3
+          },
+          {
+            "kind": "label",
+            "x": 0.3025,
+            "y": 0.6664,
+            "text": "Mua ở biên dưới",
+            "accent": "green",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4054,
+            "y": 0.6668,
+            "text": "Mua ở biên dưới",
+            "accent": "green",
+            "beat": 2,
+            "until": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.037,
+            "y": 0.6292,
+            "text": "Mua ở biên dưới",
+            "accent": "green",
+            "beat": 3
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.2927,
+            "y": 0.6928,
+            "zoom": 1.57,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.4533,
+            "y": 0.5479,
+            "zoom": 2.62,
+            "move": "pan"
+          },
+          {
+            "beat": 2,
+            "x": 0.5934,
+            "y": 0.6204,
+            "zoom": 2.52,
+            "move": "push_in"
+          },
+          {
+            "beat": 3,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "ticker": false
+    },
+    {
+      "id": "vcp-concept-9",
+      "role": "concept",
+      "eyebrow": "Wyckoff · Pha A và B",
+      "act": "blue",
+      "duration": 13.69,
+      "narration": "Pha A dừng xu hướng giảm: hỗ trợ sơ bộ, bán tháo cao trào, nhịp hồi tự động, rồi phiên kiểm tra lại. Sang pha B, giá dao động nhiều tuần, khối lượng giảm dần. Có lúc vượt nhẹ biên trên, có lúc về thử biên dưới. Cá mập gom phần lớn hàng ở pha này.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Cú giảm bị chặn",
+          "line2": "Vùng giá thành hình",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 5.33,
+          "line1": "Xây nền trong vùng",
+          "line2": "Cung dần bị hấp thụ",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/schematic-wyckoff.png",
+        "caption": "SƠ ĐỒ MINH HOẠ · WYCKOFF · PHA A VÀ B",
+        "source": "Chứng Vịt",
+        "fit": "contain",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "line",
+            "from": [
+              0.2139,
+              0.1314
+            ],
+            "to": [
+              0.2139,
+              0.9585
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3599,
+              0.1314
+            ],
+            "to": [
+              0.3599,
+              0.9585
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2927,
+            "y": 0.3608,
+            "text": "Pha A · Dừng giảm",
+            "accent": "gold",
+            "beat": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2285,
+              0.4936
+            ],
+            "to": [
+              0.2518,
+              0.4574
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2518,
+              0.4574
+            ],
+            "to": [
+              0.281,
+              0.6445
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.281,
+              0.6445
+            ],
+            "to": [
+              0.3161,
+              0.4634
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3161,
+              0.4634
+            ],
+            "to": [
+              0.3569,
+              0.6204
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.2285,
+            "y": 0.5359,
+            "text": "PS · Hỗ trợ sơ bộ",
+            "accent": "white",
+            "beat": 0,
+            "until": 0,
+            "anchor": "end"
+          },
+          {
+            "kind": "label",
+            "x": 0.281,
+            "y": 0.6928,
+            "text": "SC · Bán tháo cao trào",
+            "accent": "red",
+            "beat": 0,
+            "until": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "label",
+            "x": 0.3161,
+            "y": 0.4151,
+            "text": "AR · Hồi phục tự động",
+            "accent": "white",
+            "beat": 0,
+            "until": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "label",
+            "x": 0.3581,
+            "y": 0.6591,
+            "text": "ST · Kiểm tra lại",
+            "accent": "white",
+            "beat": 0,
+            "until": 0,
+            "anchor": "start"
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5642,
+              0.1314
+            ],
+            "to": [
+              0.5642,
+              0.9585
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.462,
+            "y": 0.3608,
+            "text": "Pha B · Xây nền",
+            "accent": "gold",
+            "beat": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "hline",
+            "y": 0.6445,
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "hline",
+            "y": 0.4634,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3569,
+              0.6204
+            ],
+            "to": [
+              0.3978,
+              0.4996
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3978,
+              0.4996
+            ],
+            "to": [
+              0.4329,
+              0.5962
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4329,
+              0.5962
+            ],
+            "to": [
+              0.4737,
+              0.4453
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4737,
+              0.4453
+            ],
+            "to": [
+              0.5146,
+              0.6143
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5146,
+              0.6143
+            ],
+            "to": [
+              0.5496,
+              0.5117
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.4737,
+            "y": 0.4091,
+            "text": "UA",
+            "accent": "white",
+            "beat": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "label",
+            "x": 0.5175,
+            "y": 0.6728,
+            "text": "ST",
+            "accent": "white",
+            "beat": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "circle",
+            "x": 0.2285,
+            "y": 0.4936,
+            "r": 0.008,
+            "accent": "white",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.281,
+            "y": 0.6445,
+            "r": 0.008,
+            "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.3161,
+            "y": 0.4634,
+            "r": 0.008,
+            "accent": "white",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.3569,
+            "y": 0.6204,
+            "r": 0.008,
+            "accent": "white",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.4737,
+            "y": 0.4453,
+            "r": 0.008,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.5146,
+            "y": 0.6143,
+            "r": 0.008,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.299,
+            "y": 0.6679,
+            "text": "Biên dưới",
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.335,
+            "y": 0.4518,
+            "text": "Biên trên",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.2898,
+            "y": 0.5238,
+            "zoom": 2.14,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.465,
+            "y": 0.5117,
+            "zoom": 2.28,
+            "move": "pan"
+          }
+        ]
+      },
+      "ticker": false
+    },
+    {
+      "id": "vcp-concept-10",
+      "role": "concept",
+      "eyebrow": "Wyckoff · Pha C, D, E",
+      "act": "blue",
+      "duration": 13.9,
+      "narration": "Pha C là phép thử: Spring đạp thủng đáy rồi đóng cửa lại trong vùng. Phiên kiểm tra sau đó khối lượng rất thấp, tức nguồn cung đã cạn. Pha D, cầu áp đảo: SOS vượt biên trên với khối lượng lớn, rồi lùi về LPS trên kháng cự cũ. Pha E là sóng tăng rời vùng.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Spring rồi kiểm tra",
+          "line2": "Thử xem còn ai bán",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.88,
+          "line1": "Cầu áp đảo",
+          "line2": "SOS rồi LPS",
+          "accent": "green"
+        },
+        {
+          "atSentence": 3,
+          "at": 11.55,
+          "line1": "Rời vùng tích luỹ",
+          "line2": "Đỉnh, đáy cao dần",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/schematic-wyckoff.png",
+        "caption": "SƠ ĐỒ MINH HOẠ · WYCKOFF · PHA C, D, E",
+        "source": "Chứng Vịt",
+        "fit": "contain",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "line",
+            "from": [
+              0.5642,
+              0.1314
+            ],
+            "to": [
+              0.5642,
+              0.9585
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6401,
+              0.1314
+            ],
+            "to": [
+              0.6401,
+              0.9585
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.6064,
+            "y": 0.3731,
+            "text": "Pha C · Phép thử",
+            "accent": "gold",
+            "beat": 0,
+            "until": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "hline",
+            "y": 0.6445,
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5496,
+              0.5117
+            ],
+            "to": [
+              0.5847,
+              0.6868
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5847,
+              0.6868
+            ],
+            "to": [
+              0.608,
+              0.56
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.608,
+              0.56
+            ],
+            "to": [
+              0.6372,
+              0.6083
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.5847,
+            "y": 0.7351,
+            "text": "Spring · rũ bỏ",
+            "accent": "gold",
+            "beat": 0,
+            "until": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "label",
+            "x": 0.6352,
+            "y": 0.6799,
+            "text": "Test · cung cạn",
+            "accent": "gold",
+            "beat": 0,
+            "until": 1,
+            "anchor": "start"
+          },
+          {
+            "kind": "box",
+            "x": 0.6313,
+            "y": 0.9377,
+            "w": 0.0118,
+            "h": 0.0212,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7744,
+              0.1314
+            ],
+            "to": [
+              0.7744,
+              0.9585
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.7041,
+            "y": 0.2845,
+            "text": "Pha D · Cầu áp đảo",
+            "accent": "green",
+            "beat": 1,
+            "until": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "hline",
+            "y": 0.4634,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6372,
+              0.6083
+            ],
+            "to": [
+              0.6839,
+              0.397
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.6839,
+              0.397
+            ],
+            "to": [
+              0.7131,
+              0.4574
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7131,
+              0.4574
+            ],
+            "to": [
+              0.7482,
+              0.3608
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7482,
+              0.3608
+            ],
+            "to": [
+              0.7715,
+              0.4091
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.6
+          },
+          {
+            "kind": "label",
+            "x": 0.6854,
+            "y": 0.3314,
+            "text": "SOS · sức mạnh",
+            "accent": "green",
+            "beat": 1,
+            "until": 1,
+            "anchor": "end"
+          },
+          {
+            "kind": "label",
+            "x": 0.7588,
+            "y": 0.5658,
+            "text": "LPS · hỗ trợ cuối",
+            "accent": "green",
+            "beat": 1,
+            "until": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "box",
+            "x": 0.678,
+            "y": 0.8263,
+            "w": 0.0118,
+            "h": 0.1325,
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.8591,
+            "y": 0.1435,
+            "text": "Pha E · Tăng giá",
+            "accent": "green",
+            "beat": 2,
+            "anchor": "end"
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.7715,
+              0.4091
+            ],
+            "to": [
+              0.8182,
+              0.2884
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8182,
+              0.2884
+            ],
+            "to": [
+              0.8416,
+              0.3246
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8416,
+              0.3246
+            ],
+            "to": [
+              0.8883,
+              0.2159
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.8883,
+              0.2159
+            ],
+            "to": [
+              0.9116,
+              0.2521
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.9116,
+              0.2521
+            ],
+            "to": [
+              0.935,
+              0.1555
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.6
+          },
+          {
+            "kind": "circle",
+            "x": 0.5847,
+            "y": 0.6868,
+            "r": 0.008,
+            "accent": "gold",
+            "beat": 0,
+            "until": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.6372,
+            "y": 0.6083,
+            "r": 0.008,
+            "accent": "gold",
+            "beat": 0,
+            "until": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.6839,
+            "y": 0.397,
+            "r": 0.008,
+            "accent": "green",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.7131,
+            "y": 0.4574,
+            "r": 0.008,
+            "accent": "green",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.3024,
+            "y": 0.6759,
+            "text": "Biên dưới",
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.7486,
+            "y": 0.4491,
+            "text": "Biên trên",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5963,
+            "y": 0.6687,
+            "zoom": 1.44,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.7073,
+            "y": 0.6143,
+            "zoom": 1.22,
+            "move": "pan"
+          },
+          {
+            "beat": 2,
+            "x": 0.8533,
+            "y": 0.3065,
+            "zoom": 2.28,
+            "move": "push_in"
+          }
+        ]
+      },
+      "ticker": false
+    },
+    {
+      "id": "vcp-evidence-11",
+      "role": "evidence",
+      "eyebrow": "Wyckoff trên LPB · Pha A và B",
+      "act": "blue",
+      "duration": 14.2,
+      "narration": "LPB giảm từ cuối tháng mười, mất hai mươi sáu phẩy sáu lăm phần trăm. Pha A có đủ các điểm như sơ đồ. Riêng phiên kiểm tra thủng cả đáy bán tháo. Theo Wyckoff, khi đó giá hoặc lập đáy mới, hoặc đi ngang lâu. LPB đi ngang ba tháng, giữa kháng cự và hỗ trợ.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "LPB mất 26,65%",
+          "line2": "Xu hướng giảm trước nền",
+          "accent": "red"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.67,
+          "line1": "PS, SC, AR, ST",
+          "line2": "ST thủng đáy SC",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 4,
+          "at": 11.01,
+          "line1": "Đi ngang 37,71 – 42,52",
+          "line2": "Pha B · xây nền",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/lpb-daily-clean.png",
+        "caption": "LPB · NẾN NGÀY · PHA A VÀ B",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.088,
+          "y": 0.1765,
+          "w": 0.5588,
+          "h": 0.4902
+        },
+        "masks": [
+          {
+            "x": 0.0583,
+            "y": 0.6586,
+            "w": 0.837,
+            "h": 0.0115
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "line",
+            "from": [
+              0.102,
+              0.3147
+            ],
+            "to": [
+              0.1315,
+              0.4233
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1315,
+              0.4233
+            ],
+            "to": [
+              0.1446,
+              0.3736
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1446,
+              0.3736
+            ],
+            "to": [
+              0.1807,
+              0.4248
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1807,
+              0.4248
+            ],
+            "to": [
+              0.1872,
+              0.3829
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1872,
+              0.3829
+            ],
+            "to": [
+              0.1971,
+              0.4821
+            ],
+            "accent": "red",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "label",
+            "x": 0.1545,
+            "y": 0.3297,
+            "text": "51,41 → 37,71 · −26,65%",
+            "accent": "red",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1954,
+              0.1821
+            ],
+            "to": [
+              0.1954,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2544,
+              0.1821
+            ],
+            "to": [
+              0.2544,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2266,
+            "y": 0.3936,
+            "text": "Pha A",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1971,
+              0.4821
+            ],
+            "to": [
+              0.2233,
+              0.4325
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2233,
+              0.4325
+            ],
+            "to": [
+              0.2299,
+              0.5185
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2299,
+              0.5185
+            ],
+            "to": [
+              0.2331,
+              0.4782
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2331,
+              0.4782
+            ],
+            "to": [
+              0.2528,
+              0.5394
+            ],
+            "accent": "gold",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "label",
+            "x": 0.1888,
+            "y": 0.497,
+            "text": "PS",
+            "accent": "white",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2089,
+            "y": 0.5179,
+            "text": "SC",
+            "accent": "red",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2391,
+            "y": 0.4699,
+            "text": "AR",
+            "accent": "white",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2525,
+            "y": 0.5534,
+            "text": "ST",
+            "accent": "white",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "box",
+            "x": 0.2278,
+            "y": 0.5456,
+            "w": 0.0056,
+            "h": 0.1153,
+            "accent": "down",
+            "beat": 1,
+            "until": 1,
+            "weight": 3.27
+          },
+          {
+            "kind": "arrow",
+            "style": "block",
+            "from": [
+              0.2306,
+              0.5138
+            ],
+            "to": [
+              0.2306,
+              0.5388
+            ],
+            "accent": "down",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.2391,
+            "y": 0.5973,
+            "text": "SC 23/12 · KL gấp 6,03 lần",
+            "accent": "red",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3823,
+              0.1821
+            ],
+            "to": [
+              0.3823,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.3282,
+            "y": 0.4264,
+            "text": "Pha B",
+            "accent": "gold",
+            "beat": 2
+          },
+          {
+            "kind": "hline",
+            "y": 0.4605,
+            "label": "Kháng cự 42,52",
+            "accent": "red",
+            "beat": 2
+          },
+          {
+            "kind": "hline",
+            "y": 0.5394,
+            "accent": "green",
+            "beat": 2
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2528,
+              0.5394
+            ],
+            "to": [
+              0.2921,
+              0.4605
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2921,
+              0.4605
+            ],
+            "to": [
+              0.3315,
+              0.5317
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3315,
+              0.5317
+            ],
+            "to": [
+              0.3642,
+              0.4713
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "label",
+            "x": 0.2936,
+            "y": 0.452,
+            "text": "UA",
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.3305,
+            "y": 0.5522,
+            "text": "ST",
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.2405,
+            "y": 0.5499,
+            "text": "Hỗ trợ 37,71",
+            "accent": "green",
+            "beat": 2
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.1807,
+            "y": 0.4239,
+            "zoom": 1.55,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.2266,
+            "y": 0.519,
+            "zoom": 1.49,
+            "move": "pan"
+          },
+          {
+            "beat": 2,
+            "x": 0.32,
+            "y": 0.4879,
+            "zoom": 2.75,
+            "move": "tilt"
+          }
+        ]
+      },
+      "ticker": {
+        "symbol": "LPB",
+        "timeframe": "1D",
+        "last": 42,
+        "prev": 43.9,
+        "asOf": "2026-10-07"
+      },
+      "citedFacts": [
+        "system.wyckoff.decline.high",
+        "system.wyckoff.decline.low",
+        "system.wyckoff.decline.fallPercent",
+        "system.wyckoff.events.ps",
+        "system.wyckoff.events.sc",
+        "system.wyckoff.events.ar",
+        "system.wyckoff.events.st",
+        "system.wyckoff.events.st.belowClimaxLowPercent",
+        "system.wyckoff.events.ua",
+        "system.wyckoff.events.stB",
+        "system.wyckoff.range.floor",
+        "system.wyckoff.range.ceiling",
+        "system.wyckoff.range.sessions",
+        "system.wyckoff.phases.A",
+        "system.wyckoff.phases.B"
+      ]
+    },
+    {
+      "id": "vcp-evidence-12",
+      "role": "evidence",
+      "eyebrow": "Wyckoff trên LPB · Pha C, D, E",
+      "act": "blue",
+      "duration": 13.69,
+      "narration": "Ở pha C, Spring thủng xuống ba mươi bảy phẩy ba ba rồi đóng cửa trên hỗ trợ. Tới phiên kiểm tra cuối tháng ba, khối lượng cạn hẳn. Pha D có phiên SOS vượt kháng cự, rồi giá lùi về LPS sát trên mức đó. Pha E đưa LPB lên năm mươi tám phẩy năm.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Spring 9/3 · 37,33",
+          "line2": "Test: khối lượng cạn hẳn",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.88,
+          "line1": "SOS 6/4 · KL gấp 2,43 lần",
+          "line2": "LPS giữ trên kháng cự cũ",
+          "accent": "green"
+        },
+        {
+          "atSentence": 3,
+          "at": 10.71,
+          "line1": "Đỉnh 58,50 ngày 25/6",
+          "line2": "Sóng tăng của pha E",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/lpb-daily-clean.png",
+        "caption": "LPB · NẾN NGÀY · PHA C, D, E",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.088,
+          "y": 0.1765,
+          "w": 0.5588,
+          "h": 0.4902
+        },
+        "masks": [
+          {
+            "x": 0.0583,
+            "y": 0.6586,
+            "w": 0.837,
+            "h": 0.0115
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "line",
+            "from": [
+              0.3823,
+              0.1821
+            ],
+            "to": [
+              0.3823,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4445,
+              0.1821
+            ],
+            "to": [
+              0.4445,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.4059,
+            "y": 0.4233,
+            "text": "Pha C",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "hline",
+            "y": 0.5394,
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3642,
+              0.4713
+            ],
+            "to": [
+              0.3839,
+              0.5456
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3839,
+              0.5456
+            ],
+            "to": [
+              0.4069,
+              0.4682
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4069,
+              0.4682
+            ],
+            "to": [
+              0.4167,
+              0.5231
+            ],
+            "accent": "gold",
+            "beat": 0,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "circle",
+            "x": 0.3839,
+            "y": 0.5456,
+            "r": 0.012,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.3455,
+            "y": 0.5632,
+            "text": "Spring",
+            "accent": "gold",
+            "beat": 0,
+            "until": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "circle",
+            "x": 0.4167,
+            "y": 0.5231,
+            "r": 0.01,
+            "accent": "gold",
+            "beat": 0,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4528,
+            "y": 0.5298,
+            "text": "Test",
+            "accent": "gold",
+            "beat": 0,
+            "until": 1,
+            "anchor": "start"
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5003,
+              0.1821
+            ],
+            "to": [
+              0.5003,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4691,
+            "y": 0.3444,
+            "text": "Pha D",
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "hline",
+            "y": 0.4605,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4167,
+              0.5231
+            ],
+            "to": [
+              0.4659,
+              0.3815
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4659,
+              0.3815
+            ],
+            "to": [
+              0.4986,
+              0.458
+            ],
+            "accent": "green",
+            "beat": 1,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "box",
+            "x": 0.4472,
+            "y": 0.6148,
+            "w": 0.0056,
+            "h": 0.0461,
+            "accent": "up",
+            "beat": 1,
+            "until": 1,
+            "weight": 2.97
+          },
+          {
+            "kind": "arrow",
+            "style": "block",
+            "from": [
+              0.45,
+              0.5832
+            ],
+            "to": [
+              0.45,
+              0.6082
+            ],
+            "accent": "up",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4321,
+            "y": 0.4465,
+            "text": "SOS",
+            "accent": "green",
+            "beat": 1,
+            "until": 1,
+            "anchor": "end"
+          },
+          {
+            "kind": "circle",
+            "x": 0.4986,
+            "y": 0.458,
+            "r": 0.012,
+            "accent": "green",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4992,
+            "y": 0.4882,
+            "text": "LPS",
+            "accent": "green",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.5535,
+            "y": 0.2165,
+            "text": "Pha E",
+            "accent": "green",
+            "beat": 2
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.4986,
+              0.458
+            ],
+            "to": [
+              0.5281,
+              0.2544
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5281,
+              0.2544
+            ],
+            "to": [
+              0.5839,
+              0.4182
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.5839,
+              0.4182
+            ],
+            "to": [
+              0.6297,
+              0.1985
+            ],
+            "accent": "green",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "label",
+            "x": 0.6172,
+            "y": 0.2395,
+            "text": "Đỉnh 58,50 · +37,58%",
+            "accent": "green",
+            "beat": 2,
+            "anchor": "end"
+          },
+          {
+            "kind": "circle",
+            "x": 0.4495,
+            "y": 0.4434,
+            "r": 0.012,
+            "accent": "green",
+            "beat": 1,
+            "until": 1
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1954,
+              0.1821
+            ],
+            "to": [
+              0.1954,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2544,
+              0.1821
+            ],
+            "to": [
+              0.2544,
+              0.656
+            ],
+            "dashed": true,
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.1971,
+              0.4821
+            ],
+            "to": [
+              0.2233,
+              0.4325
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2233,
+              0.4325
+            ],
+            "to": [
+              0.2299,
+              0.5185
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2299,
+              0.5185
+            ],
+            "to": [
+              0.2331,
+              0.4782
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2331,
+              0.4782
+            ],
+            "to": [
+              0.2528,
+              0.5394
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2528,
+              0.5394
+            ],
+            "to": [
+              0.2921,
+              0.4605
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.2921,
+              0.4605
+            ],
+            "to": [
+              0.3315,
+              0.5317
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "line",
+            "from": [
+              0.3315,
+              0.5317
+            ],
+            "to": [
+              0.3642,
+              0.4713
+            ],
+            "accent": "gold",
+            "beat": 2,
+            "weight": 1.5,
+            "halo": true
+          },
+          {
+            "kind": "label",
+            "x": 0.2266,
+            "y": 0.3936,
+            "text": "Pha A",
+            "accent": "gold",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.3282,
+            "y": 0.4264,
+            "text": "Pha B",
+            "accent": "gold",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.3999,
+            "y": 0.5564,
+            "text": "Hỗ trợ 37,71",
+            "accent": "green",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2312,
+            "y": 0.453,
+            "text": "Kháng cự 42,52",
+            "accent": "red",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.3987,
+            "y": 0.4846,
+            "zoom": 2.8,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.4609,
+            "y": 0.4944,
+            "zoom": 1.27,
+            "move": "pan"
+          },
+          {
+            "beat": 2,
+            "x": 0.4134,
+            "y": 0.3723,
+            "zoom": 1,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "ticker": {
+        "symbol": "LPB",
+        "timeframe": "1D",
+        "last": 42,
+        "prev": 43.9,
+        "asOf": "2026-10-07"
+      },
+      "citedFacts": [
+        "system.wyckoff.spring.low",
+        "system.wyckoff.spring.close",
+        "system.wyckoff.spring.closeAboveFloor",
+        "system.wyckoff.range.floor",
+        "system.wyckoff.events.testLow",
+        "system.wyckoff.sos.date",
+        "system.wyckoff.sos.close",
+        "system.wyckoff.sos.volumeRatio",
+        "system.wyckoff.range.ceiling",
+        "system.wyckoff.events.lps",
+        "system.wyckoff.markup.high",
+        "system.wyckoff.markup.gainFromCeilingPercent"
+      ]
+    },
+    {
+      "id": "vcp-principle",
+      "role": "principle",
+      "eyebrow": "Hai nền · Điểm chung, chỗ khác",
+      "act": "blue",
+      "duration": 11.94,
+      "narration": "Dấu chân chung là khối lượng: cạn trong nền, rồi gấp hơn hai lần bình quân khi phá vỡ. Giá rơi lại dưới pivot hay kháng cự cũ là mẫu hình hỏng. Chỗ khác là xu hướng: VHM vượt pivot khi MA50 đã trên MA200, còn LPB thì chưa.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "KL gấp 2,37 và 2,43 lần",
+          "line2": "Điểm mua của cả hai",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.5,
+          "line1": "Giữ trên mức phá vỡ",
+          "line2": "Mẫu hình còn hiệu lực",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 7.5,
+          "line1": "VCP: giữa xu hướng tăng",
+          "line2": "Wyckoff: xu hướng mới",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/vcp/pair-compare.png",
+        "caption": "VHM · LPB · NẾN NGÀY 2/2026 → 6/2026",
+        "source": "fireant.vn",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "masks": [],
+        "annotations": [
+          {
+            "kind": "label",
+            "x": 0.012,
+            "y": 0.04,
+            "text": "VHM",
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.012,
+            "y": 0.5443,
+            "text": "LPB",
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.3898,
+            "y": 0.2996,
+            "r": 0.02,
+            "accent": "up",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.3497,
+            "y": 0.244,
+            "text": "2/4 · KL gấp 2,37 lần",
+            "accent": "green",
+            "beat": 0,
+            "until": 1,
+            "anchor": "end"
+          },
+          {
+            "kind": "circle",
+            "x": 0.4098,
+            "y": 0.8319,
+            "r": 0.02,
+            "accent": "up",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.3898,
+            "y": 0.7609,
+            "text": "6/4 · KL gấp 2,43 lần",
+            "accent": "green",
+            "beat": 0,
+            "until": 1,
+            "anchor": "end"
+          },
+          {
+            "kind": "hline",
+            "y": 0.3693,
+            "label": "Pivot 50,22",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "hline",
+            "y": 0.8534,
+            "label": "Kháng cự 42,52",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.0892,
+            "y": 0.2015,
+            "text": "1/4 · MA50 50,29 > MA200 48,67",
+            "accent": "green",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.0892,
+            "y": 0.6989,
+            "text": "6/4 · MA50 39,87 < MA200 40,60",
+            "accent": "gold",
+            "beat": 2
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.08,
+            "move": "pull_out"
+          },
+          {
+            "beat": 2,
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1,
+            "move": "static"
+          }
+        ],
+        "fit": "contain",
+        "maskColor": "#161921"
+      },
+      "citedFacts": [
+        "system.dryUpPercent",
+        "system.wyckoff.range.dryUpPercent",
+        "system.confirmation.volumeRatio",
+        "system.wyckoff.sos.volumeRatio",
+        "system.pivot.value",
+        "system.wyckoff.range.ceiling.value",
+        "system.trendTemplateAtBreakout.ma50",
+        "system.trendTemplateAtBreakout.ma200",
+        "system.wyckoff.trendAtSos.ma50",
+        "system.wyckoff.trendAtSos.ma200",
+        "system.wyckoff.trendAtSos.ma50CrossesMa200.date"
+      ]
+    },
+    {
+      "id": "vcp-outro",
+      "role": "outro",
+      "eyebrow": "Hết phần 3",
+      "act": "navy",
+      "duration": 8.84,
+      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để đón chờ phần tiếp theo trong chuỗi video cùng mình xây dựng hệ thống giao dịch của chính bạn nhé.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Đón chờ phần tiếp theo",
+          "line2": "Cùng xây hệ thống của bạn",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "outro",
+        "brand": "Chứng Vịt",
+        "kicker": "Phân tích",
+        "pill": "Thả tim · Chia sẻ · Theo dõi",
+        "line": "Cùng xây hệ thống giao dịch của chính bạn",
+        "logo": "logo/chung-vit.png",
+        "drift": true
+      },
+      "headline": {
+        "line1Baseline": 1338,
+        "line2Baseline": 1418,
+        "maxFontSize": 60,
+        "footnoteY": 1484
+      }
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "vcp-hook",
+      "why": "\"Dấu chân cá mập gom hàng\" là cách Minervini và Wyckoff đọc hai mẫu hình (lời nói rõ ở mechanism-3 và mechanism-8), không phải số đo ai đã mua VHM hay LPB. Lời chỉ đọc số của VHM; +37,58% của LPB nằm trên mũi tên và headline."
+    },
+    {
+      "id": "vcp-mechanism-3",
+      "why": "Hành vi cá mập là cách Minervini giải thích mẫu hình bằng cung cầu (lời mở bằng \"Minervini giải thích\"), không phải số đo."
+    },
+    {
+      "id": "vcp-evidence-5",
+      "why": "\"Giá tăng mạnh trong tháng hai trước khi vào nền\" đọc nét tăng đạo diễn vẽ ở beat 0 (nến SSI: đáy 43,72 ngày 4/2 lên đỉnh nền 54,36 ngày 26/2) — pack chỉ có đỉnh nền. Pack đo MA50 > MA200 ở phiên vượt pivot 1/4 (50,29 > 48,67); quãng tháng hai đọc theo đường MA trên ảnh FireAnt. Lời không nói giá nằm trên MA200 suốt nền (đầu tháng ba có vài phiên dưới). −3,92% đọc \"chưa tới bốn phần trăm\" theo ghi chú đạo diễn (\"ba phẩy chín hai\" hỏng 18 lượt TTS)."
+    },
+    {
+      "id": "vcp-mechanism-8",
+      "why": "Hành vi cá mập là cách đọc của Wyckoff (\"Composite Man\" — lời chỉ nói \"Theo Wyckoff\" và \"cá mập\"), không phải số đo."
+    },
+    {
+      "id": "vcp-evidence-11",
+      "why": "\"Khi đó vùng tích luỹ sẽ kéo dài\" là quy tắc của Wyckoff theo ghi chú đạo diễn (ST thủng đáy SC thì chờ đáy mới hoặc vùng đi ngang kéo dài); lời nói cả hai vế (đáy mới hoặc đi ngang lâu), rồi kể vế LPB đã đi. Pack đo phần thủng (3,26%). \"Khoảng ba tháng\" là range.sessions 60 (5/1 → 6/4) nói theo lịch. Lời không đọc số phiên bán tháo (gấp 6,03 lần, trên hộp) để giữ hai số mỗi scene."
+    },
+    {
+      "id": "vcp-principle",
+      "why": "\"Gấp hơn hai lần bình quân khi phá vỡ\" với VHM là phiên xác nhận 2/4 (2,37 lần); phiên vượt pivot 1/4 khối lượng chỉ 0,29 lần, như evidence-6 kể."
+    }
+  ]
+}

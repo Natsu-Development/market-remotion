@@ -1,0 +1,943 @@
+{
+  "title": "Hệ thống Minervini · Phần 6 · Điểm pivot, khối lượng và vùng mua 5%",
+  "status": "reviewed",
+  "rules": "content/whiteboard/rules.json",
+  "brief": "brief/pivot.md",
+  "facts": "content/pivot.facts.json",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "ticker": {
+    "symbol": "MSB",
+    "timeframe": "1D",
+    "last": 14.65,
+    "prev": 14.4,
+    "asOf": "2026-10-07"
+  },
+  "footer": "Chứng Vịt",
+  "logo": "logo/chung-vit.png",
+  "scenes": [
+    {
+      "id": "wb-pivot-intro",
+      "role": "intro",
+      "eyebrow": "Hệ thống Minervini · Phần 4/6",
+      "act": "blue",
+      "duration": 9,
+      "narration": "Hệ thống Minervini, phần bốn: điểm pivot và vùng mua. Nền VCP cho mình mức giá phải canh, còn phần này chỉ ra mua ở đâu và khối lượng phải xác nhận thế nào.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Hệ thống Minervini",
+          "line2": "Phần 4 · Pivot và vùng mua",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.05,
+          "line1": "Từ nền VCP",
+          "line2": "Tới đúng chỗ mua",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "series",
+        "title": "Sáu phần · từ thị trường tới lúc bán",
+        "current": 4,
+        "parts": [
+          {
+            "n": 0,
+            "title": "Vì sao cần hệ thống giao dịch",
+            "symbol": "MỞ ĐẦU"
+          },
+          {
+            "n": 1,
+            "title": "Thị trường chung",
+            "symbol": "VN-INDEX"
+          },
+          {
+            "n": 2,
+            "title": "Bộ lọc cổ phiếu",
+            "symbol": "SHB · MSB · PET"
+          },
+          {
+            "n": 3,
+            "title": "Các mẫu hình giá",
+            "symbol": "VHM · LPB"
+          },
+          {
+            "n": 4,
+            "title": "Pivot và vùng mua",
+            "symbol": "MSB"
+          },
+          {
+            "n": 5,
+            "title": "Cắt lỗ",
+            "symbol": "PVT"
+          },
+          {
+            "n": 6,
+            "title": "Khi nào bán",
+            "symbol": "MSR"
+          }
+        ]
+      },
+      "sentenceStarts": [
+        0.25,
+        3.05
+      ],
+      "audio": "voiceover/01-wb-pivot-intro.wav"
+    },
+    {
+      "id": "wb-pivot-hook",
+      "role": "hook",
+      "eyebrow": "Phiên vượt pivot",
+      "act": "blue",
+      "duration": 6.7,
+      "narration": "Khối lượng một phiên gấp gần năm lần bình quân. Đó là phiên MSB, mã qua đủ bảy điều kiện ở phần hai, vượt pivot.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "KL gấp 4,81 lần",
+          "line2": "Một phiên khác thường",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.6,
+          "line1": "MSB vượt pivot 13,58",
+          "line2": "Qua đủ Trend Template",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/pivot/msb-daily.png",
+        "caption": "MSB · NẾN NGÀY · MA50 (XANH) · MA200 (CAM)",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.3906,
+          "y": 0.1592,
+          "w": 0.577,
+          "h": 0.5062
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6472,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4027,
+            "h": 0.0216
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "circle",
+            "x": 0.7926,
+            "y": 0.552,
+            "r": 0.016,
+            "accent": "gold",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.7926,
+            "y": 0.5041,
+            "text": "KL ×4,81",
+            "accent": "gold",
+            "beat": 0,
+            "until": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "hline",
+            "y": 0.2846,
+            "label": "Pivot 13,58",
+            "accent": "gold",
+            "beat": 1,
+            "labelSide": "left"
+          },
+          {
+            "kind": "circle",
+            "x": 0.7926,
+            "y": 0.2647,
+            "r": 0.022,
+            "accent": "green",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.6791,
+            "y": 0.4123,
+            "zoom": 1,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.7815,
+            "y": 0.2758,
+            "zoom": 2.67,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.breakout.volumeRatio",
+        "system.pivot.value",
+        "system.breakout.date"
+      ],
+      "sentenceStarts": [
+        0.25,
+        2.6
+      ],
+      "audio": "voiceover/02-wb-pivot-hook.wav"
+    },
+    {
+      "id": "wb-pivot-concept",
+      "role": "concept",
+      "eyebrow": "Pivot là gì",
+      "act": "blue",
+      "duration": 14.13,
+      "narration": "Trước phiên đó, MSB tích luỹ hơn một tháng rưỡi trong nền giá nông. Pivot là đỉnh nền, mười ba phẩy năm tám: giá hai lần bị từ chối ở đó, và lần co cuối cũng dừng bên dưới. Minervini chỉ mua khi giá vượt mức đó, và chỉ trong năm phần trăm phía trên.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Nền giá 32 phiên",
+          "line2": "Tích luỹ, biên độ hẹp",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.05,
+          "line1": "Pivot là đỉnh nền",
+          "line2": "Mua khi vượt, trong 5%",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "_was": {
+          "type": "image",
+          "src": "shots/system/pivot/msb-daily.png",
+          "caption": "NỀN GIÁ 5/8 → 22/9 · ĐỈNH 13,58 · ĐÁY 12,12 · SÂU 10,75%",
+          "marks": [
+            "box b1",
+            "label «Nền giá · 32 phiên · sâu 10,75%» b1",
+            "hline «Pivot 13,58 · chạm 2 lần» b2",
+            "circle b2",
+            "circle b2",
+            "circle b2",
+            "label «Lần co cuối dừng ở 13,40» b2"
+          ]
+        },
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Pivot là gì",
+            "dur": 0.6
+          },
+          {
+            "kind": "path",
+            "points": [
+              [
+                80,
+                640
+              ],
+              [
+                160,
+                560
+              ],
+              [
+                230,
+                470
+              ],
+              [
+                290,
+                380
+              ],
+              [
+                330,
+                330
+              ],
+              [
+                370,
+                395
+              ],
+              [
+                420,
+                330
+              ],
+              [
+                470,
+                440
+              ],
+              [
+                510,
+                380
+              ],
+              [
+                560,
+                470
+              ],
+              [
+                610,
+                350
+              ],
+              [
+                660,
+                420
+              ],
+              [
+                700,
+                400
+              ],
+              [
+                730,
+                365
+              ]
+            ],
+            "smooth": true,
+            "width": 5,
+            "dur": 0.8
+          },
+          {
+            "kind": "box",
+            "x": 300,
+            "y": 322,
+            "w": 450,
+            "h": 162,
+            "r": 10,
+            "dashed": true,
+            "color": "grey",
+            "width": 3,
+            "dur": 0.35
+          },
+          {
+            "kind": "text",
+            "x": 300,
+            "y": 492,
+            "text": "Nền giá 32 phiên\nsâu 10,75%",
+            "size": 40,
+            "color": "blue",
+            "dur": 0.45
+          },
+          {
+            "kind": "path",
+            "points": [
+              [
+                300,
+                330
+              ],
+              [
+                900,
+                330
+              ]
+            ],
+            "color": "red",
+            "width": 4,
+            "dashed": true,
+            "at": 1,
+            "dur": 0.7
+          },
+          {
+            "kind": "text",
+            "x": 60,
+            "y": 298,
+            "text": "Pivot 13,58",
+            "size": 44,
+            "color": "red",
+            "at": 1
+          },
+          {
+            "kind": "box",
+            "x": 312,
+            "y": 312,
+            "w": 36,
+            "h": 36,
+            "r": 18,
+            "color": "red",
+            "width": 4,
+            "at": 1
+          },
+          {
+            "kind": "box",
+            "x": 402,
+            "y": 312,
+            "w": 36,
+            "h": 36,
+            "r": 18,
+            "color": "red",
+            "width": 4,
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "x": 330,
+            "y": 240,
+            "text": "chạm 2 lần",
+            "size": 36,
+            "color": "red",
+            "at": 1
+          },
+          {
+            "kind": "box",
+            "x": 592,
+            "y": 332,
+            "w": 36,
+            "h": 36,
+            "r": 18,
+            "color": "blue",
+            "width": 4,
+            "at": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              640,
+              488
+            ],
+            "to": [
+              615,
+              378
+            ],
+            "color": "blue",
+            "width": 4,
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "x": 585,
+            "y": 492,
+            "text": "lần co cuối\ndừng dưới pivot",
+            "size": 32,
+            "color": "blue",
+            "at": 1
+          },
+          {
+            "kind": "box",
+            "x": 760,
+            "y": 250,
+            "w": 180,
+            "h": 80,
+            "r": 8,
+            "fill": true,
+            "color": "green",
+            "width": 3,
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "x": 760,
+            "y": 200,
+            "text": "vùng mua 5%",
+            "size": 36,
+            "color": "green",
+            "at": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              730,
+              365
+            ],
+            "to": [
+              830,
+              290
+            ],
+            "color": "green",
+            "width": 6,
+            "at": 1
+          },
+          {
+            "kind": "stamp",
+            "x": 840,
+            "y": 350,
+            "text": "MUA",
+            "size": 48,
+            "rot": 5,
+            "color": "green",
+            "at": 1
+          },
+          {
+            "kind": "peep",
+            "who": "trader",
+            "mood": "calm",
+            "pose": "computer",
+            "x": 800,
+            "y": 540,
+            "h": 240,
+            "flip": true,
+            "at": 1
+          },
+          {
+            "kind": "bubble",
+            "x": 575,
+            "y": 590,
+            "w": 215,
+            "h": 100,
+            "text": "Vượt pivot\nmới mua",
+            "tail": "right",
+            "size": 36,
+            "at": 1
+          },
+          {
+            "kind": "peep",
+            "who": "crowd-a",
+            "mood": "awe",
+            "x": 850,
+            "y": 20,
+            "h": 170,
+            "flip": true,
+            "at": 1
+          },
+          {
+            "kind": "bubble",
+            "x": 700,
+            "y": 60,
+            "w": 150,
+            "h": 64,
+            "text": "Mua đuổi!",
+            "tail": "right",
+            "size": 32,
+            "color": "red",
+            "at": 1
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.base.sessions",
+        "system.base.depthPercent",
+        "system.base.high.value",
+        "system.base.low.value",
+        "system.pivotTouches"
+      ],
+      "sentenceStarts": [
+        0.25,
+        4.05,
+        9.59
+      ],
+      "audio": "voiceover/03-wb-pivot-concept.wav"
+    },
+    {
+      "id": "wb-pivot-evidence",
+      "role": "evidence",
+      "eyebrow": "Phiên vượt pivot",
+      "act": "blue",
+      "duration": 12.26,
+      "narration": "Phiên vượt pivot là một cây nến xanh dài, ngày hai mươi ba tháng chín. Nhưng thứ xác nhận điểm mua là khối lượng. Hai mươi chín triệu cổ phiếu được khớp, gấp gần năm lần bình quân. Vượt pivot mà khối lượng không tăng là tín hiệu yếu.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Vượt pivot ngày 23/9",
+          "line2": "Đóng ở nửa trên biên độ",
+          "accent": "green"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.77,
+          "line1": "Khối lượng xác nhận",
+          "line2": "Gấp 4,81 lần bình quân",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/pivot/msb-daily.png",
+        "caption": "23/9 · ĐÓNG 14,15 · KL 29 TRIỆU = 4,81 × BÌNH QUÂN 50 PHIÊN",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.3906,
+          "y": 0.1592,
+          "w": 0.577,
+          "h": 0.5062
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6472,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4027,
+            "h": 0.0216
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.2846,
+            "accent": "gold",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.7926,
+            "y": 0.2647,
+            "r": 0.022,
+            "accent": "green",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.8377,
+            "y": 0.2105,
+            "text": "23/9 · đóng 14,15 · +4,2% trên pivot",
+            "accent": "green",
+            "beat": 0,
+            "until": 0,
+            "anchor": "end"
+          },
+          {
+            "kind": "circle",
+            "x": 0.7926,
+            "y": 0.552,
+            "r": 0.016,
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.8331,
+            "y": 0.5122,
+            "text": "KL 29 triệu · ×4,81 bình quân 50 phiên",
+            "accent": "gold",
+            "beat": 1,
+            "anchor": "end"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.7815,
+            "y": 0.2647,
+            "zoom": 2.8,
+            "move": "tilt"
+          },
+          {
+            "beat": 1,
+            "x": 0.7843,
+            "y": 0.5649,
+            "zoom": 2.4,
+            "move": "push_in"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.breakout.close",
+        "system.breakout.abovePivotPercent",
+        "system.breakout.closeInRangePercent",
+        "system.breakout.volumeM",
+        "system.breakout.volumeRatio",
+        "system.breakout.avg50VolumeM",
+        "system.breakout.avgSessions"
+      ],
+      "sentenceStarts": [
+        0.25,
+        3.77,
+        6.02,
+        9.16
+      ],
+      "audio": "voiceover/04-wb-pivot-evidence.wav"
+    },
+    {
+      "id": "wb-pivot-levels",
+      "role": "levels",
+      "eyebrow": "Vùng mua và điểm dừng lỗ",
+      "act": "maroon",
+      "duration": 11.37,
+      "narration": "Vùng mua kéo từ pivot tới mười bốn phẩy hai sáu. Nếu giá đã vượt mức đó, mình không mua nữa. Phía dưới, điểm dừng lỗ nằm dưới mười hai phẩy sáu lăm, hỗ trợ ở đáy lần co cuối. Thủng mức này là điểm mua thất bại.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Vùng mua tới 14,26",
+          "line2": "Xa hơn là mua đuổi",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 4.94,
+          "line1": "Dừng lỗ dưới 12,65",
+          "line2": "Đáy của lần co cuối",
+          "accent": "red"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/pivot/msb-daily.png",
+        "caption": "VÙNG MUA 13,58 → 14,26 (+5%) · DỪNG LỖ DƯỚI 12,65 (−6,85%)",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.3906,
+          "y": 0.1592,
+          "w": 0.577,
+          "h": 0.5062
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6472,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4027,
+            "h": 0.0216
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.2345,
+            "label": "Vùng mua tới 14,26 · +5%",
+            "accent": "green",
+            "beat": 0,
+            "labelSide": "left"
+          },
+          {
+            "kind": "hline",
+            "y": 0.2846,
+            "label": "Pivot 13,58",
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "hline",
+            "y": 0.3531,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.7593,
+            "y": 0.3531,
+            "r": 0.014,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.7668,
+            "y": 0.38,
+            "text": "Dừng lỗ dưới 12,65 · −6,85%",
+            "accent": "red",
+            "beat": 1,
+            "anchor": "middle"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.7815,
+            "y": 0.25,
+            "zoom": 2.8,
+            "move": "pan"
+          },
+          {
+            "beat": 1,
+            "x": 0.762,
+            "y": 0.2942,
+            "zoom": 2.55,
+            "move": "tilt"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.buyZone.to",
+        "system.buyZone.percent",
+        "system.stop.lastContractionLow.value",
+        "system.stop.belowPivotPercent"
+      ],
+      "sentenceStarts": [
+        0.25,
+        2.69,
+        4.94,
+        9.05
+      ],
+      "audio": "voiceover/05-wb-pivot-levels.wav"
+    },
+    {
+      "id": "wb-pivot-action",
+      "role": "action",
+      "eyebrow": "MSB phiên 7/10",
+      "act": "amber",
+      "duration": 12.64,
+      "narration": "Phiên bảy tháng mười, MSB đóng cửa ở mười bốn phẩy sáu lăm. Mức đó cao hơn pivot gần tám phần trăm, đã ra ngoài vùng mua. Người chưa có hàng thì không mua đuổi. Họ chờ MSB tích luỹ một nền giá mới, với một pivot mới.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Phiên 7/10: 14,65",
+          "line2": "Đã ra ngoài vùng mua",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.88,
+          "line1": "Không mua đuổi",
+          "line2": "Chờ nền giá mới",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/pivot/msb-daily.png",
+        "caption": "7/10 · ĐÓNG 14,65 · +7,88% TRÊN PIVOT · NGOÀI VÙNG MUA 5%",
+        "source": "fireant.vn",
+        "fit": "contain",
+        "crop": {
+          "x": 0.3906,
+          "y": 0.1592,
+          "w": 0.577,
+          "h": 0.5062
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.153,
+            "w": 0.6472,
+            "h": 0.0262
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2118,
+            "w": 0.4027,
+            "h": 0.0216
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.2345,
+            "accent": "green",
+            "beat": 0,
+            "until": 0
+          },
+          {
+            "kind": "circle",
+            "x": 0.8481,
+            "y": 0.2058,
+            "r": 0.014,
+            "accent": "white",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.8481,
+            "y": 0.18,
+            "text": "7/10 · 14,65 · +7,88% trên pivot",
+            "accent": "white",
+            "beat": 0,
+            "until": 0,
+            "anchor": "end"
+          },
+          {
+            "kind": "hline",
+            "y": 0.2345,
+            "label": "Chưa có hàng: không mua đuổi",
+            "labelSide": "left",
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.7089,
+            "y": 0.2453,
+            "text": "Hết vùng mua 14,26",
+            "accent": "green",
+            "beat": 0,
+            "until": 0
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.8065,
+            "y": 0.2316,
+            "zoom": 2.8,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.8065,
+            "y": 0.2316,
+            "zoom": 2.8,
+            "move": "static"
+          }
+        ]
+      },
+      "citedFacts": [
+        "system.now.close",
+        "system.now.abovePivotPercent",
+        "system.buyZone.to"
+      ],
+      "sentenceStarts": [
+        0.25,
+        3.71,
+        6.88,
+        8.88
+      ],
+      "audio": "voiceover/06-wb-pivot-action.wav"
+    },
+    {
+      "id": "wb-pivot-outro",
+      "role": "outro",
+      "eyebrow": "Phần tiếp theo",
+      "act": "navy",
+      "duration": 5.8,
+      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem tiếp phần năm về cắt lỗ nhé.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.25,
+          "line1": "Thả tim, chia sẻ, theo dõi",
+          "line2": "Phần 5 · Cắt lỗ",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "outro",
+        "brand": "Chứng Vịt",
+        "kicker": "Minervini",
+        "pill": "Thả tim · Chia sẻ · Theo dõi",
+        "line": "Phần tiếp theo: Cắt lỗ",
+        "logo": "logo/chung-vit.png",
+        "drift": true
+      },
+      "headline": {
+        "line1Baseline": 1338,
+        "line2Baseline": 1418,
+        "maxFontSize": 60,
+        "footnoteY": 1484
+      },
+      "sentenceStarts": [
+        0.25
+      ],
+      "audio": "voiceover/07-wb-pivot-outro.wav"
+    }
+  ],
+  "style": "paper"
+}

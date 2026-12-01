@@ -24,7 +24,7 @@ import {roleSpec, targetWords} from '../lib/roles.mjs';
 import {PATHS, RULES_PATH, abs, cli, die, dm, exists, pngSize, readJson, round, rules, signed, tryJson, vi, writeJson, yymmdd} from './lib/common.mjs';
 import {plateRoom} from './lib/plate-room.mjs';
 import {fireantLeaderVisual} from './lib/leader-fireant.mjs';
-import {BOARD_VIEW_ROWS, boardOf, stateOf} from './lib/board.mjs';
+import {BOARD_VIEW_ROWS, boardOf, pagesOf, stateOf} from './lib/board.mjs';
 import {readRequests, requestKey, requestsPath} from './lib/requested.mjs';
 import {FLOW_PHOTO} from './lib/fireant-flow.mjs';
 import {weekVisual, weeklyBars} from './lib/week-fireant.mjs';
@@ -45,6 +45,9 @@ const DIR = opt('dir') ?? `${PATHS.shots}/${date}`;
 const REQ = readRequests(date, R, requestsPath(requestKey(FORMAT, date)));
 const sayOf = (scene) => REQ?.say?.find((x) => x.scene === scene) ?? null;
 const spotOf = (scene) => REQ?.spotlight?.find((x) => x.scene === scene)?.symbols ?? [];
+// The names a board's last beat keeps on screen, in the user's order (requests `show`, 2026-10-23: "print 6 symbols with the
+// screen- beat 6 of scene 05") — the reviewed ones light up, the others stand unlit beside them (lib/board.mjs `keep`).
+const showOf = (scene) => REQ?.show?.find((x) => x.scene === scene)?.symbols ?? [];
 
 // ------------------------------------------------------------------ the previous edition
 
@@ -84,6 +87,14 @@ const photo = (name) => {
 };
 const need = (p, what) => p ?? die(`missing photo public/${DIR}/${what}.png — run node scripts/review/shots.mjs --format=${FORMAT}`);
 
+// The terminal's /analyze photo has no room right of its last candle — its price axis starts at x 0.956, right where today's
+// candle stands — so a circle or an arrow on today's candle was cut by the frame (4/11, the first terminal-only reel since the
+// /b/charts move). The crop runs on past the last candle by TERMINAL_AXIS_ROOM, the axis band painted over in the chart's own
+// background (#101016, sampled; FireAnt's mask colour is a shade lighter and would show as a band).
+const TERMINAL_AXIS_ROOM = 0.03;
+const TERMINAL_BG = '#101016';
+const terminalCrop = () => { const c = R.shots.terminalAnalyze.crop; return {...c, x: round(c.x + TERMINAL_AXIS_ROOM, 4)}; };
+const terminalAxisMask = () => { const c = terminalCrop(); return [{x: 0.9555, y: c.y, w: round(c.x + c.w - 0.9555, 4), h: c.h}]; };
 // The index chart: FireAnt in the user's Chrome, or the terminal's VNINDEX chart when the FireAnt
 // capture could not run (the review page says which one the reel uses).
 const daily = readJson(PATHS.daily).filter((b) => b.t <= date);
@@ -96,8 +107,8 @@ if (!index) {
   index = photo('vnindex-terminal');
   indexSource = 'zionle.io.vn';
   indexUnit = 1 / 1000;              // the terminal quotes the index in thousands
-  indexCrop = R.shots.terminalAnalyze.crop;
-  indexMasks = [];
+  indexCrop = terminalCrop();
+  indexMasks = terminalAxisMask();
 }
 need(index, 'vnindex-daily (FireAnt) or vnindex-terminal');
 // FireAnt's legend stack grows with the indicators on the user's VNINDEX tab (MA 50/MA 200 as "MA Cross" since
@@ -238,7 +249,7 @@ const status = F.state.status;
 // filter, so no board, no stock review, no pick — the reel goes hook → flow → market → watch → outro, each dropped role
 // prints why and the review page names the gap. A real pull + facts.mjs + scaffold --force brings them back.
 const SCREENER_DOWN = F.screener?.unavailable ?? null;
-const screenerRoles = new Set([...Object.keys(R.screener.scenes), ...Object.keys(fmt.screener?.scenes ?? {}), 'leader', 'pick']);
+const screenerRoles = new Set([...Object.keys(R.screener.scenes), ...Object.keys(fmt.screener?.scenes ?? {}), 'leader', 'pick', 'weeklist']);
 const warnAct = status === 'CORRECTION' || status === 'UNDER_PRESSURE' || status === 'RALLY_ATTEMPT' ? 'maroon' : null;
 const scenes = [];
 const briefs = [];
@@ -248,10 +259,13 @@ let pickN = 0;
 const push = (role, {eyebrow = 'TODO', visual, beats, brief, act, words}) => {
   const n = role === 'leader' ? ++leaderN : role === 'pick' ? ++pickN : 0;
   const id = `${fmt.idPrefix}-${tag}-${role}${n ? `-${n}` : ''}`;
+  // requests `pace` (2026-10-28): this edition's faster / slower voice for the scene, by role or by id.
+  const pace = REQ?.pace?.find((x) => x.scene === role || x.scene === id);
   scenes.push({
     id, role, eyebrow, act: act ?? roleSpec(R, role).act, duration: words ? round(words / R.narration.wordsPerSecond + R.audio.leadIn + R.audio.tail, 1) : est(role),
     narration: 'TODO', beats, visual,
     ...(role === 'outro' ? {headline: {line1Baseline: 1338, line2Baseline: 1418, maxFontSize: 60, footnoteY: 1484}} : {}),
+    ...(pace ? {voicePace: {...(pace.speed != null ? {speed: pace.speed} : {}), ...(pace.pause != null ? {pause: pace.pause} : {}), ...(Array.isArray(pace.slow) && pace.slow.length ? {slow: pace.slow} : {})}} : {}),
     _brief: brief.join(' '), _words: words ?? wordsOf(role),
   });
   briefs.push({head: `${role} · ${visual.type}`, lines: brief});
@@ -367,8 +381,12 @@ const afLowOnDay1 = afLowDate === AF?.day1.date;
 // The user's words for that session (rules.status.CORRECTION.attemptFailed, 2026-10-12: "… đang tiến về đáy nỗ lực phục
 // hồi ngày 28/7. Nguy cơ thủng đáy này rất cao."): the market heads for the low of the attempt behind the last FTD (3/8's:
 // day 1 28/7, low 1651,20), drawn on beat 3 and named by its headline.
+// Only while that low is still UNDER today's low — somewhere the market can head. 2026-11-26: the 23/11 attempt failed with
+// the index at 1629,68, 47 points under 20/10's 1677,19 (the low behind the 4/11 FTD, lost on 20/11), so "đang tiến về đáy
+// nỗ lực phục hồi ngày 20/10" would have been false: the scene takes the failed-attempt path with no prior low instead (wait
+// for a new attempt, find a new FTD, the correction line said of the next attempt).
 const AFS = AF ? R.status.CORRECTION.attemptFailed ?? null : null;
-const behind = AFS && F.state.lastFtd?.day1 && F.state.lastFtd.rallyLow != null
+const behind = AFS && F.state.lastFtd?.day1 && F.state.lastFtd.rallyLow != null && F.state.lastFtd.rallyLow < F.session.low
   ? {dm: F.state.lastFtd.day1.dm, date: F.state.lastFtd.day1.date, low: F.state.lastFtd.rallyLow}
   : null;
 const priorY = behind ? priceY(index, behind.low, indexUnit) : null;
@@ -429,6 +447,29 @@ const nextExpDd = nextExp ? ddXs.find((d) => d.date === nextExp.date) : null;
 const DG = R.distribution.danger ?? {short: 'Nguy hiểm', vi: 'Mức nguy hiểm', action: 'rà lại từng mã và rủi ro'};
 const dangerNow = !!F.distribution.danger;
 const inUptrend = F.state.status === 'CONFIRMED_UPTREND' || F.state.status === 'UNDER_PRESSURE';
+// The FTD session itself (user 2026-11-04, on the 4/11 FTD reel: "Remove the sentence: Chỉ cần thêm bốn phiên phân phối nữa là
+// xu hướng bắt đầu chịu áp lực on an reel since all the DD already ignore and cancel"): the follow-through has just cleared the
+// distribution count, so neither scene reads the next threshold — market loses its beat-3 ladder (plate, shot, sentence), watch
+// its "Thêm N phiên phân phối → …" plate and rule line. verify review-payoff asks for the FTD's own failure level instead.
+const ftdDay = FORMAT === 'daily' && !!F.session?.isFtd && F.state.status === 'CONFIRMED_UPTREND' && (F.distribution?.count ?? 0) === 0;
+// Every session of a confirmed uptrend with no distribution day on the count (user 2026-11-05, the session after the 4/11 FTD:
+// "Remove the word: Chỉ cần thêm bốn phiên phân phối nữa là xu hướng bắt đầu chịu áp lực on the scene 02, 08 for me since the
+// market not have any DD session?"): the FTD-day rule above holds on all of them — market has no beat-3 ladder (plate, shot,
+// threshold sentence), watch no "Thêm N phiên phân phối → …" plate or rule line; verify review-payoff asks for the uptrend's
+// failure level (the FTD's rally low) instead. ftdDay stays for what only the FTD session says (why the count went to zero).
+// Raised 2026-11-09 to every count below rules.distribution.ladderFrom (2 — user, on the 9/11 daily at 1/25: "Remove for me the
+// sentence: Chỉ cần thêm ba phiên phân phối nữa là xu hướng bắt đầu chịu áp lực on scene 02, just update the skill and its workflow
+// until the market have 2 DD, the sentence appear"): the ladder comes back from the second distribution day on.
+const LADDER_FROM = R.distribution.ladderFrom ?? 1;
+const ddCount = F.distribution?.count ?? 0;
+// The weekly too from 2026-11-15 (week of 9/11 at 1/25): its merged market scene ended on that very sentence ("Chỉ cần thêm ba
+// phiên phân phối nữa là chịu áp lực", beat 4) and its plan on "Thêm ba phiên phân phối nữa là …" + the plate — the same words at
+// the same count the user removed from the daily; rules.distribution is shared by both editions.
+const noDd = F.state.status === 'CONFIRMED_UPTREND' && ddCount < LADDER_FROM;
+/** Why the ladder is not read today, for the briefs: no distribution day at all, or fewer than ladderFrom. */
+const noLadderWhy = ddCount === 0
+  ? 'chưa có phiên phân phối nào (người dùng 2026-11-05: "since the market not have any DD session")'
+  : `mới có ${ddCount} phiên phân phối — câu ngưỡng chỉ nói từ ${LADDER_FROM} phiên (người dùng 2026-11-09: "until the market have 2 DD, the sentence appear")`;
 const ladder = [
   ...(F.distribution.toUnderPressure > 0 ? [{n: F.distribution.toUnderPressure, at: R.distribution.underPressureAt, name: R.status.UNDER_PRESSURE.short}] : []),
   ...(inUptrend && F.distribution.toDanger > 0 ? [{n: F.distribution.toDanger, at: F.distribution.dangerAt, name: DG.short, danger: true}] : []),
@@ -445,7 +486,7 @@ const ladderText = inCorrection
     ? ladder.map((s, i) => `${s.at}${i === 0 || ladder.length < 3 ? ' phiên' : ''} → ${s.name.toLowerCase()}`).join(' · ')
     : `${R.distribution.underPressureAt} phiên → ${R.status.UNDER_PRESSURE.short.toLowerCase()} · ${R.distribution.correctionAt} phiên → ${R.status.CORRECTION.short.toLowerCase()}`;
 const todayRing = (beat) => ({kind: 'circle', x: clamp(lastX), y: clamp(lastY), r: 0.022, accent: 'gold', beat});
-const indexPhoto = (extra) => imageOf(index, indexSource, {...cropOf(indexCrop), ...maskOf(indexMasks), ...extra});
+const indexPhoto = (extra) => imageOf(index, indexSource, {...cropOf(indexCrop), ...maskOf(indexMasks), ...(indexSource === 'zionle.io.vn' && indexMasks.length ? {maskColor: TERMINAL_BG} : {}), ...extra});
 const ddLabel = (beat) => (ddLeft != null
   ? [lab(ddLeft - 0.012, clamp(Math.min(ddTop(), recentTop - GAP - ARROW) + 0.01), `${F.distribution.count} phiên phân phối`, 'red', beat, 'end')]
   : []);
@@ -455,9 +496,11 @@ const ftdMarks = (beat) => (ftdVisible
 
 /** The role built right after market: flow only when its photo is this session's (the same test as buildFlow), breadth
  *  only when the pack carries its counts (the same test as buildBreadth). */
-const flowBuilt = !!(F.flow?.ok && photo(FLOW_PHOTO)?.side?.js?.pie?.geo);
+const flowBuilt = !!(F.flow?.ok && (photo(FLOW_PHOTO)?.side?.js?.pie?.geo || photo(FLOW_PHOTO)?.side?.js?.v === 2));
 const breadthBuilt = F.screener.breadth?.aboveSma200Percent != null;
-const afterMarket = fmt.roles.slice(fmt.roles.indexOf('market') + 1).find((r) => (r !== 'flow' || flowBuilt) && (r !== 'breadth' || breadthBuilt) && !(SCREENER_DOWN && screenerRoles.has(r)));
+// The daily's weekly list (2026-11-22) only when the pack carries a list to show (facts.mjs screener.weeklist.rows).
+const weeklistBuilt = (F.screener?.weeklist?.rows?.length ?? 0) > 0;
+const afterMarket = fmt.roles.slice(fmt.roles.indexOf('market') + 1).find((r) => (r !== 'flow' || flowBuilt) && (r !== 'breadth' || breadthBuilt) && (r !== 'weeklist' || weeklistBuilt) && !(SCREENER_DOWN && screenerRoles.has(r)));
 // The daily hook drops its advancers/decliners sentence when FireAnt's flow scene follows it (user 2026-10-05: "move it
 // into the scene 02, optimize scene 1 by removing 'Chỉ số tăng: … mã giảm' since it be mentioned on the updated scene 02").
 const flowAfterHook = flowBuilt && fmt.roles[fmt.roles.indexOf('hook') + 1] === 'flow';
@@ -488,7 +531,7 @@ const weeklyHookBrief = ({W, S, HK, weekOpen, lost}) => {
   return [
     ...(lost ? [`MỞ BẰNG CÂU CỦA NGƯỜI DÙNG — ngoại lệ 8/10 của bản phiên (rules.followThrough.lost; người dùng 2026-10-08: "On scene 1: Start with hook: Thị trường đã mất phiên FTD 3/8 & đang trong trạng thái nguy hiểm - append with existed content for me"), áp cho bản tuần vì phiên FTD ${ftd.dm} mất TRONG tuần này (${wdIn(weekdayOf(ftd.ended.date))} ${ftd.ended.dm}): "${lostLine(FL.say)}" — ngày FTD đọc thành chữ ("${dmSpoken(ftd.dm)}"), "và" thay "&". Beat 1 ghim vào câu này (atSentence 0): headline "${lostLine(FL.headline[0])}" / "${lostLine(FL.headline[1])}" (đỏ); máy mở rộng trên nến FTD ${ftd.dm} (mũi tên, nhãn "FTD ${ftd.dm} thất bại") rồi mới vào khung các phiên của tuần.`] : []),
     `THỨ TỰ (2026-10-09, đạo diễn + người xem trader, orchestrator gộp): SỐ trước, rồi câu hỏi KHÔNG có ngày (người dùng 2026-10-18: "Remove: Tuần từ mười hai đến mười sáu tháng mười on the intro" — eyebrow mang ngày của tuần), rồi lời mời. ${lost ? 'Sau câu mở là' : 'Hook là'} ba câu, đúng khuôn: "${numberSay}" → "${question}" → "${weekOpen ? HK.inviteOpen : HK.invite}". <…> đọc thành chữ: ${weekOpen ? 'điểm của phiên cuối' : 'điểm đóng tuần'} ${vi(W.close)} đọc ĐỦ, cả hai số lẻ, KHÔNG làm tròn (người dùng 2026-10-18: "1705.91 not round up/down this number"), % của TUẦN${weekOpen ? ' tới nay' : ''} so với đóng cửa tuần trước ${vi(W.prevClose)} (${fmtPct(W.changePercent)})${weekOpen ? ' — KHÔNG "đóng tuần" (tuần còn giao dịch)' : ''}; ngày đọc thành chữ. "${versus}" là BẮT BUỘC trong câu số (F4 2026-10-09): thiếu nó, ${fmtPct(W.changePercent)} của tuần nghe như % của phiên${S.changePercent != null ? ` (phiên ${S.dm} ${fmtPct(S.changePercent)})` : ''} — không thay bằng "tuần này". Lời mời đúng chữ người dùng (2026-10-09: "With weekly the intro must have the sentence like: cung minh review va ke hoach giao dich cho tuan toi nhe.") — "điểm lại" thay "review" (TTS đọc tiếng Anh thất thường), giữ nguyên "lên kế hoạch giao dịch cho tuần tới" (verify review-plan); scene watch trả lời hứa đó. Khoảng ${wordsOf('hook')} chữ${fmt.hook?.maxWords ? `, trần ${fmt.hook.maxWords} (verify narration FAIL trên trần)` : ''}${lost ? ' — câu mở, câu số và lời mời giữ nguyên chữ; chỉ câu hỏi được ngắn lại' : ''}.`,
-    `Beat ${n + 1} ghim vào câu số (atSentence ${n}): headline "${head1[0]}" / "${head1[1]}" (dòng 2 do số quyết định: |Δ| < 0,3% đi ngang, quá 1% là mạnh) — ảnh KHÔNG có nhãn "+x%" (headline mang nó). Beat ${n + 2} ghim vào câu hỏi (atSentence ${n + 1}): headline "${HK.question}" / "${HK.headline}" — headline beat 1 của watch mang lại "${HK.headline}". KHÔNG câu "Tiền đang chảy vào đâu?" ở bản tuần (không scene nào của bản tuần trả lời nó); scene market trả lời "${HK.question}" ở mọi trạng thái.`,
+    `Beat ${n + 1} ghim vào câu số (atSentence ${n}): headline "${head1[0]}" / "${head1[1]}" (dòng 2 do số quyết định: |Δ| < 0,3% đi ngang, quá 1% là mạnh) — ảnh KHÔNG có nhãn "+x%" (headline mang nó). Beat ${n + 2} ghim vào câu hỏi (atSentence ${n + 1}): headline "${HK.questionHeadline ?? HK.question}" / "${HK.headline}" — headline beat 1 của watch mang lại "${HK.headline}". KHÔNG câu "Tiền đang chảy vào đâu?" ở bản tuần (không scene nào của bản tuần trả lời nó); scene market trả lời "${HK.question}" ở mọi trạng thái.`,
     `${lost ? 'Ngoài câu mở của người dùng, ' : ''}KHÔNG nhắc phiên phân phối, FTD, "theo quy tắc" hay trạng thái (người dùng chốt 30/9) — chuyện hệ thống bắt đầu từ scene market. Hai số đọc ra lời là hai số của câu số${lost ? ' (ngày của câu mở là ngày, không tính)' : ''}; khối lượng tuần để scene week nói, số mã trên MA200 để scene breadth nói.`,
   ];
 };
@@ -574,29 +617,35 @@ const buildMarket = () => {
   // A rally attempt adds no mark of its own: the gold line is the attempt's low and the beat-2 headline carries its day
   // (frame-audit 9/10: a "Ngày 1" plate collided with the beat-1 plates while the camera moved, and a ring on the last
   // candle sat in the path of the gold line's label as beat 3 pushed in).
-  if (nextExpDd) marks.push(lab(nextExpDd.x - 0.012, clamp(priceY(index, barOf(nextExpDd.date).h, indexUnit) - GAP - ARROW - 0.04), `${nextExp.dm} hết hạn sau ${nextExp.sessionsLeft} phiên`, 'white', 2, 'end'));
+  // The expiry clock rides beat 3, the ladder's beat: with no ladder (noDd — under rules.distribution.ladderFrom since 2026-11-09,
+  // when a distribution day can be on the count) there is no beat 3, so the plate would never show.
+  if (nextExpDd && !noDd) marks.push(lab(nextExpDd.x - 0.012, clamp(priceY(index, barOf(nextExpDd.date).h, indexUnit) - GAP - ARROW - 0.04), `${nextExp.dm} hết hạn sau ${nextExp.sessionsLeft} phiên`, 'white', 2, 'end'));
   // A correction shows no rule plate (user 2026-10-08: "Not need mention the rule of FTD"): beat 3 keeps the correction low,
   // the low the first rally attempt has to hold (rules.status.CORRECTION.say).
-  if (!outOfUptrend) marks.push(lab(...inC(0.5, 0.06), ladderText, dangerNow ? 'red' : 'gold', 2));
+  if (!outOfUptrend && !noDd) marks.push(lab(...inC(0.5, 0.06), ladderText, dangerNow ? 'red' : 'gold', 2));
   // A failed attempt (user 2026-10-12): beat 3 draws where the market is heading, the low of the attempt behind the last FTD.
   if (behind && priorVisible) marks.push({kind: 'hline', y: clamp(priorY), accent: 'red', beat: 2, label: `Đáy nỗ lực phục hồi ${behind.dm} · ${vi(behind.low)}`, labelSide: 'left'});
   // The user's own sentence for the session (requests `say` on "market", 2026-10-22: "thanh khoản cao nhưng hiện tại đang có
   // gap khoảng giá … place this sentence on the scene 03"): a beat of its own before the rule's last one, which moves to
   // beat 4. The gap the session left open (facts session.gap) is boxed on it, between yesterday's candle and today's.
   const said = sayOf('market');
-  const G = said ? F.session.gap : null;
-  if (said) for (const m of marks) if (m.beat >= 2) { m.beat += 1; if (m.until != null && m.until >= 2) m.until += 1; }
-  const prevT = daily.at(-2)?.t ?? null;
+  // The beat it takes: before the rule's last one (22/10), or right after the count (`say` beat 1, 29/10).
+  const sayB = said?.beat ?? 2;
+  // Today's gap, else the latest earlier gap still open (29/10: "Đang có xu hướng lấp lại gap tăng trước đó." — 22/10's),
+  // boxed from the session before it to today's candle so the price nearing it shows.
+  const G = said ? F.session.gap ?? F.session.openGap : null;
+  if (said) for (const m of marks) if (m.beat >= sayB) { m.beat += 1; if (m.until != null && m.until >= sayB) m.until += 1; }
+  const prevT = G?.prevDate ?? daily.at(-2)?.t ?? null;
   const prevX = prevT ? barX(index, daily, prevT) : null;
   if (G && prevX != null && lastX != null) {
     const yTop = priceY(index, G.to, indexUnit);
     const yBot = priceY(index, G.from, indexUnit);
-    const half = Math.max(0.006, (lastX - prevX) * 0.55);
-    marks.push({kind: 'box', x: clamp(prevX - half), y: clamp(Math.min(yTop, yBot)), w: clamp(lastX - prevX + 2 * half), h: clamp(Math.max(0.004, Math.abs(yBot - yTop))), accent: 'gold', beat: 2, until: 2});
-    marks.push({...lab(prevX - half - 0.012, clamp((yTop + yBot) / 2), `Gap ${vi(G.from)} → ${vi(G.to)}`, 'gold', 2, 'end'), until: 2});
+    const half = Math.max(0.006, (G.prevDate ? barX(index, daily, G.date) - prevX : lastX - prevX) * 0.55);
+    marks.push({kind: 'box', x: clamp(prevX - half), y: clamp(Math.min(yTop, yBot)), w: clamp(lastX - prevX + 2 * half), h: clamp(Math.max(0.004, Math.abs(yBot - yTop))), accent: 'gold', beat: sayB, until: sayB});
+    marks.push({...lab(prevX - half - 0.012, clamp((yTop + yBot) / 2), `Gap ${vi(G.from)} → ${vi(G.to)}`, 'gold', sayB, 'end'), until: sayB});
   }
   const thresholdBrief = inRally
-    ? `trạng thái ${F.state.since === F.session.date ? 'ĐỔI HÔM NAY' : 'đã là'}: "${F.state.label}" từ ${F.state.sinceDm} theo quy tắc, hôm nay là NGÀY ${F.state.rallyDay} của nỗ lực${F.state.day1?.date === F.session.date ? ` (phiên ${F.session.dm} lập đáy mới ${vi(F.session.low)} dưới đáy điều chỉnh cũ rồi rút chân, đóng cửa ở nửa trên biên độ — nói như trader: thủng đáy cũ rồi rút chân; KHÔNG đọc luật ngày 1)` : ''}. Số phiên phân phối KHÔNG còn đổi trạng thái: KHÔNG đồng hồ hết hạn, KHÔNG đếm tới ngưỡng nào, KHÔNG câu "${DG.say ?? 'mức nguy hiểm'}". Điều kiện kế: một phiên FTD MỚI (từ ${ftd?.dm ?? '—'} tới nay không có phiên FTD nào khác) — KHÔNG đọc luật của nó (FTD từ ngày ${F.rules.ftdMinDay}, +${vi(F.rules.ftdMinChangePercent)}% — người dùng 2026-10-08: "Not need mention the rule of FTD … Replace it with something meaningful"; nhãn scene watch mang luật). Câu người dùng chốt cho trạng thái điều chỉnh giờ có ĐÁY của nó trên chart: "${attemptSay}" — giữ nguyên chữ của người dùng (cả "phục hồi"); "đáy phiên nỗ lực phục hồi đầu tiên" là ${vi(holdLow)}, đáy của nỗ lực hôm nay (đường vàng). Gọi trạng thái bằng chữ của người dùng, "nỗ lực phục hồi", cả lời lẫn headline — không xen "hồi phục". Headline beat ${said ? 4 : 3} mang hai ý: chờ phiên FTD, ${R.status.RALLY_ATTEMPT?.say ? `giá không được thủng đáy ${vi(holdLow)}` : `nguy cơ thủng đáy ${vi(holdLow)} rất cao`}. Thủng ${vi(holdLow)} là nỗ lực thất bại (để scene watch nói)`
+    ? `trạng thái ${F.state.since === F.session.date ? 'ĐỔI HÔM NAY' : 'đã là'}: "${F.state.label}" từ ${F.state.sinceDm} theo quy tắc, hôm nay là NGÀY ${F.state.rallyDay} của nỗ lực${F.state.day1?.date !== F.session.date ? '' : F.session.changePercent < 0 ? ` (phiên ${F.session.dm} lập đáy mới ${vi(F.session.low)} dưới đáy điều chỉnh cũ rồi rút chân, đóng cửa ở nửa trên biên độ — nói như trader: thủng đáy cũ rồi rút chân; KHÔNG đọc luật ngày 1)` : ` (phiên ${F.session.dm} là phiên đóng cửa TĂNG đầu tiên sau đáy ${F.state.rallyLow != null ? vi(F.state.rallyLow) : '—'}; đáy phiên ${vi(F.session.low)} vẫn TRÊN đáy đó — KHÔNG nói thủng đáy hay rút chân; KHÔNG đọc luật ngày 1)`}. Số phiên phân phối KHÔNG còn đổi trạng thái: KHÔNG đồng hồ hết hạn, KHÔNG đếm tới ngưỡng nào, KHÔNG câu "${DG.say ?? 'mức nguy hiểm'}". Điều kiện kế: một phiên FTD MỚI (từ ${ftd?.dm ?? '—'} tới nay không có phiên FTD nào khác) — KHÔNG đọc luật của nó (FTD từ ngày ${F.rules.ftdMinDay}, +${vi(F.rules.ftdMinChangePercent)}% — người dùng 2026-10-08: "Not need mention the rule of FTD … Replace it with something meaningful"; nhãn scene watch mang luật). Câu người dùng chốt cho trạng thái điều chỉnh giờ có ĐÁY của nó trên chart: "${attemptSay}" — giữ nguyên chữ của người dùng (cả "phục hồi"); "đáy phiên nỗ lực phục hồi đầu tiên" là ${vi(holdLow)}, đáy của nỗ lực hôm nay (đường vàng). Gọi trạng thái bằng chữ của người dùng, "nỗ lực phục hồi", cả lời lẫn headline — không xen "hồi phục". Headline beat ${said ? 4 : 3} mang hai ý: chờ phiên FTD, ${R.status.RALLY_ATTEMPT?.say ? `giá không được thủng đáy ${vi(holdLow)}` : `nguy cơ thủng đáy ${vi(holdLow)} rất cao`}. Thủng ${vi(holdLow)} là nỗ lực thất bại (để scene watch nói)`
     : inCorrection && AF && AFS && behind
     ? `trạng thái ĐỔI HÔM NAY: nỗ lực phục hồi bắt đầu ${AF.day1.dm} THẤT BẠI (thủng đáy ${vi(AF.rallyLow)}, đáy mới ${vi(F.state.correctionLow)}), thị trường vẫn "${F.state.label}" theo quy tắc. LỜI NGƯỜI DÙNG CHỐT 2026-10-12 cho phiên này (rules.status.CORRECTION.attemptFailed — "Edit the sentence on the scene 03: …"; hỏi lại thì người dùng chọn ngày 1 của nỗ lực, ${behind.dm}, và rút câu cuối để scene giữ trần ${R.narration.maxWordsPerScene} chữ): scene là câu đếm, rồi "Giá thủng đáy hôm ${wdIn(weekdayOf(afLowDate))}, nỗ lực phục hồi thất bại."${afLowOnDay1 ? '' : ` (thứ của phiên lập đáy ${vi(AF.rallyLow)}, ${dm(afLowDate)} — không phải ngày 1 ${AF.day1.dm})`}, rồi "${afLine(AFS.say)}" — GIỮ NGUYÊN chữ, ngày đọc thành chữ ("ngày ${behind.dm.replace('/', ' tháng ')}" viết bằng chữ). KHÔNG thêm "Phải tìm phiên FTD mới", KHÔNG câu "${R.status.CORRECTION.say ?? ''}", KHÔNG đồng hồ, KHÔNG đếm ngưỡng. Đáy nỗ lực phục hồi ${behind.dm} là ${vi(behind.low)} (đường đỏ beat 3, nhãn "Đáy nỗ lực phục hồi ${behind.dm} · ${vi(behind.low)}"); đáy điều chỉnh mới ${vi(F.state.correctionLow)} vẫn là đường vàng. Beat 3 ghim vào câu "Theo quy tắc, …"; headline beat 3: "${afLine(AFS.headline[0])}" / "${afLine(AFS.headline[1])}" (đỏ)`
     : inCorrection && AF
@@ -623,13 +672,18 @@ const buildMarket = () => {
       : {beat: 2, x: clamp((nextExpDd?.x ?? lastX ?? 0.85) - 0.02), y: clamp(recentTop + 0.1), zoom: 2.1, move: 'push_in'},
   ];
   if (said) {
-    const last = shots.pop();
     const gy = G ? (priceY(index, G.to, indexUnit) + priceY(index, G.from, indexUnit)) / 2 : lastY;
-    shots.push({beat: 2, x: clamp((lastX ?? 0.85) - 0.05), y: clamp(gy), zoom: 2.4, move: 'push_in'}, {...last, beat: 3, move: 'pull_out'});
+    for (const s of shots) if (s.beat >= sayB) s.beat += 1;
+    shots.splice(sayB, 0, {beat: sayB, x: clamp((lastX ?? 0.85) - 0.05), y: clamp(gy), zoom: 2.4, move: 'push_in'});
+    // No move twice in a row (verify camera): the shot after the push-in pulls out.
+    if (shots[sayB + 1]?.move === 'push_in') shots[sayB + 1] = {...shots[sayB + 1], move: 'pull_out'};
   }
+  // No distribution day on the count (noDd, the FTD session included): no threshold beat — the last shot, the push into the
+  // ladder plate, goes with it.
+  if (noDd) shots.pop();
   push('market', {
     act: warnAct,
-    beats: todoBeats(said ? 4 : 3),
+    beats: todoBeats((said ? 4 : 3) - (noDd ? 1 : 0)),
     visual: indexPhoto(room.settle(marks, shots)),
     brief: [
       `Beat 1 — mở bằng HÔM NAY: ${F.session.isDistribution ? 'LÀ phiên phân phối' : 'KHÔNG phải phiên phân phối'} (${fmtPct(F.session.changePercent)}, KL ×${vi(F.session.volumeRatio)}), rồi ĐẾM theo khuôn người dùng chốt 1/10: "${countSentence}" (số đọc thành chữ; KHÔNG "đếm lại còn …") — ${F.distribution.count}/${F.distribution.window} phiên: ${dd.map((d) => `${d.dm} ${fmtPct(d.changePercent)} KL ×${vi(d.volumeRatio)}`).join('; ') || 'không có'}. Không kể phiên nặng nhất (người dùng chốt 30/9). Phân phối = giảm từ ${F.rules.ddMaxChangePercent}% với KL cao hơn phiên trước.`,
@@ -645,15 +699,21 @@ const buildMarket = () => {
       // A state's on-screen headline (rules.status.<state>.headline, user 2026-10-05) replaces the state's name in
       // beat 2's headline; the narration still names the state "theo quy tắc".
       ...(R.status[F.state.status]?.headline ? [`Headline beat 2 (line2): "${R.status[F.state.status].headline}" — người dùng 2026-10-05 thay tên trạng thái "${R.status[F.state.status].vi}" trên màn hình bằng câu này ("something like": được chỉnh chữ, giữ ý sức khỏe thị trường đang yếu, viết "khỏe"); KHÔNG in "${R.status[F.state.status].vi}" làm headline nữa. Lời vẫn gọi trạng thái theo quy tắc.`] : []),
-      ...(said ? [`BEAT 3 — CÂU CỦA NGƯỜI DÙNG cho phiên này (content/review/requests/${date}.json \`say\` — ${REQ.source ?? 'người dùng'}): "${said.text}" — GIỮ ĐÚNG CHỮ (chỉ thêm dấu câu; "gap" giữ nguyên, lexicon đọc "gáp"), beat 3 ghim vào nó: máy đẩy vào ${G ? `khoảng giá ${vi(G.from)} → ${vi(G.to)} mà phiên ${F.session.dm} bỏ trống (hộp vàng giữa nến ${dm(prevT)} và nến hôm nay, nhãn "Gap ${vi(G.from)} → ${vi(G.to)}"; facts session.gap: ${vi(G.points)} điểm, đáy hôm nay ${vi(G.to)} cao hơn đỉnh hôm trước ${vi(G.from)})` : 'các nến cuối'}. ${G ? `Làm giàu nghĩa bằng MỘT câu ngắn ngay sau, không số, đúng như số (ví dụ "Gap đó chưa được lấp."); headline beat 3: dòng 1 "Gap ${vi(G.from)} → ${vi(G.to)}", dòng 2 nghĩa của nó ("Khoảng giá chưa được lấp") — headline không dùng "hiện tại", "đang" (check claims).` : ''} Cả scene vẫn trần ${R.narration.maxWordsPerScene} chữ: gọn câu ngày nỗ lực (gộp "chờ phiên FTD" vào đó được), không cắt câu người dùng.`] : []),
+      ...(said ? [`BEAT ${sayB + 1} — CÂU CỦA NGƯỜI DÙNG cho phiên này (content/review/requests/${date}.json \`say\` — ${REQ.source ?? 'người dùng'}): "${said.text}" — GIỮ ĐÚNG CHỮ (chỉ thêm dấu câu; "gap" giữ nguyên, lexicon đọc "gáp"), beat ${sayB + 1} ghim vào nó${sayB === 1 ? ' (ngay sau câu đếm, trước câu ngày nỗ lực)' : ''}: máy đẩy vào ${G ? `khoảng giá ${vi(G.from)} → ${vi(G.to)} mà phiên ${G.dm ?? F.session.dm} bỏ trống (hộp vàng ${G.prevDate ? `từ nến ${G.prevDm} tới nến hôm nay` : `giữa nến ${dm(prevT)} và nến hôm nay`}, nhãn "Gap ${vi(G.from)} → ${vi(G.to)}"; ${G.prevDate ? `facts session.openGap: ${vi(G.points)} điểm, chưa phiên nào giao dịch vào khoảng đó, đáy hôm nay cách mép gần ${vi(G.distance)} điểm` : `facts session.gap: ${vi(G.points)} điểm, đáy hôm nay ${vi(G.to)} cao hơn đỉnh hôm trước ${vi(G.from)}`})` : 'các nến cuối'}. ${G ? `Làm giàu nghĩa bằng MỘT câu ngắn ngay sau, không số, đúng như số (ví dụ "Gap đó chưa được lấp."); headline beat ${sayB + 1}: dòng 1 "Gap ${vi(G.from)} → ${vi(G.to)}", dòng 2 nghĩa của nó ("Khoảng giá chưa được lấp") — headline không dùng "hiện tại", "đang" (check claims).` : ''} Cả scene vẫn trần ${R.narration.maxWordsPerScene} chữ: gọn câu ngày nỗ lực (gộp "chờ phiên FTD" vào đó được), không cắt câu người dùng.`] : []),
       outOfUptrend
         ? `Beat ${said ? 4 : 3} — điều kiện kế: ${thresholdBrief}. Gọi "phiên FTD" (lexicon đọc "ép tê đi").`
+        : noDd && !ftdDay
+        ? `KHÔNG có beat 3 — ${noLadderWhy}: KHÔNG đọc ngưỡng phân phối kế tiếp ("Chỉ cần thêm … phiên phân phối nữa là …"), không đồng hồ; đếm theo khuôn ("${countSentence}") rồi gọi tên trạng thái theo quy tắc. Gọi "phiên FTD" (lexicon đọc "ép tê đi").`
+        : ftdDay
+        ? `KHÔNG có beat 3 hôm nay — phiên FTD vừa xoá số phiên phân phối (người dùng 2026-11-04: "Remove the sentence: Chỉ cần thêm bốn phiên phân phối nữa là xu hướng bắt đầu chịu áp lực … since all the DD already ignore and cancel"): KHÔNG đọc ngưỡng phân phối kế tiếp ("thêm … phiên phân phối nữa là …"), không đồng hồ; nói vì sao số phiên phân phối về không (phiên FTD) rồi gọi tên trạng thái. Gọi "phiên FTD" (lexicon đọc "ép tê đi").`
         : `Beat 3 — đồng hồ: ${nextExp ? `phiên ${nextExp.dm} hết hạn sau ${nextExp.sessionsLeft} phiên` : 'không phiên nào sắp hết hạn'}; ngưỡng kế nói bằng lời người — ${thresholdBrief} — KHÔNG kiểu "thêm một là…, thêm ba là…" (người dùng bác 30/9); ngưỡng còn lại để nhãn và scene watch nói. Gọi "phiên FTD" (lexicon đọc "ép tê đi").`,
       // The bridge follows the scene that really comes next: the daily hands over to FireAnt's "Biến động thị trường"
       // (flow), the weekly to the breadth line — and to the filter boards when that scene is dropped (no photo of this
       // session / no breadth counts), where "Nhìn rộng ra thì sao?" would dangle.
       `Đây là BỐI CẢNH, chưa phải điều kiện (câu nếu … thì để dành cho watch). ${AFS && behind
-        ? `Scene KẾT bằng câu của người dùng ("${afLine(AFS.say).split('. ').pop()}"); câu hỏi trao lời "Bộ lọc hôm nay bắt được gì?" là câu ĐẦU của scene ${afterMarket === 'spike' ? 'Volume spike' : afterMarket}.`
+        ? `Scene KẾT bằng câu của người dùng ("${afLine(AFS.say).split('. ').pop()}"); ${afterMarket === 'weeklist' ? `scene sau là danh sách mã cần quan tâm của tuần — câu ĐẦU của nó gọi tên danh sách` : `câu hỏi trao lời "Bộ lọc hôm nay bắt được gì?" là câu ĐẦU của scene ${afterMarket === 'spike' ? 'Volume spike' : afterMarket}`}.`
+        : afterMarket === 'weeklist'
+        ? `Scene sau là "${fmt.weeklist?.title ?? 'Danh sách các mã cần quan tâm trong tuần'}" — danh sách của bản tuần ${F.screener.weeklist.weekDm}, xem mã nào còn, mã nào bị loại hôm nay (người dùng 2026-11-22). Kết bằng MỘT câu hỏi ngắn dẫn sang danh sách đó, như "Vậy danh sách mã cần quan tâm của tuần giờ ra sao?"; KHÔNG nhắc bộ lọc (bảng Volume spike đến sau danh sách), KHÔNG lặp câu "Tiền chảy vào đâu?" của hook.`
         : afterMarket === 'breadth' || afterMarket === 'flow'
         ? 'Kết bằng câu dẫn sang độ rộng thị trường, dạng câu hỏi: "Nhìn rộng ra thì sao?".'
         : afterMarket === 'watch'
@@ -693,13 +753,24 @@ const buildBreadth = () => {
     // The line is read from its LAST major turn — its latest extreme in the window, when the move since is real (≥ 10 names
     // and ≥ 5%) — not from the window's first point (2026-10-17: 223 → 239 over 60 sessions read "tăng dần từ cuối tháng
     // bảy" while the line had fallen from 282 on 27/8 to 239; the index fell over that leg too). Without such a turn: first → last.
+    // The turn is the last pivot of a zigzag at that size, not the later of the window's peak and trough (2026-10-24: the
+    // peak 252 on 27/8 read "giảm dần từ cuối tháng tám" while the line had turned at 195 on 15/10 and stood at 230).
     const H = B.history;
     const lastH = H[H.length - 1];
-    const peakH = H.reduce((m, h) => (h.above >= m.above ? h : m), H[0]);
-    const troughH = H.reduce((m, h) => (h.above <= m.above ? h : m), H[0]);
-    const turnH = peakH.t > troughH.t ? peakH : troughH;
+    const big = (a, b) => Math.abs(b - a) >= 10 && Math.abs(b - a) >= 0.05 * a;
+    let turnH = lastH;
+    for (let k = 1, dir = 0, hi = H[0], lo = H[0], ext = H[0]; k < H.length; k++) {
+      const h = H[k];
+      if (dir === 0) {
+        if (h.above > hi.above) hi = h;
+        if (h.above < lo.above) lo = h;
+        if (h === hi && big(lo.above, h.above)) [turnH, dir, ext] = [lo, 1, h];
+        else if (h === lo && big(hi.above, h.above)) [turnH, dir, ext] = [hi, -1, h];
+      } else if (dir * (h.above - ext.above) >= 0) ext = h;
+      else if (big(ext.above, h.above)) [turnH, dir, ext] = [ext, -dir, h];
+    }
     const leg = lastH.above - turnH.above;
-    const legReal = turnH !== lastH && Math.abs(leg) >= 10 && Math.abs(leg) >= 0.05 * turnH.above;
+    const legReal = turnH !== lastH && big(turnH.above, lastH.above);
     const from = legReal ? turnH : H[0];
     const countDown = legReal ? leg < 0 : L.countChange < 0;
     const indexMove = from.indexClose ? (lastH.indexClose / from.indexClose - 1) * 100 : L.indexChangePercent;
@@ -732,7 +803,7 @@ const buildBreadth = () => {
       },
       brief: [
         `CON SỐ người dùng hỏi (2026-10-06: "amount of stock have price better than its SMA200"): terminal đếm ${K.above} trên ${K.with} mã${K.floor > 0 ? ` có thanh khoản (KL TB20 ≥ ${K.floor.toLocaleString('vi-VN')} cp)` : ' có SMA200'} đóng cửa trên MA200 = ${vi(K.percent, 1)}% (screener.breadth.count) — ĐỌC con số này bằng chữ ("… trên chín trăm linh … mã": viết "linh", lexicon đọc "lẻ"), hoặc phần trăm nói tròn theo đúng ${vi(K.percent, 1)}%. Headline beat 2 ghi đúng "${K.above}/${K.with} mã${K.floor > 0 ? ' có thanh khoản' : ''} trên SMA200" — caption đã in số này; gọi chỉ báo là MA200 trong lời (người dùng 2026-10-01).`,
-        `${story}. Hai đường cùng trục thời gian (${L.sessions} phiên, ${L.fromDm} → ${F.session.dm}): VN-Index ${vi(L.indexFirst)} → ${vi(L.indexLast)}; số mã trên MA200 đỉnh ${L.countPeak} ngày ${L.countPeakDm}. Beat 1 (atSentence 0, câu đếm) = đường chỉ số vẽ ra; beat 2 (atSentence 1, câu chiều của đường) = đường số mã vẽ ra. Đường dưới TÍNH LẠI từ giá đóng cửa SSI (terminal không giữ lịch sử) nên điểm cuối ${L.countLast} lệch ${L.residual != null ? `${L.residual > 0 ? '+' : ''}${L.residual}` : '?'} mã so với số của terminal: KHÔNG đọc số của đường, KHÔNG ghép số của đường (${L.countFirst}) với số terminal (${K.above}) trong một câu — chiều của đường nói bằng chữ, đúng MỘT cụm: "${direction}" (${countDown ? 'đỉnh' : 'đáy'} ${turnAt} mã ngày ${Number(turnT.slice(8, 10))}/${Number(turnT.slice(5, 7))} trên đường).`,
+        `${story}. Hai đường cùng trục thời gian (${L.sessions} phiên, ${L.fromDm} → ${F.session.dm}): VN-Index ${vi(L.indexFirst)} → ${vi(L.indexLast)}; số mã trên MA200 đỉnh ${L.countPeak} ngày ${L.countPeakDm}. Beat 1 (atSentence 0, câu đếm) = đường chỉ số vẽ ra; beat 2 (atSentence 1, câu chiều của đường) = đường số mã vẽ ra. Đường dưới TÍNH LẠI từ giá đóng cửa SSI (terminal không giữ lịch sử) nên điểm cuối ${L.countLast} lệch ${L.residual != null ? `${L.residual > 0 ? '+' : ''}${L.residual}` : '?'} mã so với số của terminal: KHÔNG đọc số của đường, KHÔNG ghép số của đường (${L.countLast}) với số terminal (${K.above}) trong một câu — chiều của đường nói bằng chữ, đúng MỘT cụm: "${direction}" (${countDown ? 'đỉnh' : 'đáy'} ${turnAt} mã ngày ${Number(turnT.slice(8, 10))}/${Number(turnT.slice(5, 7))} trên đường).`,
         W ? `Tuần này: ${W.screenerFrom != null ? `terminal ${W.screenerFrom} mã ngày ${W.fromDm} → ${K.above} hôm nay (${W.screenerChange > 0 ? '+' : ''}${W.screenerChange})` : `đường ${W.lineFrom} → ${W.lineTo} mã (${W.lineChange > 0 ? '+' : ''}${W.lineChange})`} — nói bằng chữ (gần như không đổi / thêm / bớt), không thêm số thứ ba.` : 'Không có phiên của tuần trước trên đường — không nói thay đổi trong tuần.',
         `LỜI — ${wordsOf('breadth')} chữ, ba câu (2026-10-09, cắt gọn — người xem: một sự thật một con số): (1) câu đếm của terminal ở trên; (2) chiều của đường tính lại, BẰNG CHỮ, không số ("${direction}"${indexDown === countDown ? ', cùng chiều chỉ số' : ', ngược chiều chỉ số'}) — beat 2 ghim vào câu này (atSentence 1); (3) câu trao lời${next === 'sectors' ? ' sang xếp hạng nhóm ngành: "Nhóm ngành nào còn khỏe?"' : `, dạng câu hỏi ngắn ("Bộ lọc tuần này bắt được gì?")`}. Không đọc số tuần, không đọc số của đường. Trục số của khung dưới đã ẩn (axis: false) — chỉ caption in số, số của terminal.`,
       ],
@@ -740,6 +811,41 @@ const buildBreadth = () => {
     return;
   }
   console.log(`  breadth: dropped — no breadth history (node scripts/review/breadth.mjs --date=${date}, then facts.mjs)`);
+};
+
+// flow v2 — FireAnt removed "Thống kê sàn" (~2026-11-02) and the scene was dropped until the user asked (2026-11-13:
+// "Why not have the scene for fireant page: bien dong thi truong and dong tien?" → "add it to today's video for me").
+// js/fireant-market.js photographs the cards of the market page /thi-truong in the same two-card shape: top = Độ rộng |
+// Thanh khoản over Khối ngoại, bottom = Tác động lên VN-Index. Beat 1 holds on the top card (the count line and the
+// foreign net boxed), beat 2 tilts to the impact card (the biggest mover's row boxed). No money split exists any more.
+const buildFlowV2 = (FL, p) => {
+  const js = p.side.js;
+  const pad = (b, px = 0.012, py = 0.006) => ({x: clamp(b.x - px), y: clamp(b.y - py), w: clamp(b.w + 2 * px), h: clamp(b.h + 2 * py)});
+  const marks = [];
+  const B = js.boxes ?? {};
+  if (B.breadthHead) marks.push({kind: 'box', ...pad(B.breadthHead), accent: FL.countLean === 'up' ? 'up' : 'down', beat: 0});
+  if (B.foreignNet) marks.push({kind: 'box', ...pad(B.foreignNet), accent: FL.foreign.net >= 0 ? 'up' : 'down', beat: 0});
+  const IM = FL.impact;
+  const leadRow = IM ? js.impact?.rows?.find((r) => r.symbol === IM.lead.symbol && r.box)?.box : null;
+  if (leadRow) marks.push({kind: 'box', ...pad(leadRow, 0.008, 0.004), accent: IM.lead.points >= 0 ? 'up' : 'down', beat: 1});
+  const top = js.card.money, bottom = js.card.impact;
+  const shots = [
+    {beat: 0, x: 0.5, y: clamp(top.y + top.h / 2), zoom: 2, move: 'push_in'},
+    {beat: 1, x: 0.5, y: clamp(bottom.y + bottom.h / 2), zoom: 2, move: 'tilt'},
+  ];
+  const pts = (n) => fmtPct(n).replace('%', '');
+  const L = FL.liquidity, Fo = FL.foreign;
+  push('flow', {
+    eyebrow: 'Biến động thị trường',
+    beats: todoBeats(2),
+    visual: imageOf(p, 'fireant.vn', {annotations: marks, shots}),
+    brief: [
+      `ẢNH FIREANT trang "Thị trường" (fireant.vn/thi-truong — FireAnt đã gỡ trang "Thống kê sàn" khoảng 2/11; người dùng 2026-11-13: "add it to today's video for me"), sàn ${FL.exchange}, phiên ${FL.dm} (trang chỉ hiện phiên mới nhất; ảnh được nhận vì ngày trên trang và chỉ số trên trang khớp phiên này). THẺ TRÊN: Độ rộng ${FL.up} tăng · ${FL.down} giảm · ${FL.flat} đứng giá (${FL.countWord}; FireAnt gắn nhãn "${FL.breadthTag ?? '—'}"); Thanh khoản ${L.value} tỷ (${L.vsAvg20Percent > 0 ? '+' : ''}${L.vsAvg20Percent}% so với TB20 — ${L.word}); Khối ngoại ${Fo.side} ${pts(Fo.net)} tỷ (mua ${vi(Fo.buy, 1)} · bán ${vi(Fo.sell, 1)}). Số mã của FireAnt KHÁC số của terminal (FireAnt đếm cổ phiếu HOSE theo cách riêng) — scene này chỉ dùng số trên ảnh (flow.*). Không còn biểu đồ phân bổ dòng tiền (tiền vào mã tăng / giảm): không nói tiền vào phía nào.`,
+      ...(flowAfterHook ? [`SCENE 02, ngay sau hook (người dùng 2026-10-05: "move it into the scene 02"): hook KHÔNG đọc số mã nên scene này ĐỌC số mã tăng và giảm thành chữ (${FL.up} mã tăng, ${FL.down} mã giảm), rồi thanh khoản so với trung bình hai mươi phiên và khối ngoại. Kết bằng câu dẫn sang scene market (chuyện hệ thống: phiên phân phối, trạng thái theo quy tắc), không phải sang bộ lọc.`] : []),
+      ...(IM ? [`HAI THẺ, HAI BEAT: beat 1 = thẻ trên (khung quanh dòng số mã và số mua ròng); beat 2 = máy lia xuống thẻ "Tác động lên VN-Index" của FireAnt — khung quanh dòng ${IM.lead.symbol}. Chỉ số ${pts(IM.indexChange)} điểm. Kéo tăng: ${IM.up.map((x) => `${x.symbol} ${pts(x.points)}`).join(', ')}; ghì giảm: ${IM.down.map((x) => `${x.symbol} ${pts(x.points)}`).join(', ')}.${IM.leadShare == null ? ` Chỉ số gần như đứng yên: các mã kéo và ghì gần triệt tiêu nhau — KHÔNG nói một mã "gánh" chỉ số; nói mã nào kéo, mã nào ghì, đúng như số.` : Math.abs(IM.leadShare) >= 50 ? ` ${IM.lead.symbol} = ${vi(IM.leadShare, 1)}% mức thay đổi của chỉ số — MỘT MÃ GÁNH PHẦN LỚN nhịp của chỉ số: nói đúng như số.` : ''} Gọi MÃ (voice.letters đánh vần; hai mã cạnh nhau tách bằng chữ), số điểm đọc thành chữ, đủ phần lẻ như trên thẻ; headline giữ số của pack (flow.impact.*). Câu ghim beat 2 là câu về mã tác động.`] : []),
+      `Từ của trader: độ rộng, thanh khoản, khối ngoại mua ròng / bán ròng, kéo / ghì chỉ số. Số trong lời viết bằng chữ, tiền đọc đúng số trên thẻ (${vi(Math.abs(Fo.net), 1)} tỷ, đọc thành chữ đủ phần lẻ), không "khoảng", không "gần"; tối đa hai số mỗi câu; nhãn và headline giữ số của pack (flow.*): ${FL.up} / ${FL.down} / ${FL.flat}, ${L.value} tỷ, ${L.vsAvg20Percent}%, ${pts(Fo.net)} tỷ — viết số nghìn liền, không dấu chấm nghìn ("${L.value}", verify đọc dấu chấm là thập phân).`,
+    ],
+  });
 };
 
 // flow — FireAnt's "Thống kê sàn" for the edition's session (user 2026-10-05: "the chart of symbol increase and
@@ -750,6 +856,7 @@ const buildBreadth = () => {
 const buildFlow = () => {
   const FL = F.flow;
   const p = photo(FLOW_PHOTO);
+  if (FL?.ok && p?.side?.js?.v === 2) return buildFlowV2(FL, p);
   if (!FL?.ok || !p?.side?.js?.pie?.geo) {
     console.log(`  flow: dropped — ${FL?.ok === false ? FL.why
       : !p ? `no photo public/${DIR}/${FLOW_PHOTO}.png (node scripts/review/shots.mjs --format=${FORMAT} --only=flow, then facts.mjs)`
@@ -908,6 +1015,10 @@ const WATCH_BRIDGE = fmt.watch?.bridge ?? 'Còn VN-Index thì sao?';
 const reviewOrder = () => [...(F.screener.leaders?.top ?? [])].reverse().map((x) => x.symbol).concat((F.screener.requested ?? []).map((x) => x.symbol));
 /** Tickers in speech, separated by WORDS so their spelled letters never run together ("MSR và DGW", "A, rồi B và C"). */
 const sayTickers = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', rồi ')} và ${list[list.length - 1]}`);
+/** The invitation names at most this many tickers; past it, INVITE_MANY (the director's 6/11 sentence, after the six-ticker one failed TTS). */
+const INVITE_MAX_TICKERS = 3;
+// The daily's own (rules.formats.daily.pick.invite, user 2026-11-22: "The scene soi ma become: soi ma bien dong manh trong phien hom nay").
+const INVITE_MANY = fmt.pick?.invite ?? 'Cùng mình xem kỹ từng mã ngay sau đây.';
 /** A requested name gets its pick scene only with a photo (buildPicks drops it otherwise). */
 const pickHasPhoto = (L) => !!(photo(`${L.symbol.toLowerCase()}-fireant`)?.calib || photo(`${L.symbol.toLowerCase()}-terminal`));
 /**
@@ -941,9 +1052,15 @@ const countdownBrief = (beats = 2, scene = null, pinLast = true) => {
   const order = own ?? (leaders.length ? leaders : (F.screener.requested ?? []).filter(pickHasPhoto));
   const n = order.length;
   const pin = beats > 1 && pinLast ? 'Câu ghim beat 2 — câu CUỐI —' : beats > 1 ? 'Câu CUỐI (beat 2 ghim vào câu giữa)' : 'Câu CUỐI (bảng này chỉ một beat)';
-  if (!n) return `Hôm nay KHÔNG có scene soi mã sau bảng này: KHÔNG mời "xem kỹ" mã nào. ${pin} là câu dẫn sang ${fmt.watch?.bridge ? `kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}"` : `kịch bản VN-Index ("${WATCH_BRIDGE}" là được)`}, không mang mã. KHÔNG nói vì sao không soi mã, không "không mã nào có mặt ở cả ba bộ lọc" — luật chọn mã (rules.formats.${FORMAT}.leaders) là việc của đạo diễn, không lên lời (người dùng 2026-10-05: "Not need mentioned the stock on specific filter existed on other filter").`;
-  const invite = `Cùng mình xem kỹ ${sayTickers(order.map((x) => x.symbol))}.`;
-  return `Bảng này MỞ PHẦN SOI MÃ: ${NUM_VI[n] ?? n} mã được soi, mỗi mã một scene chart riêng ngay sau, theo thứ tự ${order.map((x) => `${x.symbol}${x.rs1m != null ? ` (RS 1M ${x.rs1m})` : ''}`).join(' rồi ')} — vì sao chọn chúng là việc của đạo diễn, KHÔNG lên lời (không tầng, không "cả ba bộ lọc", không "có mặt ở cả …"; người dùng 2026-10-05). ${pin} là LỜI MỜI gọi đúng tên các mã đó, tách bằng chữ: "${invite}" (người dùng 2026-10-01: "Remove 'Đếm ngược từ hai' => 'Let's review …'"; "xem kỹ", không "soi kỹ": giọng đọc "soi" thành "xoay", đo 2026-10-04) — KHÔNG "đếm ngược", KHÔNG chữ "review" (TTS đọc tiếng Anh thất thường), KHÔNG "dẫn đầu" (chúng không phải hàng đầu của bảng này), không lặp "điểm lại" của hook. Ngoài lời mời, không kể lại điều scene trước đã nói về các mã đó.`;
+  // The daily's weekly list plays after the picks since 22/11 ("Move 2 new scene after the scene soi ma, before the kich ban VN-Index"):
+  // with no pick, it is the scene right after this board.
+  const listNext = FORMAT === 'daily' && weeklistBuilt && fmt.roles.indexOf('weeklist') > fmt.roles.indexOf(scene ?? 'shortlist');
+  if (!n) return `Hôm nay KHÔNG có scene soi mã sau bảng này: KHÔNG mời "xem kỹ" mã nào. ${pin} là câu dẫn sang ${listNext ? 'danh sách mã cần quan tâm của tuần (scene ngay sau), như "Còn danh sách cần quan tâm của tuần thì sao?"' : fmt.watch?.bridge ? `kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}"` : `kịch bản VN-Index ("${WATCH_BRIDGE}" là được)`}, không mang mã. KHÔNG nói vì sao không soi mã, không "không mã nào có mặt ở cả ba bộ lọc" — luật chọn mã (rules.formats.${FORMAT}.leaders) là việc của đạo diễn, không lên lời (người dùng 2026-10-05: "Not need mentioned the stock on specific filter existed on other filter").`;
+  // At most three tickers in the spoken invitation (6/11: six spelled tickers in one sentence stayed UNRESOLVED in 19 TTS takes —
+  // the listener lost even the plain words): more names → the generic invitation, and the last beat's headline names the first.
+  const invite = n > INVITE_MAX_TICKERS ? INVITE_MANY : `Cùng mình xem kỹ ${sayTickers(order.map((x) => x.symbol))}.`;
+  const many = n > INVITE_MAX_TICKERS ? ` ${NUM_VI[n] ?? n} mã là quá nhiều cho một câu đánh vần (6/11: sáu mã, 19 lượt TTS không lượt nào nghe rõ): lời mời KHÔNG gọi mã, đúng chữ "${INVITE_MANY}"; headline beat cuối gọi mã đầu tiên: "Bắt đầu với ${order[0].symbol}".` : '';
+  return `Bảng này MỞ PHẦN SOI MÃ: ${NUM_VI[n] ?? n} mã được soi, mỗi mã một scene chart riêng ngay sau, theo thứ tự ${order.map((x) => `${x.symbol}${x.rs1m != null ? ` (RS 1M ${x.rs1m})` : ''}`).join(' rồi ')} — vì sao chọn chúng là việc của đạo diễn, KHÔNG lên lời (không tầng, không "cả ba bộ lọc", không "có mặt ở cả …"; người dùng 2026-10-05). ${pin} là LỜI MỜI${n > INVITE_MAX_TICKERS ? '' : ' gọi đúng tên các mã đó, tách bằng chữ'}: "${invite}" (người dùng 2026-10-01: "Remove 'Đếm ngược từ hai' => 'Let's review …'"; "xem kỹ", không "soi kỹ": giọng đọc "soi" thành "xoay", đo 2026-10-04) — KHÔNG "đếm ngược", KHÔNG chữ "review" (TTS đọc tiếng Anh thất thường), KHÔNG "dẫn đầu" (chúng không phải hàng đầu của bảng này), không lặp "điểm lại" của hook. Ngoài lời mời, không kể lại điều scene trước đã nói về các mã đó.${many}`;
 };
 
 /**
@@ -1129,35 +1246,85 @@ const buildWatchlist = (scene) => {
   const st = stateOf(F, R);
   const words = wordsOf(scene);
   const n = S.count;
+  // One page per filter (2026-10-25 — user: "Change the scene 06 image for me, each image with its filter to easy see, also
+  // change the sentence of this scene to make-sense with this change"; picked "Within the 59"): a sentence a page, in plain
+  // words (rules …watchlist.board.groups.lead / say), then the rule's line and the bridge or the user's invitation.
+  if (table.groups) {
+    const GS = spec.board.groups;
+    const keyOf = (g) => (g.only ? 'base' : g.filter);
+    // The closing line (user 2026-10-25 evening, in place of "Cứ theo dõi, chưa phải lúc hành động."): said on a rally attempt
+    // or an uptrend; a correction or the danger tier keeps the rule's line.
+    const status = F.state?.status;
+    const closeSay = GS.close && (status === 'RALLY_ATTEMPT' || status === 'CONFIRMED_UPTREND') && !F.distribution?.danger ? GS.close : 'Cứ theo dõi, chưa phải lúc hành động.';
+    // A sentence a page: page 1 the list and its first group, each group's first page its own sentence, a group's next page the
+    // closing line (twenty a page — CHỈ RS STRONG's 40 names on two pages, 23/10), any further page one more sentence on the list.
+    const plan = [];
+    let closed = false;
+    const pins = table.groups.map((g, k) => {
+      // One group only (the weekly's «Các cổ phiếu có thể phục hồi», RSI cross, user 2026-11-29): no "trước hết" — the list IS
+      // that group: "Danh sách theo dõi tuần tới có <n> cổ phiếu có thể phục hồi."
+      const text = k === 0 ? (table.groups.length === 1 ? `"Danh sách theo dõi tuần tới có <${n}> ${GS.lead?.[keyOf(g)] ?? "mã"}."` : `"Danh sách theo dõi tuần tới có <${n}> mã, trước hết là ${GS.lead?.[keyOf(g)] ?? g.label}."`)
+        : !(g.page > 1) ? `"${GS.say?.[keyOf(g)] ?? g.label}"`
+        : !closed ? (closed = true, `"${closeSay}" (thị trường đang ${st.value})`)
+        : 'một câu nữa về danh sách, không mã, không số, đủ ~3 giây cho trang của nó';
+      plan.push(`trang ${k + 1} (${g.label}${g.pages ? ` ${g.page}/${g.pages}` : ''}) — ${text}`);
+      return plan.length - 1;
+    });
+    if (!closed) plan.push(`trên trang cuối — "${closeSay}" (thị trường đang ${st.value})`);
+    plan.push(toList ? `"${listInvite}" — đúng chữ người dùng chốt (2026-10-18; rules.formats.${FORMAT}.watchlist.invite), "review" giữ nguyên` : `"${WATCH_BRIDGE}" — không mời "xem kỹ" mã nào`);
+    console.log(`  ${scene}: ${table.groups.length} pages — ${table.groups.map((g) => `${g.label}${g.pages ? ` ${g.page}/${g.pages}` : ''} ${g.rows.length}/${g.count}`).join(' · ')}`);
+    push(scene, {
+      eyebrow: spec.board?.eyebrow ?? 'Bảng theo dõi tuần tới', // rules …watchlist.board.eyebrow (2026-11-29: «Các cổ phiếu có thể phục hồi»)
+      beats: todoBeats(table.beats, est(scene)).map((b, k) => ({...b, atSentence: pins[k]})),
+      visual: table.visual,
+      brief: [
+        `BẢNG THEO DÕI TUẦN TỚI — MỖI TRANG MỘT BỘ LỌC (người dùng 2026-10-25: "Change the scene 06 image for me, each image with its filter to easy see, also change the sentence of this scene to make-sense with this change", chọn "Within the 59"; cùng tối: MỌI mã, hai mươi mã một trang): gốc vẫn là ${n} mã của bộ lọc ${base}; mỗi trang là các mã trong đó mà một bộ lọc tìm ra — ${table.rowLines.join('; ')}.`,
+        table.beatLine,
+        `LỜI — khoảng ${words} chữ (trần ${fmt.watchlist?.maxWords ?? R.narration.maxWordsPerScene}), ${plan.length} câu, MỖI TRANG MỘT CÂU, tối đa MỘT số đọc ra lời (số mã của danh sách); câu của người dùng (rules …watchlist.board.groups.say / close, 2026-10-25) giữ ĐÚNG CHỮ, kể cả "trendline", "pullback": ${plan.map((x, k) => `(${k + 1}) ${x}`).join('; ')}. Ghim: ${pins.map((x, k) => `beat ${k + 1} → câu ${x + 1}`).join(', ')}. Headline mỗi trang nói nghĩa của trang bằng chữ thường (dòng 1 điều thấy, dòng 2 nghĩa).`,
+        `${NO_OVERLAP} Không gọi mã nào trong lời (bảng đã in); không "mua", "bán", "cơ hội", không giá mục tiêu. Bản TUẦN: "tuần này", "tuần tới", không "hôm nay".`,
+      ],
+    });
+    return;
+  }
   // A scrolling board turns a page per beat (lib/board.mjs pagesOf), each page on its own sentence so it stays ~3 s on
   // screen: (0) what the table is · the middle sentences — the breakdown chips' warning, then the base filter's own names,
   // then any sentence a long list still needs · "Cứ theo dõi, chưa phải lúc hành động." on the last page · the bridge or
   // the invitation (the picks' beat). 19 rows = 2 pages: sentences 0 and 2, the warning between them unpinned, as before.
   const pages = table.pages?.length ?? 1;
   const mids = table.scrolls ? Math.max(pages - 2, warn.length ? 1 : 0) : 0;
+  // After the warning, what the list did this week, from the pack's weekUp (2026-10-25 — the user removed "Nhiều mã quá thì
+  // nên ưu tiên xem phần đầu bảng trước." and asked for the scene's sentences to be optimized): most up → the run, then the
+  // pull to chase it, then the rule's "Cứ theo dõi"; most down → one line on that.
+  const ran = rows.filter((x) => (x.weekChangePercent ?? 0) >= 10).length;
+  const weekSay = S.weekUp != null && S.count
+    ? (S.weekUp >= 0.6 * S.count
+      ? [`"Hầu hết đã tăng trong tuần${ran >= 2 ? ', vài mã còn chạy rất mạnh' : ''}." (${S.weekUp}/${S.count} mã tăng trong tuần — headline in con số đó)`, '"Giá chạy xa rồi, rất dễ khiến mình muốn mua đuổi."']
+      : S.weekUp <= 0.4 * S.count ? [`"Phần lớn đã giảm trong tuần, kể cả các mã mạnh." (${S.weekDown ?? S.count - S.weekUp}/${S.count} mã giảm)`] : [])
+    : [];
   const midSay = [
-    ...(warn.length ? ['"Mã có chip breakdown đang gãy hoặc sắp gãy trendline tăng, cần canh rủi ro."'] : []),
-    `các mã chỉ có ${base ?? 'một bộ lọc'}, KHÔNG gọi mã, không số (mẫu: "Phần còn lại chỉ có ${base ?? 'một bộ lọc'}, cũng xếp từ mạnh đến yếu.")`,
-    ...Array.from({length: Math.max(0, mids - 2)}, () => 'một câu nữa về danh sách, không mã, không số, đủ ~3 giây cho trang của nó'),
+    ...(warn.length ? ['"Mã có nhãn đỏ đang gãy hoặc sắp gãy xu hướng tăng, cần canh rủi ro."'] : []),
+    ...weekSay,
+    ...Array.from({length: mids}, () => 'một câu nữa về danh sách, không mã, không số, không tên bộ lọc, đủ ~3 giây cho trang của nó'),
   ].slice(0, mids);
   const pagePins = table.scrolls ? [0, ...Array.from({length: pages - 2}, (_, k) => k + 1), mids + 1] : [];
   if (S.count > rows.length) console.log(`  ${scene}: ${S.count} names, the board holds ${rows.length} (rules.formats.${FORMAT}.screener.scenes.${scene}.top / lib/board.mjs BOARD_SCROLL_ROWS) — the caption counts ${S.count}`);
   push(scene, {
-    eyebrow: 'Bảng theo dõi tuần tới',
+    eyebrow: spec.board?.eyebrow ?? 'Bảng theo dõi tuần tới', // rules …watchlist.board.eyebrow (2026-11-29: «Các cổ phiếu có thể phục hồi»)
+    // Five pages (59 names, 23/10) at 3,5 s apart ran past the scene's estimate: pass it so the placeholders fit.
     beats: table.scrolls
-      ? todoBeats(table.beats).map((b, k) => ({...b, atSentence: k < pages ? pagePins[k] : mids + 2}))
+      ? todoBeats(table.beats, est(scene)).map((b, k) => ({...b, atSentence: k < pages ? pagePins[k] : mids + 2}))
       : todoBeats(table.beats).map((b, k) => (k === 1 && !pinsInvite ? {...b, atSentence: 1} : b)),
     visual: table.visual,
     brief: [
       base
         ? `BẢNG THEO DÕI TUẦN TỚI — THAY hai bảng Momentum. Người dùng 2026-10-18 tối: "setting the RS1M strong of the RS strong filter to base and expand the list of symbol? Not limit to 10 symbol on the stock list to monitor? Just piority the stock have RS strong and another filter also find it at first?" — GỐC là bộ lọc ${base}: CẢ ${n} mã của nó, không cắt ở mười; mã được bộ lọc khác (${spec.filters.filter((f) => f !== base).join(', ')}) cùng tìm ra xếp TRƯỚC (${also.length} mã), rồi các mã chỉ có ${base}; mỗi nhóm xếp RS 1M giảm dần (bằng RS 1M thì RS 3M). Mỗi dòng: % tuần · RS 1M (số + thanh) · MỘT CHIP cho mỗi bộ lọc đã tìm ra mã (RS STRONG, UPTREND, BREAKOUT xanh, BREAKDOWN đỏ). Mười dòng một trang${table.scrolls ? `, ${pages} trang, mỗi beat một trang` : ''}. ${table.rowLines.join('; ')}.`
         : `BẢNG THEO DÕI TUẦN TỚI — THAY hai bảng Momentum (người dùng 2026-10-18): ${n} mã qua ít nhất một trong bốn bộ lọc; bảng in mười mã RS 1M cao nhất, mỗi dòng một chip cho mỗi bộ lọc đã tìm ra mã. ${table.rowLines.join('; ')}.`,
-      `Mã có thêm bộ lọc (bảng TỰ in chip — lời không đọc lại): ${many.join('; ') || 'không'}. Chip BREAKDOWN: ${warn.join(', ') || 'không mã nào'} — mã mạnh đang gãy hoặc sắp gãy trendline tăng, phải canh rủi ro, KHÔNG phải lời khuyên bán.`,
+      `Mã có thêm bộ lọc (bảng TỰ in chip — lời không đọc lại): ${many.join('; ') || 'không'}. Chip BREAKDOWN (nhãn đỏ): ${warn.join(', ') || 'không mã nào'} — mã mạnh đang gãy hoặc sắp gãy xu hướng tăng, phải canh rủi ro, KHÔNG phải lời khuyên bán.`,
       table.beatLine,
       table.scrolls
-        ? `LỜI — khoảng ${words} chữ (trần ${fmt.watchlist?.maxWords ?? R.narration.maxWordsPerScene}), ${mids + 3} câu, MỖI TRANG MỘT CÂU (bảng ${pages} trang), tối đa MỘT số đọc ra lời (số mã): (1) trang 1 — bảng là gì: "<${n}> mã của bộ lọc ${base}, mã có thêm bộ lọc khác xếp trước." (<…> đọc thành chữ)${midSay.map((x, k) => `; (${k + 2}) ${k < pages - 2 ? `trang ${k + 2} — ` : 'không ghim trang — '}${x}`).join('')}; (${mids + 2}) trang ${pages} — "Cứ theo dõi, chưa phải lúc hành động." (thị trường đang ${st.value}); (${mids + 3}) ${toList ? `câu trao sang bảng "Mã đáng chú ý tuần sau", ĐÚNG TỪNG CHỮ người dùng chốt (2026-10-18: "Edit … to Cung minh review nhung ma dang chu y cho tuan sau nhe"; rules.formats.${FORMAT}.watchlist.invite): "${listInvite}" — không gọi mã nào, không ghim beat; "review" giữ nguyên (lexicon đọc "ri viu")` : feeds ? `LỜI MỜI — ${countdownBrief(table.beats, scene, pinsInvite)}` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}" — không mời "xem kỹ" mã nào, không nói vì sao không soi mã`}. Ghim: ${pagePins.map((x, k) => `beat ${k + 1} → câu ${x + 1}`).join(', ')}${feeds && table.focus.length ? `, beat ${pages + 1} → câu ${mids + 3}` : ''}.`
-        : `LỜI — khoảng ${words} chữ (trần ${fmt.watchlist?.maxWords ?? R.narration.maxWordsPerScene}), BỐN câu, tối đa MỘT số đọc ra lời (số mã): (1) beat 1 — bảng là gì: ${base ? `${n} mã của bộ lọc ${base}, mã có thêm bộ lọc khác xếp trước` : 'mười mã RS một tháng cao nhất của bốn bộ lọc'} (mẫu: "${base ? `<${n}> mã của bộ lọc ${base}, mã có thêm bộ lọc khác xếp trước.` : 'Mười mã RS một tháng cao nhất của bốn bộ lọc, đứng đầu là MSR.'}" — <…> đọc thành chữ); (2) ${warn.length ? '"Mã có chip breakdown đang gãy hoặc sắp gãy trendline tăng, cần canh rủi ro."' : 'chip cho biết bộ lọc nào đã tìm ra mã'}; (3) ${table.scrolls ? 'beat 2 ghim vào câu này, khi bảng cuộn tới phần còn lại — ' : 'beat 2 ghim vào câu này (atSentence 1 nếu chỉ còn ba câu) — '}"Cứ theo dõi, chưa phải lúc hành động." (thị trường đang ${st.value}); (4) ${feeds ? `LỜI MỜI — ${countdownBrief(table.beats, scene, pinsInvite)}` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}" — không mời "xem kỹ" mã nào, không nói vì sao không soi mã`}.`,
-      `${NO_OVERLAP} Riêng bảng này: tên bộ lọc chỉ đọc trong câu không mang mã nào (câu 1${table.scrolls && mids >= 2 ? `, câu về các mã chỉ có ${base}` : ''}); câu có mã không gọi bộ lọc của chính mã đó (bảng đã in chip) — không "MSB có ba chip", không "vừa RS Strong vừa breakdown". Không "mua", "bán", "cơ hội", không giá mục tiêu. Bản TUẦN: "tuần này", "tuần tới", không "hôm nay".`,
+        ? `LỜI — khoảng ${words} chữ (trần ${fmt.watchlist?.maxWords ?? R.narration.maxWordsPerScene}), ${mids + 3} câu, MỖI TRANG MỘT CÂU (bảng ${pages} trang), tối đa MỘT số đọc ra lời (số mã): (1) trang 1 — bảng là gì, bằng chữ thường: "Có <${n}> mã đang mạnh hơn thị trường, đây là danh sách theo dõi tuần tới." (<…> đọc thành chữ; KHÔNG tên bộ lọc, KHÔNG "mã có thêm bộ lọc khác xếp trước" — người dùng 2026-10-25)${midSay.map((x, k) => `; (${k + 2}) ${k < pages - 2 ? `trang ${k + 2} — ` : 'không ghim trang — '}${x}`).join('')}; (${mids + 2}) trang ${pages} — "Cứ theo dõi, chưa phải lúc hành động." (thị trường đang ${st.value}); (${mids + 3}) ${toList ? `câu trao sang bảng "Mã đáng chú ý tuần sau", ĐÚNG TỪNG CHỮ người dùng chốt (2026-10-18: "Edit … to Cung minh review nhung ma dang chu y cho tuan sau nhe"; rules.formats.${FORMAT}.watchlist.invite): "${listInvite}" — không gọi mã nào, không ghim beat; "review" giữ nguyên (lexicon đọc "ri viu")` : feeds ? `LỜI MỜI — ${countdownBrief(table.beats, scene, pinsInvite)}` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}" — không mời "xem kỹ" mã nào, không nói vì sao không soi mã`}. Ghim: ${pagePins.map((x, k) => `beat ${k + 1} → câu ${x + 1}`).join(', ')}${feeds && table.focus.length ? `, beat ${pages + 1} → câu ${mids + 3}` : ''}.`
+        : `LỜI — khoảng ${words} chữ (trần ${fmt.watchlist?.maxWords ?? R.narration.maxWordsPerScene}), BỐN câu, tối đa MỘT số đọc ra lời (số mã): (1) beat 1 — bảng là gì, bằng chữ thường: ${base ? `${n} mã đang mạnh hơn thị trường` : 'mười mã RS một tháng cao nhất của bốn bộ lọc'} (mẫu: "${base ? `Có <${n}> mã đang mạnh hơn thị trường, đây là danh sách theo dõi tuần tới.` : 'Mười mã RS một tháng cao nhất của bốn bộ lọc, đứng đầu là MSR.'}" — <…> đọc thành chữ); (2) ${warn.length ? '"Mã có nhãn đỏ là đang gãy hoặc sắp gãy xu hướng tăng, cần canh rủi ro."' : 'nhãn trên mỗi dòng cho biết tín hiệu của mã'}; (3) ${table.scrolls ? 'beat 2 ghim vào câu này, khi bảng cuộn tới phần còn lại — ' : 'beat 2 ghim vào câu này (atSentence 1 nếu chỉ còn ba câu) — '}"Cứ theo dõi, chưa phải lúc hành động." (thị trường đang ${st.value}); (4) ${feeds ? `LỜI MỜI — ${countdownBrief(table.beats, scene, pinsInvite)}` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}" — không mời "xem kỹ" mã nào, không nói vì sao không soi mã`}.`,
+      `${NO_OVERLAP} Riêng bảng này (người dùng 2026-10-25: "remove the word: 'RS Strong' on scene 06 and 'mã có thêm bộ lọc khác xếp trước.' … make it easy to understand by remove some technical term"): lời và headline KHÔNG gọi tên bộ lọc nào (RS Strong, Uptrend, Momentum, breakout, breakdown), không "bộ lọc", "chip", "trendline", "FOMO" — nói chữ thường: "mạnh hơn thị trường", "nhãn đỏ", "xu hướng tăng", "mua đuổi"; câu có mã không nói bảng in gì cho mã đó (không "MSB có ba nhãn"). Không "mua", "bán", "cơ hội", không giá mục tiêu. Bản TUẦN: "tuần này", "tuần tới", không "hôm nay".`,
     ],
   });
 };
@@ -1177,7 +1344,8 @@ const buildShortlist = (scene) => {
     console.log(`  ${scene}: dropped — ${FACTS} has no screener.${scene} rows (pull.mjs — or pull.mjs --rebuild for a session already pulled — then facts.mjs)`);
     return;
   }
-  const table = boardOf({scene, F, R, roles: fmt.roles, saved: null});
+  const table = boardOf({scene, F, R, roles: fmt.roles, saved: null, show: showOf(scene)});
+  if (showOf(scene).length) console.log(`  ${scene}: last beat keeps ${table.kept.join(', ')} (requests show) — lit ${table.focus.join(', ') || 'none'}${table.keep.length ? `, unlit ${table.keep.join(', ')}` : ''}${showOf(scene).some((x) => !table.kept.includes(x)) ? `; not on the board: ${showOf(scene).filter((x) => !table.kept.includes(x)).join(', ')}` : ''}`);
   const rows = table.visual.rows;
   const both = rows.filter((x) => (x.filters ?? []).length > 1);
   const one = rows.filter((x) => (x.filters ?? []).length <= 1);
@@ -1214,24 +1382,30 @@ const buildShortlist = (scene) => {
   // How the board's own % column reads against the index (the user's sentence says the strong names stand still).
   const idx = F.session.changePercent;
   const lag = rows.filter((x) => x.changePercent < idx).length;
-  const midSay = Array.from({length: mids}, (_, k) => (k === 0
+  // One filter (the daily since 2026-11-22 — user: "Remove the uptrend filter since all the stock of this filter already filter by
+  // me on the weekend"): no "only one filter" group to name, every middle page gets a remark from the board's own columns.
+  const single = (spec.filters ?? []).length < 2;
+  const midSay = Array.from({length: mids}, (_, k) => (k === 0 && !single
     ? `các mã chỉ MỘT bộ lọc tìm ra, KHÔNG gọi mã, không số (mẫu: "Phần còn lại chỉ có một bộ lọc, cũng xếp từ mạnh đến yếu.")`
     : `một câu nữa về danh sách, không mã, không số, đủ ~3 giây cho trang của nó (ví dụ một nhận xét từ cột % hôm nay${extra ? ` — khớp câu của người dùng: ${lag}/${rows.length} mã trên bảng tăng ít hơn chỉ số (${fmtPct(idx)}) hoặc giảm` : ''})`));
   const spotSay = extra
     ? `trang 1, beat 2 — ${spot.join(' và ')} sáng lên, các dòng khác mờ: MỘT câu ngắn gọi đúng ${spot.length > 1 ? 'các mã đó, tách bằng "và"' : 'mã đó'} và điều bảng in cạnh chúng (${rows.filter((x) => spot.includes(x.symbol)).map((x) => `${x.symbol} ${fmtPct(x.changePercent)}`).join(', ')}${rows.filter((x) => spot.includes(x.symbol)).every((x) => x.changePercent === 0) ? ' → "đứng giá"' : ''}), nối ý với câu của người dùng${sayOf('flow') ? ' ở scene 02' : ''} — mã mạnh đầu ngành đứng im trong phiên chỉ số tăng — KHÔNG lặp nguyên câu đó, không số; headline beat 2 mang số % của hai dòng (pack)`
     : null;
-  const feeds = fmt.roles[fmt.roles.indexOf(scene) + 1] === 'leader';
+  // It invites only when a review follows: a leader scene, or — the daily since 2026-11-09 (formats.daily.leaders.suggestOnly:
+  // no review by rule) — a name the user picked. Round 1 of such a day has neither: the board bridges to the scenario.
+  const feeds = fmt.roles[fmt.roles.indexOf(scene) + 1] === 'leader' && (leaderTotal > 0 || pickTotal() > 0);
   if (S.count > rows.length) console.log(`  ${scene}: ${S.count} names, the board holds ${rows.length} (rules.formats.${FORMAT}.screener.scenes.${scene}.top / lib/board.mjs BOARD_SCROLL_ROWS) — the caption counts ${S.count}`);
   push(scene, {
     eyebrow: spec.photo,
     beats: todoBeats(table.beats + extra).map((b, k) => ({...b, atSentence: pins[k] ?? n - 1})),
     visual: table.visual,
     brief: [
-      `${spec.photo.toUpperCase()} — THAY hai bảng RS Strong và Uptrend (người dùng 2026-10-19: "combine it to one scene piority the RS strong 1M sort DESC and both existed on 2 filter", rồi "Remove 2 old screen about the RS strong and Uptrend"): ${S.count} mã mà bộ lọc ${spec.filters.join(' hoặc ')} tìm ra (${(S.sources ?? []).map((x) => `${x.filter} ${x.count ?? '?'}`).join(', ')}); ${both.length} mã CẢ HAI bộ lọc cùng tìm ra xếp TRƯỚC, rồi ${one.length} mã chỉ một bộ lọc; mỗi nhóm xếp RS 1M giảm dần (bằng RS 1M thì RS 3M). Mỗi dòng: % hôm nay · RS 1M (số + thanh) · MỘT CHIP cho mỗi bộ lọc đã tìm ra mã (RS STRONG, UPTREND). Mười dòng một trang${table.scrolls ? `, ${pages} trang, mỗi beat một trang` : ''}. ${table.rowLines.join('; ')}.`,
+      single ? `${spec.photo.toUpperCase()} — CHỈ bộ lọc ${spec.filters[0]} (người dùng 2026-11-22: "Remove the uptrend filter since all the stock of this filter already filter by me on the weekend. If in a week have any stock adapt my system, i will add it to the weekly list later"): ${S.count} mã mà bộ lọc ${spec.filters[0]} tìm ra, xếp RS 1M giảm dần (bằng RS 1M thì RS 3M). Mỗi dòng: % hôm nay · RS 1M (số + thanh) · ${(spec.board?.columns ?? []).filter((c) => !['change', 'rs1m'].includes(c)).map((c) => ({rs52w: 'RS 52W', volume: 'KL so TB20', price: 'giá'}[c] ?? c)).join(' · ')} — không chip bộ lọc. Mười dòng một trang${table.scrolls ? `, ${pages} trang, mỗi beat một trang` : ''}. ${table.rowLines.join('; ')}.`
+      : `${spec.photo.toUpperCase()} — THAY hai bảng RS Strong và Uptrend (người dùng 2026-10-19: "combine it to one scene piority the RS strong 1M sort DESC and both existed on 2 filter", rồi "Remove 2 old screen about the RS strong and Uptrend"): ${S.count} mã mà bộ lọc ${spec.filters.join(' hoặc ')} tìm ra (${(S.sources ?? []).map((x) => `${x.filter} ${x.count ?? '?'}`).join(', ')}); ${both.length} mã CẢ HAI bộ lọc cùng tìm ra xếp TRƯỚC, rồi ${one.length} mã chỉ một bộ lọc; mỗi nhóm xếp RS 1M giảm dần (bằng RS 1M thì RS 3M). Mỗi dòng: % hôm nay · RS 1M (số + thanh) · MỘT CHIP cho mỗi bộ lọc đã tìm ra mã (RS STRONG, UPTREND). Mười dòng một trang${table.scrolls ? `, ${pages} trang, mỗi beat một trang` : ''}. ${table.rowLines.join('; ')}.`,
       extra ? `${table.beatLine} SPOTLIGHT (requests \`spotlight\`, 2026-10-21): beat 2 ở lại trang 1, ${spot.join(' và ')} sáng lên (băng vàng, viền, kính lúp), các dòng khác mờ, plate "${table.visual.emphasis[0].label}" thay caption; beat 3 bảng cuộn sang trang 2 và hai dòng đó tắt — các beat sau lùi một.` : table.beatLine,
-      `LỜI — khoảng ${wordsOf(scene)} chữ (trần ${fmt[scene]?.maxWords ?? R.narration.maxWordsPerScene}), ${n} câu, ${table.scrolls ? 'MỖI TRANG MỘT CÂU, ' : ''}tối đa MỘT số đọc ra lời (số mã): (1) ${table.scrolls ? 'trang 1 — ' : ''}bảng là gì: "<${S.count}> mã cần chú ý trong các phiên tới, mã có ở hai bộ lọc xếp trước." (<…> đọc thành chữ; câu KHÔNG mang mã)${spotSay ? `; (2) ${spotSay}` : ''}${midSay.map((x, k) => `; (${k + 2 + extra}) trang ${k + 2} — ${x}`).join('')}; (${n - 1}) ${table.scrolls ? `trang ${pages} — ` : ''}"Cứ theo dõi, chưa phải lúc hành động." (thị trường đang ${st.value}); (${n}) ${feeds ? 'LỜI MỜI (dòng "Bảng này MỞ PHẦN SOI MÃ" dưới đây)' : `câu dẫn sang kịch bản VN-Index: "${WATCH_BRIDGE}"`}. Ghim: ${pins.map((x, k) => `beat ${k + 1} → câu ${x + 1}`).join(', ')}.${extra ? ` Câu nhiều hơn khuôn sáu câu (verify chỉ WARN), trần chữ vẫn ${fmt[scene]?.maxWords ?? R.narration.maxWordsPerScene}: câu nào cũng ngắn.` : ''}`,
+      `LỜI — khoảng ${wordsOf(scene)} chữ (trần ${fmt[scene]?.maxWords ?? R.narration.maxWordsPerScene}), ${n} câu, ${table.scrolls ? 'MỖI TRANG MỘT CÂU, ' : ''}tối đa MỘT số đọc ra lời (số mã): (1) ${table.scrolls ? 'trang 1 — ' : ''}bảng là gì: ${single ? `"<${S.count}> mã cần chú ý trong các phiên tới, xếp từ mạnh đến yếu." (bảng chỉ còn bộ lọc ${spec.filters[0]} — được gọi tên bộ lọc trong câu không mang mã, như "<${S.count}> mã của bộ lọc ${spec.filters[0]} cần chú ý trong các phiên tới.")` : `"<${S.count}> mã cần chú ý trong các phiên tới, mã có ở hai bộ lọc xếp trước."`} (<…> đọc thành chữ; câu KHÔNG mang mã)${spotSay ? `; (2) ${spotSay}` : ''}${midSay.map((x, k) => `; (${k + 2 + extra}) trang ${k + 2} — ${x}`).join('')}; (${n - 1}) ${table.scrolls ? `trang ${pages} — ` : ''}"Cứ theo dõi, chưa phải lúc hành động." (thị trường đang ${st.value}); (${n}) ${feeds ? 'LỜI MỜI (dòng "Bảng này MỞ PHẦN SOI MÃ" dưới đây)' : `câu dẫn sang kịch bản VN-Index: "${WATCH_BRIDGE}"`}. Ghim: ${pins.map((x, k) => `beat ${k + 1} → câu ${x + 1}`).join(', ')}.${extra ? ` Câu nhiều hơn khuôn sáu câu (verify chỉ WARN), trần chữ vẫn ${fmt[scene]?.maxWords ?? R.narration.maxWordsPerScene}: câu nào cũng ngắn.` : ''}`,
       feeds ? countdownBrief(table.beats, scene) : `Không scene soi mã nào theo sau bảng này: KHÔNG mời "xem kỹ" mã nào; câu cuối dẫn sang kịch bản VN-Index ("${WATCH_BRIDGE}").`,
-      `${NO_OVERLAP} Riêng bảng này: tên bộ lọc chỉ đọc trong câu KHÔNG mang mã nào (câu 1, câu về các mã chỉ có một bộ lọc) và KHÔNG "cả hai bộ lọc" (nói "mã có ở hai bộ lọc"); câu có mã không gọi bộ lọc của chính mã đó (bảng đã in chip). KHÔNG giải thích điều kiện của bộ lọc (người dùng 2026-10-12). Không "mua", "bán", "cơ hội", không giá mục tiêu. Gọi đúng tên "RS Strong", "Uptrend" (người dùng 2026-10-01: "keep the RS strong verb").`,
+      `${NO_OVERLAP} Riêng bảng này: ${single ? `bảng chỉ có bộ lọc ${spec.filters[0]} — KHÔNG nhắc bộ lọc nào khác, không "hai bộ lọc"; tên bộ lọc chỉ đọc trong câu KHÔNG mang mã.` : 'tên bộ lọc chỉ đọc trong câu KHÔNG mang mã nào (câu 1, câu về các mã chỉ có một bộ lọc) và KHÔNG "cả hai bộ lọc" (nói "mã có ở hai bộ lọc"); câu có mã không gọi bộ lọc của chính mã đó (bảng đã in chip).'} KHÔNG giải thích điều kiện của bộ lọc (người dùng 2026-10-12). Không "mua", "bán", "cơ hội", không giá mục tiêu. Gọi đúng tên "RS Strong", "Uptrend" (người dùng 2026-10-01: "keep the RS strong verb").`,
     ],
   });
 };
@@ -1242,6 +1416,8 @@ const buildShortlist = (scene) => {
  * the filter chips, the price to watch above (VƯỢT) and the one to watch below (THỦNG), both from the name's symbol review;
  * beat 2 lights the names whose chart reviews play right after it.
  */
+/** One page of the picks board, without scrolling (src/scenes/FilterBoard.tsx MAX_FIT_ROWS). */
+const PICKLIST_FIT = 12;
 const buildPicklist = () => {
   const P = F.screener?.picklist;
   if (!P?.rows?.length) {
@@ -1253,33 +1429,232 @@ const buildPicklist = () => {
   const lit = P.rows.filter((x) => reviewed.includes(x.symbol)).map((x) => x.symbol);
   const label = `${R.screener.board?.picksLabel ?? 'Xem kỹ'}: ${lit.join(' · ')}`;
   const st = stateOf(F, R);
+  // The two watch prices come from each pick's symbol review; until every pick has them (user 2026-10-25: "Not need review
+  // with all the stock before, just create the scene with this list first") the list shows % tuần · RS 1M · chips.
+  const priced = P.rows.every((x) => x.watchUp != null && x.watchDown != null);
   const rows = P.rows.map((x) => ({
     symbol: x.symbol, price: x.price, changePercent: x.changePercent, rs1m: x.rs1m, filters: x.filters ?? [],
+    ...(!priced && x.weekChangePercent != null ? {weekChangePercent: x.weekChangePercent} : {}),
     ...(x.watchUp != null ? {watchUp: x.watchUp} : {}), ...(x.watchDown != null ? {watchDown: x.watchDown} : {}),
     ...(lit.includes(x.symbol) ? {focus: true} : {}),
   }));
   const n = rows.length;
   const say = (k) => NUM_VI[k] ? NUM_VI[k].charAt(0).toUpperCase() + NUM_VI[k].slice(1) : String(k);
   const noPrice = P.rows.filter((x) => x.watchUp == null || x.watchDown == null).map((x) => x.symbol);
+  const title = spec.title ?? 'Mã đáng chú ý tuần sau';
+  // The list-only scene (2026-10-25 evening — user: "… suitable with review scene after and enrich it … Các mã trong danh sách
+  // này đã được lọc từ danh sách ở trên theo sức mạnh và hệ thống của mình"): what it is, where the names come from ("phần lớn"
+  // when a pick is not on the watchlist), how they are watched, then the hand-off to the chart reviews on beat 2.
+  const base = fmt.screener?.scenes?.watchlist?.base ?? null;
+  const most = base && P.rows.some((x) => !(x.filters ?? []).includes(base)) ? 'phần lớn ' : '';
+  const intro = (spec.intro ?? '').replace('{most}', most);
+  // The picks list by type (user 2026-11-15: "With the bang danh sach ma, i want separate it like the scene 06 with 2 type: Cổ
+  // phiếu cơ bản, Cổ phiếu có sức mạnh giá tốt … i will design what symbol on its type later"; facts picklist.groups, rules
+  // formats.<format>.picklist.groups): a page per type like the watchlist — the type's chip and count, its picks under it
+  // (price · filter chips · VƯỢT · THỦNG, or % tuần · RS 1M before the reviews), a beat a page. The flat `rows` stay for
+  // review-picklist (the pack's order = the pages' order, the reviewed names marked `focus`); the board draws `groups`.
+  if (P.groups?.length) {
+    const per = Math.max(1, spec.groups?.perPage ?? 10);
+    const byKey = new Map(rows.map((r) => [r.symbol, r]));
+    const groups = P.groups.flatMap((g) => {
+      const pg = Math.max(1, Math.ceil(g.symbols.length / per));
+      return Array.from({length: pg}, (_, p) => ({
+        filter: g.key, label: g.label, count: g.count, ...(g.color ? {color: g.color} : {}),
+        ...(pg > 1 ? {page: p + 1, pages: pg, start: p * per + 1} : {}),
+        rows: g.symbols.slice(p * per, (p + 1) * per).map((s) => byKey.get(s)).filter(Boolean),
+      }));
+    }).map((g, k) => ({beat: k, ...g}));
+    const provisional = P.groupsBy !== 'user';
+    const D = spec.groups?.default ?? {};
+    const pins = groups.map((_, k) => (k === 0 ? 0 : Math.min(2, k + 1)));
+    const gName = (g) => P.groups.find((x) => x.key === g.filter)?.name ?? g.label;
+    push('picklist', {
+      eyebrow: title,
+      beats: todoBeats(groups.length).map((b, i) => ({...b, atSentence: pins[i]})),
+      visual: {
+        type: 'board',
+        caption: (spec.caption ?? 'MÃ ĐÁNG CHÚ Ý · {n} MÃ').replaceAll('{n}', String(n)),
+        columns: priced ? ['price', 'filters', 'watchUp', 'watchDown'] : ['weekChange', 'rs1m'],
+        rows,
+        groups,
+        notes: {state: {label: 'Thị trường', value: st.value, list: spec.list ?? 'mã đáng chú ý tuần sau', accent: st.accent}, beat: 0},
+      },
+      brief: [
+        `${title.toUpperCase()} THEO NHÓM (người dùng 2026-11-15: "With the bang danh sach ma, i want separate it like the scene 06 with 2 type: Cổ phiếu cơ bản, Cổ phiếu có sức mạnh giá tốt(find another word to replace this word for suitable for me), i will design what symbol on its type later" — nhóm hai mang tên "${P.groups.at(-1)?.name}"): ${n} mã người dùng chọn, ${groups.length} TRANG, MỖI TRANG MỘT NHÓM, mỗi beat một trang: ${groups.map((g, k) => `beat ${k + 1} = trang "${gName(g)}" (${g.count} mã${g.pages ? `, trang ${g.page}/${g.pages}` : ''}: ${g.rows.map((r) => `${r.symbol} giá ${vi(r.price)}${r.watchUp != null ? `, vượt ${vi(r.watchUp)}` : ''}${r.watchDown != null ? `, thủng ${vi(r.watchDown)}` : ''}`).join('; ')})`).join('; ')}. Đầu mỗi trang là chip tên nhóm và số mã; dòng: ${priced ? 'mã · giá · chip bộ lọc · VƯỢT (nhánh "nếu đóng cửa vượt …" đầu tiên của bản soi) · THỦNG (nhánh "nếu đóng cửa dưới …" đầu tiên)' : 'mã · % tuần · RS 1M (chưa có giá theo dõi — chưa soi chart)'}. Các scene soi chart ngay sau đi theo đúng thứ tự các trang.${noPrice.length ? ` ${noPrice.join(', ')} chưa có bản soi hợp lệ — dòng không có giá.` : ''}`,
+        provisional ? `Nhóm đang TẠM xếp (${P.groupsBy === 'mixed' ? 'một phần ' : ''}theo luật mặc định: bộ lọc ${D.filter} đã tìm ra mã → "${P.groups.find((g) => g.key === D.in)?.name ?? D.in}", còn lại → "${P.groups.find((g) => g.key === D.out)?.name ?? D.out}") cho tới khi người dùng tự xếp — lời KHÔNG nói vì sao một mã ở nhóm nào, KHÔNG mô tả tính chất của cả nhóm (người dùng sẽ đổi mã giữa hai nhóm).` : 'Nhóm do người dùng xếp — lời không nói vì sao một mã ở nhóm nào.',
+        `LỜI — khoảng ${wordsOf('picklist')} chữ (trần ${spec.maxWords ?? R.narration.maxWordsPerScene}), BỐN câu, tối đa ${spec.maxSpokenNumbers ?? 2} số đọc ra lời (số mã của danh sách; số mã mỗi nhóm đã in trên chip, không đọc): (1) beat 1, trang "${gName(groups[0])}" — danh sách là gì và nhóm đầu: "${title} có <${n}> mã, chia làm ${NUM_VI[P.groups.length] ?? P.groups.length} nhóm, đầu tiên là nhóm ${gName(groups[0]).toLowerCase()}." (<…> đọc thành chữ: "${say(n)}"); (2) hai cột giá nghĩa là gì, nói như trader, không đọc giá nào (bảng đã in): "Đóng cửa vượt giá theo dõi là mạnh lên, thủng giá lưu ý thì phải canh rủi ro."; (3) beat 2 (atSentence 2), trang "${groups[1] ? gName(groups[1]) : ''}" — gọi tên nhóm thứ hai, câu ngắn, không số: "Tiếp theo là nhóm ${groups[1] ? gName(groups[1]).toLowerCase() : ''}."; (4) ${reviewed.length ? `trao sang các scene soi chart: "Giờ mình xem kỹ từng mã trên chart." — scene soi đầu tiên tự mở "Mã đầu tiên là ${P.rows.find((x) => x.reviewed)?.symbol ?? reviewed[0]}."` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}"`}. Headline beat 1: "<${n}> mã cần quan tâm" / "${gName(groups[0])}"; beat 2: "${groups[1] ? gName(groups[1]) : ''}" / "Xem kỹ trên chart".`,
+        `${NO_OVERLAP} Không đọc từng giá, không gọi tên mã (bảng in đủ); KHÔNG "bạn chọn" / "theo yêu cầu"; không "mua", "bán", "cơ hội", không giá mục tiêu. Bản TUẦN: "tuần sau", "tuần tới", không "hôm nay". Lời không tả hiệu ứng (không "trang", "lật", "bảng cuộn").`,
+      ],
+    });
+    return;
+  }
+  // More picks than one page holds (src/scenes/FilterBoard.tsx MAX_FIT_ROWS — user 2026-11-15, week of 9/11: fourteen picks,
+  // every one a chart review): the list scrolls like the 18/10 watchlist (lib/board.mjs pagesOf — 14 rows: 1–10, then 5–14),
+  // a page per beat, page 1 on the count and page 2 on the third sentence. When every listed name gets a chart the lit beat
+  // is dropped — lighting the whole list says nothing, and fourteen names overflow its label — the rows keep `focus` for
+  // review-picklist; with list-only names left it comes after the last page, on the hand-off.
+  const pages = n > PICKLIST_FIT ? pagesOf(n) : null;
+  const allLit = lit.length === n;
+  const litBeat = lit.length > 0 && !(pages && allLit);
+  const pagePins = pages ? pages.map((_, k) => (k === 0 ? 0 : Math.min(2, k + 1))) : null;
+  const rsSpan = P.rows.map((x) => x.rs1m).filter((v) => v != null);
+  const first = lit[0] ?? P.rows[0].symbol;
+  const last = lit.at(-1) ?? P.rows.at(-1).symbol;
+  const pagedVisual = pages && `Beat 1 = trang 1 (dòng 1–${BOARD_VIEW_ROWS}) hiện dần từ trên xuống, plate "Thị trường: ${st.value} · ${spec.list ?? 'mã đáng chú ý tuần sau'}" dưới các dòng. ${pages.slice(1).map((o, k) => `Beat ${k + 2} = bảng cuộn tới dòng ${o + 1}–${Math.min(n, o + BOARD_VIEW_ROWS)}`).join('; ')}.${litBeat ? ` Beat ${pages.length + 1} = ${lit.join(', ')} sáng lên (nền vàng, viền, kính lúp), các dòng khác mờ, nhãn "${label}" thay caption — các mã soi chart ngay sau, theo đúng thứ tự đó.` : ' Mọi mã trong danh sách đều soi chart ngay sau: không beat tô (tô cả bảng không nói gì).'}`;
+  const pagedSay = pages && `LỜI — khoảng ${wordsOf('picklist')} chữ (trần ${spec.maxWords ?? R.narration.maxWordsPerScene}), BỐN câu, tối đa ${spec.maxSpokenNumbers ?? 2} số đọc ra lời — bảng ${n} dòng CUỘN ${pages.length} trang (mười dòng một trang), mỗi trang một beat: (1) beat 1, trang 1 — danh sách là gì: ${priced ? `"<${n}> mã đáng chú ý mình đã lọc cho tuần tới, từ ${first} tới ${last}."` : `"${title} có <${n}> mã."`} (<…> đọc thành chữ: "${say(n)}"); (2) ${priced ? 'hai cột giá nghĩa là gì, nói như trader, không đọc giá nào (bảng đã in): "Đóng cửa vượt giá theo dõi là mạnh lên, thủng giá lưu ý thì phải canh rủi ro."' : `"${intro}"`}; (3) beat 2 (atSentence 2), bảng cuộn sang trang 2 — ${priced ? `một nhận xét ngắn KHÔNG số, KHÔNG tên mã, đúng với bảng${rsSpan.length ? ` (RS 1M từ ${Math.min(...rsSpan)} tới ${Math.max(...rsSpan)})` : ''}: "Có mã đang khỏe, có mã đang yếu."` : `"${spec.watchSay ?? ''}"`}; (4) ${lit.length ? `trao sang các scene soi chart: "${allLit ? 'Giờ mình xem kỹ từng mã trên chart.' : `<${lit.length}> mã đầu bảng, cùng mình xem kỹ trên chart.`}"${litBeat ? ` (beat ${pages.length + 1}, atSentence 3: ${lit.join(', ')} sáng lên)` : ''} — scene soi đầu tiên tự mở "Mã đầu tiên là ${lit[0]}."` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}"`}. Headline beat 1: "<${n}> mã đáng chú ý tuần tới" / "Vượt: mạnh · thủng: rủi ro"; beat 2: "Xem kỹ trên chart" / "Từ ${first} tới ${last}".`;
   push('picklist', {
-    eyebrow: 'Mã đáng chú ý tuần sau',
-    beats: todoBeats(lit.length ? 2 : 1).map((b, i) => (i === 1 ? {...b, atSentence: 2} : b)),
+    eyebrow: title,
+    beats: pages
+      ? todoBeats(pages.length + (litBeat ? 1 : 0)).map((b, i) => ({...b, atSentence: i < pages.length ? pagePins[i] : 3}))
+      : todoBeats(lit.length ? 2 : 1).map((b, i) => (i === 1 ? {...b, atSentence: !priced && intro ? 3 : 2} : b)),
     visual: {
       type: 'board',
       caption: (spec.caption ?? 'MÃ ĐÁNG CHÚ Ý · {n} MÃ').replaceAll('{n}', String(n)),
-      columns: ['price', 'filters', 'watchUp', 'watchDown'],
+      columns: priced ? ['price', 'filters', 'watchUp', 'watchDown'] : ['weekChange', 'rs1m', 'filters'],
       rows,
-      ...(lit.length ? {emphasis: [{beat: 1, set: 'focus', dim: true, label}]} : {}),
+      ...(pages ? {scroll: pages.slice(1).map((offset, k) => ({beat: k + 1, offset}))} : {}),
+      ...(litBeat ? {emphasis: [{beat: pages ? pages.length : 1, set: 'focus', dim: true, label}]} : {}),
       notes: {state: {label: 'Thị trường', value: st.value, list: spec.list ?? 'mã đáng chú ý tuần sau', accent: st.accent}, beat: 0},
     },
-    brief: [
-      `MÃ ĐÁNG CHÚ Ý TUẦN SAU (người dùng 2026-10-18 tối: "Also have scene for all my picked stock and its filter, also include the price must be monitor and notice"): bảng ${n} mã người dùng chọn — mỗi dòng: giá đóng cửa ${F.session?.dm ?? date} · chip bộ lọc đã tìm ra mã · VƯỢT (giá cần theo dõi: nhánh "nếu đóng cửa vượt …" đầu tiên của bản soi) · THỦNG (giá cần lưu ý: nhánh "nếu đóng cửa dưới …" đầu tiên). ${P.rows.map((x) => `${x.symbol}: giá ${vi(x.price)}, ${(x.filters ?? []).join(' + ') || 'không bộ lọc'}, vượt ${x.watchUp != null ? vi(x.watchUp) : '—'}, thủng ${x.watchDown != null ? vi(x.watchDown) : '—'}${x.reviewed ? ' (soi chart ngay sau)' : ' (chỉ trong danh sách)'}`).join('; ')}.${noPrice.length ? ` ${noPrice.join(', ')} chưa có bản soi hợp lệ — dòng không có giá.` : ''}`,
+    brief: pages ? [
+      `MÃ CẦN QUAN TÂM TUẦN TỚI (người dùng 2026-11-15: "Review for me STB, HDB, TCB, VPB, BID, CTG, VCB, ORS, CTS, VHM, TCH, NLG, GMD, BSR" — ${n} mã, quá một trang): bảng ${n} mã người dùng chọn — ${priced ? `mỗi dòng: giá đóng cửa ${F.session?.dm ?? date} · chip bộ lọc đã tìm ra mã · VƯỢT (nhánh "nếu đóng cửa vượt …" đầu tiên của bản soi) · THỦNG (nhánh "nếu đóng cửa dưới …" đầu tiên)` : 'mỗi dòng: % tuần · RS 1M · chip bộ lọc (chưa có giá theo dõi / lưu ý)'}. ${P.rows.map((x) => `${x.symbol}: giá ${vi(x.price)}, RS 1M ${x.rs1m ?? '—'}, ${(x.filters ?? []).join(' + ') || 'không bộ lọc'}, vượt ${x.watchUp != null ? vi(x.watchUp) : '—'}, thủng ${x.watchDown != null ? vi(x.watchDown) : '—'}${x.reviewed ? ' (soi chart ngay sau)' : ' (chỉ trong danh sách)'}`).join('; ')}.${noPrice.length ? ` ${noPrice.join(', ')} chưa có bản soi hợp lệ — dòng không có giá.` : ''}`,
+      pagedVisual,
+      pagedSay,
+      `${NO_OVERLAP} Không đọc từng giá, không gọi tên mã ngoài hai mã đầu và cuối của câu (1) (bảng in đủ); KHÔNG "bạn chọn" / "theo yêu cầu"; không "mua", "bán", "cơ hội", không giá mục tiêu. Bản TUẦN: "tuần sau", "tuần tới", không "hôm nay".`,
+    ] : [
+      priced ? `MÃ ĐÁNG CHÚ Ý TUẦN SAU (người dùng 2026-10-18 tối: "Also have scene for all my picked stock and its filter, also include the price must be monitor and notice"): bảng ${n} mã người dùng chọn — mỗi dòng: giá đóng cửa ${F.session?.dm ?? date} · chip bộ lọc đã tìm ra mã · VƯỢT (giá cần theo dõi: nhánh "nếu đóng cửa vượt …" đầu tiên của bản soi) · THỦNG (giá cần lưu ý: nhánh "nếu đóng cửa dưới …" đầu tiên). ${P.rows.map((x) => `${x.symbol}: giá ${vi(x.price)}, ${(x.filters ?? []).join(' + ') || 'không bộ lọc'}, vượt ${x.watchUp != null ? vi(x.watchUp) : '—'}, thủng ${x.watchDown != null ? vi(x.watchDown) : '—'}${x.reviewed ? ' (soi chart ngay sau)' : ' (chỉ trong danh sách)'}`).join('; ')}.${noPrice.length ? ` ${noPrice.join(', ')} chưa có bản soi hợp lệ — dòng không có giá.` : ''}` : `${title.toUpperCase()} (người dùng 2026-10-25: "Also add for me the scene after the scene 06, it name: ${title}", chọn "My picks from the page"; rồi "I pick: …" và "Not need review with all the stock before, just create the scene with this list first"): bảng ${n} mã người dùng chọn, CHƯA có giá theo dõi / lưu ý (chưa soi chart) — mỗi dòng: % tuần · RS 1M · chip bộ lọc đã tìm ra mã (mã không bộ lọc nào tìm ra: "—"). ${P.rows.map((x) => `${x.symbol}: RS 1M ${x.rs1m ?? '—'}, tuần ${x.weekChangePercent != null ? `${x.weekChangePercent >= 0 ? '+' : ''}${vi(x.weekChangePercent)}%` : '—'}, ${(x.filters ?? []).join(' + ') || 'không bộ lọc'}`).join('; ')}.`,
       `Beat 1 = bảng hiện dần từ trên xuống, plate "Thị trường: ${st.value} · ${spec.list ?? 'mã đáng chú ý tuần sau'}" dưới các dòng.${lit.length ? ` Beat 2 = ${lit.join(', ')} sáng lên (nền vàng, viền, kính lúp), các dòng khác mờ, nhãn "${label}" thay caption — đó là các mã soi chart ngay sau, theo đúng thứ tự đó.` : ''}`,
-      `LỜI — khoảng ${wordsOf('picklist')} chữ (trần ${spec.maxWords ?? R.narration.maxWordsPerScene}), BA câu, tối đa ${spec.maxSpokenNumbers ?? 2} số đọc ra lời: (1) beat 1 — danh sách là gì: "<${n}> mã đáng chú ý cho tuần sau, mỗi mã kèm bộ lọc đã tìm ra nó." (<…> đọc thành chữ: "${say(n)}"); (2) hai cột giá nghĩa là gì, nói như trader, không đọc giá nào (bảng đã in): "Đóng cửa vượt giá theo dõi là mạnh lên, thủng giá lưu ý thì phải canh rủi ro."; (3) ${lit.length ? `beat 2 — trao sang các scene soi chart: "<${lit.length}> mã đầu bảng, mình xem kỹ trên chart." (đọc "${say(lit.length)}") — scene soi đầu tiên tự mở "Mã đầu tiên là ${lit[0]}."` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}"`}.`,
+      !priced ? `LỜI — khoảng ${wordsOf('picklist')} chữ (trần ${spec.maxWords ?? R.narration.maxWordsPerScene}), BỐN câu, tối đa HAI số đọc ra lời (số mã, số mã soi chart): (1) beat 1 — danh sách là gì, gọi đúng tên scene: "${title} có <${n}> mã." (<…> đọc thành chữ: "${say(n)}"); (2) "${intro}"${most ? ` ("phần lớn": ${P.rows.filter((x) => !(x.filters ?? []).includes(base)).map((x) => x.symbol).join(', ')} không ở danh sách ở trên)` : ''}; (3) "${spec.watchSay ?? ''}"; (4) ${lit.length ? `beat 2 (atSentence 3) — trao sang các scene soi chart: "<${lit.length}> mã đầu bảng, cùng mình xem kỹ trên chart." (đọc "${say(lit.length)}") — ${lit.join(', ')} sáng lên; scene soi đầu tiên tự mở "Mã đầu tiên là ${lit[0]}."` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}"`}. Câu (2) và (3) theo chữ người dùng 2026-10-25, nắn nhẹ được, giữ ý. Headline beat 1: "<${n}> mã cần quan tâm" / "Theo sức mạnh và hệ thống"${lit.length ? `; beat 2: "Xem kỹ trên chart" / "${lit.join(' · ')}"` : ''}.` : `LỜI — khoảng ${wordsOf('picklist')} chữ (trần ${spec.maxWords ?? R.narration.maxWordsPerScene}), BA câu, tối đa ${spec.maxSpokenNumbers ?? 2} số đọc ra lời: (1) beat 1 — danh sách là gì: "<${n}> mã đáng chú ý cho tuần sau, mỗi mã kèm bộ lọc đã tìm ra nó." (<…> đọc thành chữ: "${say(n)}"); (2) hai cột giá nghĩa là gì, nói như trader, không đọc giá nào (bảng đã in): "Đóng cửa vượt giá theo dõi là mạnh lên, thủng giá lưu ý thì phải canh rủi ro."; (3) ${lit.length ? `beat 2 — trao sang các scene soi chart: "<${lit.length}> mã đầu bảng, mình xem kỹ trên chart." (đọc "${say(lit.length)}") — scene soi đầu tiên tự mở "Mã đầu tiên là ${lit[0]}."` : `câu dẫn sang kế hoạch tuần tới, đúng chữ: "${WATCH_BRIDGE}"`}.`,
       `${NO_OVERLAP} Không đọc từng giá, không gọi tên mã (bảng in đủ); KHÔNG "bạn chọn" / "theo yêu cầu"; không "mua", "bán", "cơ hội", không giá mục tiêu. Bản TUẦN: "tuần sau", "tuần tới", không "hôm nay".`,
     ],
   });
 };
+
+/**
+ * The daily's weekly list (role weeklist — user 2026-11-22: "add another scene about the stock must be consider on the weekly
+ * review and be have any stock be excluded by the end of the session today on the scene before the scene 04 … Follow the
+ * listing weekly review already do in end of each week to fill this scene"; facts.mjs screener.weeklist, lib/weeklist.mjs,
+ * rules.formats.daily.weeklist): the latest weekly's picks list as its board drew it — a page per type with the type's chip and
+ * count, a beat a page — each row today's close, a status cell (the day's change and a chip: THEO DÕI · MẠNH LÊN · VÙNG GIÁ
+ * THẤP · LOẠI HÔM NAY · ĐÃ LOẠI <dd/mm>, the dropped rows red and last), then VƯỢT and THỦNG. With names dropped today one more
+ * beat names them and hands over to their chart reviews, which follow at once (buildDropped); else the scene bridges into the
+ * role after it — the scenario since the user's 22/11 move ("Move 2 new scene after the scene soi ma, before the kich ban
+ * VN-Index").
+ */
+/** The line that hands over to the role after the weekly list (and its dropped reviews): the scenario's, or the spike board's. */
+const weeklistNext = () => {
+  const next = fmt.roles[fmt.roles.indexOf('weeklist') + 1];
+  return next === 'watch' ? {role: next, line: WATCH_BRIDGE, name: 'kịch bản VN-Index'} : {role: next, line: 'Bộ lọc hôm nay bắt được gì?', name: 'bảng Volume spike'};
+};
+const ORD_DROP = ['', 'Mã bị loại đầu tiên', 'Mã bị loại thứ hai', 'Mã bị loại thứ ba', 'Mã bị loại thứ tư', 'Mã bị loại thứ năm'];
+const droppedShot = () => (F.screener?.weeklist?.reviews ?? []).filter(pickHasPhoto);
+const buildWeeklist = () => {
+  const WLP = F.screener?.weeklist;
+  if (!WLP?.rows?.length) {
+    console.log(`  weeklist: dropped — ${WLP?.why ?? `${FACTS} has no screener.weeklist (facts.mjs --format=${FORMAT})`}`);
+    return;
+  }
+  const spec = fmt.weeklist ?? {};
+  const st = stateOf(F, R);
+  const rows = WLP.rows.map((x) => ({
+    symbol: x.symbol, price: x.price, changePercent: x.changePercent, rs1m: x.rs1m ?? 0,
+    ...(x.watchUp != null ? {watchUp: x.watchUp} : {}), ...(x.watchDown != null ? {watchDown: x.watchDown} : {}),
+    status: {kind: x.status, label: x.label},
+  }));
+  const per = Math.max(1, spec.perPage ?? 12);
+  const byKey = new Map(rows.map((r) => [r.symbol, r]));
+  const pages = WLP.groups.flatMap((g) => {
+    const pg = Math.max(1, Math.ceil(g.symbols.length / per));
+    return Array.from({length: pg}, (_, p) => ({
+      filter: g.key, label: g.label, count: g.count, ...(g.color ? {color: g.color} : {}),
+      ...(pg > 1 ? {page: p + 1, pages: pg, start: p * per + 1} : {}),
+      rows: g.symbols.slice(p * per, (p + 1) * per).map((s) => byKey.get(s)).filter(Boolean),
+    }));
+  }).map((g, k) => ({beat: k, ...g}));
+  const n = WLP.count;
+  const left = WLP.left;
+  const outToday = WLP.rows.filter((x) => x.status === 'out');
+  const reviewed = droppedShot().map((x) => x.symbol);
+  const noPhoto = outToday.filter((x) => !reviewed.includes(x.symbol)).map((x) => x.symbol);
+  const above = WLP.rows.filter((x) => x.status === 'above');
+  const before = WLP.rows.filter((x) => x.status === 'outBefore');
+  const low = WLP.rows.filter((x) => x.status === 'low');
+  const NEXT = weeklistNext();
+  const keepTypes = (WLP.neverDrop ?? []).map((k) => WLP.groups.find((g) => g.key === k)?.name ?? k);
+  // 0–99 in words, as the voice reads them ("mười bốn", "hai mươi mốt"): the brief's hint for a count.
+  const say = (k) => {
+    if (!Number.isInteger(k) || k < 0 || k > 99) return String(k);
+    if (k <= 10) return NUM_VI[k];
+    const t = Math.floor(k / 10);
+    const u = k % 10;
+    const unit = u === 0 ? '' : ` ${u === 5 ? 'lăm' : t > 1 && u === 1 ? 'mốt' : t > 1 && u === 4 ? 'tư' : NUM_VI[u]}`;
+    return t === 1 ? `mười${unit}` : `${NUM_VI[t]} mươi${unit}`;
+  };
+  const gName = (g) => WLP.groups.find((x) => x.key === g.filter)?.name ?? g.label;
+  // Sentence pins: page 1 on the opener, every later page on the sentence after the one before it (the first page gets two
+  // sentences — what the list is, then its own line), the drop beat on the sentence after the last page's.
+  const pagePins = pages.map((_, k) => (k === 0 ? 0 : k + 1));
+  const dropPin = pagePins.at(-1) + 1;
+  const dropBeat = outToday.length > 0;
+  const groupLine = (g) => {
+    const rs = WLP.rows.filter((x) => x.group === g.key || g.key === 'all');
+    const c = (k) => rs.filter((x) => x.status === k);
+    return `${g.name} (${rs.length} mã${(WLP.neverDrop ?? []).includes(g.key) ? ', KHÔNG BAO GIỜ bị loại' : ''}): ${[c('in').length ? `${c('in').length} còn theo dõi (${c('in').map((x) => x.symbol).join(', ')})` : '', c('above').length ? `${c('above').length} mạnh lên (${c('above').map((x) => `${x.symbol} ${vi(x.price)} > ${vi(x.watchUp)}`).join(', ')})` : '', c('low').length ? `${c('low').length} dưới THỦNG — chip VÙNG GIÁ THẤP, vẫn trong danh sách (${c('low').map((x) => `${x.symbol} ${vi(x.price)} < ${vi(x.watchDown)}`).join(', ')})` : '', c('out').length ? `${c('out').length} bị loại HÔM NAY (${c('out').map((x) => `${x.symbol} ${vi(x.price)} < ${vi(x.watchDown)}`).join(', ')})` : '', c('outBefore').length ? `${c('outBefore').length} đã loại ở phiên trước (${c('outBefore').map((x) => `${x.symbol} ${x.outDm}`).join(', ')})` : ''].filter(Boolean).join('; ')}`;
+  };
+  const handOff = dropBeat
+    ? reviewed.length
+      ? `trao sang scene soi chart ngay sau: "Cùng mình xem kỹ ${sayTickers(reviewed)}." — scene đó tự mở "${reviewed.length === 1 ? 'Mã bị loại hôm nay' : ORD_DROP[1]} là ${reviewed[0]}…"`
+      : `câu dẫn sang ${NEXT.name}, đúng chữ: "${NEXT.line}" (${noPhoto.join(', ')} chưa có ảnh FireAnt — chưa soi được chart)`
+    : `câu dẫn sang ${NEXT.name}, đúng chữ: "${NEXT.line}"`;
+  push('weeklist', {
+    eyebrow: spec.eyebrow ?? 'Mã cần quan tâm trong tuần',
+    beats: todoBeats(pages.length + (dropBeat ? 1 : 0), est('weeklist')).map((b, i) => ({...b, atSentence: i < pages.length ? pagePins[i] : dropPin})),
+    visual: {
+      type: 'board',
+      caption: (spec.caption ?? 'DANH SÁCH TUẦN {wdm} · CÒN {left}/{n} MÃ').replaceAll('{wdm}', WLP.weekDm).replaceAll('{left}', String(left)).replaceAll('{n}', String(n)),
+      columns: ['price', 'status', 'watchUp', 'watchDown'],
+      rows,
+      groups: pages,
+      notes: {state: {label: 'Thị trường', value: st.value, list: spec.list ?? 'mã cần quan tâm trong tuần', accent: st.accent}, beat: 0},
+    },
+    brief: [
+      `${(spec.title ?? 'Danh sách các mã cần quan tâm trong tuần').toUpperCase()} (người dùng 2026-11-22: "add another scene about the stock must be consider on the weekly review and be have any stock be excluded by the end of the session today … If the stock be excluded on the consider listing also have the review with this stock for me. Follow the listing weekly review already do in end of each week to fill this scene"; chọn "Close under THỦNG" và "Right after the list"): đúng danh sách "Danh sách các mã cần quan tâm trong tuần tới" của bản TUẦN ${WLP.weekDm} — ${n} mã, cùng nhóm, cùng giá VƯỢT / THỦNG (${WLP.source}). Luật: mã bị LOẠI ở phiên đầu tiên đóng cửa DƯỚI giá THỦNG của nó kể từ bản tuần, và nằm ngoài danh sách tới bản tuần sau; đóng cửa TRÊN giá VƯỢT là mạnh lên.${keepTypes.length ? ` Nhóm ${keepTypes.join(', ').toLowerCase()} KHÔNG BAO GIỜ bị loại (người dùng 2026-11-22: "never exclude the co phieu co ban since its price already low") — dưới THỦNG thì chip VÀNG "VÙNG GIÁ THẤP", vẫn trong danh sách.` : ''} Mã bị loại tô ĐỎ (mã, chip, dải đỏ) và xếp SAU các mã còn trong danh sách: còn trong danh sách → loại hôm nay → loại ở phiên trước (người dùng: "piority the stock not be excluded order first"). Scene đứng sau các scene soi mã người dùng chọn, ngay trước ${NEXT.name} (người dùng: "Move 2 new scene after the scene soi ma, before the kich ban VN-Index"). Hôm nay còn ${left}/${n} mã.`,
+      `Trang: ${pages.map((g, k) => `beat ${k + 1} = trang "${gName(g)}" (${g.count} mã${g.pages ? `, trang ${g.page}/${g.pages}` : ''})`).join('; ')}${dropBeat ? `; beat ${pages.length + 1} = trang cuối đứng yên, headline gọi tên mã bị loại hôm nay` : ''}. Mỗi dòng: mã · giá đóng cửa ${F.session.dm} · % hôm nay và chip trạng thái (THEO DÕI / MẠNH LÊN xanh / VÙNG GIÁ THẤP vàng / LOẠI HÔM NAY đỏ đặc / ĐÃ LOẠI <ngày> viền đỏ) · VƯỢT · THỦNG. ${WLP.groups.map(groupLine).join(' — ')}.`,
+      `LỜI — khoảng ${wordsOf('weeklist')} chữ (trần ${spec.maxWords ?? R.narration.maxWordsPerScene}), ${dropPin + 2} câu trở xuống (tối đa ${spec.maxSentences ?? R.narration.maxSentencesPerScene}), tối đa ${spec.maxSpokenNumbers ?? 2} số đọc ra lời: (1) beat 1 — danh sách là gì và còn bao nhiêu mã: "Danh sách mã cần quan tâm của tuần có <${n}> mã, ${left === 0 ? 'giờ đã bị loại hết' : left === n ? 'chưa mã nào bị loại' : `giờ còn <${left}> mã`}." (<…> đọc thành chữ: "${say(n)}"${left > 0 && left < n ? `, "${say(left)}"` : ''}); ${pages.length > 1 ? `(2) MỘT câu ngắn về trang "${gName(pages[0])}" — đúng trạng thái các dòng của trang (không số, không đọc giá)${low.length && (WLP.neverDrop ?? []).includes(pages[0].filter) ? `; trang này có mã dưới giá lưu ý mà KHÔNG bị loại (${low.map((x) => x.symbol).join(', ')}): nói lý do của người dùng — nhóm cổ phiếu cơ bản không bị loại vì giá đã về vùng thấp` : ''}; (3) beat 2 (atSentence 2), trang "${gName(pages[1])}" — MỘT câu ngắn đúng trạng thái các dòng của trang${pages.length > 2 ? `; các trang sau mỗi trang một câu ngắn` : ''};` : ''} ${dropBeat ? `(${dropPin + 1}) beat ${pages.length + 1} (atSentence ${dropPin}) — mã bị loại HÔM NAY: ${outToday.map((x) => `${x.symbol} đóng cửa ${vi(x.price)}, dưới giá lưu ý ${vi(x.watchDown)}`).join('; ')} — gọi MÃ, nói "thủng giá lưu ý" và "bị loại khỏi danh sách"; đọc tối đa MỘT giá (giá lưu ý của mã đầu); (${dropPin + 2}) ${handOff}.` : `(${dropPin + 1}) ${above.length ? `mã đóng cửa vượt giá theo dõi hôm nay: ${above.map((x) => x.symbol).join(', ')} — nói "mạnh lên", không số; ` : `hôm nay không mã nào bị loại — nói đúng vậy; `}rồi ${handOff}.`}${before.length ? ` Các mã đã loại ở phiên trước (${before.map((x) => `${x.symbol} ${x.outDm}`).join(', ')}) chỉ nói gộp ("đã bị loại từ các phiên trước"), không đọc từng mã, không đọc ngày.` : ''}`,
+      `Headline gợi ý (mỗi dòng ≤ 26 ký tự, số có trong pack): beat 1 "Còn ${left}/${n} mã cần quan tâm" / "Danh sách tuần ${WLP.weekDm}"${pages[1] ? `; beat 2 "${gName(pages[1])}" / "<trạng thái ngắn của trang>"` : ''}${dropBeat ? `; beat ${pages.length + 1} "Loại hôm nay: ${outToday.map((x) => x.symbol).slice(0, 2).join(' · ')}" / "${outToday.length === 1 ? `Thủng ${vi(outToday[0].watchDown)}` : 'Thủng giá lưu ý'}"` : ''}.`,
+      `${NO_OVERLAP} KHÔNG đọc từng giá (bảng đã in), KHÔNG nói mã có ở bộ lọc nào, KHÔNG "bạn chọn"; không "mua", "bán", "cơ hội", không giá mục tiêu; luật loại mã nói tối đa MỘT câu, như trader ("thủng giá lưu ý là bị loại"). Lời không tả hiệu ứng (không "trang", "lật", "bảng cuộn"). Không mở câu bằng một mã đánh vần (bài học 18/11: giọng nuốt mã) — luôn có một chữ trước mã ("Hôm nay HDB …", "Riêng TCH …").`,
+    ],
+  });
+};
+/**
+ * The names dropped off the weekly list on this session (screener.weeklist.reviews — user 2026-11-22: "If the stock be excluded
+ * on the consider listing also have the review with this stock for me"): a pick scene each, right after the weekly list, built
+ * like a requested name's (FireAnt chart, the symbol review's marks and its two roles). A name with no photo is dropped with
+ * the reason printed. The last one ends on the bridge into the Volume spike board.
+ */
+const buildDropped = () => {
+  const all = F.screener?.weeklist?.reviews ?? [];
+  for (const L of all.filter((x) => !pickHasPhoto(x))) console.log(`  pick ${L.symbol} (dropped off the ${F.screener.weeklist.weekDm} weekly list today): no review scene — no photo public/${DIR}/${L.symbol.toLowerCase()}-fireant.png (node scripts/review/shots.mjs --format=${FORMAT} --only=requested), then facts.mjs and scaffold.mjs --force`);
+  const list = droppedShot();
+  list.forEach((L, k) => buildLeader({...L, weeklistDrop: {k: k + 1, total: list.length}}, 0, k + 1));
+};
+/** A dropped name's pick brief (in place of asPick's): why it is here, its opener, and the bridge on the last one. */
+// The last dropped review hands over only when a board follows (the spike, before the 22/11 move); before the scenario it ends on
+// its two roles like any review there.
+const droppedBridge = (L) => (L.weeklistDrop && L.weeklistDrop.k === L.weeklistDrop.total && weeklistNext().role !== 'watch' ? weeklistNext() : null);
+const asDropped = (brief, L) => {
+  const D = L.weeklistDrop;
+  const W = L.weeklist ?? {};
+  const bridge = droppedBridge(L);
+  return [
+    `SOI MÃ BỊ LOẠI KHỎI DANH SÁCH TUẦN (người dùng 2026-11-22: "If the stock be excluded on the consider listing also have the review with this stock for me"): ${L.symbol} (${L.name ?? '—'}, ${L.exchange ?? '—'}) nằm trong danh sách mã cần quan tâm của bản tuần ${W.weekDm ?? '—'}${W.groupName ? `, nhóm ${String(W.groupName).toLowerCase()}` : ''}; hôm nay đóng cửa ${vi(L.price)} (${fmtPct(L.changePercent)}), DƯỚI giá lưu ý ${vi(W.watchDown)} nên bị loại. RS 1M ${L.rs1m ?? '—'}${L.volumeVsSma20Percent != null ? `, KL ${fmtPct(L.volumeVsSma20Percent, 0)} so TB20` : ''}. Scene này đứng NGAY SAU bảng danh sách tuần${D.total > 1 ? ` (mã bị loại thứ ${D.k}/${D.total})` : ''}, trước ${weeklistNext().name}. (Chỉ cho đạo diễn: ${L.filters?.length ? `có mặt ở bộ lọc ${L.filters.join(', ')}` : 'không nằm trong ba bộ lọc hôm nay'}.) Lời KHÔNG nói mã có hay không có ở bộ lọc nào (verify \`review-overlap\`), KHÔNG "bạn chọn".`,
+    ...brief.slice(1).filter((l) => !String(l).startsWith('Cùng khuôn câu') && !String(l).startsWith(LONE_LEADER)).map(noLeaderTag),
+    `Câu đầu: "${D.total === 1 ? 'Mã bị loại hôm nay' : ORD_DROP[D.k] ?? 'Mã bị loại tiếp theo'} là ${L.symbol}." — KHÔNG đọc lại giá lưu ý (bảng danh sách vừa nói), rồi price action của bản soi${bridge ? ' trong MỘT câu, về cây nến hôm nay (beat 2 ghim câu này, atSentence 1)' : ''}, rồi hai câu vai${bridge ? ' (beat 3 ghim câu người đang giữ, atSentence 2)' : ''}; chữ "là" tách cụm khỏi chữ cái đầu (voice.letters đánh vần); eyebrow "${fmt.pick?.eyebrow ? 'Soi mã bị loại' : 'Soi mã'} · ${L.symbol}"; cùng phương pháp với mọi scene soi mã: price action trước, MA50/MA200 của FireAnt, một thế giá, không gọi giá.`,
+    ...(bridge ? [`Mã bị loại cuối cùng, ngay trước ${bridge.name}: sau hai câu vai, câu CUỐI CÙNG của scene là câu dẫn, đúng chữ: "${bridge.line}" — scene có năm câu: câu đầu, một câu price action, hai câu vai, câu dẫn.`] : []),
+  ];
+};
+/** The last dropped review with a bridge says five sentences (opener, one price-action line, two roles, the bridge): its beats move up one. */
+const droppedBeats = (beats, L) => (droppedBridge(L) ? beats.map((b, k) => ({...b, atSentence: k})) : beats);
 
 /**
  * What a Momentum board says (2026-10-09, director + trader-viewer review — the viewer "lost a lot of money" and read a
@@ -1396,12 +1771,16 @@ const asPick = (brief, L, n) => [
   ...brief.slice(1).filter((l) => !String(l).startsWith('Cùng khuôn câu') && !String(l).startsWith(LONE_LEADER)).map(noLeaderTag),
   // No leader scene before it (the daily reviews only the names in all three filters since 2026-10-06): the first pick
   // opens the reviews like a first leader would.
-  `Câu đầu: "${!leaderTotal && n === 1 ? `${sectorTotal + pickTotal() === 1 ? LONE_REVIEW : 'Mã đầu tiên'} là ${L.symbol}.` : `Thêm một mã đáng chú ý là ${L.symbol}, …`}" — chữ "là" tách cụm khỏi chữ cái đầu (voice.letters đánh vần); eyebrow "Soi mã · ${L.symbol}"; cùng phương pháp với scene soi mã của bộ lọc: price action trước, MA50/MA200 của FireAnt, một thế giá, nhánh nếu … thì không gọi giá.`,
+  `Câu đầu: "${!leaderTotal && n === 1 ? `${sectorTotal + pickTotal() === 1 ? LONE_REVIEW : 'Mã đầu tiên'} là ${L.symbol}.` : `Thêm một mã đáng chú ý là ${L.symbol}, …`}" — chữ "là" tách cụm khỏi chữ cái đầu (voice.letters đánh vần); eyebrow "${pickEyebrow(L, `Soi mã · ${L.symbol}`)}"; cùng phương pháp với scene soi mã của bộ lọc: price action trước, MA50/MA200 của FireAnt, một thế giá, nhánh nếu … thì không gọi giá.`,
   // The last pick hands over to the weekly's plan (rules.formats.weekly.watch.bridge, 2026-10-09).
   // The sector leader hands over to what follows it (another pick, a Momentum board, or the plan): sectorPickHandOff.
   ...(L.sectorLeader ? sectorPickHandOff() : fmt.watch?.bridge && n === sectorTotal + pickTotal() && fmt.roles[fmt.roles.indexOf('watch') - 1] === picksAfter ? [`Mã cuối, ngay trước kế hoạch tuần tới: sau hai câu vai, câu CUỐI CÙNG của scene là câu dẫn, đúng chữ: "${WATCH_BRIDGE}" (thay "Còn VN-Index thì sao?").`] : []),
 ];
-const pushLeader = (pick, L, spec) => push(pick ? 'pick' : 'leader', pick ? {...spec, brief: asPick(spec.brief, L, pick)} : spec);
+// The daily's pick eyebrows (rules.formats.daily.pick, user 2026-11-22: "The scene soi ma become: soi ma bien dong manh trong
+// phien hom nay"): the user's picks "Soi mã biến động mạnh · <MÃ>", the names dropped off the weekly list "Soi mã bị loại · <MÃ>";
+// the sector leader and a format without the block keep "Soi mã · <MÃ>".
+const pickEyebrow = (L, eyebrow) => (!fmt.pick?.eyebrow || L.sectorLeader ? eyebrow : `${L.weeklistDrop ? 'Soi mã bị loại' : fmt.pick.eyebrow} · ${L.symbol}`);
+const pushLeader = (pick, L, spec) => push(pick ? 'pick' : 'leader', pick ? {...spec, eyebrow: pickEyebrow(L, spec.eyebrow), ...(L.weeklistDrop ? {beats: droppedBeats(spec.beats, L)} : {}), brief: L.weeklistDrop ? asDropped(spec.brief, L) : asPick(spec.brief, L, pick)} : spec);
 /** The pick scenes, right after the last leader scene; a name with no photo is dropped with the reason printed. */
 // `n` counts the picks that get a scene, so the first BUILT pick is pick 1 even when an earlier request had no photo.
 const buildPicks = () => {
@@ -1439,6 +1818,9 @@ const buildLeader = (L, rank, pick = 0) => {
   const fa = photo(`${sym}-fireant`);
   if (fa?.calib) return buildLeaderFireant(L, rank, fa, pick);
   const p = need(photo(`${sym}-terminal`), `${sym}-terminal`);
+  // No FireAnt photo, but a calibrated terminal one and a review the pack carries: the review's marks and its two roles go on
+  // the terminal chart (2026-11-04) — the default marks below know neither.
+  if (p.calib && L.review) return buildLeaderFireant(L, rank, p, pick, 'terminal');
   const crop = R.shots.terminalAnalyze.crop;
   // The volume detail belongs to a name the viewer SAW on the spike board: since 2026-10-01 the board
   // lists the whole filter (two columns of up to ten), so any gainer or loser on it counts; with the
@@ -1498,10 +1880,29 @@ const spikingOf = (L) => {
  * its own review warns to watch it (user 2026-10-05: "combine into the VIC symbol review scene … warning the trader monitor the
  * behavior of VIC, not compare it with the market VNIndex"). */
 const carrier = (L) => !!F.flow?.impact?.lead && F.flow.impact.lead.symbol === L.symbol && Math.abs(F.flow.impact.leadShare ?? 0) >= (R.screener.impact?.minShare ?? 50);
-const buildLeaderFireant = (L, rank, p, pick = 0) => {
+/**
+ * The terminal's /analyze photo laid out like a FireAnt one (2026-11-04: the session that ran the reel had no macOS
+ * Accessibility/Screen Recording, so no FireAnt photo could be taken; the four symbol reviews were written on price/date and
+ * the default terminal marks dropped them and their two roles). Same price/date calibration format as FireAnt's; crop =
+ * rules.shots.terminalAnalyze.crop (price + volume, the price axis cut off), plates kept above the volume pane (y 0.553) and
+ * left of the price axis (x 0.956), no FireAnt legend masks. The terminal draws its own trendlines and signal arrows — the
+ * brief tells the writer not to read them.
+ */
+const TERMINAL_SPEC = () => ({
+  cropRect: terminalCrop(),
+  fixedMasks: terminalAxisMask(),
+  scaleX: 0.956,
+  floorY: 0.55,
+  legendMasks: false,
+  priceVolumeOnly: false,
+  maskAfterEdition: false,
+  source: 'zionle.io.vn',
+});
+const buildLeaderFireant = (L, rank, p, pick = 0, kind = 'fireant') => {
   const sym = L.symbol.toLowerCase();
   const spiking = spikingOf(L);
-  const ma = tryJson(`public/${DIR}/${sym}-fireant.ma.json`);
+  const terminal = kind === 'terminal';
+  const ma = terminal ? null : tryJson(`public/${DIR}/${sym}-fireant.ma.json`);
   // The review's marks are used only when facts.mjs validated it and carried its cited numbers (leaders.top[i].review) —
   // otherwise its labels would print figures verify cannot trace. A file the pack does not carry is said out loud.
   const reviewFile = `content/review/symbols/${date}/${L.symbol}.json`;
@@ -1511,9 +1912,9 @@ const buildLeaderFireant = (L, rank, p, pick = 0) => {
   const analyzed = tryJson(`${PATHS.analyze}/${date}/${L.symbol}.json`)?.price_history ?? [];
   const openOf = new Map(analyzed.map((b) => [b.t, b.o]));
   // The calibration bars carry h/l/c; a candle read (a wick's box) also needs the open, from the same /analyze bars.
-  const bars = (tryJson(`public/${DIR}/${sym}-fireant.bars.json`) ?? analyzed).map((b) => (b.o == null && openOf.has(b.t) ? {...b, o: openOf.get(b.t)} : b));
-  const FA = L.fireant ?? {};
-  const out = fireantLeaderVisual({L, p, ma, review, bars, date, spec: R.shots.fireantStock, spiking, volLabel: volVs20(L), maskColor: R.shots.maskColor});
+  const bars = (tryJson(`public/${DIR}/${sym}-${kind}.bars.json`) ?? analyzed).map((b) => (b.o == null && openOf.has(b.t) ? {...b, o: openOf.get(b.t)} : b));
+  const FA = terminal ? {} : (L.fireant ?? {});
+  const out = fireantLeaderVisual({L, p, ma, review, bars, date, spec: terminal ? TERMINAL_SPEC() : R.shots.fireantStock, spiking, volLabel: volVs20(L), maskColor: terminal ? TERMINAL_BG : R.shots.maskColor});
   const maLine = FA.ma50 != null || FA.ma200 != null
     ? `MA của FireAnt (đọc trên ảnh ngày ${F.session.dm}, không tự tính): ${FA.ma50 != null ? `MA50 ${vi(FA.ma50)} (giá ${fmtPct(FA.aboveMa50Percent, 1)})` : 'MA50 —'}${FA.ma200 != null ? `, MA200 ${vi(FA.ma200)} (giá ${fmtPct(FA.aboveMa200Percent, 1)})` : ', MA200 —'} — hai đường trên chart là của FireAnt; lời nói "trên MA50", "MA50 trên MA200"`
     : `Ảnh FireAnt chưa có MA50/MA200 (cần thêm chỉ báo trên tab ${R.shots.fireantStock?.tab ?? 'VNM'}): không nhắc MA50/MA200 trên chart; EMA50 của terminal ${vi(L.ema50)} chỉ là bối cảnh, không lên màn hình`;
@@ -1531,7 +1932,9 @@ const buildLeaderFireant = (L, rank, p, pick = 0) => {
     visual: out.visual,
     brief: [
       `${ordOf(rank)} (RS 1M xếp #${rank} trong ${leaderTotal} mã được soi; # chỉ cho đạo diễn, không lên màn hình) — ${L.symbol} (${L.name}, ${L.exchange}): giá ${vi(L.price)} nghìn đồng, ${fmtPct(L.changePercent)} hôm nay, RS 1M ${L.rs1m}, RS 52W ${L.rs52w}. ${leaderNoFilters(L, ordOf(rank))}`,
-      `Chart: ảnh FireAnt nến ngày của ${L.symbol} (không còn ảnh terminal có trendline)${(ma?.asOf?.back ?? 0) > 0 ? `; ảnh chụp sau phiên ${F.session.dm} nên các phiên sau đó được che — chart dừng ở nến ${F.session.dm}` : ''}. ${maLine}.`,
+      terminal
+        ? `Chart: ảnh /analyze của TERMINAL (dự phòng — phiên này không chụp được ảnh FireAnt của ${L.symbol}), mark của bản soi đặt theo giá/ngày như trên FireAnt. Terminal tự vẽ trendline nét đứt và mũi tên tín hiệu của nó: lời KHÔNG kể các đường đó, chỉ kể mark của bản soi. KHÔNG có MA50/MA200 của FireAnt trên chart này: lời không nhắc MA50/MA200 như một mức trên chart; EMA50 của terminal ${vi(L.ema50)} chỉ là bối cảnh, không lên màn hình.`
+        : `Chart: ảnh FireAnt nến ngày của ${L.symbol} (không còn ảnh terminal có trendline)${(ma?.asOf?.back ?? 0) > 0 ? `; ảnh chụp sau phiên ${F.session.dm} nên các phiên sau đó được che — chart dừng ở nến ${F.session.dm}` : ''}. ${maLine}.`,
       ...(L.review ? [`Bản soi của symbol-reviewer (${L.review.path}, bản đọc .md cùng tên): thế giá ${L.review.setup} — ${L.review.verdict}${L.review.priceAction?.read ? ` Price action (${L.review.priceAction.structure}): ${L.review.priceAction.read} — nói bằng động từ của trader (vượt đỉnh, bị bán từ đỉnh, rút chân, kiểm định, giữ hỗ trợ, thủng trendline, chạm kháng cự), giá đọc ra lời tối đa hai mức, nhãn trên chart mang phần còn lại.` : ''}${(review?.branches ?? []).length ? ` Nhánh: ${review.branches.map((b) => `nếu ${cond(b.if)} thì ${then(b.then)}`).join('; ')}.` : ''} Lời mọc từ bản soi: price action → chi tiết của bản soi → ${roles ? 'HAI VAI (beat 3)' : 'mức của một nhánh'} (câu về bộ lọc trong verdict là cho đạo diễn, KHÔNG lên lời — người dùng 2026-10-05); số đọc ra lời lấy từ leaders.top[].review.numbers${L.review.pending.length ? `; ô còn chờ (${L.review.pending.join(', ')}) thì không nói tới` : ''}.`] : exists(reviewFile) ? [`Có ${reviewFile} nhưng pack không mang nó (lỗi soát, hoặc facts.mjs chưa chạy lại sau bản soi): scene dùng mark và chi tiết mặc định.`] : []),
       `Chi tiết riêng của mã này: ${noLeaderTag(out.detail) || 'không có'}.`,
       ...(roles ? [`HAI VAI — BEAT 3 "Hành động" (người dùng 2026-10-07: "add the role of holder and not holder with action and behavior like 'Không mua đuổi' with not holder when it exhausted run, and … with holder: 'nếu dưới giá …' thì hạ tỷ trọng & chốt lời một nửa"; bản soi §6b/§6c): máy lùi về nến cuối và đường giá của từng vai; plate đỏ "${roles.holder.plate}"${Number.isFinite(roles.holder.price) ? ` trên đường ${vi(roles.holder.price)}` : ' cạnh nến cuối'}, plate trắng "${roles.notHolder.plate}"${Number.isFinite(roles.notHolder.price) ? ` trên đường ${vi(roles.notHolder.price)}` : ' cạnh nến cuối'}. Vai đang giữ — case ${roles.holder.case}: ${roles.holder.if ? `${roles.holder.if} → ` : ''}${roles.holder.then}; vai chưa có hàng — case ${roles.notHolder.case}: ${roles.notHolder.if ? `${roles.notHolder.if} → ` : ''}${roles.notHolder.then}. Lời: HAI CÂU CUỐI của scene, theo thứ tự — "${roleSay(roles.holder, 'Đang giữ')}" rồi "${roleSay(roles.notHolder, 'Chưa có hàng')}" (đọc số thành chữ; nắn chữ cho tự nhiên được, giữ giá và hành động của bản soi; mỗi câu tối đa MỘT số; tên chỉ báo không đứng sát số). Câu ghim beat 3 là câu của người đang giữ. Headline beat 3: "${roles.holder.headline ?? 'Đang giữ: …'}" / "${roles.notHolder.headline ?? 'Chưa mua: …'}" (mỗi dòng ≤ 26 ký tự, số có trong pack). Hai câu này THAY nhánh "nếu … thì" và câu rủi ro${dangerNow ? ' của mức nguy hiểm (bảng của bản soi đã tính mức nguy hiểm vào hai vai)' : ''}.`] : dangerNow ? [`Thị trường đang ở MỨC NGUY HIỂM của hệ thống người dùng (${F.distribution.count} phiên phân phối ≥ ${F.distribution.dangerAt}): thêm MỘT câu nhắc rủi ro của chính mã này — mức nó đang giữ (${level}) — như bước "${DG.action}", không gọi mua bán.`] : []),
@@ -1573,17 +1976,24 @@ const weeklyPlanBrief = ({SC, PW, zoneText}) => {
   // ("lời chỉ 'chờ phiên FTD'") — repeating the day cost four words over the cap.
   const s2 = inRally ? `"Trạng thái chỉ đổi khi có phiên FTD mới." (FTD sớm nhất ${wdIn(ftdEarliest.weekday)} ${ftdEarliest.dm} — scene market đã nói ngày, KHÔNG lặp; nhãn "${ftdWaitPlate}" mang luật)`
     : inCorrection ? '"Trạng thái chỉ đổi khi có phiên FTD mới."'
+    // Under rules.distribution.ladderFrom (noDd): what changes the state is the uptrend's failure level, as the daily's payoff.
+    : noDd ? `"Thủng đáy nhịp hồi thì phiên FTD thất bại." (KHÔNG câu ngưỡng "thêm … phiên phân phối nữa là …" — ${noLadderWhy}; đường vàng và nhãn "Thủng ${F.state.rallyLow != null ? vi(F.state.rallyLow) : '—'} → FTD thất bại" ở beat 2 mang mức đó)`
     : `"Thêm ${NUMW[nextState.n] ?? nextState.n} phiên phân phối nữa là ${nextState.name.toLowerCase()}."`;
-  const s3 = outOfUptrend ? '"Có hàng thì hạ tỷ trọng và tuân thủ cắt lỗ."' : '"Có hàng thì rà lại điểm cắt lỗ của từng mã."';
-  const s4 = outOfUptrend ? '"Chưa có hàng thì đứng ngoài, không mua đuổi nhịp hồi, chờ phiên FTD mới."' : '"Chưa có hàng thì không mua đuổi."';
+  // A rally attempt speaks the user's lines of 25/10 (rules formats.weekly.watch.rally): holder, not-holder, then the close in place
+  // of s2 — "Thị trường chưa xác định khi chưa có phiên FTD."; a correction keeps the 8/10 lines.
+  const RL = inRally ? PW.rally ?? null : null;
+  const s3 = RL?.holder ? `"${RL.holder}"` : outOfUptrend ? '"Có hàng thì hạ tỷ trọng và tuân thủ cắt lỗ."' : '"Có hàng thì rà lại điểm cắt lỗ của từng mã."';
+  const s4 = RL?.notHolder ? `"${RL.notHolder}"` : outOfUptrend ? '"Chưa có hàng thì đứng ngoài, không mua đuổi nhịp hồi, chờ phiên FTD mới."' : '"Chưa có hàng thì không mua đuổi."';
   const head = [
     [u0 ? `Vượt ${vi(u0.at)} → ${nextUp ? nextUp.replace(/^<|>$/g, '') : 'kháng cự kế'}` : 'Kịch bản tích cực', PW.headline],
     [d0 ? `Thủng ${vi(d0.rally ? rallyAt(d0) : d0.at)} → ${d1 ? vi(d1.at) : 'hỗ trợ kế'}` : 'Kịch bản tiêu cực', outOfUptrend ? 'Chờ phiên FTD mới' : (dangerNow ? 'Rà lại từng mã và rủi ro' : 'Giữ kỷ luật cắt lỗ')],
   ];
   return [
     `KẾ HOẠCH CHO TUẦN TỚI — payoff của hook (người dùng 2026-10-09: "With weekly the intro must have the sentence like: cung minh review va ke hoach giao dich cho tuan toi nhe."; vox-director loop_close). 2026-10-09 (đạo diễn + người xem trader, orchestrator gộp): NĂM câu, khoảng ${PW.words} chữ (trần ${PW.maxWords ?? R.narration.maxWordsPerScene}), ~18 giây, theo thứ tự mốc trên → mốc dưới → điều gì đổi trạng thái → người đang có hàng → người chưa có hàng. Chữ chung của hệ thống, KHÔNG gọi giá, KHÔNG lệnh mua bán, không mã nào. Lời phải có "${PW.mustSay.join('" hoặc "')}" (verify review-plan).`,
-    `Khuôn năm câu (s0–s2 nắn chữ cho tự nhiên được, giữ ý và thứ tự; <…> đọc thành chữ, điểm đọc tròn): s0 ${s0} · s1 ${s1} · s2 ${s2} · s3 ${s3}${outOfUptrend ? ' (câu của chính người dùng 8/10)' : ''} · s4 ${s4} (hai câu vai, như vai đang giữ / chưa có hàng của scene soi mã từ 7/10). HAI CÂU VAI GIỮ NGUYÊN CHỮ — không cắt ${outOfUptrend ? '"đứng ngoài", "chờ phiên FTD mới"' : 'chữ nào'} (F4 2026-10-09: bản tập dượt 8/10 cắt chúng cho vừa trần cũ); câu dài thì nắn s0–s2.`,
-    `Beat 1 ← s0 (atSentence 0): đường xanh các mốc phía trên — ${(SC?.up ?? []).map(zoneText).join(' → ') || '—'}; headline "${head[0][0]}" / "${head[0][1]}" (dòng 2 đúng chữ headline beat 2 của hook). Beat 2 ← s1 (atSentence 1), máy đứng yên: các mốc phía dưới — ${(SC?.down ?? []).map((z) => (z.rally ? `${zoneText(z)} (${inRally ? 'đáy nỗ lực phục hồi' : 'đáy nhịp hồi'}; đường vàng, nhãn "Thủng ${vi(rallyAt(z))} → ${rallyOutcome}")` : zoneText(z))).join(' → ') || '—'}${holdLow != null && inCorrection ? `; đáy điều chỉnh ${vi(holdLow)} (đường vàng)` : ''}; nhãn "${outOfUptrend ? ftdWaitPlate : `Thêm ${nextState.n} phiên phân phối → ${nextState.name.toLowerCase()}`}" (đỏ)${inCorrection ? ' như bản phiên 8/10' : ''}; headline "${head[1][0]}" / "${head[1][1]}".`,
+    RL?.close
+      ? `Khuôn năm câu (s0–s1 nắn chữ cho tự nhiên được, giữ ý; <…> đọc thành chữ, điểm đọc tròn): s0 ${s0} · s1 ${s1} · s2 ${s3} · s3 ${s4} · s4 "${RL.close}" — ba câu cuối là chữ người dùng 2026-10-25 (rules formats.weekly.watch.rally), GIỮ ĐÚNG CHỮ, kể cả "kỉ luật", "fomo"; KHÔNG thêm "Trạng thái chỉ đổi khi có phiên FTD mới." (câu cuối đã nói).`
+      : `Khuôn năm câu (s0–s2 nắn chữ cho tự nhiên được, giữ ý và thứ tự; <…> đọc thành chữ, điểm đọc tròn): s0 ${s0} · s1 ${s1} · s2 ${s2} · s3 ${s3}${outOfUptrend ? ' (câu của chính người dùng 8/10)' : ''} · s4 ${s4} (hai câu vai, như vai đang giữ / chưa có hàng của scene soi mã từ 7/10). HAI CÂU VAI GIỮ NGUYÊN CHỮ — không cắt ${outOfUptrend ? '"đứng ngoài", "chờ phiên FTD mới"' : 'chữ nào'} (F4 2026-10-09: bản tập dượt 8/10 cắt chúng cho vừa trần cũ); câu dài thì nắn s0–s2.`,
+    `Beat 1 ← s0 (atSentence 0): đường xanh các mốc phía trên — ${(SC?.up ?? []).map(zoneText).join(' → ') || '—'}; headline "${head[0][0]}" / "${head[0][1]}" (dòng 2 đúng chữ headline beat 2 của hook). Beat 2 ← s1 (atSentence 1), máy đứng yên: các mốc phía dưới — ${(SC?.down ?? []).map((z) => (z.rally ? `${zoneText(z)} (${inRally ? 'đáy nỗ lực phục hồi' : 'đáy nhịp hồi'}; đường vàng, nhãn "Thủng ${vi(rallyAt(z))} → ${rallyOutcome}")` : zoneText(z))).join(' → ') || '—'}${holdLow != null && inCorrection ? `; đáy điều chỉnh ${vi(holdLow)} (đường vàng)` : ''}${noDd ? '' : `; nhãn "${outOfUptrend ? ftdWaitPlate : `Thêm ${nextState.n} phiên phân phối → ${nextState.name.toLowerCase()}`}" (đỏ)${inCorrection ? ' như bản phiên 8/10' : ''}`}; headline "${head[1][0]}" / "${head[1][1]}".`,
     `${inRally ? `Nỗ lực phục hồi (ngày ${F.state.rallyDay}, từ ${F.state.sinceDm}; chữ của người dùng, cả lời lẫn headline — không xen "hồi phục", như bản phiên 9/10): KHÔNG đếm phiên phân phối, KHÔNG đồng hồ hết hạn; thủng ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'} là nỗ lực phục hồi thất bại — chưa có FTD nên KHÔNG "FTD thất bại" (phiên FTD ${ftd?.dm ?? ''} đã thất bại${ftd?.ended ? ` hôm ${ftd.ended.dm}` : ''} — scene market nói); KHÔNG đọc luật FTD (ngày 1, ngày ${F.rules.ftdMinDay}) — nhãn "${ftdWaitPlate}" mang nó.` : inCorrection ? `Trạng thái điều chỉnh: KHÔNG đếm phiên phân phối, KHÔNG đồng hồ hết hạn, KHÔNG "thủng … là FTD thất bại" (phiên FTD ${ftd?.dm ?? ''} đã thất bại${ftd?.ended ? ` hôm ${ftd.ended.dm}` : ''} — scene market nói); KHÔNG đọc luật FTD (ngày 1, ngày ${F.rules.ftdMinDay}) — nhãn mang nó.` : `${dangerNow ? `Đang ở mức nguy hiểm (${F.distribution.count} ≥ ${F.distribution.dangerAt}): câu người có hàng là bước "${DG.action}" của hệ thống. ` : ''}Không đồng hồ hết hạn.`} Tối đa ba số đọc ra lời (mốc trên, mốc dưới, mốc kế dưới); số lấy từ scenario.up / scenario.down; nhãn giữ số lẻ của pack.`,
   ];
 };
@@ -1621,7 +2031,7 @@ const buildWatch = () => {
   }
   // The rally low when the scenario block did not carry it (an older pack), as the scene always did.
   if (!downs.some(({z}) => z.rally) && holdVisible) marks.push({kind: 'hline', y: clamp(holdY), accent: 'gold', beat: 1, label: `Thủng ${vi(holdLow)} → ${rallyOutcome}`, labelSide: 'left'});
-  marks.push(lab(clamp(lastX - 0.03), clamp(lastY - 0.1), inCorrection || inRally ? ftdWaitPlate : `Thêm ${nextState.n} phiên phân phối → ${nextState.name.toLowerCase()}`, 'red', 1, 'end'));
+  if (!noDd) marks.push(lab(clamp(lastX - 0.03), clamp(lastY - 0.1), inCorrection || inRally ? ftdWaitPlate : `Thêm ${nextState.n} phiên phân phối → ${nextState.name.toLowerCase()}`, 'red', 1, 'end'));
   // The weekly's plan says the action in beat 2's headline ("Rà lại từng mã và rủi ro"): its plate names the level only.
   if (dangerNow) marks.push(lab(clamp(lastX - 0.03), clamp(lastY - 0.14), PW?.words ? DG.vi : `${DG.vi}: ${DG.action}`, 'red', 1, 'end'));
   // Beat 1 frames the last candle and the bull path's lines; beat 2 (static: the payoff) widens to reach the bear path.
@@ -1645,7 +2055,7 @@ const buildWatch = () => {
         ? `Beat 2 — kịch bản tiêu cực: các mốc phía dưới, gần trước: ${downText}. Mốc đầu là ĐÁY NỖ LỰC PHỤC HỒI ${vi(holdLow)} (đường vàng, nhãn "Thủng ${vi(holdLow)} → ${rallyOutcome}"): khuôn "Kịch bản tiêu cực: nếu thủng <đáy nỗ lực> thì nỗ lực phục hồi thất bại, chỉ số về <mốc kế>." — KHÔNG "FTD thất bại" (chưa có FTD mới; phiên FTD ${ftd?.dm ?? ''} đã thất bại${ftd?.ended ? ` hôm ${ftd.ended.dm}` : ''}). Rồi ĐIỀU KIỆN của nhánh tích cực theo quy tắc, MỘT câu ngắn: chờ phiên FTD — nhãn "${ftdWaitPlate}" mang luật (người dùng 2026-10-08 không muốn đọc luật FTD ở market; ở watch nhãn nói, lời chỉ "chờ phiên FTD"). KHÔNG đếm phiên phân phối, KHÔNG đồng hồ hết hạn.`
         : inCorrection
         ? `Beat 2 — kịch bản tiêu cực: các mốc phía dưới, gần trước: ${downText}${holdLow != null ? `; đáy điều chỉnh ${vi(holdLow)} (thủng là đáy mới — đường vàng)` : ''}. Khuôn: "Kịch bản tiêu cực: nếu thủng <mốc 1> thì chỉ số về <mốc 2>." — KHÔNG "thủng … là FTD thất bại" (phiên FTD ${ftd?.dm ?? ''} đã thất bại${ftd?.ended ? ` hôm ${ftd.ended.dm}` : ''}; scene market nói điều đó). Rồi luật của trạng thái điều chỉnh (theo quy tắc): một phiên đóng cửa tăng là ngày 1 của nỗ lực hồi phục, phiên FTD từ ngày ${F.rules.ftdMinDay}, tăng từ ${vi(F.rules.ftdMinChangePercent)}% với khối lượng cao hơn — nhãn "Chờ ${ftdRule}". KHÔNG đếm phiên phân phối, KHÔNG đồng hồ hết hạn.`
-        : `Beat 2 — kịch bản tiêu cực: các mốc phía dưới, gần trước: ${downText}. Khuôn: "Kịch bản tiêu cực: nếu thủng <mốc 1> thì chỉ số về <mốc 2>; thủng đáy nhịp hồi là phiên FTD thất bại." Rồi luật: thêm ${nextState.n} phiên phân phối là ${nextState.name.toLowerCase()}${nextState.danger ? ' (MỨC NGUY HIỂM của hệ thống người dùng)' : ''}${nextExp ? `; phiên ${nextExp.dm} hết hạn sau ${nextExp.sessionsLeft} phiên (để nhãn nói hoặc bỏ nếu chật)` : ''}.`,
+        : `Beat 2 — kịch bản tiêu cực: các mốc phía dưới, gần trước: ${downText}. Khuôn: "Kịch bản tiêu cực: nếu thủng <mốc 1> thì chỉ số về <mốc 2>; thủng đáy nhịp hồi là phiên FTD thất bại." ${noDd ? `KHÔNG câu luật "thêm … phiên phân phối là …" hôm nay — ${ftdDay ? 'phiên FTD vừa xoá số phiên phân phối (người dùng 2026-11-04: "since all the DD already ignore and cancel")' : noLadderWhy}; scene kết ở nhánh tiêu cực.` : `Rồi luật: thêm ${nextState.n} phiên phân phối là ${nextState.name.toLowerCase()}${nextState.danger ? ' (MỨC NGUY HIỂM của hệ thống người dùng)' : ''}${nextExp ? `; phiên ${nextExp.dm} hết hạn sau ${nextExp.sessionsLeft} phiên (để nhãn nói hoặc bỏ nếu chật)` : ''}.`}`,
       ...(dangerNow ? [`ĐANG Ở MỨC NGUY HIỂM (${F.distribution.count} phiên phân phối ≥ ${F.distribution.dangerAt}, hệ thống người dùng 2026-10-01): giữ lời cảnh báo — một câu "${DG.action}", không gọi mua bán.`] : []),
       'Máy đứng yên ở beat 2. Câu ngắn, chậm. Số đọc thành chữ (điểm tròn: "một nghìn bảy trăm bảy mươi lăm"); nhãn giữ số lẻ của pack (scenario.*).',
       `Số lấy từ scenario.up / scenario.down và watch[] của fact pack (${F.watch.map((w) => `nếu ${w.if} → ${w.then}`).join('; ')}).`,
@@ -1833,10 +2243,13 @@ const buildSectors = () => {
   // s1 (2026-10-10, user: "mentiond the major raking from 1 to 3 and mention its stock on this major"): the lit groups in
   // rank order, full names, each with its strongest ticker; and the words s0 + s1 + the last sentence take (a figure read
   // out is ~3 words), so the brief says whether the % above SMA200 observation still fits under maxWords.
-  const threeSay = `Dẫn đầu là ${focus.map((g, i) => `${i === 1 ? 'rồi ' : ''}${g.name}${g.top?.[0]?.symbol ?? g.strongest?.symbol ? ` với ${g.top?.[0]?.symbol ?? g.strongest.symbol}` : ''}`).join(', ')}.`;
+  // s0 names no group ("nhóm ngành mạnh nhất"), so s1 opens on the count of groups rather than a second "dẫn đầu"
+  // (2026-10-25, the user's "optimize the sentence on the scene 05").
+  const groupSay = focus.map((g) => `${g.name}${g.top?.[0]?.symbol ?? g.strongest?.symbol ? ` với ${g.top?.[0]?.symbol ?? g.strongest.symbol}` : ''}`);
+  const threeSay = `${focus.length > 1 ? `${['Hai', 'Ba', 'Bốn', 'Năm'][focus.length - 2] ?? focus.length} nhóm đầu là ${groupSay.slice(0, -1).join(', ')} và ${groupSay.at(-1)}` : `Dẫn đầu là ${groupSay[0]}`}.`;
   const run = reviewsAfterSectors();
   const lastSay = run.length ? sectorsInvite() : (fmt.watch?.bridge ?? 'Vậy tuần tới canh gì?');
-  const planWords = [`Bảng ngành tuần này, nhóm đứng đầu có RS một tháng`, threeSay, lastSay].join(' ').split(/\s+/).filter(Boolean).length + 3;
+  const planWords = [`Tuần này, nhóm ngành mạnh nhất có RS một tháng`, threeSay, lastSay].join(' ').split(/\s+/).filter(Boolean).length + 3;
   push('sectors', {
     eyebrow: 'Xếp hạng ngành',
     // Beat 1 on s0 (the board, the leading group's median), beat 2 — the top three rows lit — on s1, the sentence naming
@@ -1850,7 +2263,7 @@ const buildSectors = () => {
       `Beat 1 = bảng hiện dần từ trên xuống (RS 1M trung vị thành thanh); beat 2 = ${focus.map((g) => g.name).join(', ')} sáng lên${tickers ? ' cùng các mã mạnh nhất của chúng' : ''}, các dòng khác mờ, nhãn "${label}" thay caption — câu ghim beat 2 (atSentence 1) là câu s1 bên dưới: ${focus.length} nhóm đang sáng, mỗi nhóm một mã.`,
       // 2026-10-09 (trader-viewer: "I do not trade 'Hàng & DV công nghiệp' (23 names); the useful column is % above
       // MA200"): one number for the leader, the contrast from the share-above-SMA200 column, then the hand-off to breakdown.
-      `LỜI — khoảng ${wordsOf('sectors')} chữ (trần ${fmt.sectors?.maxWords ?? R.narration.maxWordsPerScene}), BA câu theo thứ tự, BỐN khi còn chữ cho s2 (người dùng 2026-10-10: "on the scene 05, mentiond the major raking from 1 to 3 and mention its stock on this major"): (s0, beat 1, atSentence 0) bảng và RS 1M trung vị của nhóm dẫn đầu, MỘT số — "Bảng ngành tuần này, nhóm đứng đầu có RS một tháng ${top[0].rs1m}." (headline beat 1 mang tên gọn "${top[0].short}"; lời viết "RS một tháng": voice.letters đọc "RS", không đọc "1M" — check narration FAIL với chữ số); (s1, beat 2, atSentence 1 — ${focus.length} dòng đầu sáng lên) ${focus.length} nhóm hạng 1 → ${focus.length} theo thứ tự, TÊN ĐẦY ĐỦ, mỗi nhóm MỘT mã — mã mạnh nhất của nó (top[0], RS 1M cao nhất), viết in hoa: "${threeSay}" — tên nhóm dẫn đầu nói MỘT lần trong cả scene (s0 không lặp nó); (s2, tùy ngân sách) MỘT nhận xét từ cột % MÃ TRÊN SMA200, số của pack (${focus.map((g) => `${g.name} ${g.aboveSma200Share ?? '—'}%`).join(', ')}${hiShare && loShare && hiShare !== loShare ? `; tương phản trên bảng: ${hiShare.name} ${hiShare.aboveSma200Share}%, ${loShare.name} ${loShare.aboveSma200Share === 0 ? 'không còn mã nào' : `${loShare.aboveSma200Share}%`}` : ''}) — ${planWords + 10 <= (fmt.sectors?.maxWords ?? R.narration.maxWordsPerScene) ? `vừa ngân sách (s0 + s1 + câu cuối ≈ ${planWords} chữ): giữ MỘT câu ngắn, ví dụ ${top[0].aboveSma200Share != null ? `"Nhưng chỉ ${top[0].aboveSma200Share} phần trăm mã của nhóm đầu trên MA200."` : 'nói bằng chữ'}` : `KHÔNG đủ chữ (s0 + s1 + câu cuối ≈ ${planWords} chữ): bỏ câu này`}; (câu CUỐI)${run.length ? '' : ' câu trao lời'}${sectorsHandOff()}. Tối đa ba số đọc ra lời; không đọc cột % TUẦN.${weekNote}`,
+      `LỜI — khoảng ${wordsOf('sectors')} chữ (trần ${fmt.sectors?.maxWords ?? R.narration.maxWordsPerScene}), BA câu theo thứ tự, BỐN khi còn chữ cho s2 (người dùng 2026-10-10: "on the scene 05, mentiond the major raking from 1 to 3 and mention its stock on this major"): (s0, beat 1, atSentence 0) RS một tháng của nhóm mạnh nhất, MỘT số, KHÔNG chữ "trung vị" trong lời lẫn headline (người dùng 2026-10-25: "remove 'trung vi' word" — bảng vẫn xếp theo trung vị, người xem không cần chữ đó) — "Tuần này, nhóm ngành mạnh nhất có RS một tháng ${top[0].rs1m}." (headline beat 1 mang tên gọn "${top[0].short}", dòng 2 kiểu "RS 1M đạt ${top[0].rs1m}"; lời viết "RS một tháng": voice.letters đọc "RS", không đọc "1M" — check narration FAIL với chữ số); (s1, beat 2, atSentence 1 — ${focus.length} dòng đầu sáng lên) ${focus.length} nhóm hạng 1 → ${focus.length} theo thứ tự, TÊN ĐẦY ĐỦ, mỗi nhóm MỘT mã — mã mạnh nhất của nó (top[0], RS 1M cao nhất), viết in hoa: "${threeSay}" — tên nhóm dẫn đầu nói MỘT lần trong cả scene (s0 không lặp nó); (s2, tùy ngân sách) MỘT nhận xét từ cột % MÃ TRÊN SMA200, số của pack (${focus.map((g) => `${g.name} ${g.aboveSma200Share ?? '—'}%`).join(', ')}${hiShare && loShare && hiShare !== loShare ? `; tương phản trên bảng: ${hiShare.name} ${hiShare.aboveSma200Share}%, ${loShare.name} ${loShare.aboveSma200Share === 0 ? 'không còn mã nào' : `${loShare.aboveSma200Share}%`}` : ''}) — ${planWords + 10 <= (fmt.sectors?.maxWords ?? R.narration.maxWordsPerScene) ? `vừa ngân sách (s0 + s1 + câu cuối ≈ ${planWords} chữ): giữ MỘT câu ngắn, ví dụ ${top[0].aboveSma200Share != null ? `"Nhưng chỉ ${top[0].aboveSma200Share} phần trăm mã của nhóm đầu trên MA200."` : 'nói bằng chữ'}` : `KHÔNG đủ chữ (s0 + s1 + câu cuối ≈ ${planWords} chữ): bỏ câu này`}; (câu CUỐI)${run.length ? '' : ' câu trao lời'}${sectorsHandOff()}. Tối đa ba số đọc ra lời; không đọc cột % TUẦN.${weekNote}`,
       `MÃ TRONG LỜI: CHỈ ${focus.length} mã của câu s1 (mỗi nhóm hạng 1–${focus.length} một mã: ${focus.map((g) => `${g.top?.[0]?.symbol ?? g.strongest?.symbol ?? '—'} của ${g.short}`).join(', ')}) — câu cuối không mang mã (lời mời cố định từ 2026-10-11), không mã nào khác của bảng (verify review-sectors cảnh báo; rules.formats.${FORMAT}.sectors.maxTickers = ${fmt.sectors?.maxTickers ?? 3}). Viết mã in hoa, voice.letters đánh vần — không viết cách đọc; hai mã cạnh nhau luôn tách bằng chữ ("với", "rồi", "và"). KHÔNG nói mã nào có ở bộ lọc nào (người dùng 2026-10-05: "Not need mentioned the stock on specific filter existed on other filter"). Không khuyên mua bán nhóm ngành hay mã nào.`,
       `${tail.length ? `Cuối bảng xếp hạng (không lên bảng — chỉ nói tên nếu cần, không đọc số): ${tail.slice(-3).map((g) => `#${g.rank} ${g.name}`).join(', ')}. ` : ''}${moves != null ? `So bảng tuần trước (${S.comparedWith}): ${moves}.` : 'Chưa có bảng xếp hạng tuần trước để so (bản đầu tiên): không nói "tăng hạng / tụt hạng".'}`,
     ],
@@ -1917,6 +2330,12 @@ const buildMergedMarket = (frame) => {
   // draws each lost low instead of the distribution arrows and count, and s2 tells it (2026-10-17: the 9/10 template said
   // "thứ Tư là phiên phân phối thứ sáu" for an undercut attempt).
   const failedWeek = inRally || inCorrection ? (F.weekly?.transitions ?? []).filter((x) => x.attempt) : [];
+  // The week's turn INTO the uptrend on a follow-through day (week of 2/11, 2026-11-07: FTD 4/11 on day 12, then 6/11 the
+  // first distribution day of the new trend). The FTD clears the count, so the week's distribution days before it (2/11, the
+  // attempt's sixth) are not "thêm … so với tuần trước": the template said "thêm hai so với tuần trước" at a count of one.
+  const ftdTurn = inUptrend && turned?.why === 'follow-through day' ? turned : null;
+  const ddAfterFtd = ftdTurn ? (F.weekly?.distributionDays ?? []).filter((d) => d.date > ftdTurn.date) : [];
+  const ddBeforeFtd = ftdTurn ? (F.weekly?.distributionDays ?? []).filter((d) => d.date < ftdTurn.date) : [];
   const failedYs = failedWeek.map((x) => priceY(index, x.attempt.rallyLow, indexUnit)).filter((y) => y > C.y + 0.02 && y < C.y + C.h - 0.02);
   const marks = [...frame.marks];
   // beat 3: the week's rule event
@@ -1945,7 +2364,9 @@ const buildMergedMarket = (frame) => {
   // beat 4: the last candle; its own plates only. A rally attempt has no ring and no "Ngày 1" plate (the daily's 9/10
   // patch, frame-audit: the plate collided while the camera moved, the ring sat in the gold line label's path): the gold
   // line is the attempt's low and the beat-4 headline carries its day.
-  if (!inRally) marks.push(todayRing(3));
+  // A confirmed uptrend under rules.distribution.ladderFrom (noDd, 2026-11-15) has no beat 4: its only line was the threshold
+  // sentence the user removed below two distribution days — the count and the state's name on beat 3 close the rule story.
+  if (!inRally && !noDd) marks.push(todayRing(3));
   const shots = [
     ...frame.shots,
     failedWeek.length
@@ -1955,7 +2376,7 @@ const buildMergedMarket = (frame) => {
     inCorrection && ftdVisible
       ? {beat: 3, x: clamp((ftdX + (lastX ?? 0.9)) / 2), y: clamp(((ftdY ?? lastY) + (holdVisible ? holdY : lastY)) / 2), zoom: 1.2, move: 'pan'}
       : {beat: 3, x: clamp((lastX ?? 0.85) - 0.06), y: clamp(holdVisible && (inCorrection || inRally) ? (holdY + lastY) / 2 : lastY), zoom: 2.0, move: 'push_in'},
-  ];
+  ].filter((s) => !(noDd && s.beat === 3));
   // The sentence plan (the writer phrases it; numbers spelled, no price level).
   const s0 = S.broke?.side === 'low' ? `"Khung ngày ${S.word}, nhưng giá đã thủng đáy gần nhất."`
     : S.broke?.side === 'high' ? `"Khung ngày ${S.word}, nhưng giá đã vượt đỉnh gần nhất."`
@@ -1984,19 +2405,25 @@ const buildMergedMarket = (frame) => {
     ? (turned
       ? `"Theo quy tắc, tuần này thị trường chuyển sang điều chỉnh: ${ddDay} là phiên phân phối thứ ${NUMW[count] ?? count}." (${turned.dm}: ${turned.from} → ${turned.to}${ftd?.ended?.why === 'distribution' ? '' : ' — đổi vì thủng đáy nhịp hồi, nói đúng lý do đó thay "phiên phân phối thứ …"'})`
       : `"Theo quy tắc, thị trường vẫn đang điều chỉnh${added ? `, tuần này thêm ${NUMW[added] ?? added} phiên phân phối` : ''}." (điều chỉnh từ ${F.state.sinceDm})`)
+    : ftdTurn
+    ? `"Theo quy tắc, ${wdIn(weekdayOf(ftdTurn.date))} là phiên FTD, thị trường chuyển sang xu hướng tăng xác nhận, hiện tại đang có ${NUMW[count] ?? count} phiên phân phối." (${ftdTurn.dm}: nỗ lực phục hồi → xu hướng tăng xác nhận, FTD ngày ${ftd?.day ?? '—'} của nỗ lực, ${ftd ? fmtPct(ftd.changePercent) : '—'}; phiên FTD xoá bộ đếm cũ — ${ddBeforeFtd.length ? `phiên phân phối ${ddBeforeFtd.map((d) => `${d.dm} ${fmtPct(d.changePercent)}`).join('; ')} thuộc nỗ lực phục hồi, không còn tính; ` : ''}${ddAfterFtd.length ? `${ddAfterFtd.map((d) => `${d.dm} ${fmtPct(d.changePercent)}`).join('; ')} là phiên phân phối ĐẦU TIÊN của xu hướng mới (nói được "ngay ${wdIn(weekdayOf(ddAfterFtd[0].date))} đã có phiên phân phối đầu tiên")` : 'chưa có phiên phân phối nào từ phiên FTD'}; KHÔNG "thêm … so với tuần trước"; KHÔNG đọc luật FTD "từ ngày bốn, tăng từ …" — người dùng 2026-10-08: "Not need mention the rule of FTD"; gọi "nỗ lực phục hồi", không "hồi phục"; nhãn FTD và đáy nhịp hồi trên chart, không đọc mức giá)`
     : `"Theo quy tắc, ${turned ? `tuần này xu hướng tăng chuyển sang ${R.status[F.state.status]?.short?.toLowerCase() ?? F.state.label}` : F.state.status === 'UNDER_PRESSURE' ? 'xu hướng tăng vẫn chịu áp lực' : F.state.status === 'CONFIRMED_UPTREND' ? 'xu hướng tăng vẫn được xác nhận' : `thị trường ở trạng thái ${F.state.label.toLowerCase()}`}, hiện tại đang có ${NUMW[count] ?? count} phiên phân phối${added ? `, thêm ${NUMW[added] ?? added} so với tuần trước` : ''}." (khuôn câu đếm người dùng chốt 1/10: "… hiện tại đang có <n> phiên phân phối"; tuần này ${added ? `có ${added} phiên phân phối mới: ${F.weekly.distributionDays.map((d) => `${d.dm} ${fmtPct(d.changePercent)}`).join('; ')}` : 'không có phiên phân phối mới — KHÔNG nói "thêm … so với tuần trước"'})`);
   const s3 = inRally
     ? `"Phiên ${day1Wd ? wdIn(day1Wd) : F.state.day1?.dm ?? '—'} ${undercutDay1 ? 'thủng đáy rồi rút chân, là' : 'là'} ngày đầu tiên của nỗ lực phục hồi, ${ftdEarliestSay ? `phiên FTD sớm nhất là ${ftdEarliestSay}` : 'từ giờ chỉ còn chờ phiên FTD'}." (ngày 1 ${F.state.day1?.dm ?? '—'}, hôm nay ngày ${F.state.rallyDay}${undercutDay1 ? `; phiên ${F.session.dm} ${fmtPct(F.session.changePercent)} lập đáy mới ${vi(F.session.low)} rồi đóng ${vi(F.session.close)} ở nửa trên biên độ — nói như trader, "thủng đáy rồi rút chân" (bản phiên 9/10), KHÔNG đọc luật ngày 1` : ''}; FTD sớm nhất ${wdIn(ftdEarliest.weekday)} ${ftdEarliest.dm} = ngày ${F.rules.ftdMinDay} — nói NGÀY, KHÔNG đọc luật FTD "từ ngày bốn, tăng từ một phẩy hai lăm phần trăm", người dùng 2026-10-08: "Not need mention the rule of FTD"; gọi trạng thái bằng chữ của người dùng, "nỗ lực phục hồi", cả lời lẫn headline — không xen "hồi phục", như bản phiên 9/10)`
     : inCorrection
     ? (ftdFailed ? `"Phiên FTD ${dmSpoken(ftd.dm)} đã thất bại, giờ phải tìm một phiên FTD mới." (người dùng 2026-10-08: "Emphasize the failure FTD … find the another FTD")` : '"Giờ phải chờ một phiên FTD mới."')
     : dangerNow ? `"Hệ thống mình báo nguy hiểm, ${DG.action}." (mức nguy hiểm của hệ thống người dùng, ${count} ≥ ${F.distribution.dangerAt} phiên — verify FAIL nếu market thiếu "nguy hiểm")`
-      : F.distribution.toDanger > 0 && inUptrend ? `"Chỉ cần thêm ${NUMW[F.distribution.toDanger] ?? F.distribution.toDanger} phiên phân phối nữa là mức nguy hiểm."`
+      // Under pressure the next rung IS the danger level; a confirmed uptrend says its own next rung (under pressure) — the
+      // beat-4 headline is nextState's, and the 6/11 daily said "… nữa là xu hướng bắt đầu chịu áp lực" (2026-11-07: the
+      // weekly said "thêm bốn … là mức nguy hiểm" under the headline "Thêm 3 phiên → chịu áp lực").
+      : F.distribution.toDanger > 0 && F.state.status === 'UNDER_PRESSURE' ? `"Chỉ cần thêm ${NUMW[F.distribution.toDanger] ?? F.distribution.toDanger} phiên phân phối nữa là mức nguy hiểm."`
+        : noDd ? null
         : `"Chỉ cần thêm ${NUMW[nextState.n] ?? nextState.n} phiên phân phối nữa là ${nextState.name.toLowerCase()}."`;
   // A rally attempt keeps the correction's line while it is the FIRST attempt since the correction began: its low is the
   // "đáy" of the user's words (the 2026 June–July correction undercut six attempts before the 3/8 FTD).
   const s4 = inCorrection ? R.status.CORRECTION.say : inRally && firstAttempt ? attemptSay : dangerNow ? DG.say : null;
   const bridge = afterMarket === 'breadth' || afterMarket === 'flow' ? (M.bridge ?? 'Nhìn rộng ra thì sao?') : 'Bộ lọc cuối tuần bắt được gì?';
-  const plan = [s0, s1, s2, s3, ...(s4 ? [`"${s4}" (câu người dùng chốt — ${inCorrection ? 'status.CORRECTION.say, 2026-10-08' : inRally ? `${R.status.RALLY_ATTEMPT?.say ? 'status.RALLY_ATTEMPT.say' : 'status.CORRECTION.say, 2026-10-08'} — nỗ lực đang chạy là nỗ lực ĐẦU TIÊN từ phiên điều chỉnh ${corrTurn.dm}; "đáy" là ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'}, đường vàng beat 4; giữ cả chữ "phục hồi" của người dùng` : 'distribution.danger.say, 2026-10-05; THAY câu đếm tới điều chỉnh'}; giữ chữ)`] : []), `"${bridge}"`];
+  const plan = [s0, s1, s2, ...(s3 ? [s3] : []), ...(s4 ? [`"${s4}" (câu người dùng chốt — ${inCorrection ? 'status.CORRECTION.say, 2026-10-08' : inRally ? `${R.status.RALLY_ATTEMPT?.say ? 'status.RALLY_ATTEMPT.say' : 'status.CORRECTION.say, 2026-10-08'} — nỗ lực đang chạy là nỗ lực ĐẦU TIÊN từ phiên điều chỉnh ${corrTurn.dm}; "đáy" là ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'}, đường vàng beat 4; giữ cả chữ "phục hồi" của người dùng` : 'distribution.danger.say, 2026-10-05; THAY câu đếm tới điều chỉnh'}; giữ chữ)`] : []), `"${bridge}"`];
   // Headlines, by the numbers (≤ 26 characters a line).
   const L2 = S.lows?.at(-1);
   const head = [
@@ -2008,28 +2435,33 @@ const buildMergedMarket = (frame) => {
     below ? ['Dưới cả MA50 lẫn MA200', 'Khung ngày đang yếu'] : above ? ['Trên cả MA50 lẫn MA200', 'Khung ngày đang khỏe'] : [D.maPosition.charAt(0).toUpperCase() + D.maPosition.slice(1), 'Khung ngày giằng co'],
     // A rally attempt's beat 3 is the week's turn into the correction, worded without the state's name (review-state WARNs
     // on another state's name on screen); beat 4 names the attempt — the state is named by the end of the market scene.
-    failedWeek.length ? [`${failedWeek.length} nỗ lực phục hồi thất bại`, `Thủng đáy ${failedWeek.map((x) => x.dm).join(' và ')}`] : [`${count}/${F.distribution.window} phiên phân phối`, inRally ? (corrTurn ? `Điều chỉnh từ ${corrTurn.dm}` : 'Vẫn trong điều chỉnh') : inCorrection ? R.status.CORRECTION.vi : F.state.status === 'UNDER_PRESSURE' ? (MH.UNDER_PRESSURE ?? R.status.UNDER_PRESSURE.headline) : R.status[F.state.status]?.vi ?? F.state.label],
+    failedWeek.length ? [`${failedWeek.length} nỗ lực phục hồi thất bại`, `Thủng đáy ${failedWeek.map((x) => x.dm).join(' và ')}`]
+      // The week's FTD is beat 3's story (its plate and arrow are drawn there); the count stays on the chart's plate.
+      : ftdTurn && ftd ? [`FTD ${ftd.dm} · ${fmtPct(ftd.changePercent)}`, R.status[F.state.status]?.vi ?? F.state.label]
+      : [`${count}/${F.distribution.window} phiên phân phối`, inRally ? (corrTurn ? `Điều chỉnh từ ${corrTurn.dm}` : 'Vẫn trong điều chỉnh') : inCorrection ? R.status.CORRECTION.vi : F.state.status === 'UNDER_PRESSURE' ? (MH.UNDER_PRESSURE ?? R.status.UNDER_PRESSURE.headline) : R.status[F.state.status]?.vi ?? F.state.label],
     inRally ? (MH.RALLY_ATTEMPT ?? [ftdEarliest.now ? 'Chờ phiên FTD' : `FTD sớm nhất ${wdIn(ftdEarliest.weekday)} ${ftdEarliest.dm}`, `Nỗ lực phục hồi · ngày ${F.state.rallyDay}`])
       : inCorrection ? (MH.CORRECTION ?? ['Tìm phiên FTD mới', 'Nguy cơ thủng đáy rất cao'])
       : dangerNow ? (MH.danger ?? ['Mức nguy hiểm · {n} phiên', 'Rà lại từng mã và rủi ro']).map((t) => t.replaceAll('{n}', String(count)))
+        : noDd ? null
         : [`Thêm ${nextState.n} phiên → ${nextState.name.toLowerCase()}`, 'Ngưỡng kế theo quy tắc'],
-  ];
+  ].filter(Boolean);
   push('market', {
     act: warnAct,
     eyebrow: 'VN-Index · Khung ngày',
-    beats: todoBeats(4, est('market')).map((b, k) => ({...b, atSentence: k})),
+    beats: todoBeats(head.length, est('market')).map((b, k) => ({...b, atSentence: k})),
     visual: indexPhoto(room.settle(marks, shots)),
     brief: [
-      `VN-INDEX · KHUNG NGÀY VÀ TRẠNG THÁI THEO QUY TẮC — MỘT scene (người dùng 2026-10-09: "Combine the scene 03 and 04 to one scene but still keep it meaningful"), trả lời câu hỏi của hook "${fmt.hook?.question ?? 'Thị trường còn khỏe không?'}". MỘT KẾT LUẬN MỖI BEAT (2026-10-09, đạo diễn + người xem trader, orchestrator gộp): ${plan.length} câu, khoảng ${M.words ?? wordsOf('market')} chữ (trần ${M.maxWords ?? R.narration.maxWordsPerScene}, tối đa ${M.maxSentences ?? R.narration.maxSentencesPerScene} câu, tối đa ${M.maxSpokenNumbers ?? 2} số đọc ra lời). KHÔNG đọc mức giá nào ở scene này — nhãn mang ${[S.broke ? vi(S.broke.price) : null, ...Object.entries(D.ma ?? {}).map(([k, m]) => `${k} ${vi(m.value)}`)].filter(Boolean).join(', ')}; scene week đọc vùng tuần gần nhất, scene watch đọc các mốc của kế hoạch. Số phiên đọc thành chữ ("sáu"). Eyebrow "VN-Index · Khung ngày". Gọi MA50 / MA200, "phiên FTD" như trader (lexicon đọc). Không nhánh nếu … thì (scene watch).${ftdLostInWeek ? ' Phiên FTD mất trong tuần: KHÔNG thêm câu "Thị trường đang rất nguy hiểm." của bản phiên — câu mở của hook đã nói "nguy hiểm" (F4 2026-10-09).' : ''}`,
+      `VN-INDEX · KHUNG NGÀY VÀ TRẠNG THÁI THEO QUY TẮC — MỘT scene (người dùng 2026-10-09: "Combine the scene 03 and 04 to one scene but still keep it meaningful"), trả lời câu hỏi của hook "${fmt.hook?.question ?? 'Thị trường còn khỏe không?'}". MỘT KẾT LUẬN MỖI BEAT (2026-10-09, đạo diễn + người xem trader, orchestrator gộp): ${plan.length} câu, khoảng ${noDd ? Math.max(45, (M.words ?? wordsOf('market')) - 14) : M.words ?? wordsOf('market')} chữ (trần ${M.maxWords ?? R.narration.maxWordsPerScene}, tối đa ${M.maxSentences ?? R.narration.maxSentencesPerScene} câu, tối đa ${M.maxSpokenNumbers ?? 2} số đọc ra lời). KHÔNG đọc mức giá nào ở scene này — nhãn mang ${[S.broke ? vi(S.broke.price) : null, ...Object.entries(D.ma ?? {}).map(([k, m]) => `${k} ${vi(m.value)}`)].filter(Boolean).join(', ')}; scene week đọc vùng tuần gần nhất, scene watch đọc các mốc của kế hoạch. Số phiên đọc thành chữ ("sáu"). Eyebrow "VN-Index · Khung ngày". Gọi MA50 / MA200, "phiên FTD" như trader (lexicon đọc). Không nhánh nếu … thì (scene watch).${ftdLostInWeek ? ' Phiên FTD mất trong tuần: KHÔNG thêm câu "Thị trường đang rất nguy hiểm." của bản phiên — câu mở của hook đã nói "nguy hiểm" (F4 2026-10-09).' : ''}`,
       `Khuôn ${plan.length} câu, theo thứ tự (nắn chữ cho tự nhiên được, giữ ý và thứ tự): ${plan.map((x, i) => `s${i} ${x}`).join(' · ')}.`,
       `Beat 1 ← s0 (atSentence 0) — cấu trúc: đỉnh ${(S.highs ?? []).map((p) => `${p.dm} ${vi(p.price)}`).join(' → ') || '—'}, đáy ${(S.lows ?? []).map((p) => `${p.dm} ${vi(p.price)}`).join(' → ') || '—'}: ${S.text}${S.broke ? `; giá đóng ${vi(D.close)} đã ${S.broke.side === 'low' ? 'ở DƯỚI đáy' : 'ở TRÊN đỉnh'} ${S.broke.dm} (${vi(S.broke.price)})` : ''}. Headline "${head[0][0]}" / "${head[0][1]}".`,
       `Beat 2 ← s1 (atSentence 1) — giá ${D.maPosition ?? '—'} của FireAnt (${Object.entries(D.ma ?? {}).map(([k, m]) => `${k} ${vi(m.value)}, giá ${fmtPct(m.closeVsPercent)}`).join('; ')}). Headline "${head[1][0]}" / "${head[1][1]}".`,
       failedWeek.length ? `Beat 3 ← s2 (atSentence 2) — chuyện QUY TẮC của TUẦN: ${failedWeek.length} nỗ lực phục hồi thất bại — ${failedWeek.map((x) => `nỗ lực bắt đầu ${x.attempt.day1Dm} (${x.attempt.days} phiên) bị thủng đáy ${vi(x.attempt.rallyLow)} ngày ${x.dm} (${wdIn(weekdayOf(x.date))})`).join('; ')}; đổi trạng thái trong tuần: ${(F.weekly?.transitions ?? []).map((x) => `${x.dm} ${x.from} → ${x.to}`).join('; ')}. Mỗi đáy đã thủng là một đường đỏ có nhãn (ngày bắt đầu · giá · ngày thủng); nhãn trắng "Thủng đáy nỗ lực = nỗ lực thất bại" trả nợ thuật ngữ thay lời — lời KHÔNG giảng luật. KHÔNG mũi tên phân phối, KHÔNG nhãn đếm phiên phân phối ở beat này: tuần này ${added ? `có ${added} phiên phân phối mới, nhưng` : 'không có phiên phân phối mới;'} ra khỏi xu hướng tăng thì số phiên phân phối không đổi trạng thái (${count}/${F.distribution.window} vẫn còn — không đọc). Headline "${head[2][0]}" / "${head[2][1]}".` : `Beat 3 ← s2 (atSentence 2) — chuyện QUY TẮC của TUẦN: ${count}/${F.distribution.window} phiên phân phối (${dd.map((d) => `${d.dm} ${fmtPct(d.changePercent)}`).join('; ') || 'không có'}); đổi trạng thái trong tuần: ${(F.weekly?.transitions ?? []).map((x) => `${x.dm} ${x.from} → ${x.to}`).join('; ') || 'không'}. Nhãn đếm trả nợ thuật ngữ thay lời: "${count}/${F.distribution.window} phiên phân phối" + "Giảm ≥ ${vi(Math.abs(F.rules.ddMaxChangePercent), 1)}%, KL cao hơn phiên trước" — lời KHÔNG giảng định nghĩa phiên phân phối. Headline "${head[2][0]}" / "${head[2][1]}"${F.state.status === 'UNDER_PRESSURE' ? ` (dòng 2 thay "${R.status.UNDER_PRESSURE.vi}" — status.UNDER_PRESSURE.headline rút còn ≤ 26 ký tự, người dùng nói "something like")` : ''}.${inCorrection ? '' : inRally ? (ftdVisible && ftdFailed ? ` Nhãn "FTD ${ftd.dm} · thất bại" (đỏ, mũi tên dưới nến FTD) hiện ở beat này — nhãn, không đọc thêm${ftdLostInWeek ? ' (câu mở của hook đã nói phiên FTD mất)' : ''}.` : '') : ` Neo của xu hướng trên chart (nhãn, không đọc): FTD ${ftd?.dm ?? '—'} ${ftd ? fmtPct(ftd.changePercent) : ''}, ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'}.`}`,
-      `Beat 4 ← s3 (atSentence 3) — ${inRally ? `nỗ lực phục hồi: ngày 1 là ${day1Wd ? wdIn(day1Wd) : ''} ${F.state.day1?.dm ?? '—'}, hôm nay ngày ${F.state.rallyDay}; ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'} là đường vàng${holdLow === F.session.low ? ' — đáy của chính phiên hôm nay' : ''} — thủng nó thì nỗ lực phục hồi thất bại (chưa có FTD nên KHÔNG "FTD thất bại"); trên chart KHÔNG nhãn "ngày 1", KHÔNG vòng nến cuối — headline mang nó (như bản phiên 9/10); phiên FTD sớm nhất ${wdIn(ftdEarliest.weekday)} ${ftdEarliest.dm} — nói NGÀY ("${ftdEarliestSay ?? 'từ giờ'}"), KHÔNG đọc luật FTD (ngày 1, từ ngày ${F.rules.ftdMinDay}, +${vi(F.rules.ftdMinChangePercent)}% — người dùng 2026-10-08: "Not need mention the rule of FTD"); không gọi mua bán` : inCorrection ? `điều kiện kế: tìm phiên FTD mới${ftdFailed ? ` (FTD ${ftd.dm} thất bại hôm ${ftd.ended.dm}; mũi tên và nhãn "FTD ${ftd.dm} · thất bại" hiện ở beat này)` : ''}; ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'} là đường vàng — "đáy" trong câu của người dùng; KHÔNG đọc luật FTD (ngày 1, từ ngày ${F.rules.ftdMinDay} — người dùng 2026-10-08: "Not need mention the rule of FTD")` : dangerNow ? `mức nguy hiểm của hệ thống người dùng — cảnh báo, ${DG.action}; không gọi mua bán` : 'ngưỡng kế, nói bằng chữ'}. Rồi ${s4 ? 's4 (câu người dùng) và ' : ''}s5 câu dẫn. Headline "${head[3][0]}" / "${head[3][1]}". KHÔNG đồng hồ hết hạn, KHÔNG thang ngưỡng ("${R.distribution.correctionAt} phiên → điều chỉnh")${inCorrection || inRally ? ', KHÔNG nhãn "Nguy hiểm"' : ''} — người xem không đọc nổi ba con số phiên trên một chart.`,
+      noDd ? `KHÔNG beat 4 — ${noLadderWhy}: KHÔNG câu ngưỡng "Chỉ cần thêm … phiên phân phối nữa là …" và KHÔNG headline "Thêm … phiên → …" (bản tuần theo cùng luật rules.distribution.ladderFrom từ 2026-11-15); nhãn đếm, tên trạng thái và nhãn FTD / ${holdName.toLowerCase()} ở beat 3 khép chuyện quy tắc. s${plan.length - 1} là câu dẫn, nói ngay sau s2. Scene còn ${plan.length} câu, khoảng ${Math.max(45, (M.words ?? wordsOf('market')) - 14)} chữ.`
+      : `Beat 4 ← s3 (atSentence 3) — ${inRally ? `nỗ lực phục hồi: ngày 1 là ${day1Wd ? wdIn(day1Wd) : ''} ${F.state.day1?.dm ?? '—'}, hôm nay ngày ${F.state.rallyDay}; ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'} là đường vàng${holdLow === F.session.low ? ' — đáy của chính phiên hôm nay' : ''} — thủng nó thì nỗ lực phục hồi thất bại (chưa có FTD nên KHÔNG "FTD thất bại"); trên chart KHÔNG nhãn "ngày 1", KHÔNG vòng nến cuối — headline mang nó (như bản phiên 9/10); phiên FTD sớm nhất ${wdIn(ftdEarliest.weekday)} ${ftdEarliest.dm} — nói NGÀY ("${ftdEarliestSay ?? 'từ giờ'}"), KHÔNG đọc luật FTD (ngày 1, từ ngày ${F.rules.ftdMinDay}, +${vi(F.rules.ftdMinChangePercent)}% — người dùng 2026-10-08: "Not need mention the rule of FTD"); không gọi mua bán` : inCorrection ? `điều kiện kế: tìm phiên FTD mới${ftdFailed ? ` (FTD ${ftd.dm} thất bại hôm ${ftd.ended.dm}; mũi tên và nhãn "FTD ${ftd.dm} · thất bại" hiện ở beat này)` : ''}; ${holdName.toLowerCase()} ${holdLow != null ? vi(holdLow) : '—'} là đường vàng — "đáy" trong câu của người dùng; KHÔNG đọc luật FTD (ngày 1, từ ngày ${F.rules.ftdMinDay} — người dùng 2026-10-08: "Not need mention the rule of FTD")` : dangerNow ? `mức nguy hiểm của hệ thống người dùng — cảnh báo, ${DG.action}; không gọi mua bán` : 'ngưỡng kế, nói bằng chữ'}. Rồi ${s4 ? 's4 (câu người dùng) và ' : ''}s5 câu dẫn. Headline "${head[3][0]}" / "${head[3][1]}". KHÔNG đồng hồ hết hạn, KHÔNG thang ngưỡng ("${R.distribution.correctionAt} phiên → điều chỉnh")${inCorrection || inRally ? ', KHÔNG nhãn "Nguy hiểm"' : ''} — người xem không đọc nổi ba con số phiên trên một chart.`,
     ],
   });
 };
-const builders = {picklist: buildPicklist, hook: buildHook, market: buildMarketScene, breadth: buildBreadth, flow: buildFlow, spike: () => (R.screener.scenes.spike.visual === 'movers' && F.screener.spike.gainers?.length ? buildMovers() : buildTable('spike')), watch: buildWatch, week: buildWeek, daily: buildDaily, sectors: buildSectors, outro: buildOutro};
+const builders = {weeklist: () => { buildWeeklist(); if (weeklistBuilt) buildDropped(); }, picklist: buildPicklist, hook: buildHook, market: buildMarketScene, breadth: buildBreadth, flow: buildFlow, spike: () => (R.screener.scenes.spike.visual === 'movers' && F.screener.spike.gainers?.length ? buildMovers() : buildTable('spike')), watch: buildWatch, week: buildWeek, daily: buildDaily, sectors: buildSectors, outro: buildOutro};
 // Every other scene of the screener (rs, uptrend — one saved filter each): a drawn board of its top rows
 // when rules say `visual: "board"`, else the Screener photographed with those rows boxed.
 for (const [k, spec] of Object.entries(R.screener.scenes)) builders[k] ??= () => (spec.visual === 'board' || spec.visual === 'columns' ? buildBoard(k) : buildTable(k));

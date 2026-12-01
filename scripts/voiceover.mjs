@@ -34,6 +34,10 @@
  * before the payoff — so the read is not one flat rate (the user, 2026-10-01: "the voice doesn't have any
  * pace or highlight"). The speed is part of the sentence's cache key; the pauses are applied at assembly.
  *
+ * Held tail: a scene may set `holdTail` (seconds, optional, 0–3): that much silence is appended after the usual
+ * tail, so --retime lengthens the scene and its last beat's marks hold fully drawn before the cut (part 1's hook
+ * reveal, user 12/10). Scenes without it assemble exactly as before.
+ *
  * Pronunciation: `voice.lexicon` in src/shared/content-rules.json respells a written term for
  * the TTS only ("MACD" → how a Vietnamese trader says it). Narration, headlines and the review
  * page keep the written form; the spoken form is in the cache key, so editing the lexicon
@@ -100,12 +104,22 @@ const paceOf = (scene, lines) => {
   );
   // A spelled ticker needs the same care as a figure: slower, and worth several takes.
   const isKey = (k) => pinned.has(k) || FIGURE_RE.test(lines[k]) || (SPELL != null && TICKER_RE.test(lines[k]));
+  // The scene's own pace (market-review requests `pace`, user 2026-10-28: "speed up the voice of the scene 01, 02, 03"):
+  // multiplies the speed and the pauses voice.pace picks, so key sentences stay slower than the rest of their scene.
+  // `slow` lists sentences the multiplier must not hurry (2026-11-01: the weekly watch's two-figure sentence lost its
+  // last figure in every one of ~24 takes at ×1.15, and was heard whole at voice.pace's own speed on 31/10).
+  const vp = scene.voicePace ?? {};
   return lines.map((line, k) => {
+    // `voicePace.sentences[k]` overrides it for one sentence: a long figure the faster read keeps swallowing (part 1's
+    // rally low "một nghìn sáu trăm bảy mươi bảy phẩy mười chín", 0 of 9 takes whole at ×1.15, 2026-10-31)
+    const own = {...vp, ...(vp.sentences?.[k] ?? {})};
     let speed = sp[role] ?? sp.default ?? 1;
     if (isKey(k) && sp.key != null) speed = sp.key;
+    if (!(vp.slow ?? []).includes(k)) speed *= own.speed ?? 1;
     let pauseAfter = pa[role] ?? pa.default ?? PAUSE;
     if (/\?\s*$/.test(line) && pa.question != null) pauseAfter = pa.question;
     if (k + 1 < lines.length && isKey(k + 1) && pa.beforeKey != null) pauseAfter = Math.max(pauseAfter, pa.beforeKey);
+    pauseAfter *= own.pause ?? 1;
     // key: worth several takes (scripts/tts_takes.py) — the hook's lines included.
     return {speed: Math.round(speed * 100) / 100, pauseAfter: Math.round(pauseAfter * 100) / 100, key: isKey(k) || role === 'hook'};
   });
@@ -128,10 +142,25 @@ const PAUSE = Number(opt('pause', '0.28'));
 const VOICE = opt('voice', 'Linh');
 const RATE = Number(opt('rate', '165'));
 
-/** Silence before the first word, so the scene's fade-in lands first. */
-const LEAD_IN = 0.25;
-/** Silence after the last word, so the next scene doesn't clip the tail. */
-const TAIL = 0.9;
+/**
+ * Silence before the first word, so the scene's fade-in lands first, and after the last word, so the next scene doesn't
+ * clip the tail. A reel may set its own `sceneJoin: {leadIn, tail}`: the vox edition glides its camera across every
+ * switch (src/vox/plan.ts WALL.glide), so part 1 joins its scenes with 0.1 + 0.6 s — the glide starts just after the
+ * last word and lands as the next one starts — where 0.25 + 0.9 s left 1,2 s of silence at every switch (user
+ * 2026-10-31: "Fix some gap of each scene switch in this video and ensure it switch smoothly").
+ */
+const JOIN = {leadIn: 0.25, tail: 0.9, ...JSON.parse(readFileSync(CONTENT, 'utf8')).sceneJoin};
+const LEAD_IN = JOIN.leadIn;
+const TAIL = JOIN.tail;
+/** A scene's tail: TAIL plus its optional `holdTail` (seconds of held picture after the last word, 0–3). */
+const tailOf = (scene) => {
+  const h = scene?.holdTail ?? 0;
+  if (typeof h !== 'number' || !(h >= 0 && h <= 3)) {
+    console.error(`${scene.id}: holdTail must be a number of seconds from 0 to 3, got ${JSON.stringify(h)}`);
+    process.exit(1);
+  }
+  return Math.round((TAIL + h) * 1000) / 1000;
+};
 /** Anything below this counts as silence when trimming the model's padding. */
 const SILENCE_DB = -40;
 
@@ -243,7 +272,7 @@ const trimPart = (src) => {
  * lead-in, tail and a consistent loudness — and report where each sentence
  * begins so the headline beats can be pinned to it.
  */
-const assembleScene = (parts, dest) => {
+const assembleScene = (parts, dest, tail = TAIL) => {
   const trimmed = parts.map((p) => trimPart(p.file));
   const pauses = parts.map((p) => p.pauseAfter ?? PAUSE);
   const inputs = trimmed.flatMap((p) => ['-i', p]);
@@ -253,7 +282,7 @@ const assembleScene = (parts, dest) => {
   const joined = trimmed.map((_, k) => `[s${k}]`).join('');
   const filter =
     `${perPart};${joined}concat=n=${trimmed.length}:v=0:a=1[c];` +
-    `[c]adelay=${Math.round(LEAD_IN * 1000)}:all=1,apad=pad_dur=${TAIL},` +
+    `[c]adelay=${Math.round(LEAD_IN * 1000)}:all=1,apad=pad_dur=${tail},` +
     'loudnorm=I=-18:TP=-1.5:LRA=11[out]';
   run('ffmpeg', [
     '-v', 'error', '-y',
@@ -275,13 +304,13 @@ const assembleScene = (parts, dest) => {
 };
 
 /** macOS `say` — one pass for the whole narration, no sentence splitting needed. */
-const sayInto = (text, dest) => {
+const sayInto = (text, dest, tail = TAIL) => {
   const aiff = dest.replace(/\.wav$/, '.aiff');
   run('say', ['-v', VOICE, '-r', String(RATE), '-o', aiff, text]);
   run('ffmpeg', [
     '-v', 'error', '-y',
     '-i', aiff,
-    '-af', `adelay=${Math.round(LEAD_IN * 1000)}:all=1,apad=pad_dur=${TAIL},loudnorm=I=-18:TP=-1.5:LRA=11`,
+    '-af', `adelay=${Math.round(LEAD_IN * 1000)}:all=1,apad=pad_dur=${tail},loudnorm=I=-18:TP=-1.5:LRA=11`,
     '-ac', '1', '-ar', '44100', '-c:a', 'pcm_s16le',
     dest,
   ]);
@@ -318,6 +347,11 @@ try {
   LEXICON = lexiconOf(R);
   SPELL = spellerOf(R);
   PACE = R.voice?.pace ?? null;
+  // A voice's own pace (voice.paceByRef, keyed by the reference clip's file name): a designed voice reads slower than
+  // ThanhBinh at the same settings (user 2026-10-24: "make it faster and more attractive"), so its speeds and pauses
+  // are its own; every other voice keeps voice.pace. tts_takes.py's rebuilds pass --ref, so they get the same pace.
+  const byRef = R.voice?.paceByRef?.[basename(REF_AUDIO)];
+  if (byRef) PACE = {speed: {...PACE?.speed, ...byRef.speed}, pauseAfter: {...PACE?.pauseAfter, ...byRef.pauseAfter}};
 } catch (e) {
   console.warn(`no pronunciation lexicon (${e.message}) — terms are read as written`);
 }
@@ -450,14 +484,14 @@ for (const item of plan) {
   if (item.skip) {
     console.log(`= ${stem.padEnd(20)} ${item.skip}`);
   } else if (ENGINE === 'omnivoice') {
-    const starts = assembleScene(item.parts, wav);
+    const starts = assembleScene(item.parts, wav, tailOf(scene));
     if (JSON.stringify(scene.sentenceStarts) !== JSON.stringify(starts)) {
       scene.sentenceStarts = starts;
       changed = true;
     }
     console.log(`✚ ${stem.padEnd(20)} ${item.lines.length} sentence(s)`);
   } else {
-    sayInto(scene.narration, wav);
+    sayInto(scene.narration, wav, tailOf(scene));
     console.log(`✚ ${stem.padEnd(20)} synthesized`);
   }
 

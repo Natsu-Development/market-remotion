@@ -66,6 +66,16 @@ test('a close back under a swing high taken in the last five sessions is a faile
   assert.equal(failedBreakoutOf(b2, swingsOf(b2))?.price, h.price);
 });
 
+test('closing under a swing high the price had held above all along is not a failed breakout (HDC 25/11)', () => {
+  const b2 = bars.map((b) => ({...b}));
+  const h = sw.highs.at(-1);
+  // Every close from the high on sits above it — nothing crossed inside the window — then the last bar breaks under it.
+  for (let k = h.i + 1; k < L; k++) b2[k] = {...b2[k], c: h.price * 1.01, h: Math.max(b2[k].h, h.price * 1.02), l: Math.max(Math.min(b2[k].l, h.price * 1.0), 0)};
+  b2[L] = {...b2[L], c: h.price * 0.98, h: h.price * 1.0, l: h.price * 0.97};
+  const fb = failedBreakoutOf(b2, swingsOf(b2));
+  assert.ok(fb == null || fb.price !== h.price, `held above ${h.price} since ${h.t} — a breakdown, not a failed breakout`);
+});
+
 test('a level counts every session that came within the tolerance', () => {
   const l = lv.below[0];
   assert.ok(l.touches >= l.swingTouches);

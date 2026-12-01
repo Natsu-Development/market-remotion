@@ -3,6 +3,7 @@ import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {fitText} from '@remotion/layout-utils';
 import {FONTS} from '../fonts';
 import {accentColor, COLORS, LAYOUT} from '../theme';
+import {HAND_FONT, PAPER, accentOnPaper, usePaper} from '../paper';
 import type {Beat, Scene} from '../types';
 import {easeInOut, easeOut} from '../lib/anim';
 
@@ -12,16 +13,18 @@ import {easeInOut, easeOut} from '../lib/anim';
  * same optical line even when auto-fit changes the size between scenes.
  */
 const BASELINE_RATIO = 0.8585;
+/** Patrick Hand's baseline in the same box (its ascenders run taller than the cap of Be Vietnam Pro). */
+const HAND_BASELINE_RATIO = 0.8;
 const WEIGHT = 800;
 const CROSSFADE = 9;
 
-const fittedSize = (text: string, cap: number) => {
+const fittedSize = (text: string, cap: number, paper: boolean) => {
   const {fontSize} = fitText({
     text,
     withinWidth: LAYOUT.headline.maxWidth,
-    fontFamily: FONTS.display,
-    fontWeight: WEIGHT,
-    textTransform: 'uppercase',
+    fontFamily: paper ? HAND_FONT : FONTS.display,
+    fontWeight: paper ? 400 : WEIGHT,
+    textTransform: paper ? 'none' : 'uppercase',
   });
   return Math.min(fontSize, cap);
 };
@@ -33,28 +36,35 @@ const Line: React.FC<{
   opacity: number;
   shift: number;
   cap: number;
-}> = ({text, baseline, color, opacity, shift, cap}) => {
-  const fontSize = fittedSize(text, cap);
+  align: 'left' | 'center';
+  paper: boolean;
+  /** Paper only: the yellow marker swept under the words (the `gold` accent on paper). */
+  highlight?: boolean;
+}> = ({text, baseline, color, opacity, shift, cap, align, paper, highlight}) => {
+  const fontSize = fittedSize(text, cap, paper);
   return (
     <div
       style={{
         position: 'absolute',
         left: LAYOUT.headline.x,
-        top: baseline - fontSize * BASELINE_RATIO,
+        top: baseline - fontSize * (paper ? HAND_BASELINE_RATIO : BASELINE_RATIO),
         width: LAYOUT.headline.maxWidth,
-        fontFamily: FONTS.display,
-        fontWeight: WEIGHT,
+        fontFamily: paper ? HAND_FONT : FONTS.display,
+        fontWeight: paper ? 400 : WEIGHT,
         fontSize,
         lineHeight: 1,
         color,
-        letterSpacing: -0.5,
-        textTransform: 'uppercase',
+        letterSpacing: paper ? 0 : -0.5,
+        textTransform: paper ? 'none' : 'uppercase',
         whiteSpace: 'nowrap',
+        textAlign: align,
         opacity,
         transform: `translateY(${shift}px)`,
       }}
     >
-      {text}
+      {highlight ? (
+        <span style={{background: `linear-gradient(transparent 16%, ${PAPER.yellow} 16%, ${PAPER.yellow} 90%, transparent 90%)`, padding: '0 10px', marginLeft: -10}}>{text}</span>
+      ) : text}
     </div>
   );
 };
@@ -62,6 +72,7 @@ const Line: React.FC<{
 /**
  * The claim under the panel. A scene holds several beats; the panel stays put
  * while the headline escalates, which is what gives the reel its rhythm.
+ * On paper (src/paper.ts) the lines are handwritten ink, the second one in the marker its accent maps to.
  */
 export const Headline: React.FC<{beats: Beat[]; override?: Scene['headline']}> = ({
   beats,
@@ -69,9 +80,11 @@ export const Headline: React.FC<{beats: Beat[]; override?: Scene['headline']}> =
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const paper = usePaper();
   const y1 = override?.line1Baseline ?? LAYOUT.headline.line1Baseline;
   const y2 = override?.line2Baseline ?? LAYOUT.headline.line2Baseline;
   const cap = override?.maxFontSize ?? LAYOUT.headline.fontSize;
+  const align = override?.align ?? 'left';
 
   return (
     <>
@@ -108,25 +121,31 @@ export const Headline: React.FC<{beats: Beat[]; override?: Scene['headline']}> =
           extrapolateRight: 'clamp',
           easing: easeOut,
         });
+        const accent = paper ? accentOnPaper(beat.accent) : null;
 
         return (
           <React.Fragment key={k}>
             <Line
               text={beat.line1}
               baseline={y1}
-              color={COLORS.white}
+              color={paper ? PAPER.ink : COLORS.white}
               opacity={opacity}
               shift={shift}
               cap={cap}
+              align={align}
+              paper={paper}
             />
             {beat.line2 ? (
               <Line
                 text={beat.line2}
                 baseline={y2}
-                color={accentColor(beat.accent ?? 'gold')}
+                color={accent ? accent.color : accentColor(beat.accent ?? 'gold')}
                 opacity={lagIn * fadeOut}
                 shift={(1 - lagIn) * rise - (1 - fadeOut) * rise * 0.5}
                 cap={cap}
+                align={align}
+                paper={paper}
+                highlight={accent?.highlight}
               />
             ) : null}
           </React.Fragment>

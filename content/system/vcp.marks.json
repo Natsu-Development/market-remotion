@@ -1,0 +1,3340 @@
+{
+ "$comment": "Part 3 (Các mẫu hình giá: VCP on VHM, Wyckoff accumulation on LPB — user 2026-10-14; rebuilt 2026-10-15: per pattern its picture, what it is and is for, the big money behind it, each phase and its job, then the exact geometry on a real stock): the director's marks and camera in dates/prices; scripts/system/place.mjs turns `scenes` into photo fractions with each photo's .calib.json. `schematics` are the two pattern pictures (scripts/system/schematic.py): their scenes name sessions as \"#SC\" or \"#a20\" (the picture's events.json) and box its drawn volume with `volbox`. `path` draws a pattern's geometry straight from one measured swing point to the next (LPB's are measure.mjs wyckoff.events, VHM's its contractions); `vline` + `offset` puts a phase boundary between two candles. `stacks` are the VHM/LPB pairs on one time axis (scripts/system/stack_photos.py — place.mjs leaves those scenes alone). VHM's volume boxes keep the VCP reel's pseudo-prices for their top and bottom (the volume overlay shares the price pane: 37,76 is the floor row, each top just over the tallest bar of that contraction, measured on the photo 2026-10-07). LPB scenes use lpb-daily-clean.png (FireAnt's last-price line, MA-cross + markers and OHLC row painted out — sidecar `edited`), cropped to the price pane of 23/10/2025 → early July 2026.",
+ "schematics": {
+  "_comment": "Part 3's two pattern pictures (user 2026-10-15: \"let's get a image about this pattern\"), drawn by scripts/system/schematic.py: sessions k → x, synthetic prices → y, one plain line through the swing points (named ones are events a mark may call \"#SC\"), FireAnt-coloured volume, and for the VCP an MA50/MA200 pair. No text or figure is drawn in: names, phases and arrows are the scenes' marks.",
+  "schematic-vcp": {
+   "_comment": "Minervini's VCP: an uptrend (MA50 over MA200) into the base's left high, three contractions each about half the one before (−22,5 → −11,8 → −4,0 %, as VHM's −22,94 → −11,85 → −3,92 %) with rising lows and falling highs, the tight zone under the pivot (= the last contraction's high) on dried-up volume, the breakout on a volume spike, the advance.",
+   "size": [
+    2000,
+    1408
+   ],
+   "n": 130,
+   "pane": [
+    60,
+    120,
+    1940,
+    1350
+   ],
+   "plot": [
+    150,
+    1850
+   ],
+   "price": [
+    40,
+    112
+   ],
+   "priceArea": [
+    185,
+    1030
+   ],
+   "volumeBand": 0.2,
+   "anchors": [
+    [
+     0,
+     50,
+     "start"
+    ],
+    [
+     8,
+     58
+    ],
+    [
+     11,
+     55.5
+    ],
+    [
+     20,
+     69
+    ],
+    [
+     23,
+     66.5
+    ],
+    [
+     32,
+     80,
+     "H1"
+    ],
+    [
+     42,
+     62,
+     "L1"
+    ],
+    [
+     54,
+     76,
+     "H2"
+    ],
+    [
+     61,
+     67,
+     "L2"
+    ],
+    [
+     69,
+     74.5,
+     "H3"
+    ],
+    [
+     73,
+     71.5,
+     "L3"
+    ],
+    [
+     77,
+     73.6
+    ],
+    [
+     79,
+     73.2,
+     "tight"
+    ],
+    [
+     81,
+     80,
+     "BO"
+    ],
+    [
+     87,
+     87,
+     "B2"
+    ],
+    [
+     90,
+     84.5
+    ],
+    [
+     99,
+     94
+    ],
+    [
+     103,
+     91
+    ],
+    [
+     113,
+     101
+    ],
+    [
+     117,
+     98
+    ],
+    [
+     129,
+     108,
+     "end"
+    ]
+   ],
+   "volume": [
+    [
+     0,
+     40
+    ],
+    [
+     7,
+     54
+    ],
+    [
+     9,
+     34
+    ],
+    [
+     11,
+     30
+    ],
+    [
+     19,
+     58
+    ],
+    [
+     21,
+     34
+    ],
+    [
+     23,
+     32
+    ],
+    [
+     31,
+     62
+    ],
+    [
+     32,
+     60
+    ],
+    [
+     37,
+     70
+    ],
+    [
+     42,
+     62
+    ],
+    [
+     44,
+     40
+    ],
+    [
+     50,
+     36
+    ],
+    [
+     54,
+     38
+    ],
+    [
+     57,
+     34
+    ],
+    [
+     61,
+     30
+    ],
+    [
+     64,
+     24
+    ],
+    [
+     69,
+     22
+    ],
+    [
+     71,
+     18
+    ],
+    [
+     73,
+     16
+    ],
+    [
+     75,
+     10
+    ],
+    [
+     79,
+     8
+    ],
+    [
+     80,
+     100
+    ],
+    [
+     81,
+     80
+    ],
+    [
+     84,
+     60
+    ],
+    [
+     87,
+     56
+    ],
+    [
+     89,
+     30
+    ],
+    [
+     90,
+     28
+    ],
+    [
+     95,
+     46
+    ],
+    [
+     99,
+     52
+    ],
+    [
+     101,
+     28
+    ],
+    [
+     103,
+     26
+    ],
+    [
+     108,
+     44
+    ],
+    [
+     113,
+     50
+    ],
+    [
+     115,
+     28
+    ],
+    [
+     117,
+     26
+    ],
+    [
+     123,
+     42
+    ],
+    [
+     129,
+     46
+    ]
+   ],
+   "events": {
+    "trendMid": 14,
+    "trendEnd": 31,
+    "coMid": 52,
+    "pivotZone": 74,
+    "breakDay": 80,
+    "boMid": 106,
+    "pivotMid": 77
+   },
+   "ma": {
+    "warmup": [
+     [
+      -230,
+      28
+     ],
+     [
+      -150,
+      34
+     ],
+     [
+      -80,
+      41
+     ],
+     [
+      -1,
+      49
+     ]
+    ],
+    "lines": [
+     {
+      "period": 50,
+      "color": [
+       52,
+       128,
+       62
+      ]
+     },
+     {
+      "period": 200,
+      "color": [
+       214,
+       98,
+       40
+      ]
+     }
+    ]
+   }
+  },
+  "schematic-wyckoff": {
+   "_comment": "Wyckoff's accumulation schematic #1: the decline → phase A (PS, SC on the largest volume, AR, ST) → B (range, UA over the AR, ST) → C (Spring under the range floor, its test on the lowest volume) → D (SOS over the range top on volume, LPS back on the old top, BU) → E (markup).",
+   "size": [
+    2000,
+    1408
+   ],
+   "n": 150,
+   "pane": [
+    60,
+    120,
+    1940,
+    1350
+   ],
+   "plot": [
+    130,
+    1870
+   ],
+   "price": [
+    18,
+    118
+   ],
+   "priceArea": [
+    185,
+    1035
+   ],
+   "volumeBand": 0.2,
+   "anchors": [
+    [
+     0,
+     104,
+     "start"
+    ],
+    [
+     7,
+     88
+    ],
+    [
+     10,
+     93
+    ],
+    [
+     18,
+     74
+    ],
+    [
+     21,
+     79
+    ],
+    [
+     28,
+     58,
+     "PS"
+    ],
+    [
+     32,
+     64,
+     "psBounce"
+    ],
+    [
+     37,
+     33,
+     "SC"
+    ],
+    [
+     43,
+     63,
+     "AR"
+    ],
+    [
+     50,
+     37,
+     "ST"
+    ],
+    [
+     57,
+     57
+    ],
+    [
+     63,
+     41
+    ],
+    [
+     70,
+     66,
+     "UA"
+    ],
+    [
+     77,
+     38,
+     "STB"
+    ],
+    [
+     83,
+     55,
+     "bHigh"
+    ],
+    [
+     89,
+     26,
+     "Spring"
+    ],
+    [
+     93,
+     47,
+     "rally"
+    ],
+    [
+     98,
+     39,
+     "Test"
+    ],
+    [
+     106,
+     74,
+     "SOS"
+    ],
+    [
+     111,
+     64,
+     "LPS"
+    ],
+    [
+     117,
+     80,
+     "d2"
+    ],
+    [
+     121,
+     72,
+     "BU"
+    ],
+    [
+     129,
+     92
+    ],
+    [
+     133,
+     86
+    ],
+    [
+     141,
+     104
+    ],
+    [
+     145,
+     98
+    ],
+    [
+     149,
+     114,
+     "end"
+    ]
+   ],
+   "volume": [
+    [
+     0,
+     30
+    ],
+    [
+     6,
+     40
+    ],
+    [
+     8,
+     26
+    ],
+    [
+     10,
+     24
+    ],
+    [
+     17,
+     44
+    ],
+    [
+     19,
+     28
+    ],
+    [
+     21,
+     26
+    ],
+    [
+     27,
+     52
+    ],
+    [
+     28,
+     66
+    ],
+    [
+     30,
+     40
+    ],
+    [
+     32,
+     34
+    ],
+    [
+     35,
+     62
+    ],
+    [
+     37,
+     100
+    ],
+    [
+     38,
+     74
+    ],
+    [
+     40,
+     56
+    ],
+    [
+     43,
+     48
+    ],
+    [
+     45,
+     30
+    ],
+    [
+     49,
+     26
+    ],
+    [
+     50,
+     28
+    ],
+    [
+     52,
+     24
+    ],
+    [
+     57,
+     30
+    ],
+    [
+     60,
+     22
+    ],
+    [
+     63,
+     26
+    ],
+    [
+     66,
+     24
+    ],
+    [
+     70,
+     34
+    ],
+    [
+     73,
+     22
+    ],
+    [
+     77,
+     22
+    ],
+    [
+     80,
+     18
+    ],
+    [
+     83,
+     22
+    ],
+    [
+     86,
+     17
+    ],
+    [
+     88,
+     26
+    ],
+    [
+     89,
+     40
+    ],
+    [
+     91,
+     26
+    ],
+    [
+     93,
+     22
+    ],
+    [
+     95,
+     14
+    ],
+    [
+     98,
+     9
+    ],
+    [
+     100,
+     18
+    ],
+    [
+     103,
+     46
+    ],
+    [
+     106,
+     80
+    ],
+    [
+     108,
+     36
+    ],
+    [
+     111,
+     15
+    ],
+    [
+     114,
+     36
+    ],
+    [
+     117,
+     46
+    ],
+    [
+     119,
+     22
+    ],
+    [
+     121,
+     17
+    ],
+    [
+     124,
+     40
+    ],
+    [
+     129,
+     58
+    ],
+    [
+     131,
+     30
+    ],
+    [
+     133,
+     24
+    ],
+    [
+     137,
+     50
+    ],
+    [
+     141,
+     60
+    ],
+    [
+     143,
+     30
+    ],
+    [
+     145,
+     24
+    ],
+    [
+     149,
+     56
+    ]
+   ],
+   "events": {
+    "declineMid": 12,
+    "aStart": 26,
+    "aMid": 39,
+    "bStart": 51,
+    "bMid": 68,
+    "cStart": 86,
+    "cMid": 93,
+    "dStart": 99,
+    "dMid": 110,
+    "eStart": 122,
+    "eMid": 136
+   }
+  }
+ },
+ "scenes": {
+  "vcp-concept-2": {
+   "photo": "schematic-vcp",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "marks": [
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#H1",
+       "close"
+      ],
+      [
+       "#L1",
+       "close"
+      ],
+      [
+       "#H2",
+       "close"
+      ],
+      [
+       "#L2",
+       "close"
+      ],
+      [
+       "#H3",
+       "close"
+      ],
+      [
+       "#L3",
+       "close"
+      ],
+      [
+       "#a77",
+       "close"
+      ],
+      [
+       "#tight",
+       "close"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 0,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#trendMid",
+     "price": 100,
+     "text": "VCP · co hẹp biên độ",
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#H1",
+       "close"
+      ],
+      [
+       "#H2",
+       "close"
+      ],
+      [
+       "#H3",
+       "close"
+      ]
+     ],
+     "accent": "red",
+     "beat": 1,
+     "weight": 1.6
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#L1",
+       "close"
+      ],
+      [
+       "#L2",
+       "close"
+      ],
+      [
+       "#L3",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 1,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#H2",
+     "price": 86,
+     "text": "Đỉnh thấp dần",
+     "accent": "red",
+     "beat": 1
+    },
+    {
+     "kind": "label",
+     "date": "#L2",
+     "price": 58,
+     "text": "Đáy cao dần",
+     "accent": "green",
+     "beat": 1
+    },
+    {
+     "kind": "hline",
+     "price": 74.5,
+     "accent": "gold",
+     "beat": 2,
+     "label": "Pivot"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#tight",
+       "close"
+      ],
+      [
+       "#BO",
+       "close"
+      ],
+      [
+       "#B2",
+       "close"
+      ],
+      [
+       "#a90",
+       "close"
+      ],
+      [
+       "#a99",
+       "close"
+      ],
+      [
+       "#a103",
+       "close"
+      ],
+      [
+       "#a113",
+       "close"
+      ],
+      [
+       "#a117",
+       "close"
+      ],
+      [
+       "#end",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 2,
+     "weight": 1.6
+    },
+    {
+     "kind": "volbox",
+     "from": "#breakDay",
+     "to": "#breakDay",
+     "accent": "green",
+     "beat": 2,
+     "label": "KL tăng vọt"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "wide": true,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "#H1",
+     "to": "#tight",
+     "low": 58,
+     "high": 88,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "wide": true,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "vcp-mechanism-3": {
+   "photo": "schematic-vcp",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "marks": [
+    {
+     "kind": "circle",
+     "date": "#L1",
+     "price": "close",
+     "r": 0.016,
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "#L2",
+     "price": "close",
+     "r": 0.016,
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "date": "#L3",
+     "price": "close",
+     "r": 0.016,
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "date": "#L1",
+     "price": 56,
+     "text": "Người yếu tay bán · cá mập gom",
+     "accent": "white",
+     "beat": 0
+    },
+    {
+     "kind": "volbox",
+     "from": "#H1",
+     "to": "#L1",
+     "accent": "white",
+     "beat": 1,
+     "label": "Co sâu · KL lớn"
+    },
+    {
+     "kind": "volbox",
+     "from": "#pivotZone",
+     "to": "#tight",
+     "accent": "gold",
+     "beat": 1,
+     "label": "KL cạn"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#tight",
+       "close"
+      ],
+      [
+       "#BO",
+       "close"
+      ],
+      [
+       "#B2",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 2,
+     "weight": 1.6
+    },
+    {
+     "kind": "volbox",
+     "from": "#breakDay",
+     "to": "#breakDay",
+     "accent": "green",
+     "beat": 2,
+     "label": "Cá mập mua mạnh"
+    },
+    {
+     "kind": "label",
+     "date": "#B2",
+     "price": 94,
+     "text": "Hết người bán · giá bứt lên",
+     "accent": "green",
+     "beat": 2
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "#H1",
+     "to": "#tight",
+     "low": 54,
+     "high": 84,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "#a23",
+     "to": "#breakDay",
+     "low": 12,
+     "high": 84,
+     "move": "tilt"
+    },
+    {
+     "beat": 2,
+     "from": "#L2",
+     "to": "#a99",
+     "low": 12,
+     "high": 98,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "vcp-concept-4": {
+   "photo": "schematic-vcp",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "marks": [
+    {
+     "kind": "divider",
+     "date": "#trendEnd",
+     "low": 12,
+     "high": 112,
+     "accent": "white",
+     "beat": 0,
+     "offset": 0.5
+    },
+    {
+     "kind": "label",
+     "date": "#trendMid",
+     "price": 88,
+     "text": "Xu hướng tăng",
+     "accent": "green",
+     "beat": 0
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#start",
+       "close"
+      ],
+      [
+       "#a8",
+       "close"
+      ],
+      [
+       "#a11",
+       "close"
+      ],
+      [
+       "#a20",
+       "close"
+      ],
+      [
+       "#a23",
+       "close"
+      ],
+      [
+       "#H1",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 0,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#a20",
+     "price": 52,
+     "text": "MA50 > MA200",
+     "accent": "green",
+     "beat": 0
+    },
+    {
+     "kind": "divider",
+     "date": "#L3",
+     "low": 12,
+     "high": 112,
+     "accent": "white",
+     "beat": 1,
+     "offset": 0.5
+    },
+    {
+     "kind": "label",
+     "date": "#coMid",
+     "price": 88,
+     "text": "Các lần co",
+     "accent": "gold",
+     "beat": 1
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#H1",
+       "close"
+      ],
+      [
+       "#L1",
+       "close"
+      ],
+      [
+       "#H2",
+       "close"
+      ],
+      [
+       "#L2",
+       "close"
+      ],
+      [
+       "#H3",
+       "close"
+      ],
+      [
+       "#L3",
+       "close"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 1,
+     "weight": 1.6
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "#H1",
+      "close"
+     ],
+     "to": [
+      "#L1",
+      "close"
+     ],
+     "accent": "red",
+     "beat": 1,
+     "until": 1,
+     "label": "Lần co 1"
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "#H2",
+      "close"
+     ],
+     "to": [
+      "#L2",
+      "close"
+     ],
+     "accent": "red",
+     "beat": 1,
+     "until": 1,
+     "label": "Lần co 2"
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "#H3",
+      "close"
+     ],
+     "to": [
+      "#L3",
+      "close"
+     ],
+     "accent": "red",
+     "beat": 1,
+     "until": 1,
+     "label": "Lần co 3"
+    },
+    {
+     "kind": "divider",
+     "date": "#breakDay",
+     "low": 12,
+     "high": 112,
+     "accent": "white",
+     "beat": 2,
+     "offset": -0.5
+    },
+    {
+     "kind": "label",
+     "date": "#pivotMid",
+     "price": 88,
+     "text": "Pivot",
+     "accent": "gold",
+     "beat": 2
+    },
+    {
+     "kind": "hline",
+     "price": 74.5,
+     "accent": "gold",
+     "beat": 2
+    },
+    {
+     "kind": "volbox",
+     "from": "#pivotZone",
+     "to": "#tight",
+     "accent": "gold",
+     "beat": 2,
+     "label": "KL cạn"
+    },
+    {
+     "kind": "label",
+     "date": "#boMid",
+     "price": 110,
+     "text": "Phá vỡ",
+     "accent": "green",
+     "beat": 3
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#tight",
+       "close"
+      ],
+      [
+       "#BO",
+       "close"
+      ],
+      [
+       "#B2",
+       "close"
+      ],
+      [
+       "#a90",
+       "close"
+      ],
+      [
+       "#a99",
+       "close"
+      ],
+      [
+       "#a103",
+       "close"
+      ],
+      [
+       "#a113",
+       "close"
+      ],
+      [
+       "#a117",
+       "close"
+      ],
+      [
+       "#end",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 3,
+     "weight": 1.6
+    },
+    {
+     "kind": "volbox",
+     "from": "#breakDay",
+     "to": "#breakDay",
+     "accent": "green",
+     "beat": 3,
+     "label": "KL tăng vọt"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "#start",
+     "to": "#H1",
+     "low": 40,
+     "high": 90,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "#H1",
+     "to": "#L3",
+     "low": 56,
+     "high": 90,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "from": "#H3",
+     "to": "#BO",
+     "low": 12,
+     "high": 90,
+     "move": "push_in"
+    },
+    {
+     "beat": 3,
+     "wide": true,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "vcp-evidence-5": {
+   "photo": "vhm-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "label",
+     "date": "2026-03-10",
+     "price": 55.4,
+     "text": "MA50",
+     "accent": "green",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "date": "2026-01-26",
+     "price": 61,
+     "text": "MA50 > MA200",
+     "accent": "green",
+     "beat": 0
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2026-02-04",
+       "low"
+      ],
+      [
+       "2026-02-26",
+       "high"
+      ]
+     ],
+     "accent": "green",
+     "beat": 0,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "divider",
+     "date": "2026-02-26",
+     "low": 37.8,
+     "high": 86,
+     "accent": "white",
+     "beat": 1,
+     "offset": -0.5
+    },
+    {
+     "kind": "divider",
+     "date": "2026-03-30",
+     "low": 37.8,
+     "high": 86,
+     "accent": "white",
+     "beat": 1,
+     "offset": 0.5
+    },
+    {
+     "kind": "label",
+     "date": "2026-03-12",
+     "price": 57,
+     "text": "Các lần co",
+     "accent": "gold",
+     "beat": 1
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2026-02-26",
+       "high"
+      ],
+      [
+       "2026-03-04",
+       "low"
+      ],
+      [
+       "2026-03-18",
+       "high"
+      ],
+      [
+       "2026-03-23",
+       "low"
+      ],
+      [
+       "2026-03-26",
+       "high"
+      ],
+      [
+       "2026-03-30",
+       "low"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 1,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-02-26",
+      "high"
+     ],
+     "to": [
+      "2026-03-04",
+      "low"
+     ],
+     "accent": "red",
+     "beat": 1,
+     "label": "−22,94%"
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-03-18",
+      "high"
+     ],
+     "to": [
+      "2026-03-23",
+      "low"
+     ],
+     "accent": "red",
+     "beat": 1,
+     "label": "−11,85%"
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-03-26",
+      "high"
+     ],
+     "to": [
+      "2026-03-30",
+      "low"
+     ],
+     "accent": "red",
+     "beat": 1,
+     "label": "−3,92%"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2026-01-28",
+     "to": "2026-04-02",
+     "low": 41,
+     "high": 60,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "2026-02-20",
+     "to": "2026-04-03",
+     "low": 40.5,
+     "high": 58,
+     "move": "pan"
+    }
+   ]
+  },
+  "vcp-evidence-6": {
+   "photo": "vhm-daily",
+   "crop": "chart",
+   "marks": [
+    {
+     "kind": "box",
+     "from": "2026-02-26",
+     "to": "2026-03-04",
+     "low": 37.76,
+     "high": 46.66,
+     "pad": 0.003,
+     "accent": "white",
+     "beat": 0,
+     "label": "KL 8,42 triệu",
+     "until": 1
+    },
+    {
+     "kind": "box",
+     "from": "2026-03-18",
+     "to": "2026-03-23",
+     "low": 37.76,
+     "high": 42.68,
+     "pad": 0.003,
+     "accent": "white",
+     "beat": 0,
+     "label": "5,46 triệu",
+     "until": 1
+    },
+    {
+     "kind": "box",
+     "from": "2026-03-26",
+     "to": "2026-03-30",
+     "low": 37.76,
+     "high": 40.09,
+     "pad": 0.003,
+     "accent": "gold",
+     "beat": 0,
+     "label": "2,62 triệu · −68,88%",
+     "until": 1
+    },
+    {
+     "kind": "hline",
+     "price": 50.22,
+     "accent": "gold",
+     "beat": 1,
+     "label": "Pivot 50,22"
+    },
+    {
+     "kind": "circle",
+     "date": "2026-03-26",
+     "price": "high",
+     "r": 0.011,
+     "accent": "gold",
+     "beat": 1
+    },
+    {
+     "kind": "divider",
+     "date": "2026-04-01",
+     "low": 37.8,
+     "high": 86,
+     "accent": "white",
+     "beat": 2,
+     "offset": -0.5
+    },
+    {
+     "kind": "label",
+     "date": "2026-04-01",
+     "price": 83.108,
+     "text": "Phá vỡ",
+     "accent": "white",
+     "beat": 2
+    },
+    {
+     "kind": "circle",
+     "date": "2026-04-02",
+     "price": "high",
+     "r": 0.011,
+     "accent": "green",
+     "beat": 2
+    },
+    {
+     "kind": "box",
+     "from": "2026-04-02",
+     "to": "2026-04-02",
+     "low": 37.76,
+     "high": 48.95,
+     "pad": 0.003,
+     "accent": "green",
+     "beat": 2,
+     "label": "2/4 · KL gấp 2,37 lần"
+    },
+    {
+     "kind": "arrow",
+     "from": [
+      "2026-03-26",
+      50.22
+     ],
+     "to": [
+      "2026-05-11",
+      83.44
+     ],
+     "accent": "green",
+     "beat": 2
+    },
+    {
+     "kind": "label",
+     "date": "2026-05-11",
+     "price": "high",
+     "text": "83,44 · +66,15%",
+     "accent": "green",
+     "beat": 2,
+     "anchor": "end"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "x": 0.235,
+     "y": 0.53,
+     "zoom": 2.4,
+     "move": "tilt"
+    },
+    {
+     "beat": 1,
+     "x": 0.255,
+     "y": 0.52,
+     "zoom": 2.4,
+     "move": "push_in"
+    },
+    {
+     "beat": 2,
+     "from": "2026-02-20",
+     "to": "2026-05-15",
+     "low": 37,
+     "high": 86,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "vcp-section": {
+   "photo": "schematic-wyckoff",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "marks": [
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#start",
+       "close"
+      ],
+      [
+       "#a7",
+       "close"
+      ],
+      [
+       "#a10",
+       "close"
+      ],
+      [
+       "#a18",
+       "close"
+      ],
+      [
+       "#a21",
+       "close"
+      ],
+      [
+       "#PS",
+       "close"
+      ],
+      [
+       "#psBounce",
+       "close"
+      ],
+      [
+       "#SC",
+       "close"
+      ]
+     ],
+     "accent": "red",
+     "beat": 0,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#declineMid",
+     "price": 108,
+     "text": "Xu hướng giảm",
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "box",
+     "from": "#SC",
+     "to": "#Test",
+     "low": 33,
+     "high": 63,
+     "accent": "gold",
+     "beat": 1,
+     "label": "Vùng tích luỹ"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#SC",
+       "close"
+      ],
+      [
+       "#AR",
+       "close"
+      ],
+      [
+       "#ST",
+       "close"
+      ],
+      [
+       "#a57",
+       "close"
+      ],
+      [
+       "#a63",
+       "close"
+      ],
+      [
+       "#UA",
+       "close"
+      ],
+      [
+       "#STB",
+       "close"
+      ],
+      [
+       "#bHigh",
+       "close"
+      ],
+      [
+       "#Spring",
+       "close"
+      ],
+      [
+       "#rally",
+       "close"
+      ],
+      [
+       "#Test",
+       "close"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 1,
+     "weight": 1.6
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#Test",
+       "close"
+      ],
+      [
+       "#SOS",
+       "close"
+      ],
+      [
+       "#LPS",
+       "close"
+      ],
+      [
+       "#d2",
+       "close"
+      ],
+      [
+       "#BU",
+       "close"
+      ],
+      [
+       "#a129",
+       "close"
+      ],
+      [
+       "#a133",
+       "close"
+      ],
+      [
+       "#a141",
+       "close"
+      ],
+      [
+       "#a145",
+       "close"
+      ],
+      [
+       "#end",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 2,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#eMid",
+     "price": 80,
+     "text": "Tăng giá",
+     "accent": "green",
+     "beat": 2
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "wide": true,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "#SC",
+     "to": "#Test",
+     "low": 20,
+     "high": 72,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "wide": true,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "vcp-mechanism-8": {
+   "photo": "schematic-wyckoff",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "marks": [
+    {
+     "kind": "circle",
+     "date": "#SC",
+     "price": "close",
+     "r": 0.016,
+     "accent": "red",
+     "beat": 0
+    },
+    {
+     "kind": "volbox",
+     "from": "#SC",
+     "to": "#SC",
+     "accent": "red",
+     "beat": 0,
+     "label": "KL lớn nhất"
+    },
+    {
+     "kind": "label",
+     "date": "#SC",
+     "price": 24,
+     "text": "Đám đông bán tháo · cá mập gom",
+     "accent": "white",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "hline",
+     "price": 33,
+     "accent": "green",
+     "beat": 1,
+     "label": "Mua ở biên dưới"
+    },
+    {
+     "kind": "hline",
+     "price": 63,
+     "accent": "red",
+     "beat": 1,
+     "label": "Bán bớt ở biên trên"
+    },
+    {
+     "kind": "circle",
+     "date": "#Spring",
+     "price": "close",
+     "r": 0.016,
+     "accent": "gold",
+     "beat": 2,
+     "until": 2
+    },
+    {
+     "kind": "label",
+     "date": "#Spring",
+     "price": 19,
+     "text": "Đạp thủng đáy · quét cắt lỗ",
+     "accent": "gold",
+     "beat": 2,
+     "until": 2
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#Test",
+       "close"
+      ],
+      [
+       "#SOS",
+       "close"
+      ],
+      [
+       "#LPS",
+       "close"
+      ],
+      [
+       "#d2",
+       "close"
+      ],
+      [
+       "#BU",
+       "close"
+      ],
+      [
+       "#a129",
+       "close"
+      ],
+      [
+       "#a133",
+       "close"
+      ],
+      [
+       "#a141",
+       "close"
+      ],
+      [
+       "#a145",
+       "close"
+      ],
+      [
+       "#end",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 3,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#d2",
+     "price": 96,
+     "text": "Hết hàng trôi nổi · kéo giá",
+     "accent": "green",
+     "beat": 3
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "#PS",
+     "to": "#ST",
+     "low": -20,
+     "high": 70,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "#ST",
+     "to": "#bHigh",
+     "low": 22,
+     "high": 76,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "from": "#bHigh",
+     "to": "#Test",
+     "low": 14,
+     "high": 60,
+     "move": "push_in"
+    },
+    {
+     "beat": 3,
+     "wide": true,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "vcp-concept-9": {
+   "photo": "schematic-wyckoff",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "marks": [
+    {
+     "kind": "divider",
+     "date": "#aStart",
+     "low": -19,
+     "high": 118,
+     "accent": "white",
+     "beat": 0,
+     "offset": -0.5
+    },
+    {
+     "kind": "divider",
+     "date": "#bStart",
+     "low": -19,
+     "high": 118,
+     "accent": "white",
+     "beat": 0,
+     "offset": -0.5
+    },
+    {
+     "kind": "label",
+     "date": "#aMid",
+     "price": 80,
+     "text": "Pha A · Dừng giảm",
+     "accent": "gold",
+     "beat": 0,
+     "anchor": "middle"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#PS",
+       "close"
+      ],
+      [
+       "#psBounce",
+       "close"
+      ],
+      [
+       "#SC",
+       "close"
+      ],
+      [
+       "#AR",
+       "close"
+      ],
+      [
+       "#ST",
+       "close"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 0,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#PS",
+     "price": 51,
+     "text": "PS · Hỗ trợ sơ bộ",
+     "accent": "white",
+     "beat": 0,
+     "until": 0,
+     "anchor": "end"
+    },
+    {
+     "kind": "label",
+     "date": "#SC",
+     "price": 25,
+     "text": "SC · Bán tháo cao trào",
+     "accent": "red",
+     "beat": 0,
+     "until": 0,
+     "anchor": "middle"
+    },
+    {
+     "kind": "label",
+     "date": "#AR",
+     "price": 71,
+     "text": "AR · Hồi phục tự động",
+     "accent": "white",
+     "beat": 0,
+     "until": 0,
+     "anchor": "middle"
+    },
+    {
+     "kind": "label",
+     "date": "#ST",
+     "price": 29,
+     "text": "ST · Kiểm tra lại",
+     "accent": "white",
+     "beat": 0,
+     "until": 0,
+     "anchor": "start"
+    },
+    {
+     "kind": "divider",
+     "date": "#cStart",
+     "low": -19,
+     "high": 118,
+     "accent": "white",
+     "beat": 1,
+     "offset": -0.5
+    },
+    {
+     "kind": "label",
+     "date": "#bMid",
+     "price": 80,
+     "text": "Pha B · Xây nền",
+     "accent": "gold",
+     "beat": 1,
+     "anchor": "middle"
+    },
+    {
+     "kind": "hline",
+     "price": 33,
+     "accent": "green",
+     "beat": 1,
+     "label": "Biên dưới"
+    },
+    {
+     "kind": "hline",
+     "price": 63,
+     "accent": "red",
+     "beat": 1,
+     "label": "Biên trên"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#ST",
+       "close"
+      ],
+      [
+       "#a57",
+       "close"
+      ],
+      [
+       "#a63",
+       "close"
+      ],
+      [
+       "#UA",
+       "close"
+      ],
+      [
+       "#STB",
+       "close"
+      ],
+      [
+       "#bHigh",
+       "close"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 1,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#UA",
+     "price": 72,
+     "text": "UA",
+     "accent": "white",
+     "beat": 1,
+     "anchor": "middle"
+    },
+    {
+     "kind": "label",
+     "date": "#STB",
+     "price": 30,
+     "text": "ST",
+     "accent": "white",
+     "beat": 1,
+     "anchor": "middle"
+    },
+    {
+     "kind": "circle",
+     "date": "#PS",
+     "price": "close",
+     "r": 0.008,
+     "accent": "white",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "circle",
+     "date": "#SC",
+     "price": "close",
+     "r": 0.008,
+     "accent": "red",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "circle",
+     "date": "#AR",
+     "price": "close",
+     "r": 0.008,
+     "accent": "white",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "circle",
+     "date": "#ST",
+     "price": "close",
+     "r": 0.008,
+     "accent": "white",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "circle",
+     "date": "#UA",
+     "price": "close",
+     "r": 0.008,
+     "accent": "white",
+     "beat": 1
+    },
+    {
+     "kind": "circle",
+     "date": "#STB",
+     "price": "close",
+     "r": 0.008,
+     "accent": "white",
+     "beat": 1
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "#aStart",
+     "to": "#bStart",
+     "low": 20,
+     "high": 86,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "#bStart",
+     "to": "#cStart",
+     "low": 24,
+     "high": 86,
+     "move": "pan"
+    }
+   ]
+  },
+  "vcp-concept-10": {
+   "photo": "schematic-wyckoff",
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "marks": [
+    {
+     "kind": "divider",
+     "date": "#cStart",
+     "low": -19,
+     "high": 118,
+     "accent": "white",
+     "beat": 0,
+     "offset": -0.5
+    },
+    {
+     "kind": "divider",
+     "date": "#dStart",
+     "low": -19,
+     "high": 118,
+     "accent": "white",
+     "beat": 0,
+     "offset": -0.5
+    },
+    {
+     "kind": "label",
+     "date": "#cMid",
+     "price": 74,
+     "text": "Pha C · Phép thử",
+     "accent": "gold",
+     "beat": 0,
+     "anchor": "middle",
+     "until": 1
+    },
+    {
+     "kind": "hline",
+     "price": 33,
+     "accent": "green",
+     "beat": 0,
+     "label": "Biên dưới",
+     "labelSide": "left"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#bHigh",
+       "close"
+      ],
+      [
+       "#Spring",
+       "close"
+      ],
+      [
+       "#rally",
+       "close"
+      ],
+      [
+       "#Test",
+       "close"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 0,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#Spring",
+     "price": 18,
+     "text": "Spring · rũ bỏ",
+     "accent": "gold",
+     "beat": 0,
+     "anchor": "middle",
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "#Test",
+     "price": 29,
+     "text": "Test · cung cạn",
+     "accent": "gold",
+     "beat": 0,
+     "anchor": "start",
+     "until": 1
+    },
+    {
+     "kind": "volbox",
+     "from": "#Test",
+     "to": "#Test",
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "divider",
+     "date": "#eStart",
+     "low": -19,
+     "high": 118,
+     "accent": "white",
+     "beat": 1,
+     "offset": -0.5
+    },
+    {
+     "kind": "label",
+     "date": "#dMid",
+     "price": 92,
+     "text": "Pha D · Cầu áp đảo",
+     "accent": "green",
+     "beat": 1,
+     "anchor": "middle",
+     "until": 1
+    },
+    {
+     "kind": "hline",
+     "price": 63,
+     "accent": "red",
+     "beat": 1,
+     "label": "Biên trên",
+     "labelSide": "left"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#Test",
+       "close"
+      ],
+      [
+       "#SOS",
+       "close"
+      ],
+      [
+       "#LPS",
+       "close"
+      ],
+      [
+       "#d2",
+       "close"
+      ],
+      [
+       "#BU",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 1,
+     "weight": 1.6
+    },
+    {
+     "kind": "label",
+     "date": "#SOS",
+     "price": 81,
+     "text": "SOS · sức mạnh",
+     "accent": "green",
+     "beat": 1,
+     "anchor": "end",
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "#LPS",
+     "price": 56,
+     "text": "LPS · hỗ trợ cuối",
+     "accent": "green",
+     "beat": 1,
+     "anchor": "middle",
+     "until": 1
+    },
+    {
+     "kind": "volbox",
+     "from": "#SOS",
+     "to": "#SOS",
+     "accent": "green",
+     "beat": 1
+    },
+    {
+     "kind": "label",
+     "date": "#eMid",
+     "price": 116,
+     "text": "Pha E · Tăng giá",
+     "accent": "green",
+     "beat": 2,
+     "anchor": "end"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "#BU",
+       "close"
+      ],
+      [
+       "#a129",
+       "close"
+      ],
+      [
+       "#a133",
+       "close"
+      ],
+      [
+       "#a141",
+       "close"
+      ],
+      [
+       "#a145",
+       "close"
+      ],
+      [
+       "#end",
+       "close"
+      ]
+     ],
+     "accent": "green",
+     "beat": 2,
+     "weight": 1.6
+    },
+    {
+     "kind": "circle",
+     "date": "#Spring",
+     "price": "close",
+     "r": 0.008,
+     "accent": "gold",
+     "beat": 0,
+     "until": 1
+    },
+    {
+     "kind": "circle",
+     "date": "#Test",
+     "price": "close",
+     "r": 0.008,
+     "accent": "gold",
+     "beat": 0,
+     "until": 1
+    },
+    {
+     "kind": "circle",
+     "date": "#SOS",
+     "price": "close",
+     "r": 0.008,
+     "accent": "green",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "circle",
+     "date": "#LPS",
+     "price": "close",
+     "r": 0.008,
+     "accent": "green",
+     "beat": 1,
+     "until": 1
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "#bHigh",
+     "to": "#dStart",
+     "low": -20,
+     "high": 78,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "#Test",
+     "to": "#eStart",
+     "low": -20,
+     "high": 96,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "from": "#BU",
+     "to": "#end",
+     "low": 58,
+     "high": 120,
+     "move": "push_in"
+    }
+   ]
+  },
+  "vcp-evidence-11": {
+   "photo": "lpb-daily",
+   "crop": {
+    "x": 0.088,
+    "y": 0.1765,
+    "w": 0.5588,
+    "h": 0.4902
+   },
+   "marks": [
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2025-10-29",
+       "high"
+      ],
+      [
+       "2025-11-11",
+       "low"
+      ],
+      [
+       "2025-11-17",
+       "high"
+      ],
+      [
+       "2025-12-02",
+       "low"
+      ],
+      [
+       "2025-12-04",
+       "high"
+      ],
+      [
+       "2025-12-09",
+       "low"
+      ]
+     ],
+     "accent": "red",
+     "beat": 0,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "label",
+     "date": "2025-11-20",
+     "price": 50.5,
+     "text": "51,41 → 37,71 · −26,65%",
+     "accent": "red",
+     "beat": 0,
+     "until": 0
+    },
+    {
+     "kind": "divider",
+     "date": "2025-12-09",
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 1,
+     "offset": -0.5
+    },
+    {
+     "kind": "divider",
+     "date": "2026-01-05",
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 1,
+     "offset": 0.5
+    },
+    {
+     "kind": "label",
+     "date": "2025-12-22",
+     "price": 46.6,
+     "text": "Pha A",
+     "accent": "gold",
+     "beat": 1
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2025-12-09",
+       "low"
+      ],
+      [
+       "2025-12-19",
+       "high"
+      ],
+      [
+       "2025-12-23",
+       "low"
+      ],
+      [
+       "2025-12-24",
+       "high"
+      ],
+      [
+       "2026-01-05",
+       "low"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 1,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "label",
+     "date": "2025-12-09",
+     "price": "low",
+     "text": "PS",
+     "accent": "white",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "2025-12-23",
+     "price": "low",
+     "text": "SC",
+     "accent": "red",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "2025-12-24",
+     "price": "high",
+     "text": "AR",
+     "accent": "white",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-01-05",
+     "price": "low",
+     "text": "ST",
+     "accent": "white",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "vol",
+     "date": "2025-12-23",
+     "accent": "down",
+     "beat": 1,
+     "until": 1,
+     "arrow": "down"
+    },
+    {
+     "kind": "label",
+     "date": "2025-12-05",
+     "price": 34.2,
+     "text": "SC 23/12 · KL gấp 6,03 lần",
+     "accent": "red",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "divider",
+     "date": "2026-03-06",
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 2,
+     "offset": 0.5
+    },
+    {
+     "kind": "label",
+     "date": "2026-02-05",
+     "price": 44.6,
+     "text": "Pha B",
+     "accent": "gold",
+     "beat": 2
+    },
+    {
+     "kind": "hline",
+     "price": 42.52,
+     "accent": "red",
+     "beat": 2,
+     "label": "Kháng cự 42,52"
+    },
+    {
+     "kind": "hline",
+     "price": 37.71,
+     "accent": "green",
+     "beat": 2,
+     "label": "Hỗ trợ 37,71"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2026-01-05",
+       "low"
+      ],
+      [
+       "2026-01-21",
+       "high"
+      ],
+      [
+       "2026-02-06",
+       "low"
+      ],
+      [
+       "2026-02-27",
+       "high"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 2,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "label",
+     "date": "2026-01-21",
+     "price": "high",
+     "text": "UA",
+     "accent": "white",
+     "beat": 2
+    },
+    {
+     "kind": "label",
+     "date": "2026-02-06",
+     "price": "low",
+     "text": "ST",
+     "accent": "white",
+     "beat": 2
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2025-10-24",
+     "to": "2026-01-12",
+     "low": 36.5,
+     "high": 53,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "2025-12-01",
+     "to": "2026-01-14",
+     "low": 30.4,
+     "high": 47.5,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "from": "2025-12-30",
+     "to": "2026-03-12",
+     "low": 36.2,
+     "high": 45.5,
+     "move": "tilt"
+    }
+   ]
+  },
+  "vcp-evidence-12": {
+   "photo": "lpb-daily",
+   "crop": {
+    "x": 0.088,
+    "y": 0.1765,
+    "w": 0.5588,
+    "h": 0.4902
+   },
+   "marks": [
+    {
+     "kind": "divider",
+     "date": "2026-03-06",
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 0,
+     "offset": 0.5
+    },
+    {
+     "kind": "divider",
+     "date": "2026-04-02",
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 0,
+     "offset": 0.5
+    },
+    {
+     "kind": "label",
+     "date": "2026-03-18",
+     "price": 44.6,
+     "text": "Pha C",
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "hline",
+     "price": 37.71,
+     "accent": "green",
+     "beat": 0,
+     "label": "Hỗ trợ 37,71",
+     "labelSide": "left"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2026-02-27",
+       "high"
+      ],
+      [
+       "2026-03-09",
+       "low"
+      ],
+      [
+       "2026-03-18",
+       "high"
+      ],
+      [
+       "2026-03-23",
+       "low"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 0,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "circle",
+     "date": "2026-03-09",
+     "price": "low",
+     "r": 0.012,
+     "accent": "gold",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "date": "2026-03-09",
+     "price": 36.2,
+     "text": "Spring",
+     "accent": "gold",
+     "beat": 0,
+     "anchor": "middle",
+     "until": 1
+    },
+    {
+     "kind": "circle",
+     "date": "2026-03-23",
+     "price": "low",
+     "r": 0.01,
+     "accent": "gold",
+     "beat": 0,
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-03-23",
+     "price": 36.3,
+     "text": "Test",
+     "accent": "gold",
+     "beat": 0,
+     "anchor": "start",
+     "until": 1
+    },
+    {
+     "kind": "divider",
+     "date": "2026-04-28",
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 1,
+     "offset": 0.5
+    },
+    {
+     "kind": "label",
+     "date": "2026-04-14",
+     "price": 49.6,
+     "text": "Pha D",
+     "accent": "green",
+     "beat": 1
+    },
+    {
+     "kind": "hline",
+     "price": 42.52,
+     "accent": "red",
+     "beat": 1,
+     "label": "Kháng cự 42,52",
+     "labelSide": "left"
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2026-03-23",
+       "low"
+      ],
+      [
+       "2026-04-13",
+       "high"
+      ],
+      [
+       "2026-04-28",
+       "low"
+      ]
+     ],
+     "accent": "green",
+     "beat": 1,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "vol",
+     "date": "2026-04-06",
+     "accent": "up",
+     "beat": 1,
+     "until": 1,
+     "arrow": "up"
+    },
+    {
+     "kind": "label",
+     "date": "2026-04-06",
+     "price": "close",
+     "text": "SOS",
+     "accent": "green",
+     "beat": 1,
+     "anchor": "end",
+     "until": 1
+    },
+    {
+     "kind": "circle",
+     "date": "2026-04-28",
+     "price": "low",
+     "r": 0.012,
+     "accent": "green",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-04-28",
+     "price": "low",
+     "text": "LPS",
+     "accent": "green",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "label",
+     "date": "2026-05-25",
+     "price": 58.5,
+     "text": "Pha E",
+     "accent": "green",
+     "beat": 2
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2026-04-28",
+       "low"
+      ],
+      [
+       "2026-05-13",
+       "high"
+      ],
+      [
+       "2026-06-05",
+       "low"
+      ],
+      [
+       "2026-06-25",
+       "high"
+      ]
+     ],
+     "accent": "green",
+     "beat": 2,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "label",
+     "date": "2026-06-25",
+     "price": "high",
+     "text": "Đỉnh 58,50 · +37,58%",
+     "accent": "green",
+     "beat": 2,
+     "anchor": "end"
+    },
+    {
+     "kind": "circle",
+     "date": "2026-04-06",
+     "price": "close",
+     "r": 0.012,
+     "accent": "green",
+     "beat": 1,
+     "until": 1
+    },
+    {
+     "kind": "divider",
+     "date": "2025-12-09",
+     "offset": -0.5,
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 2
+    },
+    {
+     "kind": "divider",
+     "date": "2026-01-05",
+     "offset": 0.5,
+     "low": 30.6,
+     "high": 59.5,
+     "accent": "white",
+     "beat": 2
+    },
+    {
+     "kind": "path",
+     "points": [
+      [
+       "2025-12-09",
+       "low"
+      ],
+      [
+       "2025-12-19",
+       "high"
+      ],
+      [
+       "2025-12-23",
+       "low"
+      ],
+      [
+       "2025-12-24",
+       "high"
+      ],
+      [
+       "2026-01-05",
+       "low"
+      ],
+      [
+       "2026-01-21",
+       "high"
+      ],
+      [
+       "2026-02-06",
+       "low"
+      ],
+      [
+       "2026-02-27",
+       "high"
+      ]
+     ],
+     "accent": "gold",
+     "beat": 2,
+     "weight": 1.5,
+     "halo": true
+    },
+    {
+     "kind": "label",
+     "date": "2025-12-22",
+     "price": 46.6,
+     "text": "Pha A",
+     "accent": "gold",
+     "beat": 2
+    },
+    {
+     "kind": "label",
+     "date": "2026-02-05",
+     "price": 44.6,
+     "text": "Pha B",
+     "accent": "gold",
+     "beat": 2
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "from": "2026-02-20",
+     "to": "2026-04-03",
+     "low": 36.6,
+     "high": 45.5,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "from": "2026-03-20",
+     "to": "2026-05-05",
+     "low": 30.4,
+     "high": 50.5,
+     "move": "pan"
+    },
+    {
+     "beat": 2,
+     "from": "2025-12-01",
+     "to": "2026-07-03",
+     "low": 36,
+     "high": 59.8,
+     "move": "pull_out"
+    }
+   ]
+  }
+ },
+ "stacks": {
+  "vcp-hook": {
+   "_comment": "part 3 hook: VHM over LPB on one time axis, both bases breaking out in the first week of April 2026 (stack_photos.py; place.mjs leaves this scene alone)",
+   "out": "pair-hook",
+   "from": "2026-02-02",
+   "to": "2026-06-30",
+   "size": [
+    2000,
+    1408
+   ],
+   "gap": 12,
+   "rows": [
+    {
+     "photo": "vcp/vhm-daily-clean"
+    },
+    {
+     "photo": "vcp/lpb-daily-clean"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "label",
+     "x": 0.012,
+     "y": 0.04,
+     "text": "VHM",
+     "accent": "white",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "x": 0.012,
+     "y": 0.5443,
+     "text": "LPB",
+     "accent": "white",
+     "beat": 0
+    },
+    {
+     "kind": "box",
+     "row": 0,
+     "from": "2026-02-26",
+     "to": "2026-03-31",
+     "low": 41.89,
+     "high": 54.36,
+     "accent": "gold",
+     "beat": 0,
+     "label": "Nền VCP"
+    },
+    {
+     "kind": "box",
+     "row": 1,
+     "from": "2026-02-02",
+     "to": "2026-04-03",
+     "low": 37.71,
+     "high": 42.52,
+     "accent": "gold",
+     "beat": 0,
+     "label": "Tích luỹ Wyckoff"
+    },
+    {
+     "kind": "arrow",
+     "row": 0,
+     "from": [
+      "2026-03-26",
+      50.22
+     ],
+     "to": [
+      "2026-05-11",
+      83.44
+     ],
+     "accent": "green",
+     "beat": 1,
+     "label": "+66,15%"
+    },
+    {
+     "kind": "arrow",
+     "row": 1,
+     "from": [
+      "2026-04-06",
+      42.52
+     ],
+     "to": [
+      "2026-06-25",
+      58.5
+     ],
+     "accent": "green",
+     "beat": 1,
+     "label": "+37,58%"
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "wide": true,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "wide": true,
+     "move": "pull_out"
+    }
+   ]
+  },
+  "vcp-principle": {
+   "_comment": "part 3 close: the hook's pair again — what the two bases share (the breakout session's volume, the base top) and where each sits in the trend (MA50 vs MA200 on the breakout). No volume strips: VHM's base lows sit inside FireAnt's volume overlay, so a strip cut through its candles (tried 14/10). Plates stand in the empty top-left of each row (Feb–Mar, above both bases).",
+   "out": "pair-compare",
+   "from": "2026-02-02",
+   "to": "2026-06-30",
+   "size": [
+    2000,
+    1408
+   ],
+   "gap": 12,
+   "rows": [
+    {
+     "photo": "vcp/vhm-daily-clean"
+    },
+    {
+     "photo": "vcp/lpb-daily-clean"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "label",
+     "x": 0.012,
+     "y": 0.04,
+     "text": "VHM",
+     "accent": "white",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "x": 0.012,
+     "y": 0.5443,
+     "text": "LPB",
+     "accent": "white",
+     "beat": 0
+    },
+    {
+     "kind": "circle",
+     "row": 0,
+     "date": "2026-04-02",
+     "price": "high",
+     "r": 0.02,
+     "accent": "up",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "row": 0,
+     "date": "2026-03-27",
+     "price": 62,
+     "text": "2/4 · KL gấp 2,37 lần",
+     "accent": "green",
+     "beat": 0,
+     "until": 1,
+     "anchor": "end"
+    },
+    {
+     "kind": "circle",
+     "row": 1,
+     "date": "2026-04-06",
+     "price": "high",
+     "r": 0.02,
+     "accent": "up",
+     "beat": 0
+    },
+    {
+     "kind": "label",
+     "row": 1,
+     "date": "2026-04-02",
+     "price": 47,
+     "text": "6/4 · KL gấp 2,43 lần",
+     "accent": "green",
+     "beat": 0,
+     "until": 1,
+     "anchor": "end"
+    },
+    {
+     "kind": "hline",
+     "row": 0,
+     "price": 50.22,
+     "accent": "gold",
+     "beat": 1,
+     "label": "Pivot 50,22"
+    },
+    {
+     "kind": "hline",
+     "row": 1,
+     "price": 42.52,
+     "accent": "gold",
+     "beat": 1,
+     "label": "Kháng cự 42,52"
+    },
+    {
+     "kind": "label",
+     "row": 0,
+     "date": "2026-02-12",
+     "price": 66,
+     "text": "1/4 · MA50 50,29 > MA200 48,67",
+     "accent": "green",
+     "beat": 2
+    },
+    {
+     "kind": "label",
+     "row": 1,
+     "date": "2026-02-12",
+     "price": 50,
+     "text": "6/4 · MA50 39,87 < MA200 40,60",
+     "accent": "gold",
+     "beat": 2
+    }
+   ],
+   "shots": [
+    {
+     "beat": 0,
+     "wide": true,
+     "move": "push_in"
+    },
+    {
+     "beat": 1,
+     "x": 0.5,
+     "y": 0.5,
+     "zoom": 1.08,
+     "move": "pull_out"
+    },
+    {
+     "beat": 2,
+     "wide": true,
+     "move": "static"
+    }
+   ]
+  }
+ }
+}

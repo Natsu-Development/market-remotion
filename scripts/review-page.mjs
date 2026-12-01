@@ -8,6 +8,9 @@
  *   npm run review-page -- Channel                         → out/review/channel/index.html + stills/*.jpg
  *   npm run review-page -- Channel --before=<content.json> before/after narration columns
  *   npm run review-page -- Channel --notes=<file.json>     director verdicts (default: <out>/notes.json)
+ *   npm run review-page -- StockVideo --link="Label|https://…"   a link line at the top (several: comma-separated)
+ *   npm run review-page -- StockVideo --attach=out/stocks/VCB/VCB-FA-2026-11-30.pdf   files published beside the page and
+ *                                                          linked at its top (stock-video's fundamental PDF, 2026-11-30)
  *   npm run review-page -- Channel --no-stills             reuse the stills already in the folder
  *   npm run review-page -- Channel --out=<dir>
  *   npm run review-page -- Channel --video=video/x.mp4 [--video-note="…"]   embed a rendered preview (a file under <out>)
@@ -37,9 +40,10 @@
 import {spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {basename, dirname, relative, resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {reels} from './lib/reels.mjs';
 import {roleOf as roleIn, roleSpec} from './lib/roles.mjs';
+import {seriesPart} from './lib/outputs.mjs';
 import {loadRules} from './lib/rules.mjs';
 import {artifactOf, dmOf, pageOf, previousArtifact} from './review/lib/artifacts.mjs';
 import {requestKey, requestMax, requestPool} from './review/lib/requested.mjs';
@@ -104,6 +108,8 @@ const nWarn = checks.filter((c) => sev(c) === 'warn').length;
 // ------------------------------------------------------------------ stills
 
 const fps = R.layout.fps;
+// a whiteboard scene's last still waits for the hand to finish its last beat (src/lib/boardSchedule.ts, the renderer's arithmetic)
+const wbLib = reel.scenes.some((s) => s.visual?.type === 'whiteboard') ? await import(pathToFileURL(resolve(ROOT, 'src/lib/boardSchedule.ts')).href) : null;
 const frames = [];
 let cursor = 0;
 for (const s of reel.scenes) {
@@ -114,13 +120,18 @@ for (const s of reel.scenes) {
   // still half drawn (scene 10's 1586 circle, 2026-09-29).
   const lastBeat = s.beats.length - 1;
   const marks = s.visual?.type === 'image' ? (s.visual.annotations ?? []).filter((a) => (a.beat ?? 0) === lastBeat).length : 0;
-  const settle = lastBeat > 0 && marks ? (4 + (marks - 1) * 5 + 15) / fps : 0;
-  const inScene = Math.max(0, Math.min(n - 15, Math.round((lastAt + Math.max(1.5, settle)) * fps)));
+  const wb = wbLib && s.visual?.type === 'whiteboard' ? wbLib.schedule(s.visual.elements ?? [], s.beats.map((b) => b.at ?? 0), s.duration ?? 4) : null;
+  const settle = wb ? Math.max(0, (wb.windows[wb.windows.length - 1]?.drawEnd ?? lastAt) - lastAt) + 0.4 : lastBeat > 0 && marks ? (4 + (marks - 1) * 5 + 15) / fps : 0;
+  // A board's last beat that collapses to the kept names (FilterBoard `collapse`): the rows fade out over 10 frames, then the
+  // kept ones land 4 frames apart in 14 each — at +1.5s the 26/10 still showed nine of its twelve (requests `show`).
+  const collapse = s.visual?.type === 'board' ? (s.visual.emphasis ?? []).find((e) => e.beat === lastBeat && e.collapse?.length)?.collapse : null;
+  const landing = collapse ? (10 + 4 * (collapse.length - 1) + 14 + 6) / fps : 0;
+  const inScene = Math.max(0, Math.min(n - 15, Math.round((lastAt + Math.max(1.5, settle, landing)) * fps)));
   // One still per beat: a photo scene with a shot list reframes on every beat, and the last
   // frame alone hides the wide that opened it. Earlier beats: just before the next beat, when
   // that beat's marks have all drawn and its shot has settled.
   const beatStills = s.beats.slice(0, -1).map((b, k) => {
-    const next = Math.round((s.beats[k + 1].at ?? 0) * fps) - 8;
+    const next = Math.round((s.beats[k + 1].at ?? 0) * fps) - (wb ? 3 : 8);
     const at = Math.max(0, Math.min(next, n - 15));
     return {file: `${s.id}-b${k + 1}.jpg`, frame: cursor + at, beat: k};
   });
@@ -178,6 +189,13 @@ const panelText = (vis) => {
     case 'image':
       p.push(`Ảnh: <code>${esc(vis.src)}</code> · nguồn ${esc(vis.source ?? '—')} · fit ${esc(vis.fit ?? 'cover')}${vis.zoom ? ` · zoom ${num(vis.zoom)}` : ''}`);
       break;
+    case 'whiteboard': {
+      // the hand's board: every element in drawing order, with the beat it lands on (src/scenes/Whiteboard.tsx)
+      const els = vis.elements ?? [];
+      p.push(`Bảng vẽ tay · ${els.length} phần tử: ${els.map((e) => `${esc(e.kind)}${(e.at ?? 0) ? ` b${e.at + 1}` : ''}${e.text ? ` «${esc(String(e.text).replace(/\n/g, ' / '))}»` : e.who ? ` ${esc(e.who)}·${esc(e.mood ?? 'calm')}${e.pose && e.pose !== 'stand' ? `·${esc(e.pose)}` : ''}` : e.name ? ` ${esc(e.name)}` : e.src ? ` ${esc(String(e.src).split('/').pop())}` : ''}`).join(' · ')}`);
+      if (vis._design === 'placeholder') p.push('CHƯA THIẾT KẾ — bảng còn là khung trống của scaffold');
+      break;
+    }
     case 'outro': p.push(`${esc(vis.brand)} · ${esc(vis.pill)} · ${esc(vis.line)}`); break;
     case 'movers': {
       for (const side of ['left', 'right']) {
@@ -191,6 +209,11 @@ const panelText = (vis) => {
     case 'board': {
       // market-review's filter table (FilterBoard.tsx): ◎ = a name the reel reviews next (focus, lit on its beat).
       p.push(`Cột: ${(vis.columns ?? []).map(esc).join(' · ')}`);
+      // One page per filter (the weekly's watchlist, 2026-10-25): a line per page, the beat it turns on.
+      if (vis.groups?.length) {
+        for (const g of vis.groups) p.push(`beat ${g.beat + 1} · ${esc(g.label)} · ${num(g.count)} mã${g.count > g.rows.length ? ` (in ${g.rows.length} mã RS 1M cao nhất)` : ''}: ${g.rows.map((r) => `${esc(r.symbol)} ${num(r.rs1m)}${r.weekChangePercent != null ? ` ${r.weekChangePercent >= 0 ? '+' : ''}${num(r.weekChangePercent)}%` : ''}`).join(' · ')}`);
+        break;
+      }
       // A row is a ticker (rs, uptrend, the weekly's Momentum boards — % of the day or of the week) or, on the weekly's
       // sector board (mode 'sector'), an ICB group with a name and no ticker.
       p.push((vis.rows ?? []).map((r) => {
@@ -217,11 +240,17 @@ const panelText = (vis) => {
 
 // ------------------------------------------------------------------ scenes
 
+// A trading-system part opens on `<name>-intro` (the last part adds `-recap`): scripts/system/intro.mjs writes them from
+// series.json, so they have no brief section, and counting them put every intent one scene late (14/10).
+const fromSeries = new Set(['intro', 'recap']);
+const briefAt = [];
+for (let k = 0, i = 0; i < reel.scenes.length; i++) briefAt.push(fromSeries.has(reel.scenes[i].role) ? -1 : k++);
+
 const sceneHtml = reel.scenes.map((s, i) => {
   const vis = s.visual ?? {};
   const note = notes[s.id];
   const [lvlText, lvlClass] = LEVEL[note?.level] ?? [null, null];
-  const intent = intents[i]?.lines ?? [];
+  const intent = briefAt[i] >= 0 ? intents[briefAt[i]]?.lines ?? [] : [];
   const panel = panelText(vis);
   const ann = (vis.annotations ?? []).map((a) => `${esc(a.kind)} · beat ${(a.beat ?? 0) + 1}${a.label || a.text ? ` · ${esc(a.label ?? a.text)}` : ''}`);
   const unsup = (reel.unsupported ?? []).find((u) => u.id === s.id);
@@ -306,6 +335,10 @@ const now = new Date();
 // is; the full render (anywhere in the repo, e.g. out/review/daily-<edition>.mp4 — 40 MB at 1080×1920) or any file
 // above the artifact's 15 MB per-file limit becomes a 540×960 preview at <out>/video/<name>.mp4 first. An up-to-date
 // preview is reused, so republishing does not re-encode.
+// Link lines at the top of the page (--link="Label|https://…", several comma-separated; a label may hold commas): a stock edition's page points at the
+// pipeline review (user 2026-12-01: "all the change and the skill be update to its artifact to review"). https only.
+const LINKS = [...String(opt('link') ?? '').matchAll(/\s*,?\s*([^|]+?)\s*\|\s*(https:\/\/[^\s,"'<>]+)/g)].map((m) => ({label: m[1].trim(), url: m[2]}));
+if (opt('link') && !LINKS.length) console.warn(`--link=${opt('link')}: expected "Label|https://…" — no link added`);
 const VIDEO_MAX = 15e6;
 const relOut = (p) => relative(OUT, p).split('\\').join('/');
 const preview = (src) => {
@@ -328,6 +361,17 @@ const preview = (src) => {
   console.warn(`${relative(ROOT, dst)} is still above 15 MB at crf 37 — page built without the video`);
   return null;
 };
+// Files published beside the page and linked at its top (--attach=a.pdf,b.pdf — stock-video's fundamental PDF): copied
+// into <out>/files/ so the artifact carries them; one above the artifact's 15 MB per-file limit is left out with a warning.
+const ATTACH = String(opt('attach') ?? '').split(',').map((x) => x.trim()).filter(Boolean).flatMap((a) => {
+  const src = resolve(ROOT, a);
+  if (!existsSync(src) || !statSync(src).isFile()) { console.warn(`--attach=${a}: no such file — skipped`); return []; }
+  if (statSync(src).size > VIDEO_MAX) { console.warn(`--attach=${a}: ${(statSync(src).size / 1e6).toFixed(1)} MB is above the 15 MB per-file limit — skipped`); return []; }
+  const dst = resolve(OUT, 'files', basename(src));
+  mkdirSync(dirname(dst), {recursive: true});
+  writeFileSync(dst, readFileSync(src));
+  return [{rel: relOut(dst), name: basename(src), mb: statSync(src).size / 1e6}];
+});
 const VIDEO = (() => {
   const v = opt('video');
   if (!v) return null;
@@ -339,6 +383,14 @@ const VIDEO = (() => {
 // The previous daily edition's own artifact (content/review/artifacts.json), linked from the top of the page.
 const PREV = EDITION ? previousArtifact('daily', EDITION) : null;
 const editionDmy = EDITION ? `${dmOf(EDITION)}/${EDITION.slice(0, 4)}` : null;
+// A part of the trading-system series (its composition id in content/system/series.json `parts`) is titled by its place
+// in the chain, on the tab and in the claude.ai gallery, which lists an artifact by its page's <title> (user 2026-10-12:
+// "also update the title part of each artifact to easy visual"): "Minervini · Phần <n> · <short>", and the opener, part 0,
+// named, not numbered: "Minervini · Mở đầu · <concept>". "Duyệt reel M8Timing" named neither the series nor the part (the
+// ids kept their old numbers when the chain was reordered on 11/10). The h1 reads the same. Every other reel keeps its title.
+const PART = EDITION ? null : seriesPart(id);
+// the paper (whiteboard) edition's pages carry their own prefix in the gallery, so the two chains never read as one page
+const partTitle = PART ? `${String(PART._series ?? '').includes('whiteboard') ? 'Bảng trắng' : 'Minervini'} · ${PART.n === 0 ? `Mở đầu · ${PART.concept}` : `Phần ${PART.n} · ${PART.short ?? PART.concept}`}` : null;
 
 // "Soi thêm mã" (user 2026-10-05: "edit for me i can choose and fill the symbol on the artifact to review beside existed
 // symbol on 3 filter"): on a market-review reel the page lets its owner type extra tickers. They are saved in the
@@ -382,6 +434,13 @@ const viList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(',
 const picksAuto = picksAllThree
   ? (picksTaken.length ? `reel tự soi các mã có mặt ở cả ba bộ lọc: ${esc(viList(picksTaken))}; mã ở hai bộ lọc chỉ có scene khi được gõ vào đây` : 'hôm nay không mã nào có mặt ở cả ba bộ lọc nên reel không tự soi mã nào; mã ở hai bộ lọc chỉ có scene khi được gõ vào đây')
   : `reel đã soi ${picksTaken.length ? esc(viList(picksTaken)) : 'các mã đầu bảng'}`;
+// The daily SUGGESTS and reviews nothing by rule from rules.formats.daily.leaders.suggestOnly.since on (user 2026-11-09:
+// "Not review any symbol, just suggest the symbol as the flow before and i will pick it to review"): facts.mjs carries the
+// rule's names as screener.leaders.suggested[] with an empty top[] (byRule false). The box then opens the page (like the
+// weekly's), lists the suggestions first with a «gợi ý» tag, and only the names picked here — or in chat — are reviewed.
+const picksSuggested = picksEdition && reel.format !== 'weekly' && facts.screener.leaders.byRule === false && Array.isArray(facts.screener.leaders.suggested)
+  ? facts.screener.leaders.suggested.map((x) => x.symbol)
+  : null;
 const fmtSigned = (n) => (n == null ? '—' : `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(2).replace('.', ',')}%`);
 // The weekly's box also lists each ranked ICB group's strongest stocks (pack sectors.groups[].top, the three the board
 // prints on the group's row since 2026-10-09 — user: "With the scene 05 also listing 2-3 stock with this major
@@ -399,7 +458,10 @@ const picksGroupsOf = new Map();
 for (const {g, top} of picksStrong) for (const t of top) picksGroupsOf.set(t.symbol, [...(picksGroupsOf.get(t.symbol) ?? []), g.short ?? g.name ?? g.code ?? '—']);
 const picksTopN = facts?.sectors?.topPerGroup ?? 3;
 const picksRows = [
-  ...picksPool.map((r) => ({...r, groups: picksGroupsOf.get(r.sym) ?? []})),
+  // Suggested names first, in the rule's order (the pool already leads with the names in all three filters by RS 1M; a
+  // tie may order them differently) — then the rest of the pool as it was.
+  ...(picksSuggested ?? []).map((sym) => picksPool.find((r) => r.sym === sym) ?? (({rs_1m: rs1m = null, price_change_pct: change = null} = picksRow.get(sym) ?? {}) => ({sym, filters: [], rs1m, change, reviewed: picksTaken.includes(sym)}))()).map((r) => ({...r, groups: picksGroupsOf.get(r.sym) ?? []})),
+  ...picksPool.filter((r) => !(picksSuggested ?? []).includes(r.sym)).map((r) => ({...r, groups: picksGroupsOf.get(r.sym) ?? []})),
   ...[...picksGroupsOf].filter(([sym]) => !picksPool.some((r) => r.sym === sym)).map(([sym, groups]) => {
     const u = picksRow.get(sym) ?? {};
     const t = picksTopOf.get(sym) ?? {};
@@ -435,12 +497,16 @@ const picksAfter = picksListAt ? 'bảng «Mã đáng chú ý tuần sau»' : pi
 // select the stock on this artifact to add directly to this table scene"): the copy says a pick lights up on it, and one
 // it does not list is added to it.
 const picksOnBoard = picksBoardAt && picksSpecs[roleOf(picksBoardAt)]?.board?.addRequested ? esc(picksSpecs[roleOf(picksBoardAt)].board.list ?? picksSpecs[roleOf(picksBoardAt)].photo ?? 'bảng') : null;
-const picksCopy = picksChosen
+const picksCopy = picksSuggested
+  ? `Bản phiên không tự soi mã nào nữa (người dùng 9/11): chỉ mã bạn chọn ở đây mới có scene «Soi mã». ${picksSuggested.length ? `Gợi ý: ${esc(viList(picksSuggested))} — các mã có mặt ở cả ba bộ lọc, theo RS 1M (đúng các mã luật cũ sẽ soi), thẻ «gợi ý» ở đầu bảng dưới.` : 'Hôm nay không mã nào có mặt ở cả ba bộ lọc nên không có gợi ý theo luật; bảng dưới là các mã ở hai bộ lọc.'} Bấm «Chọn» ở dòng mã (hoặc gõ mã rồi bấm Thêm — cả mã ngoài danh sách), tối đa ${picksMax} mã; mỗi mã một scene «Soi mã» ngay sau ${picksAfter}, bảng đó sáng các mã chọn và kết bằng lời mời. Chọn xong, nhắn Claude "tiếp".`
+  : picksChosen
   ? (R.formats?.[reel.format]?.roles ?? []).includes('picklist')
     ? `Bấm «Chọn» ở dòng mã bên dưới (hoặc gõ mã rồi bấm Thêm) — tối đa ${picksMax} mã. Mỗi mã chọn là một dòng của bảng «Mã đáng chú ý tuần sau» (chip bộ lọc, giá theo dõi VƯỢT và giá lưu ý THỦNG)${picksOnBoard ? `; mã chưa có trên ${picksOnBoard} được THÊM vào cuối bảng đó (thẻ THÊM)` : ''}. Nút «Soi chart» ở mỗi mã đã chọn: bật = mã có scene soi chart riêng ngay sau ${picksAfter}, tắt = chỉ nằm trong bảng. Bản tuần chỉ soi những mã bạn chọn ở đây.`
     : `Bấm «Chọn» ở dòng mã bên dưới (hoặc gõ mã rồi bấm Thêm) — tối đa ${picksMax} mã, mỗi mã một scene «Soi mã» ngay sau ${picksAfter}.${picksOnBoard ? ` Mã chọn sáng lên trên ${picksOnBoard}; mã chưa có trên bảng được THÊM vào cuối bảng (thẻ THÊM).` : ''} Bản tuần chỉ soi những mã bạn chọn ở đây.`
   : `${picksIntro} (cột Bộ lọc ghi mã ở bộ lọc nào) — ${picksAuto}. Gõ mã muốn soi thêm (trong danh sách hoặc mã khác, tối đa ${picksMax} mã); mỗi mã thành một scene soi mã riêng, dựng như các scene soi mã đang có, đặt sau ${picksTaken.length ? esc(viList(picksTaken)) : picksAllThree ? 'các bảng bộ lọc' : 'các mã dẫn dắt'}. Gõ xong, nhắn Claude "soi thêm mã" (hoặc "tiếp").`;
-const picksNote = picksChosen && picksRows.length
+const picksNote = picksSuggested && picksRows.length
+  ? `<p class="meta pick-note">Bảng: ${picksSuggested.length ? `${picksSuggested.length} mã gợi ý ở đầu (thẻ «gợi ý»), rồi ` : ''}${picksOnBoardName ? `các mã của ${picksOnBoardName}, đúng thứ tự trên bảng` : 'các mã của các bộ lọc'} (cột Bộ lọc ghi mã ở bộ lọc nào). Gõ được cả mã ngoài danh sách.</p>`
+  : picksChosen && picksRows.length
   ? `<p class="meta pick-note">Gợi ý:${picksPool.length ? (picksOnBoardName ? ` các mã của ${picksOnBoardName}, đúng thứ tự trên bảng (cột Bộ lọc ghi mã ở bộ lọc nào).` : ` các mã ở ${picksScenes.map((s) => esc(s.label)).join(' / ')} (cột Bộ lọc ghi mã ở bộ lọc nào).`) : ''}${picksStrongCopy} Gõ được cả mã ngoài danh sách.</p>`
   : '';
 // "Mã cần cân nhắc · Soi thêm mã" (user 2026-10-10: "also include the section the stock must be consider provide for me a
@@ -448,9 +514,16 @@ const picksNote = picksChosen && picksRows.length
 // stayed `hidden` until the page's db answered, so outside claude.ai (or with a slow or null runtime) there was no input.
 // Then the names typed, the line to send Claude when the page cannot save them, and the pool.
 const picksListed = (R.formats?.[reel.format]?.roles ?? []).includes('picklist');
-const picksBlock = picksEdition ? `<section class="card picks" id="picks" data-edition="${esc(picksKey)}" data-session="${esc(picksEdition)}" data-max="${picksMax}" data-taken="${esc(picksTaken.join(','))}"${picksListed ? ' data-listed="1"' : ''}>
+// The picks list by type (user 2026-11-15: "With the bang danh sach ma, i want separate it like the scene 06 with 2 type: Cổ phiếu
+// cơ bản, Cổ phiếu có sức mạnh giá tốt … i will design what symbol on its type later"): each chosen name wears a type button —
+// a click moves it to the next type and the page saves `groups` ({<type key>: [names]}) in the doc; the buttons open on the
+// pack's split (the user's, else the rule's provisional one: facts picklist.rows[].group).
+const picksTypes = picksListed ? (R.formats?.[reel.format]?.picklist?.groups?.types ?? []) : [];
+const picksGroupOf = Object.fromEntries((facts?.screener?.picklist?.rows ?? []).filter((r) => r.group).map((r) => [r.symbol, r.group]));
+const picksTypeCopy = picksTypes.length > 1 ? ` Nút nhóm ở mỗi mã đã chọn (${picksTypes.map((t) => `«${esc(t.name)}»`).join(' / ')}): bấm để chuyển mã sang nhóm kia — bảng «${esc(R.formats?.[reel.format]?.picklist?.title ?? 'Mã đáng chú ý tuần sau')}» chia một trang cho mỗi nhóm, các scene soi chart đi theo thứ tự đó.${facts?.screener?.picklist?.groupsBy && facts.screener.picklist.groupsBy !== 'user' ? ` Chưa bấm thì nhóm đang TẠM xếp: mã bộ lọc ${esc(R.formats?.[reel.format]?.picklist?.groups?.default?.filter ?? '')} tìm ra ở «${esc(picksTypes.find((t) => t.key === R.formats?.[reel.format]?.picklist?.groups?.default?.in)?.name ?? '')}», còn lại ở «${esc(picksTypes.find((t) => t.key === R.formats?.[reel.format]?.picklist?.groups?.default?.out)?.name ?? '')}».` : ''}` : '';
+const picksBlock = picksEdition ? `<section class="card picks" id="picks" data-edition="${esc(picksKey)}" data-session="${esc(picksEdition)}" data-max="${picksMax}" data-taken="${esc(picksTaken.join(','))}"${picksListed ? ' data-listed="1"' : ''}${picksTypes.length > 1 ? ` data-types="${esc(JSON.stringify(picksTypes.map((t) => ({key: t.key, label: t.name}))))}" data-groupof="${esc(JSON.stringify(picksGroupOf))}"` : ''}>
     <h3>Mã cần cân nhắc · Soi thêm mã</h3>
-    <p class="sub">${picksDown ? `Terminal chưa trả lời (${esc(picksDown)}), nên bản này chưa có danh sách mã của các bộ lọc và reel chưa soi mã nào. Vẫn gõ được mã muốn soi (tối đa ${picksMax} mã): khi terminal trả lời, mỗi mã thành một scene soi mã riêng, đặt sau ${picksChosen ? picksAfter : 'các mã của ba bộ lọc'}. Gõ xong, nhắn Claude "soi thêm mã" (hoặc "tiếp").` : `${picksCopy}${picksChosen ? '' : picksStrongCopy}`}</p>
+    <p class="sub">${picksDown ? `Terminal chưa trả lời (${esc(picksDown)}), nên bản này chưa có danh sách mã của các bộ lọc và reel chưa soi mã nào. Vẫn gõ được mã muốn soi (tối đa ${picksMax} mã): khi terminal trả lời, mỗi mã thành một scene soi mã riêng, đặt sau ${picksChosen ? picksAfter : 'các mã của ba bộ lọc'}. Gõ xong, nhắn Claude "soi thêm mã" (hoặc "tiếp").` : `${picksCopy}${picksTypeCopy}${picksChosen ? '' : picksStrongCopy}`}</p>
     <form id="pick-form" class="pick-form" autocomplete="off">
       <input id="pick-input" maxlength="3" placeholder="VD: PVT" aria-label="Mã cổ phiếu muốn soi thêm" spellcheck="false" autocapitalize="characters">
       <button type="submit">Thêm</button>
@@ -460,7 +533,7 @@ const picksBlock = picksEdition ? `<section class="card picks" id="picks" data-e
     <p id="pick-ask" class="pick-ask" hidden><span>Nhắn Claude:</span> <code id="pick-ask-text"></code> <button type="button" id="pick-copy">Sao chép</button></p>
     ${picksNote}${picksRows.length ? `<table class="pick-pool">
       <thead><tr><th>Mã</th><th>${picksStrong.length ? 'Bộ lọc · ngành' : 'Bộ lọc'}</th><th class="num">RS 1M</th><th class="num">% phiên</th><th>Chọn</th></tr></thead>
-      <tbody>${picksRows.map((r) => `<tr data-sym="${esc(r.sym)}"${r.reviewed ? ' class="reviewed"' : ''}><td class="sym">${esc(r.sym)}</td><td class="pick-filters">${r.filters.map((f) => `<span class="pick-filter">${esc(f)}</span>`).join('')}${picksAllTag && r.filters.length === picksScenes.length ? `<span class="pick-all">${picksAllTag}</span>` : ''}${r.groups.map((n) => `<span class="pick-filter">top ${picksTopN} · ${esc(n)}</span>`).join('')}</td><td class="num">${r.rs1m ?? '—'}</td><td class="num ${r.change >= 0 ? 'up' : 'down'}">${esc(fmtSigned(r.change))}</td><td>${r.reviewed ? '<span class="pick-tag">đã soi</span>' : `<button type="button" class="pick-toggle" data-sym="${esc(r.sym)}" aria-pressed="false" aria-label="Chọn ${esc(r.sym)} để soi">Chọn</button>`}</td></tr>`).join('')}</tbody>
+      <tbody>${picksRows.map((r) => `<tr data-sym="${esc(r.sym)}"${r.reviewed ? ' class="reviewed"' : ''}><td class="sym">${esc(r.sym)}</td><td class="pick-filters">${picksSuggested?.includes(r.sym) ? '<span class="pick-suggest">gợi ý</span>' : ''}${r.filters.map((f) => `<span class="pick-filter">${esc(f)}</span>`).join('')}${picksAllTag && r.filters.length === picksScenes.length ? `<span class="pick-all">${picksAllTag}</span>` : ''}${r.groups.map((n) => `<span class="pick-filter">top ${picksTopN} · ${esc(n)}</span>`).join('')}</td><td class="num">${r.rs1m ?? '—'}</td><td class="num ${r.change >= 0 ? 'up' : 'down'}">${esc(fmtSigned(r.change))}</td><td>${r.reviewed ? '<span class="pick-tag">đã soi</span>' : `<button type="button" class="pick-toggle" data-sym="${esc(r.sym)}" aria-pressed="false" aria-label="Chọn ${esc(r.sym)} để soi">Chọn</button>`}</td></tr>`).join('')}</tbody>
     </table>` : ''}
     <script type="application/json" id="pick-valid">${JSON.stringify(picksValid)}</script>
   </section>` : '';
@@ -488,6 +561,10 @@ const picksScript = picksEdition ? `<script>
   var symbols = [], done = [], docSyms = [], mine = [], canWrite = false, busy = false, want = null, ref = null;
   // The picks list (2026-10-18): \`review\` = the names with a chart scene of their own; null = all of them.
   var listed = box.dataset.listed === '1', review = null;
+  // The picks list by type (2026-11-15): the types and each name's type; a click on a name's type button moves it on.
+  var types = [], groupOf = {}, docGroups = false, groupsTouched = false;
+  try { types = JSON.parse(box.dataset.types || '[]'); groupOf = JSON.parse(box.dataset.groupof || '{}'); } catch (e) { types = []; groupOf = {}; }
+  function typeOf(sym) { var k = groupOf[sym]; return types.some(function (t) { return t.key === k; }) ? k : (types[0] && types[0].key); }
   function charted(sym) { return !review || review.indexOf(sym) >= 0; }
   function isTicker(t) { return typeof t === 'string' && /^[A-Z0-9]{3}$/.test(t); }
   function union(a, b) { var out = []; a.concat(b).forEach(function (t) { if (isTicker(t) && out.indexOf(t) < 0) out.push(t); }); return out.slice(0, max); }
@@ -514,6 +591,14 @@ const picksScript = picksEdition ? `<script>
         c.disabled = !canWrite;
         c.addEventListener('click', function () { flip(sym); });
         li.appendChild(c);
+      }
+      if (types.length > 1) {
+        var tk = typeOf(sym), tt = types.filter(function (x) { return x.key === tk; })[0] || types[0], g = document.createElement('button');
+        g.type = 'button'; g.className = 'pick-type'; g.textContent = tt.label;
+        g.setAttribute('aria-label', 'Nhóm của ' + sym + ': ' + tt.label + ' — bấm để chuyển sang nhóm kia');
+        g.disabled = !canWrite;
+        g.addEventListener('click', function () { cycle(sym); });
+        li.appendChild(g);
       }
       if (canWrite || mine.indexOf(sym) >= 0) {
         var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Bỏ ' + sym);
@@ -542,6 +627,12 @@ const picksScript = picksEdition ? `<script>
   async function put(next) {
     var body = {edition: edition, symbols: next, done: done.filter(function (t) { return next.indexOf(t) >= 0; }), updatedAt: new Date().toISOString()};
     if (review) body.review = review.filter(function (t) { return next.indexOf(t) >= 0; });
+    if (types.length > 1 && (groupsTouched || docGroups)) {
+      var gs = {};
+      types.forEach(function (t) { gs[t.key] = []; });
+      next.forEach(function (t) { var k = typeOf(t); (gs[k] = gs[k] || []).push(t); });
+      body.groups = gs;
+    }
     try { await ref.set(body); }
     catch (e) {
       if (!e || e.code !== 'unavailable') throw e;
@@ -563,6 +654,13 @@ const picksScript = picksEdition ? `<script>
       if (e && (e.code === 'invalid_argument' || e.code === 'transform_error')) local('Trang này chỉ xem');
       else local('Chưa lưu được lên trang (' + ((e && e.code) || 'lỗi') + ')');
     }
+  }
+  function cycle(sym) {
+    if (!canWrite || types.length < 2) return;
+    var i = 0;
+    types.forEach(function (t, k) { if (t.key === typeOf(sym)) i = k; });
+    groupOf[sym] = types[(i + 1) % types.length].key; groupsTouched = true;
+    render(); save(symbols);
   }
   function flip(sym) {
     if (!canWrite) return;
@@ -621,6 +719,10 @@ const picksScript = picksEdition ? `<script>
     docSyms = Array.isArray(d.symbols) ? d.symbols.filter(isTicker) : [];
     done = Array.isArray(d.done) ? d.done.slice() : [];
     if (!busy && !want) review = Array.isArray(d.review) ? d.review.filter(isTicker) : null;
+    if (!busy && !want && d.groups && typeof d.groups === 'object') {
+      docGroups = true;
+      Object.keys(d.groups).forEach(function (k) { (Array.isArray(d.groups[k]) ? d.groups[k] : []).forEach(function (t) { if (isTicker(t)) groupOf[t] = k; }); });
+    }
     if (first) {
       first = false;
       if (writer) {
@@ -774,7 +876,7 @@ const weekCss = WEEKLY ? `
 .concl[open] summary{margin-bottom:12px}
 @media (max-width:720px){.wsum{grid-template-columns:1fr;gap:2px}.wsum dd{margin-bottom:8px}}` : '';
 
-const html = `<title>${EDITION ? `Tổng kết phiên ${esc(editionDmy)}` : reel.rules && reel.format === 'weekly' ? 'Tổng kết tuần' : `Duyệt reel ${esc(id)}`}</title>
+const html = `<title>${EDITION ? `Tổng kết phiên ${esc(editionDmy)}` : partTitle ? esc(partTitle) : reel.rules && reel.format === 'weekly' ? 'Tổng kết tuần' : `Duyệt reel ${esc(id)}`}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -887,6 +989,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offs
 .pick-filters{display:flex;gap:6px;flex-wrap:wrap}
 .pick-filter{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink-2);white-space:nowrap}
 .pick-all{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+.pick-suggest{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--pass-soft);color:var(--pass);border:1px solid var(--pass)}
 .pick-pool td.sym{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.04em}
 .pick-pool td.up{color:var(--pass)} .pick-pool td.down{color:var(--fail)}
 .pick-pool tr.reviewed td{color:var(--ink-3)}
@@ -899,13 +1002,18 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offs
 .pick-soi[aria-pressed="true"]{border-color:var(--pass);background:var(--pass-soft);color:var(--pass)}
 .pick-soi:disabled{opacity:.6;cursor:default}
 .pick-soi:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pick-type{font:600 12px "Be Vietnam Pro",system-ui,sans-serif;padding:2px 8px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.pick-type:disabled{opacity:.6;cursor:default}
+.pick-type:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pick-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--pass-soft);color:var(--pass)}
 .prev-edition a{color:var(--gold);font-weight:600}${secCss}${weekCss}
 </style>
 <div class="wrap">
   <div class="rule"></div>
-  <h1>Duyệt reel ${esc(id)}${EDITION ? ` · phiên ${esc(editionDmy)}` : ''}</h1>
+  <h1>${partTitle ? esc(partTitle) : `Duyệt reel ${esc(id)}${EDITION ? ` · phiên ${esc(editionDmy)}` : ''}`}</h1>
   ${PREV ? `<p class="meta prev-edition">Bản trước: <a href="${esc(PREV.url)}" target="_blank" rel="noopener">phiên ${esc(dmOf(PREV.edition))}</a> — mỗi bản phiên một artifact riêng.</p>` : ''}
+  ${ATTACH.length ? `<p class="meta prev-edition">Tệp kèm: ${ATTACH.map((f) => `<a href="${esc(f.rel)}" target="_blank" rel="noopener">${esc(f.name)}</a> (${num(Math.round(f.mb * 10) / 10)} MB)`).join(' · ')}</p>` : ''}
+  ${LINKS.length ? `<p class="meta prev-edition">${LINKS.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' · ')}</p>` : ''}
   <p class="sub">${esc(reel.title)}. Bản <b>${esc(reel.status ?? 'hand-authored')}</b> · ${reel.scenes.length} scene · ~${Math.round(total)}s · ${totalWords} chữ đọc${voiced ? ` · ${voiced}/${reel.scenes.length} scene đã có giọng` : ' · chưa có giọng'}. ${esc(summary)}</p>
 
   <div class="strip">
@@ -914,11 +1022,13 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offs
     <div class="tile ${styleC ? sevClass(styleC) : 'warn'}"><span class="k">Giọng người (style)</span><span class="v">${styleC ? sevText(styleC) : '—'}</span></div>
     <div class="tile ${cadence && cadence <= 5 ? 'pass' : 'warn'}"><span class="k">Nhịp đổi khung</span><span class="v">~${num(Math.round(cadence * 10) / 10)}s</span></div>
     <div class="tile"><span class="k">Chữ đọc</span><span class="v">${totalWords}${before ? ` <span style="font-size:14px;color:var(--ink-3);font-weight:500">(trước ${before.scenes.reduce((a, x) => a + words(x.narration), 0)})</span>` : ''}</span></div>
-    <div class="tile ${nFail ? 'fail' : 'warn'}"><span class="k">Bước kế</span><span class="v small">${esc(nextStep)}</span></div>
+    <div class="tile ${nFail ? 'fail' : 'warn'}"><span class="k">Bước kế</span><span class="v small">${esc(picksSuggested && !nFail && !reel.scenes.some((s) => roleOf(s) === 'pick') ? 'Chọn mã để soi (hộp đầu trang) → nhắn "tiếp" → duyệt → render' : nextStep)}</span></div>
     <div class="tile"><span class="k">Nguồn</span><span class="v small">Số: ${esc(srcLabel)}${reconstructed ? ' · <b>CHUỖI DỰNG LẠI</b>' : ''}${facts?.daily ? ' · zionle.io.vn (ngày)' : ''}${imgSources.length ? ` · ảnh: ${imgSources.map(esc).join(', ')}` : ''}</span></div>${roomTile}
   </div>${WEEKLY ? `
 
   ${weekBlock}
+
+  ${picksBlock}${secBlock}` : picksSuggested ? `
 
   ${picksBlock}${secBlock}` : ''}
 
@@ -933,7 +1043,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offs
     <ul class="fixes">${conclusion.map((c) => (c.tag ? `<li><span class="sev ${LEVEL[c.level]?.[1] ?? 'pass'}">${esc(c.tag)}</span><span>${esc(c.text ?? '')}</span></li>` : `<li style="grid-template-columns:1fr"><span>${esc(c.text ?? '')}</span></li>`)).join('')}</ul>
   </section>` : ''}
 
-  ${WEEKLY ? '' : `${picksBlock}${secBlock}`}
+  ${WEEKLY || picksSuggested ? '' : `${picksBlock}${secBlock}`}
 
   ${reel.unsupported?.length ? `<section>
     <h3>Ý đồ mà fact pack không đỡ được — đọc trước khi duyệt</h3>
@@ -993,6 +1103,7 @@ ${picksScript}
 writeFileSync(resolve(OUT, 'index.html'), html);
 const files = Object.fromEntries(frames.flatMap((f) => f.stills).filter((st) => existsSync(resolve(STILLS, st.file))).map((st) => [`stills/${st.file}`, `stills/${st.file}`]));
 if (VIDEO) files[VIDEO] = VIDEO;
+for (const f of ATTACH) files[f.rel] = f.rel;
 writeFileSync(resolve(OUT, 'files.json'), JSON.stringify(files, null, 1));
 console.log(`wrote ${resolve(OUT, 'index.html').replace(ROOT + '/', '')} (${html.length} chars) · ${Object.keys(files).length - (VIDEO ? 1 : 0)} still(s)${VIDEO ? ` + ${VIDEO}` : ''}`);
 const pub = `Artifact file_path=${OUT.replace(ROOT + '/', '')}/index.html root=${OUT.replace(ROOT + '/', '')} files=<files.json>`;

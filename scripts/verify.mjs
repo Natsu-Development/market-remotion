@@ -37,6 +37,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  */
 const BASE = loadRules(ROOT);
 let R = BASE;
+/** The Tabler icons a whiteboard may draw (scripts/wb/icons.mjs). */
+const ICONS = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'src/shared/tabler-icons.json'), 'utf8')); } catch { return {}; } })();
+/** The cast (2026-11-17): the duck, the shark, the sheep — vector rigs with their emotions (src/vox/rig). */
+const CAST = (await import(pathToFileURL(resolve(ROOT, 'src/vox/rig/index.ts')).href).catch(() => null))?.CAST ?? null;
 
 const SEV = {pass: 'PASS', warn: 'WARN', fail: 'FAIL', skip: 'SKIP'};
 
@@ -143,8 +147,15 @@ const VISUAL_REQUIRED = {
   lines: ['top', 'bottom'],
   movers: ['left'],
   board: ['columns', 'rows'],
+  // stock-video's CANSLIM checklist (src/scenes/Scorecard.tsx, 2026-11-30): rows of {key, label, value, verdict}.
+  scorecard: ['rows'],
   outro: ['brand', 'kicker', 'pill', 'line'],
+  series: ['current', 'parts'],
+  whiteboard: ['elements'],
 };
+/** The whiteboard panel's element kinds and marker colours (src/lib/boardSchedule.ts, src/paper.ts). */
+const WB_KINDS = new Set(['heading', 'text', 'icon', 'char', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo']);
+const WB_COLORS = new Set(['ink', 'red', 'blue', 'green', 'grey', 'yellow']);
 /** Drawn panels removed 2026-10-06 (user: "remove the drawn scene since already have the picture and indicator of fireant"). */
 const REMOVED_VISUALS = new Set(['candles', 'macd', 'rsi', 'pictogram', 'bars', 'list', 'cards', 'zigzag', 'riskReward']);
 const ACCENTS = new Set(['gold', 'red', 'green', 'white']);
@@ -268,7 +279,9 @@ function checkSchema(t, reel) {
         // has no day column then), the terminal's trendline signal as a pill (`signal`, coloured by `signalKind`) and RS 3M.
         // The weekly's watchlist (2026-10-18) adds `filters`: one chip per saved filter that found the name — a list of the
         // terminal's filter names, at least one.
-        const COLS = {price: 'price', change: 'changePercent', rs1m: 'rs1m', rs52w: 'rs52w', volume: 'volumeVsSma20Percent', aboveEma50: 'aboveEma50Percent', aboveSma200: 'aboveSma200Percent', weekChange: 'weekChangePercent', rs3m: 'rs3m', signal: 'signal', filters: 'filters', watchUp: 'watchUp', watchDown: 'watchDown'};
+        const COLS = {price: 'price', change: 'changePercent', rs1m: 'rs1m', rs52w: 'rs52w', volume: 'volumeVsSma20Percent', aboveEma50: 'aboveEma50Percent', aboveSma200: 'aboveSma200Percent', weekChange: 'weekChangePercent', rs3m: 'rs3m', signal: 'signal', filters: 'filters', watchUp: 'watchUp', watchDown: 'watchDown', status: 'status'};
+        // The daily's weekly list (2026-11-22): a status chip per row (THEO DÕI · MẠNH LÊN · LOẠI HÔM NAY · ĐÃ LOẠI <dd/mm>).
+        const STATUS = new Set(['in', 'above', 'low', 'out', 'outBefore']);
         const cols = Array.isArray(v.columns) ? v.columns : [];
         const unknown = cols.filter((c) => !(c in COLS));
         if (unknown.length) errs.push(`${at}: board columns ${unknown.join(', ')} are not ${Object.keys(COLS).join('|')}`);
@@ -276,7 +289,9 @@ function checkSchema(t, reel) {
         // must be monitor and notice") is not a screener table: price, the filter chips and the two prices to watch, exactly.
         const watchBoard = cols.includes('watchUp') || cols.includes('watchDown');
         if (watchBoard) {
-          if (cols.join() !== 'price,filters,watchUp,watchDown') errs.push(`${at}: a picks-list board shows exactly price, filters, watchUp, watchDown (it has ${cols.join(', ')})`);
+          // The daily's weekly list (role weeklist, 2026-11-22) shows today's status in place of the filter chips.
+          const want = s.role === 'weeklist' ? 'price,status,watchUp,watchDown' : 'price,filters,watchUp,watchDown';
+          if (cols.join() !== want) errs.push(`${at}: a ${s.role === 'weeklist' ? 'weekly-list' : 'picks-list'} board shows exactly ${want.split(',').join(', ')} (it has ${cols.join(', ')})`);
         } else {
           const changeSlot = cols.includes('change') ? 'change' : cols.includes('weekChange') ? 'weekChange' : null;
           if (!changeSlot) errs.push(`${at}: a board shows change (user 2026-10-01: "must have the RS1M column, price change"; a weekly board may show the week's, weekChange)`);
@@ -286,15 +301,36 @@ function checkSchema(t, reel) {
         }
         if (cols.includes('signal') && !['breakout', 'breakdown'].includes(v.signalKind)) errs.push(`${at}: a board with a signal column needs signalKind breakout|breakdown (it colours the pill)`);
         if (!Array.isArray(v.rows) || !v.rows.length) errs.push(`${at}: board.rows needs at least one row`);
-        else if (v.rows.length > (Array.isArray(v.scroll) && v.scroll.length ? 40 : 10)) errs.push(`${at}: board has ${v.rows.length} rows; it fits ${Array.isArray(v.scroll) && v.scroll.length ? 'forty, a page of ten at a time' : 'ten'}`);
+        // A page-per-filter board's rows are every name its pages show (all of the base filter's, 2026-10-25 evening); the
+        // picks list holds up to twelve picks on one page (the user's eleven, 2026-10-25).
+        else if (v.rows.length > (Array.isArray(v.groups) && v.groups.length ? 120 : Array.isArray(v.scroll) && v.scroll.length ? 40 : s.role === 'picklist' ? 12 : 10)) errs.push(`${at}: board has ${v.rows.length} rows; it fits ${Array.isArray(v.scroll) && v.scroll.length ? 'forty, a page of ten at a time' : s.role === 'picklist' ? 'twelve' : 'ten'}`);
         else {
+          // One page per filter (the weekly's watchlist, 2026-10-25 — user: "each image with its filter to easy see"): pages on
+          // beats 0, 1, 2 … in order, each a filter's label, its whole count and one to ten of the board's rows.
+          if (v.groups !== undefined) {
+            const G = Array.isArray(v.groups) ? v.groups : [];
+            const known = new Set(v.rows.map((r) => r.symbol));
+            if (!G.length) errs.push(`${at}: board groups is empty — leave it out, or one page per filter`);
+            for (const [k, g] of G.entries()) {
+              if (g?.beat !== k) { errs.push(`${at}: board page ${k + 1} is on beat ${g?.beat} — page k plays on beat k`); break; }
+              if (g.beat >= (s.beats?.length ?? 0)) { errs.push(`${at}: board page ${k + 1} (${g.label}) waits for beat ${g.beat}, the scene has ${s.beats?.length ?? 0} — it never shows`); break; }
+              if (typeof g.label !== 'string' || !g.label.trim() || typeof g.filter !== 'string') { errs.push(`${at}: board page ${k + 1} needs a filter and a label`); break; }
+              if (!Array.isArray(g.rows) || !g.rows.length || g.rows.length > 20) { errs.push(`${at}: board page ${g.label} shows ${g.rows?.length ?? 0} rows — one to twenty (two columns of ten)`); break; }
+              if (!Number.isInteger(g.count) || g.count < g.rows.length) { errs.push(`${at}: board page ${g.label} counts ${g.count} names but shows ${g.rows.length}`); break; }
+              const stray = g.rows.filter((r) => !known.has(r?.symbol)).map((r) => r?.symbol);
+              if (stray.length) { errs.push(`${at}: board page ${g.label} shows ${stray.join(', ')}, not among the board's rows`); break; }
+            }
+          }
           // A scrolling board (the weekly's watchlist, 2026-10-18): each step names a beat ≥ 1 and the first row it shows.
           for (const sc of Array.isArray(v.scroll) ? v.scroll : []) {
             if (!Number.isInteger(sc?.beat) || sc.beat < 1 || !Number.isInteger(sc?.offset) || sc.offset < 0 || sc.offset >= v.rows.length) { errs.push(`${at}: board scroll step ${JSON.stringify(sc)} needs a beat ≥ 1 and a row offset inside the rows`); break; }
           }
           for (const r of v.rows) {
             if (typeof r.symbol !== 'string' || !Number.isFinite(r.changePercent) || !Number.isFinite(r.rs1m)) { errs.push(`${at}: board rows need symbol, changePercent and rs1m`); break; }
-            const missing = cols.filter((c) => !['aboveEma50', 'aboveSma200'].includes(c) && (c === 'signal' ? !['confirmed', 'potential'].includes(r.signal) : c === 'filters' ? !(Array.isArray(r.filters) && r.filters.length && r.filters.every((n) => typeof n === 'string' && n.trim())) : !Number.isFinite(r[COLS[c]])));
+            // A pick no filter found (the picks list, 2026-10-25 — GEX, PVD, STB among the user's eleven) has an empty chip list,
+            // and so has a name the user appended to a board (`added`, requests `show` — STB on 26/10): it wears the THÊM chip.
+            // A weekly-list row prints "—" for a VƯỢT / THỦNG its weekly list did not have (facts.mjs warns: it can never drop).
+            const missing = cols.filter((c) => !['aboveEma50', 'aboveSma200'].includes(c) && !(s.role === 'weeklist' && ['watchUp', 'watchDown'].includes(c) && r[c] == null) && (c === 'signal' ? !['confirmed', 'potential'].includes(r.signal) : c === 'status' ? !(STATUS.has(r.status?.kind) && typeof r.status?.label === 'string' && r.status.label.trim()) : c === 'filters' ? !(Array.isArray(r.filters) && (r.filters.length || s.role === 'picklist' || r.added === true) && r.filters.every((n) => typeof n === 'string' && n.trim())) : !Number.isFinite(r[COLS[c]])));
             if (missing.length) { errs.push(`${at}: board row ${r.symbol} has no ${missing.map((c) => COLS[c]).join(', ')}`); break; }
           }
         }
@@ -314,14 +350,17 @@ function checkSchema(t, reel) {
           }
           if (e.set !== 'focus') errs.push(`${at}: board emphasis set "${e.set}" is not focus${['both', 'all3', 'picks', 'only'].includes(e.set) ? ' — the overlap/picks sets of 2026-10-01 are gone; re-run node scripts/review/scaffold.mjs' : ''}`);
           else if (!(v.rows ?? []).some((r) => r?.focus)) errs.push(`${at}: board emphasis lights the focus rows but no row has focus: true`);
-          // `collapse` (a scrolling board's focus beat, 2026-10-18): exactly the focus rows, each once — the table clears to them.
+          // `collapse` (a scrolling board's focus beat, 2026-10-18): the focus rows, each once — the table clears to them —
+          // plus the rows marked `keep` (requests `show`, 2026-10-23: names the user asked the last beat to print, unlit).
           if (e.collapse !== undefined) {
             const lit = (v.rows ?? []).filter((r) => r?.focus).map((r) => r.symbol);
+            const keep = (v.rows ?? []).filter((r) => r?.keep && !r?.focus).map((r) => r.symbol);
             const c = Array.isArray(e.collapse) ? e.collapse : [];
-            if (!c.length || new Set(c).size !== c.length || c.length !== lit.length || c.some((x) => !lit.includes(x))) errs.push(`${at}: board emphasis collapse [${c.join(', ')}] must list each focus row once (${lit.join(', ') || 'none'})`);
+            if (!c.length || new Set(c).size !== c.length || lit.some((x) => !c.includes(x)) || c.some((x) => !lit.includes(x) && !keep.includes(x)) || keep.some((x) => !c.includes(x))) errs.push(`${at}: board emphasis collapse [${c.join(', ')}] must list each focus row once (${lit.join(', ') || 'none'})${keep.length ? ` and each keep row (${keep.join(', ')})` : ''}`);
           }
         }
         for (const r of v.rows ?? []) if (r?.added !== undefined && r.added !== true) { errs.push(`${at}: board row ${r.symbol}: added is true or absent`); break; }
+        for (const r of v.rows ?? []) if (r?.keep !== undefined && (r.keep !== true || r.focus)) { errs.push(`${at}: board row ${r.symbol}: keep is true or absent, never on a focus row`); break; }
       }
       if (v.type === 'lines') {
         for (const side of ['top', 'bottom']) {
@@ -352,6 +391,26 @@ function checkSchema(t, reel) {
         }
       }
     }
+      if (v.type === 'whiteboard') {
+        // geometry, overlap and the hand's schedule are graded by scripts/wb/checks.mjs (rules.extraChecks); here only the shape
+        if (!Array.isArray(v.elements) || !v.elements.length) errs.push(`${at}: whiteboard.elements needs at least one element`);
+        for (const [j, e] of (Array.isArray(v.elements) ? v.elements : []).entries()) {
+          const where = `${at} element ${j}`;
+          if (e?.kind === 'peep') { errs.push(`${where}: {kind: 'peep'} (the Open Peeps / Draw Things cast) was retired 2026-11-17 — {kind: 'char', who, emo, cx, y, h}`); continue; }
+          if (!e || !WB_KINDS.has(e.kind)) { errs.push(`${where}: kind "${e?.kind}" not in ${[...WB_KINDS].join('|')}`); continue; }
+          if (e.at !== undefined && !(Number.isInteger(e.at) && e.at >= 0)) errs.push(`${where}: at must be a beat index`);
+          if (e.until !== undefined && !(Number.isInteger(e.until) && e.until >= (e.at ?? 0))) errs.push(`${where}: until must be a beat index at or after its beat (${e.at ?? 0})`);
+          if (e.color !== undefined && !WB_COLORS.has(e.color)) errs.push(`${where}: color "${e.color}" not in ${[...WB_COLORS].join('|')}`);
+          if (e.kind === 'char') {
+            // a character of the cast with one of its emotions, placed by its centre (cx), top (y) and height (h)
+            const ch = CAST?.[e.who];
+            if (!ch) errs.push(`${where}: who "${e.who}" is not in the cast (${Object.keys(CAST ?? {}).join('|')})`);
+            else if (!ch.emotions[e.emo ?? 'calm']) errs.push(`${where}: ${e.who} has no emotion "${e.emo}" (${ch.order.join('|')})`);
+            for (const k of ['cx', 'y', 'h']) if (typeof e[k] !== 'number') errs.push(`${where}: ${k} must be a number`);
+            if (e.face !== undefined && e.face !== 'left' && e.face !== 'right') errs.push(`${where}: face must be left or right`);
+          }
+        }
+      }
     for (const [k, b] of (s.beats ?? []).entries()) {
       if (typeof b.at !== 'number') errs.push(`${at} beat ${k}: at must be a number`);
       if (!b.line1) errs.push(`${at} beat ${k}: line1 is required`);
@@ -408,6 +467,11 @@ function checkBeats(t, reel) {
     for (const [j, sh] of (v.type === 'image' && Array.isArray(v.shots) ? v.shots : []).entries()) {
       if ((sh.beat ?? 0) >= s.beats.length) {
         bad.push(`${s.id}: shot ${j} waits for beat ${sh.beat} but the scene has ${s.beats.length} beat(s) — the camera never gets there`);
+      }
+    }
+    for (const [j, e] of (v.type === 'whiteboard' ? v.elements ?? [] : []).entries()) {
+      if ((e.at ?? 0) >= s.beats.length) {
+        bad.push(`${s.id}: element ${j} (${e.kind}) waits for beat ${e.at} but the scene has ${s.beats.length} beat(s) — it never draws`);
       }
     }
   }
@@ -479,7 +543,8 @@ function checkStyle(t, reel) {
   if (!S) { add(t, 'style', SEV.skip, 'no style block in content-rules.json'); return; }
   const warn = [];
   const STRONG = new Set(S.spokenNumberWords.filter((w) => !w.includes(' ')));
-  const BASIC = new Set(['một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười']);
+  // 'tư' is four after mươi (ba mươi tư): without it one figure counted as two (2026-10-07)
+  const BASIC = new Set(['một', 'hai', 'ba', 'bốn', 'tư', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười']);
   // A spoken number is a RUN of number words that either holds a strong word (nghìn, mươi, phẩy,
   // phần trăm…) or is two or more digit words long. A lone "năm" is a year, a lone "một" an
   // article, "hai năm" two years — people say those; they are not figures being read out.
@@ -629,7 +694,10 @@ function checkRoles(t, reel) {
     if (!roles[i]) note('roleOrder', `${s.id}: no role — set "role" to one of ${roleNames(R).join('|')}`);
   }
   const first = roles[0], last = roles[roles.length - 1];
-  if (first && first !== R.arc.firstRole) note('roleOrder', `the reel opens on ${first}, not ${R.arc.firstRole} — the promise has to land in the first seconds`);
+  // firstRole may list several roles that land the promise in the first seconds: the trading-system parts open on
+  // their `intro` (part and topic in the first sentence), the series' opener M0Intro on its hook (content/system/rules.json).
+  const firsts = [].concat(R.arc.firstRole);
+  if (first && !firsts.includes(first)) note('roleOrder', `the reel opens on ${first}, not ${firsts.join(' or ')} — the promise has to land in the first seconds`);
   if (last && last !== R.arc.lastRole) note('roleOrder', `the reel ends on ${last}, not ${R.arc.lastRole}`);
   for (const role of roleNames(R)) {
     const need = roleSpec(R, role).minRun;
@@ -788,6 +856,19 @@ function checkFacts(t, reel) {
       ...(sc.visual?.bars ?? []).map((b) => ['visual.bars', `${b.label} ${b.percent}`]),
       ...(sc.visual?.marks ?? []).map((m) => ['visual.marks', String(m.label)]),
       ...(sc.visual?.annotations ?? []).map((a) => ['visual.annotations', a.label ?? a.text ?? '']),
+      // stock-video (2026-11-30): a scorecard prints each row's label and value; a lines pane prints its labelled levels
+      // and its band's label (a multiple's mean, ±1 sd, the low-valuation band) beside the points' own end plates.
+      ...(sc.visual?.type === 'scorecard' ? (sc.visual.rows ?? []).map((r) => ['visual.rows', `${r.label} ${r.value}`]) : []),
+      ...(sc.visual?.type === 'lines' ? ['top', 'bottom'].flatMap((side) => [
+        ...(sc.visual[side]?.refs ?? []).map((r) => [`visual.${side}.refs`, r.label ?? '']),
+        [`visual.${side}.band`, sc.visual[side]?.band?.label ?? ''],
+        [`visual.${side}.label`, sc.visual[side]?.label ?? ''],
+      ]) : []),
+      // A whiteboard's words and the marks on its pinned photos are drawn text.
+      ...(sc.visual?.type === 'whiteboard' ? (sc.visual.elements ?? []).flatMap((e) => [
+        ['visual.elements', [e.text, e.caption].filter(Boolean).join(' ')],
+        ...((e.annotations ?? []).map((a) => ['visual.elements.annotations', a.label ?? a.text ?? ''])),
+      ]) : []),
       // A movers board prints each row's change, volume (% of its 20-session average when the row has
       // volumeVsSma20Percent, Movers.tsx — else the ratio) and RS 1M from its numbers.
       // A filter board prints each row at the precision FilterBoard.tsx shows: price and change 2dp, RS whole,
@@ -821,6 +902,8 @@ function checkFacts(t, reel) {
         ].join(' ')]),
         ...Object.values(sc.visual.legend ?? {}).map((t) => ['visual.legend', String(t)]),
         ...(sc.visual.emphasis ?? []).map((e) => ['visual.emphasis', String(e.label ?? '')]),
+        // A page per filter (2026-10-25): its title prints the group's count and, for a longer group, how many it shows.
+        ...(sc.visual.groups ?? []).map((g) => ['visual.groups', `${g.label} ${g.count}${g.count > (g.rows?.length ?? 0) ? ` ${g.rows.length}` : ''}`]),
       ] : []),
       ...['left', 'right'].flatMap((side) => (sc.visual?.type === 'movers' && sc.visual[side] ? [
         [`visual.${side}.title`, sc.visual[side].title ?? ''],
@@ -836,13 +919,17 @@ function checkFacts(t, reel) {
     }
   }
   // An overridden ticker prints its own close and change on every scene (Ticker.tsx:
-  // integer points, change at 2dp). The series-derived default needs no pack.
-  const tk = reel.ticker;
-  if (tk && typeof tk.last === 'number') {
-    const shown = [['ticker.last', tk.last, 0]];
+  // integer points — a session's close (asOf a day) at 2dp since 2026-11-03 —, change at 2dp). The series-derived default
+  // needs no pack. A scene's own `ticker` (a reel telling several stocks) is held to the same pack.
+  const tickers = [['reel', reel.ticker], ...reel.scenes.filter((s) => s.ticker).map((s) => [s.id, s.ticker])];
+  for (const [owner, tk] of tickers) {
+    if (!tk || typeof tk.last !== 'number') continue;
+    // Ticker.tsx prints an index in whole points (a session's close at 2dp) and a stock's quote (thousands of VND) at two decimals.
+    const index = /INDEX|^VN\d+$|^HNX/.test(String(tk.symbol ?? '').toUpperCase().replace(/-/g, ''));
+    const shown = [['ticker.last', tk.last, !index || String(tk.asOf ?? '').split('-').length === 3 ? 2 : 0]];
     if (typeof tk.prev === 'number') shown.push(['ticker change', Math.abs(((tk.last - tk.prev) / tk.prev) * 100), 2]);
     for (const [where, n, dp] of shown) {
-      if (!traced(Number(n.toFixed(dp)), dp)) bad.push(`reel ${where}: shows ${n.toFixed(dp)}, which is not in ${reel.facts}`);
+      if (!traced(Number(n.toFixed(dp)), dp)) bad.push(`${owner} ${where}: shows ${n.toFixed(dp)}, which is not in ${reel.facts}`);
     }
   }
   if (bad.length) add(t, 'facts', SEV.fail, `${bad.length} untraceable figure(s)`,
@@ -905,6 +992,16 @@ function checkVoiceAssets(t, reel) {
       }
     }
   }
+  for (const s of reel.scenes) {
+    if (s.visual?.type !== 'whiteboard') continue;
+    for (const [j, e] of (s.visual.elements ?? []).entries()) {
+      if (e.kind === 'photo') {
+        if (!e.src || !existsSync(resolve(ROOT, 'public', e.src))) bad.push(`${s.id} element ${j}: photo public/${e.src} missing`);
+        else if (!existsSync(resolve(ROOT, 'public', String(e.src).replace(/\.png$/, '') + '.json'))) bad.push(`${s.id} element ${j}: public/${e.src} has no .json sidecar — it was not taken by scripts/shoot.mjs`);
+      }
+      if (e.kind === 'icon' && !ICONS[e.name]) bad.push(`${s.id} element ${j}: icon "${e.name}" is not in src/shared/tabler-icons.json — node scripts/wb/icons.mjs add ${e.name}`);
+    }
+  }
   if (reel.music && !existsSync(resolve(ROOT, 'public', reel.music))) bad.push(`music public/${reel.music} missing`);
   if (bad.length) add(t, 'assets', SEV.fail, `${bad.length} asset problem(s)`, bad.join('; '));
   else add(t, 'assets', SEV.pass, 'voice reference and static assets present');
@@ -930,7 +1027,10 @@ function checkAudio(t, reel, id) {
     if (dur > frames + 0.02) {
       bad.push(`${s.id}: ${dur.toFixed(2)}s of voice in a ${frames.toFixed(2)}s scene — the last word is cut off`);
     }
-    const speech = dur - R.audio.leadIn - R.audio.tail;
+    // a held tail (voiceover.mjs `holdTail`, part 1's hook reveal) is picture, not speech; a reel's own `sceneJoin`
+    // (voiceover.mjs) replaces the engine's lead-in and tail
+    const join = {...R.audio, ...reel.sceneJoin};
+    const speech = dur - join.leadIn - join.tail - (s.holdTail ?? 0);
     if (speech > 0 && s.narration) {
       // Count what the voice SAYS: a lexicon term like MACD is one token on paper, four syllables aloud.
       const rate = words(sayAs(s.narration)).length / speech;

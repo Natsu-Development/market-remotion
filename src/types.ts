@@ -1,4 +1,5 @@
 import type {AccentName, ActName} from './theme';
+import type {WbElement} from './lib/boardSchedule';
 
 /**
  * A beat is one headline state inside a scene. A scene usually holds two or
@@ -26,12 +27,13 @@ export type Candle = {t: string; o: number; h: number; l: number; c: number; v: 
  * fades out, so a later beat can reuse the space (vox-director: one idea per framing).
  */
 export type ImageAnnotation =
-  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number}
+  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number; /** Outline thickness, × the 2 px default. */ weight?: number}
   | {kind: 'circle'; x: number; y: number; r: number; label?: string; accent?: AccentName; beat?: number; until?: number}
   | {kind: 'arrow'; from: [number, number]; to: [number, number]; label?: string; accent?: AccentName; beat?: number; until?: number; weight?: number; style?: 'line' | 'block'}
   /** Straight segment between two photo points — a trendline or channel boundary. Extends nothing:
    *  give it the endpoints you want drawn. `dashed` for a projection; label sits at the `to` end. */
-  | {kind: 'line'; from: [number, number]; to: [number, number]; label?: string; labelAt?: 'from' | 'to'; dashed?: boolean; accent?: AccentName; beat?: number; until?: number}
+  | {kind: 'line'; from: [number, number]; to: [number, number]; label?: string; labelAt?: 'from' | 'to'; dashed?: boolean; accent?: AccentName; beat?: number; until?: number;
+      /** Stroke × the 2 px default; `halo` a dark rim under it (a pattern's geometry over candles, opt-in). */ weight?: number; halo?: boolean}
   /** Free text at a photo point; `anchor: 'end'` right-aligns it there so a label near the right
    *  edge grows leftwards instead of running off the photo. */
   | {kind: 'label'; x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end'; accent?: AccentName; beat?: number; until?: number; /** Scales the plate's type (1 = the 20 px label): a ticker standing in for a table's own column reads at the table's size. */ size?: number}
@@ -57,15 +59,23 @@ export type ImageShot = {
   cut?: boolean;
 };
 
+/** One row of a `scorecard` panel: a criterion (CANSLIM letter), what it measures, the formatted value, the verdict. */
+export type ScoreRow = {key: string; label: string; value: string; verdict: 'pass' | 'warn' | 'fail' | 'na'};
+
 /** One series of a `lines` panel: dated points, drawn on its own pane. */
 export type LinePane = {
   label: string;
   points: [string, number][];
   accent?: AccentName;
-  /** 'count' = a whole number of stocks (the weekly's "số mã trên SMA200"), printed like 'points'. */
-  unit?: 'points' | 'percent' | 'count';
+  /** 'count' = a whole number of stocks (the weekly's "số mã trên SMA200"), printed like 'points'. 'ratio' = a valuation
+   * multiple with two decimals ("1,64" — stock-video's P/B and P/E panes, 2026-11-30). */
+  unit?: 'points' | 'percent' | 'count' | 'ratio';
   /** A dashed reference level, drawn when inside the fitted range. */
   ref?: number;
+  /** Labelled dashed levels (stock-video: the 5-year mean and ±1 sd of a multiple), each drawn when inside the range. */
+  refs?: {value: number; label?: string; accent?: AccentName}[];
+  /** A shaded value band with its label (stock-video: the "vùng định giá thấp" of a multiple), clamped to the pane. */
+  band?: {from: number; to: number; label?: string; accent?: AccentName};
   /** false: no value plate at the line's end — the weekly count line, whose on-screen figure is the terminal's count in
    * the caption, not the recomputed line's last point (2026-10-06). */
   tag?: boolean;
@@ -119,7 +129,16 @@ export type BoardColumn =
    * include the price must be monitor and notice"): the price to watch above (`watchUp`, a close above it) and below
    * (`watchDown`, a close under it), from the name's symbol review. A board with them draws no RS 1M.
    */
-  | 'watchUp' | 'watchDown';
+  | 'watchUp' | 'watchDown'
+  /**
+   * The daily's weekly list (2026-11-22, user: "add another scene about the stock must be consider on the weekly review and be
+   * have any stock be excluded by the end of the session today"): in place of the filter chips, the day's change and a status
+   * chip — THEO DÕI, MẠNH LÊN (a close above VƯỢT), LOẠI HÔM NAY (a close under THỦNG today), ĐÃ LOẠI <dd/mm> (dimmed row).
+   */
+  | 'status';
+
+/** A weekly-list row's state on the session (lib/weeklist.mjs) and the chip's words. */
+export type BoardStatus = {kind: 'in' | 'above' | 'low' | 'out' | 'outBefore'; label: string};
 
 /**
  * One row of a filter board: the terminal's own figures, from the fact pack. `focus` = a name the reel reviews
@@ -154,9 +173,16 @@ export type BoardRow = {
   spot?: boolean;
   /** A name the user picked that the board's own filter did not list (the weekly's watchlist, 2026-10-18) — chip THÊM. */
   added?: boolean;
+  /**
+   * A name the user asked the board's last beat to keep on screen without being reviewed (requests `show`, user 2026-10-23:
+   * "print 6 symbols with the screen- beat 6 of scene 05"): it lands in the collapse beside the focus rows, unlit, undimmed.
+   */
+  keep?: boolean;
   /** The prices to watch (columns watchUp / watchDown). */
   watchUp?: number;
   watchDown?: number;
+  /** The daily's weekly list (column status, 2026-11-22). */
+  status?: BoardStatus;
 };
 
 /**
@@ -198,6 +224,14 @@ export type BoardNotes = {
 export type BoardScroll = {beat: number; offset: number};
 
 /**
+ * One page per filter (the weekly's watchlist, 2026-10-25 — user: "Change the scene 06 image for me, each image with its filter
+ * to easy see"): from `beat` the board shows this group — the filter's chip as its title, `count` names in all, its `rows`
+ * (the strongest ten by RS 1M at most). `only`: the names the base filter alone found.
+ */
+/** `color` (the weekly's picks list by type, 2026-11-15): the page chip's colour when the group is not a saved filter (TAGS). */
+export type BoardGroup = {beat: number; filter: string; label: string; count: number; only?: boolean; rows: BoardRow[]; page?: number; pages?: number; start?: number; color?: 'white' | 'signal' | 'up' | 'down' | 'gold'};
+
+/**
  * What a later beat brings forward: `set: 'focus'` lights the rows marked `focus`, `dim` fades the rest, `label` is
  * the plate that says it ("Xem kỹ: MSR · DGW").
  */
@@ -217,7 +251,19 @@ export type Visual =
    * 2026-10-06 (user: "remove the drawn scene since already have the picture and indicator of fireant"): charts and
    * indicators are FireAnt/terminal photos (`image`). `lines` stays — the weekly breadth line has no FireAnt page.
    */
-  | {type: 'lines'; caption?: string; top: LinePane; bottom: LinePane; events?: {t: string; label?: string; accent?: AccentName}[]}
+  | {
+      type: 'lines'; caption?: string; top: LinePane; bottom: LinePane; events?: {t: string; label?: string; accent?: AccentName}[];
+      /** Date labels under the panes: 'day' = "3/8" at month starts (default, the weekly breadth line), 'year' = "2024" at
+       * year starts (multi-year series), 'quarter' = "Q3/26" per fiscal quarter (stock-video's earnings panes). */
+      xAxis?: 'day' | 'year' | 'quarter';
+      /** The beat at which the bottom pane draws (default 1 when the scene has two beats); 0 = right after the top one. */
+      bottomAt?: number;
+    }
+  /**
+   * A checklist read off a fact pack (stock-video's CANSLIM scene, 2026-11-30): one row per criterion with its measured
+   * value and a verdict chip. `emphasis` lights its `keys` on its beat (the filter boards' focus language).
+   */
+  | {type: 'scorecard'; caption?: string; title?: string; total?: string; rows: ScoreRow[]; emphasis?: {beat: number; keys: string[]; until?: number}[]}
   /**
    * Two ranked columns (market-review's Volume spike board). `emphasis` (user 2026-10-06: "With the volumn spike also have
    * the animation with this scene for me highlight the symbol must noted") lights the `focus` rows on its beat, as the
@@ -229,7 +275,7 @@ export type Visual =
    * the RS1M column, price change & more info"): up to ten rows in the chart panel's box. Beat 1 the rows come in
    * and the focus rows get their mark; the `emphasis` lights the focus rows on its beat.
    */
-  | (BoardBase & {mode?: 'ticker'; rows: BoardRow[]; signalKind?: 'breakout' | 'breakdown'; notes?: BoardNotes; scroll?: BoardScroll[]})
+  | (BoardBase & {mode?: 'ticker'; rows: BoardRow[]; signalKind?: 'breakout' | 'breakdown'; notes?: BoardNotes; scroll?: BoardScroll[]; groups?: BoardGroup[]})
   | (BoardBase & {mode: 'sector'; rows: SectorRow[]})
   /**
    * A photograph of a live page (scripts/shoot.mjs), path under public/.
@@ -272,7 +318,24 @@ export type Visual =
       maskColor?: string;
     }
   /** Sign-off card: avatar, pill, one line of copy. */
-  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string};
+  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string; drift?: boolean}
+  /**
+   * A whiteboard: handwritten elements drawn one after another by a hand on the beats the narration reaches
+   * (src/scenes/Whiteboard.tsx, geometry and timing in src/lib/boardSchedule.ts) — the paper edition of the
+   * trading-system chain (user 2026-10-15: "white-board style"). Elements are in board-local pixels (1000 × 820).
+   */
+  | {type: 'whiteboard'; elements: WbElement[]; title?: string}
+  /**
+   * The map of a series of reels (the trading-system series, user 2026-10-08: "Each part need the introduce of its content
+   * … each video not have linked together"): every part as a row, the current one lit, the parts before it joined by a
+   * gold spine. Beat 0 lays the map out and lights the current part; beat 1 tags the part before it ("Phần trước") and
+   * the part after it ("Tiếp theo"), so each reel opens on where it sits in the chain.
+   */
+  | {type: 'series'; title?: string; current: number; parts: SeriesPart[]; done?: boolean; first?: number};
+
+/** One row of a series map: the part's number, its short title, the stock it is told on. */
+/** One row of a series map. `n: 0` is the series' opener: drawn first, without a number, never counted. */
+export type SeriesPart = {n: number; title: string; symbol?: string};
 
 export type Scene = {
   id: string;
@@ -288,6 +351,17 @@ export type Scene = {
   act: ActName;
   /** Seconds. Overwritten by scripts/voiceover.mjs when narration audio exists. */
   duration: number;
+  /**
+   * Seconds of held picture after the last word (0–3, optional): scripts/voiceover.mjs appends that much silence to
+   * the track's usual tail, so the scene's last beat holds fully drawn before the cut (part 1's hook reveal, 12/10).
+   */
+  holdTail?: number;
+  /**
+   * This scene's market strip, in place of the reel's `ticker` (same shape; `false` hides it). A reel that tells several
+   * stocks shows each one's quote over its own scenes — the trading-system series' part 2, three parts merged into "Bộ lọc
+   * cổ phiếu" (user 2026-10-14): SHB, then MSB, then PET.
+   */
+  ticker?: Reel['ticker'];
   beats: Beat[];
   visual: Visual;
   /**
@@ -299,6 +373,8 @@ export type Scene = {
     line2Baseline?: number;
     maxFontSize?: number;
     footnoteY?: number;
+    /** `center`: the headline on the card's axis (part 1's outro, user 2026-10-12: "Justify its content of scene 10"). */
+    align?: 'left' | 'center';
   };
   /** Spoken line. Drives TTS and, through it, `duration`. */
   narration?: string;
@@ -306,10 +382,21 @@ export type Scene = {
   audio?: string;
   /** Measured start of each narration sentence inside `audio`. Written by the voiceover script. */
   sentenceStarts?: number[];
+  /**
+   * This scene's own voice pace, on top of `voice.pace`: `speed` multiplies OmniVoice's per-sentence speed, `pause`
+   * the silence after each sentence (market-review requests `pace`, 2026-10-28). Read by scripts/voiceover.mjs only.
+   */
+  voicePace?: {speed?: number; pause?: number};
 };
 
 export type Reel = {
   title: string;
+  /**
+   * The look: `paper` renders the whole frame as the whiteboard Introduction of ../vox-video-economics does — cream
+   * paper, ink handwriting, red/blue/green markers (src/paper.ts); every piece of the shell reads it. Absent = the dark
+   * terminal look every reel had before 2026-10-15.
+   */
+  style?: 'dark' | 'paper';
   /** Small print under the final headline. */
   disclaimer?: string;
   /**
@@ -336,3 +423,5 @@ export type Reel = {
   musicVolume?: number;
   scenes: Scene[];
 };
+
+export type {WbElement};

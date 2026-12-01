@@ -18,9 +18,33 @@ hộ. Nhóm lấy từ danh sách lưu sẵn `groups.json`; cấu hình riêng `
 Bản TỔNG KẾT TUẦN là skill thứ tư, `.claude/skills/weekly-review/` (`/weekly-review`, người dùng tách khỏi market-review
 2026-10-05): CHUNG rules.json (`formats.weekly`), writer.md, reference.md và `scripts/review/` của market-review với
 `--format=weekly` — không chép luật sang. Ảnh FireAnt "Biến động thị trường" ("Thống kê sàn": số mã tăng/giảm và phân bổ
-dòng tiền, vai `flow`) nằm ở bản PHIÊN, scene 02 ngay sau hook, và hook bản phiên không còn đọc số mã tăng/giảm (người dùng
+dòng tiền, vai `flow`; FireAnt gỡ trang đó ~2/11 — từ 2026-11-13 là trang /thi-truong: Độ rộng, Thanh khoản, Khối ngoại, Tác động lên VN-Index, `js/fireant-market.js`) nằm ở bản PHIÊN, scene 02 ngay sau hook, và hook bản phiên không còn đọc số mã tăng/giảm (người dùng
 2026-10-05: 'move it into the scene 02'); bản tuần giữ đường độ rộng cũ (% mã trên SMA200, `breadth.mjs`) —
 người dùng 2026-10-05: 'Daily; old chart → weekly'.
+
+**Chuỗi "Hệ thống Minervini"** (nhánh `trading-system`, người dùng 2026-10-07: "a chain of the video relate to the trading
+system of Minervini. Each part is the one concept and individual video") — tám reel của skill market-video, mỗi reel một
+khái niệm SEPA kể trên một mã Việt Nam thật. Thứ tự từ 2026-10-11 (người dùng: "move the market part … to the part 1 … since
+the market affect to mostly stock"): phần 1 là thị trường chung (`M8Timing`), rồi `M1Stages` … `M7Selling` là phần 2 … 8 —
+số phần chỉ nằm ở `n` của series.json; id composition, file content và stem giọng giữ tên cũ, video ra
+`out/minervini/p<n>-<tên>.mp4` (`scripts/lib/outputs.mjs`). Phần 1 đọc số phiên phân phối theo nấc của KÊNH (người dùng
+2026-10-11: "3 session about the warning, 4 is dangerous, 5 is strongly dangerous and prepare for a strong decrease point";
+không gán cho Minervini): 3 cảnh báo · 4 nguy hiểm · 5 rất nguy hiểm, chuẩn bị cho một nhịp giảm mạnh · 6 điều chỉnh (máy
+trạng thái của market-review giữ nguyên) — `TIERS` ở `scripts/system/measure.mjs`, ngày đạt từng nấc ở `tiers` của
+`content/timing.system.json`; phiên phân phối và FTD là mũi tên khối như bản tổng kết phiên (`dd`/`ftd` của
+`scripts/system/place.mjs`), mọi đường đi xuống mang số của nó (người dùng cùng ngày). Một nơi khai các phần: `content/system/series.json`
+(mã, ảnh, khái niệm). Ảnh FireAnt chụp bằng `scripts/system/shots.mjs` trên tab VNINDEX của người dùng (MA50/MA200),
+`--zoom-out` + `--zoom-at=916` cho khung 52 tuần / hai năm, ảnh zoom xa hiệu chỉnh bằng `scripts/system/calib_wide.py`
+(nhãn giá và đường MA của chính FireAnt); số đo ở `scripts/system/measure.mjs` → `content/<tên>.system.json`, enrich gộp vào
+pack thành `system`; mark và máy quay viết theo NGÀY/GIÁ ở `content/system/<tên>.marks.json`, `scripts/system/place.mjs` quy
+ra toạ độ. Luật của chuỗi `content/system/rules.json` `extends` content-rules.json (`scripts/lib/rules.mjs`) — giọng đọc mã
+và MA200 như market-review, miễn trừ ngày/tham số MA; Channel không đổi. Đứng trước phần 1 là **phần mở đầu `M0Intro`** (`intro`; bản 2 ngày 2026-10-08 thay bản 1 — commit 1ff1250 — theo người dùng: "not need mention the technical concept … not need get the example in the intro", "not need the content of Minervini system"): mục đích của một hệ thống giao dịch, vì sao nó quan trọng, không có và có hệ thống, hệ thống làm việc với thị trường ra sao, hành vi trader không có và có — không thuật ngữ, không mã nào, không chữ số trên màn trừ "Phần 1"; Minervini chỉ được nêu tên một lần ở câu cầu nối cuối, outro mời sang "Phần 1 · Bốn giai đoạn". Hình là VN-Index: ảnh tháng và tuần của reel Channel làm cảnh nền không nhãn (crop bỏ pane MACD, che dòng chú giải), ảnh ngày 2026 cho hộp pha và nhãn hành vi chỉ có chữ. Hook "Phím hàng báo mua. Còn ai báo bán?" lấy từ một agent nghiên cứu hook (không số liệu: số có nguồn như SEBI 93% không hợp một phần mở đầu không chữ số). `composes` ở series.json cho measure.mjs lấy mốc thị trường của phần thị trường (phần 8 tới 10/10, phần 1 từ 11/10) và đo `intro` sau các phần. Mỗi phần MỞ bằng scene vai `intro` (người dùng
+2026-10-08: "Each part need the introduce of its content … each video not have linked together"): câu 1 "Hệ thống Minervini,
+phần N: <chủ đề>." để người xem nghe ra phần nào, nói gì trong ~3 giây; câu 2 nối với phần trước (phần 1 nối với phần mở đầu
+`M0Intro`); panel `series` (`src/scenes/SeriesMap.tsx`) là bản đồ chuỗi — dòng mở đầu không đánh số + tám phần, phần này sáng,
+nhịp 2 gắn "Phần trước"/"Tiếp theo". Outro gọi tên phần sau (dòng 2 = đúng dòng phần sau mở đầu), phần 8 khép chuỗi. Lời và
+nhãn ở `series.json` (`intro`, `introBeats`, `next`, `closing`, `outroBeats`); `node scripts/system/intro.mjs` chèn vào reel và
+bỏ qua `n = 0` — chạy lại sau mỗi lần enrich lại một phần, vì brief không có scene này.
 
 ## Nguồn dữ liệu
 
@@ -75,7 +99,7 @@ nữa." — THAY câu đếm "Thêm một phiên nữa là điều chỉnh", ver
 beat 2 của market ở trạng thái chịu áp lực là `status.UNDER_PRESSURE.headline` "Sức khỏe thị trường đang yếu", không còn tên trạng thái — người dùng cùng ngày; scene cuối là "Kịch bản VN-Index": nhánh tích cực / tiêu cực theo `scenario` của pack —
 vùng price action 142 phiên của chính chỉ số + MA50/MA200 FireAnt, gần trước — rồi các mốc luật, người dùng tối 5/10) và hai
 bộ lọc đã lưu trên terminal, MỖI BỘ LỌC MỘT SCENE (Volume spike; RS Strong; Uptrend — người dùng tách RS Strong và
-Uptrend 2026-09-30, "not union it first"), rồi SOI TỐI ĐA BỐN mã kèm chart từng mã (người dùng 2026-10-06: "I want change and allow for the at most 2 with review stock, the number i want is 4" — trước là hai; 2026-10-01: mã có mặt ở cả ba bộ lọc trước, không đủ thì mã ở cả RS Strong lẫn Uptrend, xếp theo RS 1M — `screener.leaders.from` là danh sách tầng; bản PHIÊN từ 2026-10-06 chỉ soi mã ở CẢ BA bộ lọc, người dùng: "remove the stock not in all 3 filter, only keep the stock on all 3 filters", chọn "All 3 filters only" — `formats.daily.leaders` (chỉ của bản phiên, có `since`), không tầng dự phòng, mã soi hôm trước soi lại khi còn ở cả ba, ngày không có mã nào thì không có scene leader; tối 2026-10-01 người dùng bỏ lời đếm ngược — "Remove 'Đếm ngược từ hai' => 'Let's review …'": scene Uptrend kết bằng lời mời "Cùng mình xem kỹ …" (không "soi kỹ": OmniVoice đọc "soi" thành "xoay", 7/7 lượt 2026-10-04), eyebrow `Soi mã · <MÃ>`, câu đầu "Mã đầu tiên là …", thứ tự giữ nguyên). Hai bộ lọc giữ tên terminal trong lời — "bộ lọc RS Strong", "bộ lọc Uptrend", không "RS mạnh" (người dùng: "keep the RS strong verb … trading verb"; `voice.lexicon` đọc Strong/Uptrend, chưa đo); không scene nào nói mã của bộ lọc này có ở bộ lọc khác (người dùng 2026-10-05: "Not need mentioned the stock on specific filter existed on other filter" — bỏ dải vàng/tia sét, móc 2 của spike và "ở cả ba bộ lọc" của leader; verify `review-overlap` FAIL); hai bảng RS Strong và Uptrend một cột, theo RS 1M, beat 2 tô và tạo hiệu ứng cho mã sẽ soi ngay sau (`focus`; "decoration and animation with the symbol need focused", Uptrend "behavior like the RS strong"), và bảng Volume spike cũng vậy ở beat 3 từ 2026-10-06 (người dùng: "With the volumn spike also have the animation with this scene for me highlight the symbol must noted"; `src/scenes/Movers.tsx`, `focusSince`) và Uptrend kết bằng lời mời gọi tên chúng
+Uptrend 2026-09-30, "not union it first"), rồi GỢI Ý (từ 2026-11-09 — trước đó là SOI) TỐI ĐA BỐN mã: bản phiên không tự soi mã nào nữa, các mã luật chọn chỉ là gợi ý trên trang duyệt (thẻ «gợi ý», nút «Chọn»), người dùng chọn rồi mới soi kèm chart từng mã (người dùng 2026-11-09: "Not review any symbol, just suggest the symbol as the flow before and i will pick it to review" — `formats.daily.leaders.suggestOnly`, pack `screener.leaders.suggested`, `top` rỗng; mã chọn là scene `pick` ngay sau bảng shortlist; luật chọn bên dưới giờ là luật GỢI Ý) (người dùng 2026-10-06: "I want change and allow for the at most 2 with review stock, the number i want is 4" — trước là hai; 2026-10-01: mã có mặt ở cả ba bộ lọc trước, không đủ thì mã ở cả RS Strong lẫn Uptrend, xếp theo RS 1M — `screener.leaders.from` là danh sách tầng; bản PHIÊN từ 2026-10-06 chỉ soi mã ở CẢ BA bộ lọc, người dùng: "remove the stock not in all 3 filter, only keep the stock on all 3 filters", chọn "All 3 filters only" — `formats.daily.leaders` (chỉ của bản phiên, có `since`), không tầng dự phòng, mã soi hôm trước soi lại khi còn ở cả ba, ngày không có mã nào thì không có scene leader; tối 2026-10-01 người dùng bỏ lời đếm ngược — "Remove 'Đếm ngược từ hai' => 'Let's review …'": scene Uptrend kết bằng lời mời "Cùng mình xem kỹ …" (không "soi kỹ": OmniVoice đọc "soi" thành "xoay", 7/7 lượt 2026-10-04), eyebrow `Soi mã · <MÃ>`, câu đầu "Mã đầu tiên là …", thứ tự giữ nguyên). Hai bộ lọc giữ tên terminal trong lời — "bộ lọc RS Strong", "bộ lọc Uptrend", không "RS mạnh" (người dùng: "keep the RS strong verb … trading verb"; `voice.lexicon` đọc Strong/Uptrend, chưa đo); không scene nào nói mã của bộ lọc này có ở bộ lọc khác (người dùng 2026-10-05: "Not need mentioned the stock on specific filter existed on other filter" — bỏ dải vàng/tia sét, móc 2 của spike và "ở cả ba bộ lọc" của leader; verify `review-overlap` FAIL); hai bảng RS Strong và Uptrend một cột, theo RS 1M, beat 2 tô và tạo hiệu ứng cho mã sẽ soi ngay sau (`focus`; "decoration and animation with the symbol need focused", Uptrend "behavior like the RS strong"), và bảng Volume spike cũng vậy ở beat 3 từ 2026-10-06 (người dùng: "With the volumn spike also have the animation with this scene for me highlight the symbol must noted"; `src/scenes/Movers.tsx`, `focusSince`) và Uptrend kết bằng lời mời gọi tên chúng
 (`screener.leaders.from` trong rules.json; scene bảng khai ở `screener.scenes` — thêm scene = thêm vai + cột `keep`). Bảng Volume spike xếp theo % thay đổi — cột tăng từ mã tăng mạnh nhất, cột giảm từ mã giảm sâu nhất — và in khối lượng là % so với SMA20 ("KL +92%", VOL/SMA của terminal; người dùng tối 2026-10-01: `movers.sortBy: changePercent`, `movers.volume: percentVsSma20`); RS Strong và Uptrend vẫn theo RS 1M; `review-picks` FAIL khi bảng lệch thứ tự của pack hoặc scene spike/leader còn "KL ×". Luật riêng ở
 `.claude/skills/market-review/rules.json`, prompt người viết riêng `writer.md`, script riêng `scripts/review/`.
 Reel của nó mang trường `rules`; `scripts/lib/rules.mjs` cho verify/review-page/voiceover đọc luật theo reel
@@ -97,6 +121,18 @@ quyết định người đang giữ làm gì dưới đường nào và ngườ
 động" (plate trên đúng đường giá) và hai câu cuối; verify `review-roles` FAIL khi thiếu. Đây là chỗ DUY NHẤT reel nói hành động —
 verdict, nhánh "nếu … thì", nhãn mark vẫn mô tả (`FORBIDDEN` vẫn chặn ở đó).
 
+**Bản phiên theo dõi danh sách của bản tuần** (người dùng 2026-11-22: "add another scene about the stock must be consider on the
+weekly review and be have any stock be excluded by the end of the session today on the scene before the scene 04 … Follow the
+listing weekly review already do in end of each week to fill this scene", rồi "Move 2 new scene after the scene soi ma, before the
+kich ban VN-Index"): scene `weeklist` sau các scene soi mã người dùng chọn (eyebrow "Soi mã biến động mạnh · <MÃ>" — "The scene soi
+ma become: soi ma bien dong manh trong phien hom nay"), ngay trước kịch bản VN-Index — đúng "Danh sách các mã cần quan tâm trong
+tuần tới" của bản tuần gần nhất trước phiên (mã, nhóm, VƯỢT / THỦNG), mỗi dòng một chip trạng thái; mã đóng cửa DƯỚI THỦNG bị loại
+tới bản tuần sau (tô đỏ, xếp sau mã còn trong danh sách) — trừ Cổ phiếu cơ bản, không bao giờ bị loại ("its price already low":
+chip VÙNG GIÁ THẤP) —, và mã bị loại HÔM NAY được soi chart ngay sau bảng, ngay ở lượt đầu (`lib/weeklist.mjs`, facts
+`screener.weeklist`, verify `review-weeklist`; SKILL.md market-review §3). Scene shortlist «Mã cần chú ý trong các phiên tới» chỉ còn
+bộ lọc RS Strong từ 2026-11-22 (người dùng: "Remove the uptrend filter since all the stock of this filter already filter by me on
+the weekend"): % hôm nay · RS 1M · RS 52W · KL so TB20, không chip.
+
 ## Quy ước quan trọng
 
 **Số trên màn hình phải truy được về fact pack.** Check `facts` của `npm run verify` soi số
@@ -115,7 +151,15 @@ người. Giọng nằm ở prompt đó (phần "Giọng người"); `content-ru
 chỉ cảnh báo dấu vết máy. Đạo diễn đọc `_script.md` thành tiếng trước khi merge, và soi nó bằng skill
 `/humanizer` (`.claude/skills/humanizer/`, chép từ blader/humanizer 3.1.0, MIT — người dùng cài 2026-09-30):
 các mẫu AI không phụ thuộc ngôn ngữ (không X mà là Y, câu chốt một dòng, bộ ba ép, mở màn dàn dựng, phủ định
-không ai nói, gạch ngang tràn lan) sửa cho giống người; số liệu, thuật ngữ nghề và câu người dùng đã chốt giữ nguyên. Người dùng chốt thêm
+không ai nói, gạch ngang tràn lan) sửa cho giống người; số liệu, thuật ngữ nghề và câu người dùng đã chốt giữ nguyên. Skill
+`/content-creator` (`.claude/skills/content-creator/`, chép từ davila7/claude-code-templates af0b992, MIT — người dùng cài
+2026-10-24 "to use later") cho khung kịch bản (Educational Video Script: hook 0–5 s → giới thiệu → điều bạn sẽ biết → nội dung →
+kêu gọi; PAS, AIDA); hai script của nó chấm tiếng Anh/blog, không dùng cho lời Việt; caption Page vẫn theo publish-video (một
+dòng, không mồi bình luận) và outro vẫn một câu. Ba skill cùng nguồn (9416faa, MIT) cài 2026-10-25 cho BẢN TUẦN:
+`/content-research-writer`, `/marketing-psychology`, `/copy-editing` — người dùng: "for weekly reels, use marketing-psychology,
+content-research-writer, copy-editing, content-creator to optimize all the content of the video"; thứ tự (góc của tuần → một người
+viết → copy-editing ở agent khác → humanizer) và những gì skill không được đổi ở `.claude/skills/weekly-review/content-pass.md`.
+Người dùng chốt thêm
 2026-09-23: từ vựng là của **trader** (kháng cự/hỗ trợ/tích luỹ/phá vỡ/thanh khoản), không ví von đời
 thường ("bậc thang", "tiền mỏng dần" bị bác); năm đọc `hai không hai hai`, không `năm hai mươi hai`, và
 2010–2019 là `hai không mười tám`, không `hai không một tám` (người dùng sửa 2026-09-29); mức giá trong kịch
@@ -284,6 +328,7 @@ gọi tên kênh. Tên là tiếng Việt nên không cần dạng đọc trong 
 - TTS đọc thuật ngữ lung tung (MACD → "Macy đi") → thêm dạng đọc vào `voice.lexicon` ở content-rules, thu lại bằng `--force --only`; đừng viết "em a xê đê" vào `narration`
 - chữ cái MACD dính nhau, hoặc số thập phân đọc thiếu `phẩy` (`bốn mươi ba mười ba`) → không tin phiên âm Whisper thường; chạy `scripts/tts_takes.py` (thu N lượt, nghe với token chữ số bị chặn, giữ lượt rõ nhất) rồi `voiceover.mjs --reassemble --only=<id> --retime`; và bỏ dấu phẩy đứng ngay trước `phẩy` trong `narration`
 - render dừng ở "listening to every sentence" hoặc verify `voice-heard` FAIL → đọc dòng `✗` của `tts_takes.py`: `not heard: <số>` là lượt đọc thiếu chữ (thu thêm `--max-takes=24`, hoặc tách câu nhiều số); `never listened to` là câu thu sau lượt nghe; `a take was picked after the track was built` là quên `--reassemble` — chạy lại `tts_takes.py --content=<reel> --rebuild`. Đừng `--unheard` để qua cửa cho bản sẽ đăng
+- `tts_takes.py` UNRESOLVED sau 18 lượt (đo 2026-10-07, chuỗi Minervini): câu có năm thuật ngữ MA liền nhau (câu xếp tầng giá > MA50 > … > MA200 của phần 2, bản 7/10), số thập phân dài khi headline đã ghi số ("tám phẩy bốn hai triệu", "ba phẩy chín hai phần trăm"), mã đứng sau một chữ ngắn và dấu phẩy ("Với SHB, …") → giữ số câu (atSentence không trượt), rút còn ≤ 3 thuật ngữ, đọc số làm tròn khi headline đã ghi số lẻ ("hơn tám triệu", "chưa tới bốn phần trăm" — scene-writer.md cho phép), rồi `voiceover.mjs --reassemble --only=<scene> --retime` và `tts_takes.py --rebuild`
 - hai mã cổ phiếu đánh vần nghe thành một, hay số đếm dính vào mã → tách mã bằng chữ trong `narration` ("AAS và HID, rồi tới DRI", "Số ba là BSR"), không sửa `voice.letters`; lẫn chữ cái (PVT/PVP) thì `tts_takes.py`
 - số lớn mất chữ ("năm nghìn tám trăm linh hai tỷ" nghe "năm tám không hai tỷ"), hay chữ I trong mã nghe thành "1" (VIC → "V1C", DRI → "DR1") → giọng tham chiếu (ThanhBinh) là giọng Nam: `voice.lexicon` của rules.json cho giọng đọc "ngàn"/"trăm lẻ" thay "nghìn"/"trăm linh", và `voice.letters.I` là "y" (đo 2026-10-05, script ở `scripts/voice-checks/`); lời và headline vẫn viết "nghìn", "linh"
 - mã đọc rời từng chữ, có ngắt giữa các chữ cái → `voice.letterJoin` ở `rules.json` phải là dấu cách (không `, `); `tts_takes.py` báo "gap … inside a spelled ticker" khi lượt nào cũng ngắt — thu thêm `--takes=12`

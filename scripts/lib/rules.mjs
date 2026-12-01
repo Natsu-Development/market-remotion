@@ -20,7 +20,7 @@ export const DEFAULT_RULES = 'src/shared/content-rules.json';
 /** Top-level blocks that describe the engine, not the content. */
 const ENGINE_KEYS = ['layout', 'audio', 'series'];
 /** voice.* fields that belong to the TTS engine; `lexicon` stays with the reel's own rules. */
-const ENGINE_VOICE_KEYS = ['engine', 'model', 'dtype', '_dtypeWhy', 'refAudio', 'refTextOverlapWords', '_refWhy', 'pace', '_pace'];
+const ENGINE_VOICE_KEYS = ['engine', 'model', 'dtype', '_dtypeWhy', 'refAudio', 'refTextOverlapWords', '_refWhy', 'pace', '_pace', 'paceByRef', '_paceByRef'];
 
 const cache = new Map();
 const read = (root, rel) => {
@@ -32,12 +32,26 @@ const read = (root, rel) => {
 /** The rules path for a reel: an explicit override, the reel's own `rules` field, or the default. */
 export const rulesPath = ({reel, path} = {}) => path ?? reel?.rules ?? DEFAULT_RULES;
 
+/** Plain objects merged key by key; arrays and values replaced. */
+const deepMerge = (a, b) => {
+  if (!a || typeof a !== 'object' || Array.isArray(a) || !b || typeof b !== 'object' || Array.isArray(b)) return b;
+  const out = {...a};
+  for (const [k, v] of Object.entries(b)) out[k] = k in a ? deepMerge(a[k], v) : v;
+  return out;
+};
+
 /** The rules object that grades `reel` (or the file at `path`), engine constants included. */
 export const loadRules = (root, {reel, path} = {}) => {
   const rel = rulesPath({reel, path});
   const base = read(root, DEFAULT_RULES);
   if (resolve(root, rel) === resolve(root, DEFAULT_RULES)) return base;
-  const own = read(root, rel);
+  // `extends`: a rules file that states only what differs from another one (the trading-system series,
+  // content/system/rules.json: market-video's content policy plus a voice that spells tickers and reads MA200 the
+  // way market-review's does) — deep-merged over it, arrays replaced. scripts/tts_takes.py reads the file itself,
+  // so such a file keeps its whole `voice` block (lexicon, letters, letterJoin) of its own.
+  // a chain of them resolves all the way down (content/whiteboard/rules.json extends the series file, which extends content-rules)
+  const chain = (r) => { const raw = read(root, r); return raw.extends ? deepMerge(chain(raw.extends), raw) : raw; };
+  const own = chain(rel);
   const merged = {...own};
   for (const k of ENGINE_KEYS) if (base[k] !== undefined) merged[k] = base[k];
   const voice = {...(own.voice ?? {})};

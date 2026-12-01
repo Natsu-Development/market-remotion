@@ -1,0 +1,72 @@
+{
+  "edition": "2026-10-23-weekly",
+  "symbols": ["DGW", "ANV", "GMD", "ORS", "VPB", "TCB", "PVD", "VOS", "GEX", "HDB", "STB"],
+  "review": ["ANV", "DGW", "VOS", "HDB"],
+  "levels": [
+    {"symbol": "ANV", "up": 19.4, "down": 17.5},
+    {"symbol": "DGW", "up": 48, "down": 44},
+    {"symbol": "VOS", "up": 12.4},
+    {"symbol": "HDB", "up": 22.85}
+  ],
+  "notes": [
+    {
+      "symbol": "ANV",
+      "role": "notHolder",
+      "price": 19.4,
+      "text": "Chưa có hàng thì đứng ngoài, giá dưới MA200 => Chưa có hàng thì chờ giá vượt 19.4 với khối lượng lớn thì tham gia với tỷ trọng nhỏ",
+      "if": "Nếu đóng cửa vượt 19,40 với khối lượng lớn",
+      "then": "tham gia với tỷ trọng nhỏ",
+      "plate": "Chưa mua: chờ vượt 19,40",
+      "headline": "Chưa mua: chờ vượt 19,40",
+      "say": "Chưa có hàng thì chờ giá vượt 19,40 với khối lượng lớn thì tham gia với tỷ trọng nhỏ."
+    },
+    {
+      "symbol": "DGW",
+      "role": "notHolder",
+      "priceKey": "trendlineResistance",
+      "price": null,
+      "text": "Chưa có hàng thì đứng ngoài, chưa mở vị thế mới. => Chưa có hàng thì đợi giá breakout trendline, hoặc mua lần với tỷ trọng nhỏ chờ breakout rồi gia tăng",
+      "if": "Nếu giá breakout trendline giảm ở 46,73",
+      "then": "tham gia; trước đó có thể mua dần với tỷ trọng nhỏ, breakout rồi gia tăng",
+      "plate": "Chưa mua: chờ breakout",
+      "headline": "Chưa mua: chờ breakout",
+      "say": "Chưa có hàng thì đợi giá breakout trendline giảm, hoặc mua dần với tỷ trọng nhỏ, chờ breakout rồi gia tăng."
+    },
+    {
+      "symbol": "VOS",
+      "role": "notHolder",
+      "price": 12.4,
+      "text": "Chưa có hàng thì đứng ngoài, chưa mở vị thế mới => same meaning with 2 stock above",
+      "if": "Nếu đóng cửa vượt 12,40 với khối lượng lớn",
+      "then": "gia tăng; trước đó có thể mua dần với tỷ trọng nhỏ",
+      "plate": "Chưa mua: chờ vượt 12,40",
+      "headline": "Chưa mua: chờ vượt 12,40",
+      "say": "Chưa có hàng thì có thể mua dần với tỷ trọng nhỏ, chờ giá vượt 12,40 với khối lượng lớn rồi gia tăng."
+    },
+    {
+      "symbol": "HDB",
+      "role": "holder",
+      "priceKey": "trendlineSupport",
+      "price": null,
+      "text": "Đang giữ, trendline đã gãy, thoát hết. => Using long trendline before, in-present the price not violated this trendline.",
+      "if": "Nếu đóng cửa dưới trendline ở 21,66",
+      "then": "thoát hết; còn trên trendline thì tiếp tục giữ",
+      "plate": "Đang giữ: dưới 21,66 thoát hết",
+      "headline": "Đang giữ: tiếp tục giữ",
+      "say": "Đang giữ thì tiếp tục giữ, thủng trendline ở 21,66 thì thoát hết."
+    },
+    {
+      "symbol": "HDB",
+      "role": "notHolder",
+      "price": 22.85,
+      "text": "Chưa có hàng thì đứng ngoài, trendline đã thủng => mua tham do like 3 stocks above",
+      "if": "Nếu đóng cửa vượt 22,85",
+      "then": "gia tăng; trước đó có thể mua thăm dò với tỷ trọng nhỏ",
+      "plate": "Chưa mua: vượt 22,85 gia tăng",
+      "headline": "Chưa mua: mua thăm dò",
+      "say": "Chưa có hàng thì có thể mua thăm dò với tỷ trọng nhỏ, vượt 22,85 thì gia tăng."
+    }
+  ],
+  "source": "user chat 25/10 evening: \"I pick: DGW, ANV, GMD, ORS, VPB, TCB, PVD, VOS, GEX, HDB, STB\"; then \"Review for me the symbol: ANV(giá vượt 19.4, giá thủng 17.5), DGW(giá vượt 48, giá thủng 44), VOS(giá vượt 12.4), HDB(giá vượt 22.85), also emphasize its on the scene 07 before reviewing.\"; then (notes, 25/10 night): \"Edit the ANV review: Chưa có hàng thì đứng ngoài, giá dưới MA200 => Chưa có hàng thì chờ giá vượt 19.4 với khối lượng lớn thì tham gia với tỷ trọng nhỏ / Edit DGW review: Chưa có hàng thì đứng ngoài, chưa mở vị thế mới. => Chưa có hàng thì đợi giá breakout trendline, hoặc mua lần với tỷ trọng nhỏ chờ breakout rồi gia tăng / Also the VOS: Chưa có hàng thì đứng ngoài, chưa mở vị thế mới => same meaning with 2 stock above / Edit the HDB: Đang giữ, trendline đã gãy, thoát hết. Chưa có hàng thì đứng ngoài, trendline đã thủng => Using long trendline before, in-present the price not violated this trendline. Edit the chua co hang => mua tham do like 3 stocks above\" ('mua lần' read as 'mua dần'; 'trendline' of DGW = its descending trendline, the one above the price)",
+  "readAt": "2026-10-25T13:10:00.000Z"
+}

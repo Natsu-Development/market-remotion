@@ -43,6 +43,7 @@
  *   --dark                            emulate prefers-color-scheme: dark
  *   --range=5y|1y|6p|3p|1p|5n|1n      FireAnt (real mode): press that time-range button before capturing
  *   --interval=D|W|2W|M  --zoom-out=N FireAnt (real mode): click a pinned interval favourite; wheel N notches out
+ *   --zoom-at=916                     FireAnt (real mode): page x the wheel turns at (default 600); 916 keeps the latest candle at the right edge
  *   --reset-view                      FireAnt (real mode): ⌥R after the interval (TradingView reset view)
  *   --pan=-330                        FireAnt (real mode): drag the pane left by 330pt so later dates come into view (deterministic)
  *   --indicator=MACD                  FireAnt (real mode): add an indicator via the fx dialog — saved into the user's layout
@@ -51,6 +52,7 @@
  *                                     FireAnt (real mode): after the capture, paste the tab's own ticker back and
  *                                     re-activate the tab that was active — a photo of a stock on the user's stock tab
  *                                     leaves their layout as it was
+ *   --collapse-legend                 FireAnt (real mode): fold the legend rows (Volume, MA Cross) away for the capture, unfold after
  *   --hover-back=1                    FireAnt (real mode): also capture <out>.hover.png with the pointer on the candle N bars
  *                                     before the last — the legend then prints that bar's values (an edition older than the chart)
  *   --crop=chart|full|x,y,w,h         real mode: what to capture inside the page area (fireant defaults to chart)
@@ -90,6 +92,19 @@ const configId = () => {
   die('no config id — set .zionle-config or $ZIONLE_CONFIG_ID');
 };
 
+/**
+ * Where the terminal answers — the same rule as zionleOrigin() in scripts/review/lib/common.mjs: $ZIONLE_ORIGIN, else the
+ * gitignored .zionle-origin, else https://zionle.io.vn. 2026-11-04: zionle.io.vn has answered 526 since 2/11 while the API
+ * went through the ngrok origin, so every headless terminal shot died on Cloudflare's error page ("no symbol search box").
+ */
+const zionleOrigin = () => {
+  const f = resolve(ROOT, '.zionle-origin');
+  const v = process.env.ZIONLE_ORIGIN?.trim() || (existsSync(f) ? readFileSync(f, 'utf8').trim() : '');
+  return (v || 'https://zionle.io.vn').replace(/\/+$/, '');
+};
+/** ngrok's free tunnels serve a browser-warning page instead of the app unless the request carries this header. */
+const isNgrok = (u) => /\.ngrok(-free)?\.(app|dev|io)$/.test(new URL(u).hostname);
+
 /** The Chrome profile holding the user's sign-ins. Like the config id it stays out of git. */
 const localProfile = () => {
   if (process.env.SHOOT_PROFILE) return process.env.SHOOT_PROFILE.trim();
@@ -107,7 +122,10 @@ const SITES = {
     defaultProfile: true,
     /** Saved layouts need the real login, so FireAnt goes through the real Chrome (shoot_real.py). */
     defaultReal: true,
-    url: () => 'https://fireant.vn/charts',
+    // 2026-11-02: FireAnt moved its chart page — /charts now redirects client-side to /b/charts (new app shell with a
+    // workspace-tab strip; the chart tabs, toolbar and legend sit where they were), so the window guard of shoot_real
+    // (AXDocument must start with this URL) aborted before any input until this pointed at the new address.
+    url: () => 'https://fireant.vn/b/charts',
     /** FireAnt's header shows "Đăng nhập" when the browser holds no session. */
     signedIn: async (page) => !(await page.eval(`document.body.innerText.includes('Đăng nhập')`)),
     /**
@@ -147,7 +165,7 @@ const SITES = {
   },
   zionle: {
     url: (page) => {
-      const u = new URL(`/${page ?? 'analyze'}`, 'https://zionle.io.vn');
+      const u = new URL(`/${page ?? 'analyze'}`, zionleOrigin());
       // Passing the id in the URL is how the frontend adopts an existing config
       // without POSTing a new one. It ignores any symbol parameter.
       u.searchParams.set('configId', configId());
@@ -397,12 +415,15 @@ if (REAL) {
   if (opt('interval')) args.push('--interval', opt('interval'));
   if (flag('reset-view')) args.push('--reset-view');
   if (opt('pan')) args.push('--pan', opt('pan'));
+  if (opt('pan-step')) args.push('--pan-step', opt('pan-step'));
   if (opt('zoom-out')) args.push('--zoom-out', opt('zoom-out'));
+  if (opt('zoom-at')) args.push('--zoom-at', opt('zoom-at'));
   if (opt('indicator')) args.push('--indicator', opt('indicator'));
   if (opt('tab')) args.push('--tab', opt('tab'));
   if (opt('restore-symbol')) args.push('--restore-symbol', opt('restore-symbol'));
   if (opt('restore-tab')) args.push('--restore-tab', opt('restore-tab'));
   if (opt('hover-back') != null) args.push('--hover-back', opt('hover-back'));
+  if (flag('collapse-legend')) args.push('--collapse-legend');
   // FireAnt: the panel wants the chart, not the header and order book around it.
   args.push('--crop', opt('crop', site === 'fireant' ? 'chart' : 'full'));
   if (KEEP) args.push('--keep-open');
@@ -427,6 +448,10 @@ let jsResult;
 try {
   await page.send('Page.enable');
   await page.send('Runtime.enable');
+  if (isNgrok(url)) {
+    await page.send('Network.enable');
+    await page.send('Network.setExtraHTTPHeaders', {headers: {'ngrok-skip-browser-warning': '1'}});
+  }
   if (GUARD) {
     // Pause every request to the site at the Request stage; let reads through, fail any other
     // method unless its path was allowed. Nothing blocked here ever reaches the server.

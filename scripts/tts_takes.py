@@ -136,6 +136,11 @@ reel = json.load(open(content, encoding='utf-8'))
 rules_path = ROOT / reel.get('rules', 'src/shared/content-rules.json')
 voice_rules = json.load(open(rules_path, encoding='utf-8')).get('voice', {}) or {}
 lexicon = {k: v for k, v in (voice_rules.get('lexicon') or {}).items() if not k.startswith('_') and isinstance(v, str)}
+# What Whisper writes for a loanword said the Vietnamese way, counted as that term heard (voice.heardAs): 'full cash'
+# said 'phun cát' comes back "full card" (4 takes of 5, part 1 2026-11-01), which neither the spoken nor the written
+# form matches.
+heard_as = {k: [a for a in v if isinstance(a, str)] for k, v in (voice_rules.get('heardAs') or {}).items()
+            if not k.startswith('_') and isinstance(v, list)}
 letters = {k: v for k, v in (voice_rules.get('letters') or {}).items() if not k.startswith('_') and isinstance(v, str)}
 letter_join = voice_rules['letterJoin'] if isinstance(voice_rules.get('letterJoin'), str) else ', '
 
@@ -475,9 +480,12 @@ def align(t, words, mode, sil):
             i, m = find(ph, [phon(w) for w in ws], cur), len(ws)
             if i is None:
                 # Whisper writing the word itself ("Uptrend", "Up trend") is the word heard
-                glued_word = ''.join(strip_marks(w) for w in words_of(label))
-                i, m = next(((k, n) for k in range(cur, len(flat)) for n in (1, 2, 3)
-                             if ''.join(flat[k:k + n]) == glued_word), (None, 0))
+                for form in [label, *heard_as.get(label, [])]:
+                    glued_word = ''.join(strip_marks(w) for w in words_of(form))
+                    i, m = next(((k, n) for k in range(cur, len(flat)) for n in (1, 2, 3)
+                                 if ''.join(flat[k:k + n]) == glued_word), (None, 0))
+                    if i is not None:
+                        break
             if i is None:
                 r['missing'].append(label)
                 continue
@@ -652,7 +660,10 @@ if soft:
           + '; '.join(f"{t['scene']}#{t['n']}" for t, _ in soft))
 if changed:
     ids = ','.join(changed)
-    cmd = ['node', 'scripts/voiceover.mjs', f"--content={manifest['content']}", '--reassemble', f'--only={ids}', '--retime']
+    # The reference the takes were recorded with: it is part of every sentence's cache key, so a checkout whose default
+    # path differs (a git worktree with assets/voices linked in) would look the takes up under other keys.
+    cmd = ['node', 'scripts/voiceover.mjs', f"--content={manifest['content']}", f"--ref={manifest['ref_audio']}",
+           '--reassemble', f'--only={ids}', '--retime']
     print(f"{sum(len(v) for v in changed.values())} take(s) swapped in {len(changed)} scene(s).")
     if REBUILD:
         print('rebuilding: ' + ' '.join(cmd), flush=True)

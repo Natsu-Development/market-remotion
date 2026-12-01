@@ -358,6 +358,35 @@
         "beforeKey": 0.45
       }
     },
+    "_paceByRef": "A voice's own pace over voice.pace, keyed by the reference clip's file name (scripts/voiceover.mjs). ref_NamTreTram (the intro's 'Nam trẻ, giọng trầm · giọng 1', user 2026-10-24: 'make it faster and more attractive') reads slower than ThanhBinh and, unlike it, still speeds up past 1.0 — measured 2026-10-24 (scripts/voice-checks/pace_test.py, speech only): plain 1.0 → 4.26, 1.1 → 4.82, 1.2 → 5.21 syl/s; hook 0.95 → 4.26, 1.1 → 4.65, 1.2 → 4.86; key 0.92 → 4.19, 1.0 → 4.54, 1.1 → 4.95. ThanhBinh reads ~4.7. Set to ~4.9 for plain lines and ~4.7 where a figure is spoken, with pauses a fifth shorter. ref_NamTreVua (the intro's second narrator, 'Nam trẻ, giọng vừa · giọng 1', user 2026-10-25: 'make it faster') takes the same pace.",
+    "paceByRef": {
+      "ref_NamTreTram_24k.wav": {
+        "speed": {
+          "default": 1.12,
+          "hook": 1.12,
+          "key": 1.04
+        },
+        "pauseAfter": {
+          "default": 0.22,
+          "hook": 0.3,
+          "question": 0.45,
+          "beforeKey": 0.35
+        }
+      },
+      "ref_NamTreVua_24k.wav": {
+        "speed": {
+          "default": 1.12,
+          "hook": 1.12,
+          "key": 1.04
+        },
+        "pauseAfter": {
+          "default": 0.22,
+          "hook": 0.3,
+          "question": 0.45,
+          "beforeKey": 0.35
+        }
+      }
+    },
     "_pace": "Per-sentence pace, applied by scripts/voiceover.mjs (the user, 2026-10-01: 'the voice doesn't have any pace or highlight'). speed is OmniVoice's own factor: a 'key' sentence — one that speaks a figure (phẩy, phần trăm, nghìn, mươi, trăm) or that a later headline beat is pinned to — is read at 0.92, the hook at 0.95, the rest at the model's estimate. pauseAfter is the silence voiceover.mjs leaves after a sentence: 0.28 s by default, 0.55 after a question, 0.4 inside the hook, and at least 0.45 before a key sentence so the figure lands on its own. Measured 2026-10-01 on three Channel sentences, 2 takes each: speed 0.92 → 4.2–5.0 syllables/s against 4.6–5.1 at the default, 0.85 → 4.0–4.6 (too slow, drags), 1.08 → no faster than the default (the model's estimate is already its upper pace). Pitch spread (F0 sd 2.3–7.9 semitones) varies from take to take and does not follow speed; an ellipsis or comma before the figure adds no pause. So emphasis comes from selection, not from the text: scripts/tts_takes.py records several takes of every key sentence and keeps the clearest one with the widest pitch range (10th–90th percentile, credit capped at 12 semitones).",
     "_refWhy": "if the reference transcript shares its opening words with a narration sentence, the model treats that run as already spoken and drops it."
   },

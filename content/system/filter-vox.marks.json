@@ -1,0 +1,371 @@
+{
+  "$comment": "Vox part 2 (user 2026-11-08: \"do for me the part 2, mapping to the latest market today\") on the 6/11 photos: vnindex-daily-v2 (the market-review photo of 6/11), pet-daily-v2 and msb-daily-v2 (FireAnt, 4 notches out, lastBar 6/11). Every price and percentage is system.latest's (content/filter.facts.json). Placed with: node scripts/system/place.mjs filter --reel=content/wb-filter.json --prefix=wb- --marks=content/system/filter-vox.marks.json --scenes=filter-hook,filter-pet,filter-pet-2,filter-msb,filter-msb-2",
+  "scenes": {
+    "filter-hook": {
+      "$comment": "0 the FTD of 4/11 (index.ftd); 1 the correction it came out of, 7/9 high → 20/10 low (index.correction); 2 that window boxed: 48 of the 136 liquid stocks still rose in it (power.risers, funnel.stocks).",
+      "photo": "vnindex-daily-v2",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "ftd",
+          "date": "2026-11-04",
+          "beat": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-11-04",
+          "price": 1655,
+          "text": "FTD 4/11 · +1,97% · KL ×1,52",
+          "accent": "green",
+          "beat": 0,
+          "until": 0,
+          "anchor": "end"
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2026-09-07",
+            1874.48
+          ],
+          "to": [
+            "2026-10-20",
+            1677.19
+          ],
+          "accent": "red",
+          "beat": 1,
+          "label": "1874,48 → 1677,19: −10,53%"
+        },
+        {
+          "kind": "circle",
+          "date": "2026-09-07",
+          "price": "high",
+          "r": 0.012,
+          "accent": "gold",
+          "beat": 1
+        },
+        {
+          "kind": "circle",
+          "date": "2026-10-20",
+          "price": "low",
+          "r": 0.012,
+          "accent": "red",
+          "beat": 1
+        },
+        {
+          "kind": "box",
+          "from": "2026-09-07",
+          "to": "2026-10-20",
+          "low": 1670,
+          "high": 1880,
+          "accent": "white",
+          "beat": 2
+        },
+        {
+          "kind": "label",
+          "date": "2026-09-29",
+          "price": 1905,
+          "text": "48/136 mã vẫn tăng giá",
+          "accent": "green",
+          "beat": 2,
+          "anchor": "middle"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2026-10-06",
+          "to": "2026-11-06",
+          "low": 1640,
+          "high": 1800,
+          "move": "push_in"
+        },
+        {
+          "beat": 1,
+          "from": "2026-08-20",
+          "to": "2026-11-06",
+          "low": 1640,
+          "high": 1900,
+          "move": "pull_out"
+        },
+        {
+          "beat": 2,
+          "from": "2026-08-20",
+          "to": "2026-11-06",
+          "low": 1640,
+          "high": 1925,
+          "move": "static"
+        }
+      ]
+    },
+    "filter-pet": {
+      "$comment": "0 PET, RS 99, first row of the board (examples.PET.rs52w, board.rank); 1 the same correction window: PET 37 → 49,95, +35 % (examples.PET.correction) while VN-Index fell.",
+      "photo": "pet-daily-v2",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "label",
+          "date": "2026-07-01",
+          "price": 55,
+          "text": "PET · RS 99",
+          "accent": "gold",
+          "beat": 0,
+          "until": 0,
+          "anchor": "middle"
+        },
+        {
+          "kind": "box",
+          "from": "2026-09-07",
+          "to": "2026-10-20",
+          "low": 34.5,
+          "high": 58.5,
+          "accent": "white",
+          "beat": 1
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2026-09-07",
+            37
+          ],
+          "to": [
+            "2026-10-20",
+            49.95
+          ],
+          "accent": "green",
+          "beat": 1,
+          "label": "37 → 49,95: +35%"
+        },
+        {
+          "kind": "label",
+          "date": "2026-09-28",
+          "price": 31.5,
+          "text": "Cùng quãng VN-Index điều chỉnh",
+          "accent": "red",
+          "beat": 1,
+          "anchor": "middle"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "wide": true,
+          "move": "push_in"
+        },
+        {
+          "beat": 1,
+          "from": "2026-08-10",
+          "to": "2026-11-06",
+          "low": 30,
+          "high": 60,
+          "move": "pan"
+        }
+      ]
+    },
+    "filter-pet-2": {
+      "$comment": "0 the 52-week high 58 on 27/10 (examples.PET.highAfterLow = high52w) and the close 50, 13,79 % under it; 1 still over FireAnt's MA50 46,67 and MA200 36,01: all seven conditions (examples.PET.fireant, pass).",
+      "photo": "pet-daily-v2",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "hline",
+          "price": 58,
+          "label": "Đỉnh 52 tuần 58 · 27/10",
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-11-06",
+          "price": "close",
+          "r": 0.012,
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-11-06",
+          "price": 53.2,
+          "text": "50 · −13,79% từ đỉnh",
+          "accent": "gold",
+          "beat": 0,
+          "anchor": "end"
+        },
+        {
+          "kind": "hline",
+          "price": 46.67,
+          "label": "MA50 46,67",
+          "accent": "green",
+          "beat": 1
+        },
+        {
+          "kind": "hline",
+          "price": 36.01,
+          "label": "MA200 36,01",
+          "accent": "gold",
+          "beat": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-06-15",
+          "price": 52,
+          "text": "Vẫn đủ 7/7 điều kiện",
+          "accent": "green",
+          "beat": 1,
+          "anchor": "middle"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2026-09-15",
+          "to": "2026-11-06",
+          "low": 43,
+          "high": 60,
+          "move": "push_in"
+        },
+        {
+          "beat": 1,
+          "from": "2026-05-01",
+          "to": "2026-11-06",
+          "low": 30,
+          "high": 60,
+          "move": "pull_out"
+        }
+      ]
+    },
+    "filter-msb": {
+      "$comment": "0 the trend's order on the latest bar: price over FireAnt's MA50 14,33 over MA200 12,19 (examples.MSB.fireant), MA200 rising since 15/5/2025; 1 the correction window: MSB 13,15 → 15, +14,07 % (examples.MSB.correction).",
+      "photo": "msb-daily-v2",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "hline",
+          "price": 14.33,
+          "label": "MA50 14,33",
+          "accent": "green",
+          "beat": 0
+        },
+        {
+          "kind": "hline",
+          "price": 12.19,
+          "label": "MA200 12,19",
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-07-20",
+          "price": 15.9,
+          "text": "Giá > MA50 > MA200",
+          "accent": "green",
+          "beat": 0,
+          "until": 0,
+          "anchor": "middle"
+        },
+        {
+          "kind": "box",
+          "from": "2026-09-07",
+          "to": "2026-10-20",
+          "low": 12.2,
+          "high": 15.6,
+          "accent": "white",
+          "beat": 1
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2026-09-07",
+            13.15
+          ],
+          "to": [
+            "2026-10-20",
+            15
+          ],
+          "accent": "green",
+          "beat": 1,
+          "label": "13,15 → 15: +14,07%"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "wide": true,
+          "move": "push_in"
+        },
+        {
+          "beat": 1,
+          "from": "2026-08-10",
+          "to": "2026-11-06",
+          "low": 11.8,
+          "high": 17,
+          "move": "pan"
+        }
+      ]
+    },
+    "filter-msb-2": {
+      "$comment": "0 where MSB sits in its 52 weeks: 1,51 % under the high 16,6 (5/11), 81,67 % over the low 9 (9/3) (examples.MSB.high52w/low52w); 1 RS 97, RS 1M 88: seven of seven (examples.MSB.rs52w, rs1m, pass).",
+      "photo": "msb-daily-v2",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "hline",
+          "price": 16.6,
+          "label": "Đỉnh 52 tuần 16,6 · 5/11",
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-03-09",
+          "price": "low",
+          "r": 0.012,
+          "accent": "red",
+          "beat": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-03-09",
+          "price": 8.6,
+          "text": "Đáy 9 · 9/3",
+          "accent": "red",
+          "beat": 0,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "date": "2026-06-20",
+          "price": 15.6,
+          "text": "+81,67% từ đáy · cách đỉnh 1,51%",
+          "accent": "green",
+          "beat": 0,
+          "until": 0,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "date": "2026-07-01",
+          "price": 15.6,
+          "text": "RS 97 · RS 1M 88 · đủ 7/7",
+          "accent": "green",
+          "beat": 1,
+          "anchor": "middle"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "wide": true,
+          "move": "pull_out"
+        },
+        {
+          "beat": 1,
+          "from": "2026-08-20",
+          "to": "2026-11-06",
+          "low": 12.5,
+          "high": 17.2,
+          "move": "push_in"
+        }
+      ]
+    }
+  }
+}

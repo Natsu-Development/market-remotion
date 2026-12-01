@@ -42,13 +42,16 @@ export const nearestAccent = (rgb) => {
  * photo by fireant_ma.py), the legend's collapse button under them, the TradingView logo and the axis gear.
  */
 export const DEFAULT_SPEC = {
-  cropRect: {x: 0.0574, y: 0.1592, w: 0.9102, h: 0.7982},
+  // FireAnt's /b/charts layout (2026-11-02): the frame ends at x 1029 (was 1049), so the crop ends at 1025 (1.42 kept),
+  // the axis gear sits at 983 (was 1003) and the price scale starts at 956 (was 976). Older photos carry their own
+  // crop and masks in their edition's content file.
+  cropRect: {x: 0.0574, y: 0.1592, w: 0.8917, h: 0.781},
   fixedMasks: [
     {x: 0.0648, y: 0.8593, w: 0.0407, h: 0.0507},
-    {x: 0.9287, y: 0.9181, w: 0.0278, h: 0.03},
+    {x: 0.9102, y: 0.9181, w: 0.0278, h: 0.03},
   ],
   /** Where FireAnt's price scale starts (x) and its event markers/time axis begin (y), photo fractions. */
-  scaleX: 0.9037,
+  scaleX: 0.8852,
   floorY: 0.885,
 };
 
@@ -99,7 +102,9 @@ export const fireantLeaderVisual = (args) => {
   const rows = (ma?.legendRows ?? []).filter((r) => r.y0 < crop.y + 0.2);
   for (const r of rows) masks.push({x: clamp(Math.max(crop.x, r.x0 - 0.004)), y: clamp(r.y0 - 0.004), w: clamp(r.x1 - Math.max(crop.x, r.x0 - 0.004) + 0.008), h: clamp(r.y1 - r.y0 + 0.008)});
   if (rows.length) masks.push({x: clamp(crop.x + 0.002), y: clamp(rows.at(-1).y1 + 0.004), w: 0.04, h: 0.038});
-  else masks.push({x: 0.0574, y: 0.1546, w: 0.8454, h: 0.0254}, {x: 0.0574, y: 0.1811, w: 0.1944, h: 0.0254}, {x: 0.0611, y: 0.2088, w: 0.037, h: 0.03});
+  // FireAnt's legend rows where no reading measured them; a photo of another chart (the terminal's /analyze, spec
+  // legendMasks: false — 2026-11-04) has no legend there and these bands would black out its candles.
+  else if (S.legendMasks !== false) masks.push({x: 0.0574, y: 0.1546, w: 0.8454, h: 0.0254}, {x: 0.0574, y: 0.1811, w: 0.1944, h: 0.0254}, {x: 0.0611, y: 0.2088, w: 0.037, h: 0.03});
   masks.push(...S.fixedMasks);
 
   // ---- an edition older than the chart (the 1/10 reel shot on 3/10 ends at 2/10): FireAnt's sessions after the
@@ -793,7 +798,7 @@ export const fireantLeaderVisual = (args) => {
   const missing = marks.filter((m) => m.kind === 'label').length;
   return {
     visual: {
-      type: 'image', src: p.rel, source: 'fireant.vn', fit: 'contain',
+      type: 'image', src: p.rel, source: S.source ?? 'fireant.vn', fit: 'contain',
       // A legend mask left of a narrower crop clips to zero width — verify rejects an empty rect, and it hides nothing.
       crop, masks: masks.filter((m) => m.w > 0 && m.h > 0), ...(maskColor ? {maskColor} : {}),
       // A line whose plate found no room is hidden with `until` before its own beat ("never shown: no price, no line"); it is

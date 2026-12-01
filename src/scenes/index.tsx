@@ -5,6 +5,7 @@ import {ImagePanel} from './ImagePanel';
 import {LineChart} from './LineChart';
 import {Movers} from './Movers';
 import {FilterBoard} from './FilterBoard';
+import {Scorecard} from './Scorecard';
 
 /**
  * Content picks a visual by name. Adding a new panel type means adding a
@@ -24,6 +25,8 @@ export const renderVisual = (
       return <Movers {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'board':
       return <FilterBoard {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
+    case 'scorecard':
+      return <Scorecard {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'outro':
       return (
         <Outro

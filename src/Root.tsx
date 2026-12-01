@@ -6,6 +6,7 @@ import type {Reel as ReelContent} from './types';
 import channel from '../content/channel.json';
 import reviewDaily from '../content/review-daily.json';
 import reviewWeekly from '../content/review-weekly.json';
+import stockVideo from '../content/stock-video.json';
 
 /**
  * One composition per content file. Duration is derived from each scene list,
@@ -19,6 +20,9 @@ const REELS: {id: string; content: ReelContent}[] = [
   // weekly-review skill (.claude/skills/weekly-review/): the latest weekly edition — first real one 2026-10-06 (the week
   // to Tuesday 6/10; the 28/9–2/10 test edition was removed that morning).
   {id: 'WeeklyReview', content: reviewWeekly as unknown as ReelContent},
+  // stock-video skill (.claude/skills/stock-video/): one stock, technical + fundamental — the latest edition, rebuilt by
+  // scripts/stock/scaffold.mjs (user 2026-11-30, first edition VCB).
+  {id: 'StockVideo', content: stockVideo as unknown as ReelContent},
 ];
 
 export const RemotionRoot: React.FC = () => (

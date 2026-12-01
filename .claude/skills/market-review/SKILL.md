@@ -1,5 +1,5 @@
 ---
-description: Làm reel TỔNG KẾT PHIÊN (hằng ngày) cho VNINDEX (DailyReview) — trạng thái thị trường theo quy tắc phiên phân phối và FTD (O'Neil, dùng trong hệ thống Minervini) cộng ba bộ lọc đã lưu trên terminal zionle.io.vn, mỗi bộ lọc một scene (Volume spike; RS Strong; Uptrend), biến động thị trường của phiên trên ảnh FireAnt "Thống kê sàn" (số mã tăng/giảm/đứng giá và phân bổ dòng tiền), rồi soi tối đa bốn mã có mặt ở CẢ BA bộ lọc (theo RS 1M; từ 6/10 không còn tầng RS Strong ∩ Uptrend dự phòng — ngày không có mã nào thì không có scene soi mã) — kéo số, chụp ảnh, dựng khung, một người viết lời, chấm điểm, đăng TRANG DUYỆT (artifact) rồi mới lồng tiếng và render. Dùng khi người dùng muốn bản tổng kết phiên hôm nay, review phiên, review thị trường hôm nay, trạng thái thị trường, phiên phân phối, FTD hay cổ phiếu dẫn dắt từ bộ lọc. KHÔNG dùng cho tổng kết TUẦN (đó là weekly-review — cùng luật và script, scene độ rộng % mã trên SMA200 chỉ có ở đó) hay reel theo một chủ đề, một mã, một chỉ báo (đó là market-video).
+description: Làm reel TỔNG KẾT PHIÊN (hằng ngày) cho VNINDEX (DailyReview) — trạng thái thị trường theo quy tắc phiên phân phối và FTD (O'Neil, dùng trong hệ thống Minervini) cộng ba bộ lọc đã lưu trên terminal zionle.io.vn, mỗi bộ lọc một scene (Volume spike; RS Strong; Uptrend), biến động thị trường của phiên trên ảnh FireAnt "Thống kê sàn" (số mã tăng/giảm/đứng giá và phân bổ dòng tiền), rồi GỢI Ý tối đa bốn mã có mặt ở CẢ BA bộ lọc (theo RS 1M) trên trang duyệt — từ 9/11 bản phiên KHÔNG tự soi mã nào: chỉ soi mã người dùng chọn (bấm «Chọn» trên trang hoặc nhắn trong chat) — kéo số, chụp ảnh, dựng khung, một người viết lời, chấm điểm, đăng TRANG DUYỆT (artifact) với mã gợi ý, người dùng chọn mã, soi mã đã chọn, đăng lại, rồi mới lồng tiếng và render. Dùng khi người dùng muốn bản tổng kết phiên hôm nay, review phiên, review thị trường hôm nay, trạng thái thị trường, phiên phân phối, FTD hay cổ phiếu dẫn dắt từ bộ lọc. KHÔNG dùng cho tổng kết TUẦN (đó là weekly-review — cùng luật và script, scene độ rộng % mã trên SMA200 chỉ có ở đó) hay reel theo một chủ đề, một mã, một chỉ báo (đó là market-video).
 argument-hint: "[--date=YYYY-MM-DD]"
 allowed-tools: Read, Write, Edit, Artifact, Agent, Bash(node *), Bash(npm run *), Bash(npx remotion *), Bash(npx tsc *), Bash(../video-factory/.venv/bin/python *), Bash(ffmpeg *), Bash(ffprobe *), Bash(ps *), Bash(ls *), Bash(cat *), Bash(open *)
 ---
@@ -19,9 +19,12 @@ chung phần máy (TTS, render, trang duyệt, chụp ảnh) qua `scripts/lib/ru
 trường `rules` trỏ về `rules.json`, và chỉ thừa hưởng hằng số của máy (khung hình, audio, chuỗi tháng,
 clip giọng). Đổi một con số trong `rules.json` là quyết định của người dùng.
 
-Đường đi, chạy liền một mạch tới điểm dừng DUY NHẤT: **kéo số → trạng thái + fact pack → chụp ảnh →
-khung scene → MỘT người viết → chấm điểm → TRANG DUYỆT (artifact) → người dùng duyệt → lồng tiếng, render**.
-Không hỏi giữa đường (người dùng không viết brief, không duyệt brief — cùng lựa chọn như market-video).
+Đường đi, chạy liền một mạch tới TRANG DUYỆT: **kéo số → trạng thái + fact pack → chụp ảnh (chỉ VN-Index) →
+khung scene → MỘT người viết → chấm điểm → TRANG DUYỆT (artifact, kèm MÃ GỢI Ý) → người dùng CHỌN mã → soi mã đã chọn →
+đăng lại cùng link → người dùng duyệt → lồng tiếng, render**. Từ 2026-11-09 bản phiên KHÔNG tự soi mã nào (người dùng: "Not
+review any symbol, just suggest the symbol as the flow before and i will pick it to review, also modify the skill flow for this
+step for me") — §3 "Mã gợi ý → người dùng chọn → soi". Không hỏi giữa đường (người dùng không viết brief, không duyệt brief —
+cùng lựa chọn như market-video); chọn mã là việc của người dùng trên trang duyệt, không hỏi lại trong chat.
 
 Tra cứu (file, API, công thức ảnh, đặc tả DD/FTD): [reference.md](reference.md).
 
@@ -56,7 +59,7 @@ node scripts/review/pull.mjs            # phiên đã đóng gần nhất
 - `POST /api/stocks/filter` — ngoại lệ duy nhất của luật "không POST" (người dùng cho phép 2026-09-29, là
   truy vấn chỉ đọc mà Screener của họ tự gửi): một lần cho toàn bộ mã, một lần cho mỗi bộ lọc đã lưu. Kết
   quả của server là chuẩn; đánh giá lại tại chỗ chỉ để đối chiếu (và đo ra `volume_vs_sma` tính theo %).
-- `GET /api/analyze/<mã>` cho ba mã dẫn đầu.
+- `GET /api/analyze/<mã>` cho các mã luật chọn (từ 9/11 là mã GỢI Ý — kéo sẵn để người dùng chọn là soi được ngay).
 - Ghi snapshot của phiên: `content/review/snapshots/<ngày>.json` — bản tuần so các snapshot trong tuần.
 
 ## 2. Trạng thái và fact pack
@@ -83,13 +86,25 @@ phân phối/FTD (`session.isDistribution`/`isFtd`), `watch` (điều gì sẽ �
 ## 3. Ảnh
 
 ```bash
-node scripts/review/shots.mjs --format=daily        # FireAnt VNINDEX + chart FireAnt từng mã dẫn dắt + terminal VNINDEX + ảnh flow (headless) (ba scene bộ lọc là bảng vẽ, không chụp)
+node scripts/review/shots.mjs --format=daily        # FireAnt VNINDEX + chart FireAnt từng mã dẫn dắt + terminal VNINDEX + ảnh flow (headless) (ba scene bộ lọc là bảng vẽ, không chụp) — từ 9/11 không có mã dẫn dắt theo luật (chỉ gợi ý), nên lượt đầu chỉ chụp VN-Index; chart của mã người dùng chọn là --only=requested
 node scripts/review/shots.mjs --format=daily --only=flow                  # chỉ ảnh "Biến động thị trường" của FireAnt (headless, không đụng Chrome)
 node scripts/review/shots.mjs --format=daily --only=screener,leaders      # một phần
 node scripts/review/shots.mjs --format=daily --only=leaders --calib-only  # chỉ hiệu chỉnh lại và đọc lại MA trên ảnh
 node scripts/review/shots.mjs --format=daily --only=leaders-terminal      # chart terminal của mã — dự phòng khi Chrome bận
 node scripts/review/facts.mjs --format=daily        # CHẠY LẠI sau ảnh: pack mang MA50/MA200 FireAnt đọc trên ảnh (leaders.top[i].fireant)
 ```
+
+**Từ 2026-11-13 ảnh `flow` là trang "Thị trường" của FireAnt (<https://fireant.vn/thi-truong>)** — FireAnt gỡ "Thống kê sàn"
+khoảng 2/11 (URL cũ mở /thi-truong), scene 02 bị bỏ từ đó tới khi người dùng hỏi 13/11 ("Why not have the scene for fireant page:
+bien dong thi truong and dong tien?" → "add it to today's video for me"). `js/fireant-market.js` (headless, dark, không đụng
+Chrome) đọc chữ của chính các thẻ — "Độ rộng" (HOSE/HNX/UPCOM tăng · đứng giá · giảm), "Thanh khoản" (tỷ, % so TB20), "Khối
+ngoại" (mua/bán ròng), "Tác động lên VN-Index" (bốn mã mỗi phía), ô VN-Index và dấu ngày "Thứ Sáu, 13/11/2026 · cập nhật 17:11"
+— rồi xếp bản sao các thẻ thành HAI THẺ chồng nhau như cũ, mỗi thẻ 1,33 (khung ảnh 1000×752 không caption): trên = Độ rộng |
+Thanh khoản, Khối ngoại cả hàng dưới; dưới = Tác động lên VN-Index (`rules.shots.fireantFlow._v2`). Ảnh được nhận khi ngày trên
+trang là ngày của bản và ô VN-Index bằng giá đóng cửa. Không còn biểu đồ phân bổ dòng tiền (tiền vào mã tăng/giảm) — lời không
+nói tiền vào phía nào; số mã của FireAnt khác số của terminal, scene 02 chỉ dùng số trên ảnh (`flow.*`), hook bỏ nhãn số mã.
+Chỉ số gần như đứng yên (|Δ| < 1 điểm) thì `flow.impact.leadShare` null — không có chuyện "một mã gánh chỉ số".
+Đoạn dưới là phiên bản 1 (trang cũ, giữ để đọc lịch sử):
 
 **Biến động thị trường (`flow`) là ảnh HEADLESS trang công khai FireAnt "Thống kê sàn"**
 (<https://fireant.vn/thi-truong/thong-ke-san>, mục "Biến động theo sàn", tab HSX — không đăng nhập, không bao giờ dùng
@@ -122,7 +137,58 @@ Mọi ảnh vào `public/shots/review/<ngày>/` (không bao giờ đè ảnh c�
 từng dòng/ô vào sidecar. Chart có hiệu chỉnh (`calib_auto.py` → `calib_chart.py`) để mark rơi đúng nến —
 số dư lớn là do mũi tên/trendline của terminal cùng màu nến; soát bằng khung hình, không bằng con số.
 
-### Soi từng mã dẫn dắt — agent `symbol-reviewer`
+### Mã gợi ý → người dùng chọn → soi (từ 2026-11-09)
+
+Người dùng 2026-11-09: "Not review any symbol, just suggest the symbol as the flow before and i will pick it to review, also
+modify the skill flow for this step for me." Từ bản đó bản phiên KHÔNG tự soi mã nào (`rules.formats.daily.leaders.suggestOnly`,
+có `since` — bản cũ dựng lại vẫn giữ mã đã soi; xoá khối đó là quay về soi theo luật):
+
+1. Luật cũ vẫn xếp hạng — mã có mặt ở CẢ BA bộ lọc, theo RS 1M, tối đa `rules.screener.leaders.top` (4) — nhưng `facts.mjs` đưa
+   chúng vào `screener.leaders.suggested[]` và để `screener.leaders.top` RỖNG (`byRule: false`): lượt đầu KHÔNG có scene leader,
+   KHÔNG chụp chart từng mã, KHÔNG gọi agent `symbol-reviewer`. `facts.mjs` in `suggested, NOT reviewed …: <MÃ, …>`.
+2. Lượt đầu đi thẳng tới trang duyệt: bảng «Mã cần chú ý trong các phiên tới» kết bằng câu dẫn sang kịch bản VN-Index (không
+   mời "xem kỹ" mã nào — đúng nhánh "không có mã soi" của `countdownBrief`). Trang mở bằng hộp "Mã cần cân nhắc · Soi thêm mã"
+   (ngay dưới dải chỉ số, như bản tuần): mã gợi ý ở đầu bảng với thẻ «gợi ý», rồi mọi mã của danh sách theo dõi; mỗi dòng một nút
+   «Chọn» (lưu vào doc `requests/<ngày>` của artifact), gõ được cả mã ngoài danh sách; "Bước kế" là "Chọn mã để soi".
+   Trả lời người dùng: các mã gợi ý (kèm RS 1M, % phiên) và nhắc chọn trên trang hoặc nhắn tên mã.
+3. Người dùng chọn (trên trang rồi nói "tiếp", hoặc gõ tên mã trong chat — mã trong chat ghi thẳng vào file requests) → làm
+   đúng mục "Soi thêm mã người dùng chọn" bên dưới: mỗi mã chọn là một scene `pick` NGAY SAU bảng shortlist, bảng đó sáng các mã
+   chọn ở beat cuối và mời "Cùng mình xem kỹ …" (tối đa ba mã trong lời mời — nhiều hơn thì "Cùng mình xem kỹ từng mã ngay sau
+   đây.", sáu mã đã làm TTS hỏng 6/11). Mã chọn đầu tiên mở bằng "Mã đầu tiên là …"; chỉ một mã thì "Mã đáng chú ý hôm nay là …".
+4. Đăng lại CÙNG link của bản → người dùng duyệt → §8. Người dùng nói "render" mà chưa chọn mã nào = reel không có scene soi.
+
+Bản trước 9/11 (tới 6/11) tự soi các mã ở cả ba bộ lọc theo mục dưới — phương pháp soi không đổi, giờ chỉ áp cho mã người dùng chọn.
+
+### Danh sách tuần → mã bị loại hôm nay → soi ngay (từ 2026-11-22)
+
+Người dùng 2026-11-22: "add another scene about the stock must be consider on the weekly review and be have any stock be excluded
+by the end of the session today on the scene before the scene 04. If the stock be excluded on the consider listing also have the
+review with this stock for me. Follow the listing weekly review already do in end of each week to fill this scene." — rồi chọn
+"Close under THỦNG" và "Right after the list"; scene 5 (shortlist) giữ nguyên. Sau bản xem thử cùng ngày: "Move 2 new scene after
+the scene soi ma, before the kich ban VN-Index", "never exclude the co phieu co ban since its price already low", "make it the
+color to easy identify be excluded and sort it with the stock not be excluded (piority the stock not be excluded order first)",
+"The scene soi ma become: soi ma bien dong manh trong phien hom nay". Thứ tự bản phiên: hook → flow → market → spike → shortlist
+→ các mã người dùng chọn ("Soi mã biến động mạnh · <MÃ>", `formats.daily.pick`) → `weeklist` → mã bị loại hôm nay ("Soi mã bị
+loại · <MÃ>") → watch → outro (`rules.formats.daily.weeklist`, `lib/weeklist.mjs`):
+
+1. `facts.mjs` lấy danh sách "Danh sách các mã cần quan tâm trong tuần tới" của bản TUẦN gần nhất TRƯỚC phiên (pack của bản tuần:
+   `content/review/archive/<tuần>-weekly.facts.json`, hoặc pack tuần đang sống — thứ Sáu vẫn theo dõi danh sách của tuần đang
+   kết thúc): cùng mã, cùng nhóm, cùng giá VƯỢT / THỦNG. Mỗi phiên kể từ bản tuần đó (giá đóng cửa: dòng của phiên, cache
+   universe từng phiên, rồi nến /analyze), mã đóng cửa DƯỚI THỦNG bị loại ở phiên đầu tiên đó và nằm ngoài danh sách tới bản tuần
+   sau; đóng cửa trên VƯỢT là "mạnh lên". Nhóm trong `neverDrop` (Cổ phiếu cơ bản) KHÔNG BAO GIỜ bị loại: dưới THỦNG là `low`
+   (chip vàng "VÙNG GIÁ THẤP"). Dòng xếp: còn trong danh sách → loại hôm nay → loại ở phiên trước (dòng bị loại tô đỏ). Pack:
+   `screener.weeklist` (rows có `status` in / above / low / out / outBefore, `groups`, `reviews` = mã bị loại HÔM NAY). `facts.mjs`
+   in dòng `weeklist …` (còn bao nhiêu, loại hôm nay, đã loại, mạnh lên, vùng giá thấp).
+2. Mã bị loại HÔM NAY được soi như mã chọn, NGAY trong lượt đầu (không chờ người dùng): `pull.mjs --symbols=<MÃ,…> --analyze-only`
+   → `facts.mjs` → `shots.mjs --only=requested` (Chrome thật — `REQUESTED` có các mã này trước) → mỗi mã một agent
+   `symbol-reviewer` (song song với mã người dùng chọn nếu có; `othersAbove` xếp chúng trước mã chọn) → `facts.mjs` →
+   `scaffold.mjs --force`. Scene `pick` của chúng đứng ngay sau bảng (`buildDropped`), mở bằng "Mã bị loại hôm nay là …" (trước
+   kịch bản VN-Index không câu dẫn; bảng không có mã bị loại thì kết bằng "Còn VN-Index thì sao?"). Mã đó KHÔNG còn trong `screener.requested` (người dùng có chọn nó cũng chỉ soi
+   một lần, ở chỗ này), nên lời mời của shortlist và thứ tự "Mã đầu tiên là …" của mã chọn không tính nó.
+3. Không có bản tuần trước phiên, hay bản tuần không có danh sách: không có scene (scaffold in lý do); verify `review-weeklist`
+   SKIP. Bảng lệch pack hay mã bị loại không đứng ngay sau bảng: FAIL; mã bị loại chưa có ảnh: WARN.
+
+### Soi từng mã — agent `symbol-reviewer`
 
 Sau ảnh (và sau khi MA50/MA200 FireAnt đã đọc được), trước scaffold — người dùng 2026-10-01: "create and design an
 agent to define the method to review each symbols". Phương pháp nằm ở
@@ -146,8 +212,8 @@ node scripts/review/lib/symbol-review.mjs <ngày>                  # soát mọi
 node scripts/review/facts.mjs --format=<format>                   # CHẠY LẠI: pack mang leaders.top[i].review
 ```
 
-1. Đạo diễn chạy `measure` cho từng mã trong `screener.leaders.top` (bản phiên: 0–4 mã ở cả ba bộ lọc; rỗng thì bỏ qua bước
-   này, `facts.mjs` in "no name in … — no leader scene"). Các mã có cùng thế giá đầu tiên (`classes[0]`):
+1. Đạo diễn chạy `measure` cho từng mã trong `screener.leaders.top` (bản phiên: 0–4 mã ở cả ba bộ lọc tới 6/11; từ 9/11 luôn
+   rỗng — mã soi là `screener.requested[]`, mục dưới; rỗng thì bỏ qua bước này, `facts.mjs` in "no name in … — no leader scene"). Các mã có cùng thế giá đầu tiên (`classes[0]`):
    mã RS 1M cao hơn (gần `top[0]` hơn) giữ nó, mã sau được dặn tránh thế đó — không hai scene nào cùng một chi tiết (tới bốn mã từ 6/10).
 2. MỖI mã một agent, chạy SONG SONG trong một lượt: Agent tool, `subagent_type: "symbol-reviewer"`. Prompt: ngày, mã,
    format, thế giá phải tránh nếu có. Agent ghi `content/review/symbols/<ngày>/<MÃ>.json` + `.md` và tự soát tới 0 lỗi.
@@ -161,6 +227,7 @@ bản soi vẫn xong, không có mark MA, và `unsupported` nói lý do.
 
 ### Soi thêm mã người dùng chọn
 
+Từ 2026-11-09 đây là đường DUY NHẤT một mã có scene soi trong bản phiên (mục "Mã gợi ý → người dùng chọn → soi" ở trên).
 Người dùng 2026-10-05: "With this skill, edit for me i can choosen and fill the symbol on the artifact to review beside existed
 symbol on 3 filter". Trang duyệt có ô "Soi thêm mã": mã người dùng gõ được lưu trong db của artifact, doc `requests/<ngày>`
 (`{edition, symbols, updatedAt}`). Mỗi lượt chạy (và khi người dùng nói "tiếp" sau khi thêm mã trên trang):
@@ -169,8 +236,9 @@ symbol on 3 filter". Trang duyệt có ô "Soi thêm mã": mã người dùng g�
    file `content/review/requests/<ngày>-weekly.json`, `requestKey` ở `scripts/review/lib/requested.mjs` — để hai reel cùng ngày không đọc
    mã của nhau) và ghi
    `content/review/requests/<ngày>.json` = `{edition, symbols, source: "artifact db requests/<ngày>", readAt}`. Không có doc
-   thì không có mã thêm. Tối đa `rules.screener.requested.max` (3) mã; mã đã là leader bị bỏ qua (đã có scene), mã không có
-   trong universe của phiên bị báo và bỏ.
+   thì không có mã thêm. Tối đa `rules.formats.daily.screener.requested.max` (7 từ 6/11; dùng chung `rules.screener.requested.max` khi format
+   không khai); mã đã là leader bị bỏ qua (đã có scene — từ 9/11 không còn leader), mã không có trong universe của phiên bị báo và bỏ.
+   Mã người dùng gõ trong chat ("soi VND, CTS") ghi thẳng vào file đó, `source` = câu chat.
 2. `node scripts/review/pull.mjs --symbols=<MÃ,…> --analyze-only` — chỉ GET `/api/analyze` cho các mã đó, cùng cửa chặn độ tươi.
 3. `node scripts/review/facts.mjs --format=daily` → `screener.requested[]` (dòng universe, bộ lọc nó có, MA FireAnt, bản soi).
 4. `node scripts/review/shots.mjs --format=daily --only=requested` — chart FireAnt từng mã như leader (Chrome thật, dặn người
@@ -196,6 +264,13 @@ node scripts/review/scaffold.mjs --format=daily      # -> content/review-daily.j
 npm run review-page -- DailyReview --out=out/review/draft-daily
 node scripts/frame-audit.mjs DailyReview --check   # mọi khung hình: nhãn bị cắt/chồng, mark ra khỏi khung, máy giật — phải 'no defects'
 ```
+
+**Câu ngưỡng phân phối** ("Chỉ cần thêm N phiên phân phối nữa là xu hướng bắt đầu chịu áp lực.", beat 3 của market — plate
+bậc thang, máy đẩy vào, câu — và dòng "Thêm N phiên phân phối → …" của watch): trong xu hướng tăng xác nhận CHỈ có từ
+`rules.distribution.ladderFrom` (2) phiên phân phối. Người dùng 5/11 bỏ nó khi chưa có phiên nào, rồi 9/11 (1/25): "Remove for me
+the sentence: Chỉ cần thêm ba phiên phân phối nữa là xu hướng bắt đầu chịu áp lực on scene 02, just update the skill and its workflow
+until the market have 2 DD, the sentence appear." Dưới ngưỡng đó market chỉ đếm và gọi tên trạng thái (2 beat), watch kết ở nhánh
+tiêu cực và `review-payoff` đòi mức làm hỏng xu hướng (đáy nhịp hồi → FTD thất bại) thay cho ngưỡng phân phối (`scaffold.mjs noDd`) Bản tuần theo cùng luật từ 2026-11-15 (scene market của nó không còn beat 4 ngưỡng, kế hoạch nói đáy nhịp hồi — weekly-review §5).
 
 Scene theo `rules.formats.daily.roles` (người dùng yêu cầu tối ưu giữ người xem 2026-09-29, theo arc
 hook_payoff + đếm ngược của vox-director): hook (ngày, điểm số, lời mời — KHÔNG câu hỏi "Tiền chảy vào đâu?", người dùng 2026-10-19: "Remove: Tiền đang chảy vào đâu from the intro"; KHÔNG đọc số mã

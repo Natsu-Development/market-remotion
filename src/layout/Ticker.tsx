@@ -17,6 +17,14 @@ export type Market = {
 /** 1878 -> "1.878", 2.85 -> "2,85": Vietnamese digit grouping. */
 export const fmtInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 export const fmtPct = (n: number) => `${Math.abs(n).toFixed(2).replace('.', ',')}%`;
+/**
+ * 1699.62 -> "1.699,62". A SESSION's close is printed exact, like the hook says it (user 2026-10-22: "get exactly
+ * the point of the vnindex"): rounded, the 3/11/2026 close read "1.700" on the day the index lost 1700.
+ */
+export const fmtClose = (n: number) => {
+  const [i, d] = n.toFixed(2).split('.');
+  return `${i.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${d}`;
+};
 export const fmtMonth = (t: string) => {
   const [y, m] = t.split('-');
   return `T${Number(m)}/${y}`;
@@ -68,7 +76,9 @@ export const Ticker: React.FC<{market: Market}> = ({market}) => {
       <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
         <span style={{color: COLORS.white, fontWeight: 700}}>{market.symbol}</span>
         <span>{market.timeframe}</span>
-        <span style={{color: COLORS.white, fontWeight: 700, letterSpacing: 0.5}}>{fmtInt(market.last)}</span>
+        <span style={{color: COLORS.white, fontWeight: 700, letterSpacing: 0.5}}>
+          {market.asOf.split('-').length === 3 ? fmtClose(market.last) : fmtInt(market.last)}
+        </span>
         <span style={{display: 'flex', alignItems: 'center', gap: 8, color: dir, fontWeight: 700, letterSpacing: 0.5}}>
           <Arrow up={up} color={dir} size={H.fontSize * 0.6} />
           {fmtPct(change)}

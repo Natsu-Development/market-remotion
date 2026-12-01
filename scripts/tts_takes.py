@@ -310,9 +310,14 @@ PRIMER_PARTS = [
 ]
 
 def primer_for(t):
-    mine = [' '.join(canon(w) for w in ws) for _, kind, _, ws in t['items'] if kind == 'figure']
+    # "mươi" and "mười" compare as one word (2026-11-19): "Thứ Năm, ngày mười chín tháng mười một." did not clash with
+    # the primer's "ngày hai mươi chín" — the tone mark differs — so Whisper, primed with "… mươi chín", wrote "ngày mươi
+    # chín" in all 18 takes and the sentence never cleared. Folding the two forms makes 19 clash with 29 and take the
+    # alternative date.
+    fold = lambda s: s.replace('mươi', 'mười')
+    mine = [fold(' '.join(canon(w) for w in ws)) for _, kind, _, ws in t['items'] if kind == 'figure']
     def clash(part):
-        theirs = [' '.join(canon(w) for w in ws) for _, kind, _, ws in items_of(part)[1] if kind == 'figure']
+        theirs = [fold(' '.join(canon(w) for w in ws)) for _, kind, _, ws in items_of(part)[1] if kind == 'figure']
         return any(a in b or b in a for a in theirs for b in mine)
     return ' '.join(next((p for p in alts if not clash(p)), alts[0]) for alts in PRIMER_PARTS)
 
@@ -546,7 +551,9 @@ def verdict(t, wav):
     """The ledger entry for this take of t, judged now if it has none (or one of another version / text)."""
     h = digest(wav)
     e = LED['clips'].get(h)
-    if e and e.get('v') == LISTEN_VERSION and e.get('text') == t['text']:
+    # Reused only when it was judged on the same must-hear list: --terms adds words a stored verdict never looked for (23/10:
+    # "bull trap" heard as "boot trap" passed as clear). Re-judging reads the stored transcript — nothing is listened to again.
+    if e and e.get('v') == LISTEN_VERSION and e.get('text') == t['text'] and e.get('required') == [label for _, _, label, _ in t['items']]:
         return h, e, False
     t0 = time.time()
     e = features(t, wav, h)
@@ -610,6 +617,7 @@ while pending:
     pending = still
 
 changed, unresolved, soft = {}, [], []
+swapped = set()
 print()
 for t in targets:
     t_, (best_clip, e), rows, n_clips = chosen[id(t)]
@@ -622,8 +630,16 @@ for t in targets:
         shutil.copyfile(best_clip, t['file'])
         Path(t['file'].replace('.wav', '.trim.wav')).unlink(missing_ok=True)
         changed.setdefault(t['scene'], []).append(Path(best_clip).name)
+        swapped.add(t['file'])
     report.append({**{k: v for k, v in t.items() if k not in ('seq', 'items')}, 'chosen': best_clip, 'verdict': e,
                    'listened': [{'take': c, **v} for c, v in rows], 'takes': n_clips})
+
+# A sentence file several scenes share (the same words at the same speed: the weekly basic type's two role lines on four
+# picks, 22/11) is swapped once, at its first scene; the other scenes built on it compare equal afterwards and were left
+# out, so their tracks kept the old take and verify voice-heard blocked the render. Every scene on a swapped file rebuilds.
+for t in targets:
+    if t['file'] in swapped and t['scene'] not in changed:
+        changed.setdefault(t['scene'], []).append(Path(t['file']).name + ' (shared)')
 
 if REPORT:
     Path(REPORT).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')

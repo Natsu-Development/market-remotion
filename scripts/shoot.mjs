@@ -90,6 +90,19 @@ const configId = () => {
   die('no config id — set .zionle-config or $ZIONLE_CONFIG_ID');
 };
 
+/**
+ * Where the terminal answers — the same rule as zionleOrigin() in scripts/review/lib/common.mjs: $ZIONLE_ORIGIN, else the
+ * gitignored .zionle-origin, else https://zionle.io.vn. 2026-11-04: zionle.io.vn has answered 526 since 2/11 while the API
+ * went through the ngrok origin, so every headless terminal shot died on Cloudflare's error page ("no symbol search box").
+ */
+const zionleOrigin = () => {
+  const f = resolve(ROOT, '.zionle-origin');
+  const v = process.env.ZIONLE_ORIGIN?.trim() || (existsSync(f) ? readFileSync(f, 'utf8').trim() : '');
+  return (v || 'https://zionle.io.vn').replace(/\/+$/, '');
+};
+/** ngrok's free tunnels serve a browser-warning page instead of the app unless the request carries this header. */
+const isNgrok = (u) => /\.ngrok(-free)?\.(app|dev|io)$/.test(new URL(u).hostname);
+
 /** The Chrome profile holding the user's sign-ins. Like the config id it stays out of git. */
 const localProfile = () => {
   if (process.env.SHOOT_PROFILE) return process.env.SHOOT_PROFILE.trim();
@@ -107,7 +120,10 @@ const SITES = {
     defaultProfile: true,
     /** Saved layouts need the real login, so FireAnt goes through the real Chrome (shoot_real.py). */
     defaultReal: true,
-    url: () => 'https://fireant.vn/charts',
+    // 2026-11-02: FireAnt moved its chart page — /charts now redirects client-side to /b/charts (new app shell with a
+    // workspace-tab strip; the chart tabs, toolbar and legend sit where they were), so the window guard of shoot_real
+    // (AXDocument must start with this URL) aborted before any input until this pointed at the new address.
+    url: () => 'https://fireant.vn/b/charts',
     /** FireAnt's header shows "Đăng nhập" when the browser holds no session. */
     signedIn: async (page) => !(await page.eval(`document.body.innerText.includes('Đăng nhập')`)),
     /**
@@ -147,7 +163,7 @@ const SITES = {
   },
   zionle: {
     url: (page) => {
-      const u = new URL(`/${page ?? 'analyze'}`, 'https://zionle.io.vn');
+      const u = new URL(`/${page ?? 'analyze'}`, zionleOrigin());
       // Passing the id in the URL is how the frontend adopts an existing config
       // without POSTing a new one. It ignores any symbol parameter.
       u.searchParams.set('configId', configId());
@@ -427,6 +443,10 @@ let jsResult;
 try {
   await page.send('Page.enable');
   await page.send('Runtime.enable');
+  if (isNgrok(url)) {
+    await page.send('Network.enable');
+    await page.send('Network.setExtraHTTPHeaders', {headers: {'ngrok-skip-browser-warning': '1'}});
+  }
   if (GUARD) {
     // Pause every request to the site at the Request stage; let reads through, fail any other
     // method unless its path was allowed. Nothing blocked here ever reaches the server.

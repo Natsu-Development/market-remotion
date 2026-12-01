@@ -112,7 +112,8 @@ if (!flag('no-voice')) {
 step(
   `rendering ${id} -> ${out}`,
   'npx',
-  ['remotion', 'render', id, out, ...(frames ? [`--frames=${frames}`] : [])],
+  // --concurrency=N overrides remotion.config.ts's 4 for one render (2026-11-01: a rush render with the machine to itself).
+  ['remotion', 'render', id, out, ...(frames ? [`--frames=${frames}`] : []), ...(opt('concurrency') ? [`--concurrency=${opt('concurrency')}`] : [])],
 );
 
 console.log(`\n✓ ${out}`);

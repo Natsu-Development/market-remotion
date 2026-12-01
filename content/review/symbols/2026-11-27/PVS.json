@@ -1,0 +1,843 @@
+{
+  "symbol": "PVS",
+  "date": "2026-11-27",
+  "method": "symbol-reviewer/3",
+  "exchange": "HNX",
+  "inputs": {
+    "facts": "content/review-daily.facts.json#screener.requested[2]",
+    "analyze": "content/review/analyze/2026-11-27/PVS.json",
+    "photo": "public/shots/review/2026-11-27/pvs-fireant.png",
+    "ma": "public/shots/review/2026-11-27/pvs-fireant.ma.json"
+  },
+  "window": {
+    "source": "public/shots/review/2026-11-27/pvs-fireant.calib.json",
+    "bars": 141,
+    "from": "2026-05-11",
+    "to": "2026-11-27",
+    "low": 24.6,
+    "high": 36.6652
+  },
+  "numbers": [
+    {
+      "key": "price",
+      "value": 27.5,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].price"
+    },
+    {
+      "key": "changePercent",
+      "value": 10,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].changePercent"
+    },
+    {
+      "key": "volumeVsSma20Percent",
+      "value": 117,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].volumeVsSma20Percent"
+    },
+    {
+      "key": "rs1m",
+      "value": 29,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].rs1m"
+    },
+    {
+      "key": "rs52w",
+      "value": 84,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].rs52w"
+    },
+    {
+      "key": "high52w",
+      "value": 47,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].high52w"
+    },
+    {
+      "key": "fromHigh52wPercent",
+      "value": -41.5,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].fromHigh52wPercent"
+    },
+    {
+      "key": "sma200Terminal",
+      "value": 32.38,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[2].sma200",
+      "note": "terminal SMA200, context only"
+    },
+    {
+      "key": "indexClose",
+      "value": 1653.9,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#session.close"
+    },
+    {
+      "key": "indexChangePercent",
+      "value": 1.49,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#session.changePercent"
+    },
+    {
+      "key": "distributionCount",
+      "value": 4,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#distribution.count"
+    },
+    {
+      "key": "dangerAt",
+      "value": 5,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#distribution.dangerAt"
+    },
+    {
+      "key": "toDanger",
+      "value": 1,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#distribution.toDanger"
+    },
+    {
+      "key": "low52w",
+      "value": 23.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:min(l) of the last 250 bars",
+      "date": "2025-12-15"
+    },
+    {
+      "key": "pivot",
+      "value": 32,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:max(h) of the 20 sessions before 2026-11-27",
+      "date": "2026-10-29"
+    },
+    {
+      "key": "pullbackLow",
+      "value": 24.6,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:min(l) after 2026-10-29",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "pullbackDepthPercent",
+      "value": -23.12,
+      "source": "derived",
+      "path": "pullbackLow / pivot − 1",
+      "formula": "pullbackLow / pivot − 1"
+    },
+    {
+      "key": "pullbackVolumeVsPivotPercent",
+      "value": -46.51,
+      "source": "derived",
+      "path": "mean(v after pivot) / v(pivot) − 1",
+      "formula": "mean(v after pivot) / v(pivot) − 1"
+    },
+    {
+      "key": "swingLow",
+      "value": 25.2,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:5-bar pivot low on 2026-11-19",
+      "date": "2026-11-19"
+    },
+    {
+      "key": "range20High",
+      "value": 32,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:max(h) of the 20 sessions before 2026-11-27"
+    },
+    {
+      "key": "range20Low",
+      "value": 25,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:min(l) of the 20 sessions before 2026-11-27"
+    },
+    {
+      "key": "range20DepthPercent",
+      "value": -21.87,
+      "source": "derived",
+      "path": "range20Low / range20High − 1",
+      "formula": "range20Low / range20High − 1"
+    },
+    {
+      "key": "todayHigh",
+      "value": 27.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:h on 2026-11-27",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "todayLow",
+      "value": 24.6,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:l on 2026-11-27",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "closeRangePercent",
+      "value": 100,
+      "source": "derived",
+      "path": "(c − l) / (h − l) of the session",
+      "formula": "(c − l) / (h − l)"
+    },
+    {
+      "key": "aboveLow52wPercent",
+      "value": 17.02,
+      "source": "derived",
+      "path": "price / low52w − 1",
+      "formula": "price / low52w − 1"
+    },
+    {
+      "key": "closeVsPivotPercent",
+      "value": -14.06,
+      "source": "derived",
+      "path": "price / pivot − 1",
+      "formula": "price / pivot − 1"
+    },
+    {
+      "key": "run15Percent",
+      "value": 11.79,
+      "source": "derived",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:close / min(l) of the last 15 sessions − 1",
+      "formula": "price / min(l of the last 15 sessions) − 1"
+    },
+    {
+      "key": "ma50",
+      "value": 30.96,
+      "source": "fireant",
+      "path": "public/shots/review/2026-11-27/pvs-fireant.ma.json#ma.ma50.value"
+    },
+    {
+      "key": "ma200",
+      "value": 32.38,
+      "source": "fireant",
+      "path": "public/shots/review/2026-11-27/pvs-fireant.ma.json#ma.ma200.value"
+    },
+    {
+      "key": "aboveMa50Percent",
+      "value": -11.18,
+      "source": "derived",
+      "path": "price / ma50 (FireAnt) − 1",
+      "formula": "price / ma50 − 1"
+    },
+    {
+      "key": "aboveMa200Percent",
+      "value": -15.07,
+      "source": "derived",
+      "path": "price / ma200 (FireAnt) − 1",
+      "formula": "price / ma200 − 1"
+    },
+    {
+      "key": "low2Sessions",
+      "value": 24.6,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:min(l) of the last two sessions (2026-11-26, 2026-11-27)",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "swingHigh1",
+      "value": 33.1,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): 3-bar fractal high on 2026-10-23",
+      "date": "2026-10-23"
+    },
+    {
+      "key": "swingHigh2",
+      "value": 34,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): 3-bar fractal high on 2026-10-19",
+      "date": "2026-10-19"
+    },
+    {
+      "key": "swingLow1",
+      "value": 25.2,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): 3-bar fractal low on 2026-11-19",
+      "date": "2026-11-19"
+    },
+    {
+      "key": "swingLow2",
+      "value": 28.8,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): 3-bar fractal low on 2026-11-02",
+      "date": "2026-11-02"
+    },
+    {
+      "key": "resistance1",
+      "value": 28.25,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): swing-low level from 2026-08-05 (swings within 1.5%)",
+      "date": "2026-08-05",
+      "touches": 18,
+      "kind": "swing-low"
+    },
+    {
+      "key": "resistance1Touches",
+      "value": 18,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 28.24887: 2026-07-22, 2026-07-23, 2026-07-24, 2026-07-28, 2026-07-29, 2026-07-30, 2026-07-31, 2026-08-03, 2026-08-04, 2026-08-05, 2026-08-06, 2026-08-07, 2026-08-10, 2026-08-18, 2026-11-10, 2026-11-11, 2026-11-13, 2026-11-16"
+    },
+    {
+      "key": "resistance2",
+      "value": 28.8,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): swing-low level from 2026-09-08, 2026-09-14, 2026-10-16, 2026-11-02 (swings within 1.5%)",
+      "date": "2026-11-02",
+      "touches": 28,
+      "kind": "swing-low"
+    },
+    {
+      "key": "resistance2Touches",
+      "value": 28,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 28.8: 2026-07-22, 2026-07-23, 2026-07-24, 2026-07-27, 2026-07-28, 2026-07-29, 2026-07-31, 2026-08-03, 2026-08-04, 2026-08-05, 2026-08-06, 2026-08-10, 2026-08-11, 2026-08-12, 2026-08-13, 2026-08-14, 2026-08-17, 2026-09-08, 2026-09-14, 2026-10-16, 2026-11-02, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17"
+    },
+    {
+      "key": "support1",
+      "value": 26.58,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): swing-low level from 2026-07-22, 2026-08-17 (swings within 1.5%)",
+      "date": "2026-08-17",
+      "touches": 6,
+      "kind": "swing-low"
+    },
+    {
+      "key": "support1Touches",
+      "value": 6,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 26.58227: 2026-07-22, 2026-07-23, 2026-08-17, 2026-11-18, 2026-11-23, 2026-11-26"
+    },
+    {
+      "key": "support2",
+      "value": 25.2,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): swing-low level from 2026-11-19 (swings within 1.5%)",
+      "date": "2026-11-19",
+      "touches": 2,
+      "kind": "swing-low"
+    },
+    {
+      "key": "support2Touches",
+      "value": 2,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 25.2: 2026-11-19, 2026-11-26"
+    },
+    {
+      "key": "trendlineResistance",
+      "value": 34.57,
+      "source": "derived",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): hull line over the highs from 2026-05-18 (36.6652) touching 2026-10-09 (35.1), at 2026-11-27",
+      "formula": "a + (b − a)·(i − iA)/(iB − iA)",
+      "anchors": [
+        {
+          "date": "2026-05-18",
+          "price": 36.6652
+        },
+        {
+          "date": "2026-10-09",
+          "price": 35.1
+        }
+      ]
+    },
+    {
+      "key": "trendlineResistanceTouches",
+      "value": 4,
+      "source": "derived",
+      "path": "sessions whose high came within 1% of the line: 2026-05-18, 2026-09-16, 2026-10-01, 2026-10-09"
+    },
+    {
+      "key": "trendlineResistanceSlopePercent",
+      "value": -0.04,
+      "source": "derived",
+      "path": "line rise per session / anchor A − 1"
+    },
+    {
+      "key": "closeVsResistanceTrendlinePercent",
+      "value": -20.46,
+      "source": "derived",
+      "path": "close / line at the last bar − 1"
+    },
+    {
+      "key": "trendlineResistanceWorstPiercePercent",
+      "value": 0,
+      "source": "derived",
+      "path": "deepest high over the line from its first anchor on (≤ 0.5%)"
+    },
+    {
+      "key": "trendlineResistanceBroken",
+      "value": 26.89,
+      "source": "derived",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history (window 2026-05-11 → 2026-11-27): line through 2026-10-23 (33.1) and 2026-11-17 (28.7), closed through on 2026-11-27; value at 2026-11-27",
+      "anchors": [
+        {
+          "date": "2026-10-23",
+          "price": 33.1
+        },
+        {
+          "date": "2026-11-17",
+          "price": 28.7
+        }
+      ],
+      "brokenAt": "2026-11-27"
+    },
+    {
+      "key": "downtrendBrokenSessionsAgo",
+      "value": 0,
+      "source": "derived",
+      "path": "sessions from 2026-11-27 (the close through the descending trendline) to 2026-11-27",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "d2Open",
+      "value": 26.9,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:o on 2026-11-25",
+      "date": "2026-11-25"
+    },
+    {
+      "key": "d2High",
+      "value": 27.2,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:h on 2026-11-25",
+      "date": "2026-11-25"
+    },
+    {
+      "key": "d2Low",
+      "value": 26,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:l on 2026-11-25",
+      "date": "2026-11-25"
+    },
+    {
+      "key": "d2Close",
+      "value": 26.2,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:c on 2026-11-25",
+      "date": "2026-11-25"
+    },
+    {
+      "key": "d1Open",
+      "value": 26.3,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:o on 2026-11-26",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "d1High",
+      "value": 26.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:h on 2026-11-26",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "d1Low",
+      "value": 25,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:l on 2026-11-26",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "d1Close",
+      "value": 25,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:c on 2026-11-26",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "d0Open",
+      "value": 25.1,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:o on 2026-11-27",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "d0High",
+      "value": 27.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:h on 2026-11-27",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "d0Low",
+      "value": 24.6,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:l on 2026-11-27",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "d0Close",
+      "value": 27.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-11-27/PVS.json#price_history:c on 2026-11-27",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "upperWickPercent",
+      "value": 0,
+      "source": "derived",
+      "path": "(h − max(o, c)) / (h − l) of the session",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "lowerWickPercent",
+      "value": 17.24,
+      "source": "derived",
+      "path": "(min(o, c) − l) / (h − l) of the session",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "bodyPercent",
+      "value": 82.76,
+      "source": "derived",
+      "path": "|c − o| / (h − l) of the session",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "rangeVsAvg20",
+      "value": 2.66,
+      "source": "derived",
+      "path": "(h − l) / mean(h − l) of the 20 sessions before",
+      "date": "2026-11-27"
+    },
+    {
+      "key": "gapPercent",
+      "value": 0.4,
+      "source": "derived",
+      "path": "open / previous close − 1",
+      "date": "2026-11-27"
+    }
+  ],
+  "checks": [
+    {
+      "id": "price-ma50",
+      "label": "Giá trên MA50",
+      "pass": false,
+      "keys": [
+        "price",
+        "ma50"
+      ]
+    },
+    {
+      "id": "price-ma200",
+      "label": "Giá trên MA200",
+      "pass": false,
+      "keys": [
+        "price",
+        "ma200"
+      ]
+    },
+    {
+      "id": "ma50-ma200",
+      "label": "MA50 trên MA200",
+      "pass": false,
+      "keys": [
+        "ma50",
+        "ma200"
+      ]
+    },
+    {
+      "id": "near-high",
+      "label": "Trong vòng 25% dưới đỉnh 52 tuần",
+      "pass": false,
+      "keys": [
+        "fromHigh52wPercent"
+      ]
+    },
+    {
+      "id": "above-low",
+      "label": "Trên đáy 52 tuần ít nhất 30%",
+      "pass": false,
+      "keys": [
+        "aboveLow52wPercent"
+      ]
+    },
+    {
+      "id": "rs",
+      "label": "RS 1M và RS 52W từ 70",
+      "pass": false,
+      "keys": [
+        "rs1m",
+        "rs52w"
+      ]
+    },
+    {
+      "id": "extension",
+      "label": "Không kéo xa MA50 quá 25%",
+      "pass": true,
+      "keys": [
+        "aboveMa50Percent"
+      ]
+    },
+    {
+      "id": "volume-up",
+      "label": "Phiên tăng có khối lượng từ +40% TB20",
+      "pass": true,
+      "keys": [
+        "volumeVsSma20Percent",
+        "changePercent"
+      ]
+    },
+    {
+      "id": "volume-down",
+      "label": "Phiên giảm không kèm khối lượng từ +40% TB20",
+      "pass": "n/a",
+      "keys": [
+        "volumeVsSma20Percent",
+        "changePercent"
+      ]
+    },
+    {
+      "id": "pivot",
+      "label": "Đóng cửa trên đỉnh 20 phiên trước",
+      "pass": false,
+      "keys": [
+        "closeVsPivotPercent",
+        "pivot"
+      ]
+    },
+    {
+      "id": "day",
+      "label": "Giữ giá khi chỉ số giảm (giảm chưa tới một nửa chỉ số)",
+      "pass": "n/a",
+      "keys": [
+        "changePercent",
+        "indexChangePercent"
+      ]
+    },
+    {
+      "id": "structure",
+      "label": "Đỉnh sau cao hơn, đáy sau cao hơn (HH/HL)",
+      "pass": false,
+      "keys": [
+        "swingHigh1",
+        "swingHigh2",
+        "swingLow1",
+        "swingLow2"
+      ]
+    },
+    {
+      "id": "trendline",
+      "label": "Đóng cửa trên trendline hỗ trợ",
+      "pass": "n/a",
+      "keys": []
+    },
+    {
+      "id": "close-range",
+      "label": "Đóng cửa ở nửa trên biên độ phiên",
+      "pass": true,
+      "keys": [
+        "closeRangePercent"
+      ]
+    }
+  ],
+  "setup": "trend",
+  "priceAction": {
+    "structure": "down",
+    "read": "Đỉnh sau thấp hơn đỉnh trước (34,00 ngày 19/10 rồi 33,10 ngày 23/10), đáy sau thấp hơn đáy trước (28,80 ngày 2/11 rồi 25,20 ngày 19/11) — xu hướng giảm; phiên 26/11 đóng cửa sát đáy phiên 25,00, dưới đáy 19/11, rồi phiên 27/11 xuống tiếp 24,60 và đảo chiều đóng cửa ở đỉnh phiên 27,50, kịch trần — nến outside biên rộng, vượt trendline giảm từ đỉnh 23/10 (26,89 ở nến cuối) và lấy lại đáy 17/8 26,60, nhưng còn dưới kháng cự 28,30 và dưới cả MA50 30,96 lẫn MA200 32,38.",
+    "keys": [
+      "swingHigh2",
+      "swingHigh1",
+      "swingLow2",
+      "swingLow1",
+      "d1Close",
+      "todayLow",
+      "price",
+      "closeRangePercent",
+      "rangeVsAvg20",
+      "trendlineResistanceBroken",
+      "support1",
+      "resistance1",
+      "ma50",
+      "ma200"
+    ]
+  },
+  "verdict": "PVS tăng kịch trần 10% lên 27,50, đóng cửa ở đỉnh phiên với khối lượng hơn TB20 117%, trong phiên VN-Index tăng 1,49% lên 1653,90 — phiên tăng đầu tiên của một nỗ lực phục hồi mới, chưa có FTD: cây nến thủng đáy 19/11 xuống 24,60 rồi đóng cửa vượt trendline giảm từ đỉnh 23/10 (26,89), nhưng cấu trúc vẫn là đỉnh sau thấp hơn, đáy sau thấp hơn, giá dưới kháng cự 28,30, dưới MA50 30,96 và MA200 32,38 của FireAnt, MA50 nằm dưới MA200, cách đỉnh 52 tuần 41,5% và RS 1M 29 dù RS 52W 84 — một phiên phá trendline giảm trong xu hướng giảm, chưa phải xu hướng tăng.",
+  "detail": {
+    "kind": "trend",
+    "text": "Phiên 27/11 xuống 24,60, dưới đáy 19/11 25,20, rồi tăng kịch trần lên 27,50, đóng cửa ở đỉnh phiên với khối lượng hơn TB20 117% — vượt trendline giảm nối đỉnh 23/10 33,10 với đỉnh 17/11 (26,89 ở nến cuối), đường đã chặn các đỉnh 28/10, 6/11, 16/11 và 25/11; giá vẫn dưới kháng cự 28,30, MA50 30,96 và MA200 32,38.",
+    "keys": [
+      "todayLow",
+      "swingLow1",
+      "price",
+      "closeRangePercent",
+      "volumeVsSma20Percent",
+      "swingHigh1",
+      "trendlineResistanceBroken",
+      "downtrendBrokenSessionsAgo",
+      "resistance1",
+      "ma50",
+      "ma200"
+    ]
+  },
+  "marks": [
+    {
+      "kind": "ma",
+      "ref": "ma50",
+      "label": "MA50 · 30,96",
+      "accent": "green",
+      "beat": 0
+    },
+    {
+      "kind": "ma",
+      "ref": "ma200",
+      "label": "MA200 · 32,38",
+      "accent": "gold",
+      "beat": 0
+    },
+    {
+      "kind": "trendline",
+      "role": "resistance",
+      "anchors": [
+        {
+          "date": "2026-10-23",
+          "price": 33.1
+        },
+        {
+          "date": "2026-11-17",
+          "price": 28.7
+        }
+      ],
+      "price": 26.89,
+      "label": "Trendline giảm bị phá · 26,89",
+      "accent": "green",
+      "beat": 0
+    },
+    {
+      "kind": "level",
+      "role": "resistance",
+      "ref": "resistance1",
+      "price": 28.3,
+      "label": "Kháng cự · đáy cũ 28,30",
+      "accent": "gold",
+      "beat": 0
+    },
+    {
+      "kind": "level",
+      "role": "support",
+      "ref": "support1",
+      "price": 26.6,
+      "label": "Hỗ trợ · đáy 17/8 26,60",
+      "accent": "green",
+      "beat": 0
+    },
+    {
+      "kind": "candle",
+      "date": "last",
+      "read": "close-near-high",
+      "price": 27.5,
+      "label": "Kịch trần · đóng ở đỉnh 27,50",
+      "accent": "white",
+      "beat": 1
+    },
+    {
+      "kind": "volume",
+      "date": "last",
+      "label": "KL +117%",
+      "accent": "white",
+      "beat": 1
+    },
+    {
+      "kind": "level",
+      "role": "support",
+      "ref": "todayLow",
+      "price": 24.6,
+      "label": "Đáy 27/11 · 24,60",
+      "accent": "red",
+      "beat": 1
+    }
+  ],
+  "camera": [
+    {
+      "beat": 0,
+      "focus": "all"
+    },
+    {
+      "beat": 1,
+      "focus": "last",
+      "zoom": 1.8
+    }
+  ],
+  "branches": [
+    {
+      "if": "Nếu đóng cửa vượt 28,30, đáy cũ",
+      "then": "giá trở lại vùng giá giữa tháng 11 mà phiên 17/11 đã thủng xuống; phía trên còn MA50 30,96 và MA200 32,38, cả hai đang quay xuống."
+    },
+    {
+      "if": "Nếu đóng cửa lại dưới trendline giảm 26,89",
+      "then": "cú phá trendline giảm của phiên 27/11 thất bại, giá về lại nhịp giảm từ đỉnh 23/10."
+    },
+    {
+      "if": "Nếu đóng cửa dưới 24,60, đáy phiên 27/11",
+      "then": "lực mua đỡ của phiên kịch trần không giữ được, nhịp giảm lập đáy mới — đáy sau thấp hơn đáy trước tiếp diễn; mức kế là đáy 52 tuần 23,50 (15/12/2025), ngoài khung ảnh."
+    }
+  ],
+  "roles": {
+    "holder": {
+      "case": "exit-downtrend",
+      "if": "Đã đóng cửa dưới MA50 và MA200",
+      "priceKey": null,
+      "price": null,
+      "then": "cắt lỗ, không chờ hồi",
+      "plate": "Đang giữ: cắt lỗ",
+      "headline": "Đang giữ: cắt lỗ",
+      "say": "Đang giữ thì cắt lỗ, giá đã dưới MA200.",
+      "keys": [
+        "aboveMa50Percent",
+        "aboveMa200Percent"
+      ]
+    },
+    "notHolder": {
+      "case": "downtrend-break",
+      "if": "Khi trendline giảm vừa bị phá",
+      "priceKey": null,
+      "price": null,
+      "then": "chưa mua vội, theo dõi và đợi cổ phiếu tạo nền ở nhịp 2",
+      "plate": "Chưa mua: đợi tạo nền",
+      "headline": "Chưa mua: đợi tạo nền",
+      "say": "Chưa có hàng thì chưa mua vội, theo dõi và đợi cổ phiếu tạo nền ở nhịp hai.",
+      "keys": [
+        "trendlineResistanceBroken",
+        "downtrendBrokenSessionsAgo",
+        "price",
+        "ma50",
+        "ma200"
+      ]
+    }
+  },
+  "context": {
+    "format": "daily",
+    "scene": "Soi mã biến động mạnh · PVS — mã thứ ba người dùng chọn (BSR → PVD → PVS → LPB → MBB → VPB → GMD → CII)",
+    "market": "Nỗ lực phục hồi",
+    "status": "RALLY_ATTEMPT",
+    "since": "2026-11-27",
+    "rallyDay": 1,
+    "rallyLow": 1629.68,
+    "lastFtd": {
+      "date": "2026-11-04",
+      "rallyLow": 1677.19,
+      "ended": "2026-11-20",
+      "why": "failed"
+    },
+    "index": "VN-Index 1653,90, +1,49% phiên 27/11 — phiên đóng cửa tăng đầu tiên sau đáy 1629,68 của phiên 26/11: ngày 1 của một nỗ lực phục hồi mới (nỗ lực bắt đầu 23/11 thất bại phiên 26/11), chưa có FTD; khối lượng thấp hơn phiên trước; bốn phiên phân phối còn trong 25 phiên (không đọc ra lời ở trạng thái này)",
+    "distributionCount": 4,
+    "dangerAt": 5,
+    "toDanger": 1,
+    "danger": false,
+    "tight": true,
+    "day": "n/a — chỉ số tăng 1,49%; PVS +10% (kịch trần HNX), KL +117% so TB20",
+    "filters": [
+      "Volume spike"
+    ],
+    "rank": "screener.requested[2]: BSR, PVD xếp trên; các mã xếp trên giữ breakout-failed, trendline-break, pullback-to-support, far-from-high; measure liệt kê far-from-high, trend → PVS lấy trend (soát --taken=breakout-failed,trendline-break,pullback-to-support,far-from-high)"
+  },
+  "unsupported": [
+    "Thế giá: measure liệt kê far-from-high, trend; far-from-high đã có mã xếp trên giữ (PVD) → PVS lấy trend. Ở đây trend mô tả cấu trúc như nó đang là: đỉnh sau thấp hơn, đáy sau thấp hơn, giá dưới MA50 và MA200, MA50 dưới MA200 — xu hướng GIẢM, không gọi là xu hướng tăng. Chi tiết của scene là cú phá trendline giảm (§6c dòng 0: vai người chưa có hàng là downtrend-break).",
+    "MA là số FireAnt (pvs-fireant.ma.json, legend \"MA Cross 50 200 30.96 32.38\"): thẻ cam 32,38 trên trục giá khớp; thẻ xanh lá 30,96 OCR không đọc được, số lấy từ legend; màu đường khớp — MA50 xanh lá cắm xuống ở cuối khung, MA200 cam phía trên, không bị tráo. Thẻ xanh dương 31,21 là điểm giao cắt của chỉ báo MA Cross (dấu + cuối tháng 7), không phải giá — không dùng. SMA200 32,38 của terminal chỉ là ngữ cảnh (EMA50 terminal null). Tín hiệu terminal breakdown_confirmed 28,40 ngày 10/11, MACD, các vòng F/S của FireAnt và KL 5.397M trên legend không lên màn hình.",
+    "Vai người đang giữ (exit-downtrend, chép nguyên): giá dưới MA200 15,07% (≤ −10%) và dưới MA50 11,18% → \"cắt lỗ, không chờ hồi\". Đọc trên ảnh: hợp với bảng — MA50 dưới MA200, cả hai quay xuống, phiên kịch trần chưa lấy lại kháng cự 28,30. BÁO đạo diễn: câu nói trên một phiên tăng kịch trần với KL +117%, nghe dễ ngược với cây nến; `say` chỉ nói \"giá đã dưới MA200\" — lời đừng biến \"không chờ hồi\" thành dự đoán. Không đổi chữ.",
+    "Vai người chưa có hàng (downtrend-break, chép nguyên): trendline giảm 23/10 → 17/11 bị phá ngay phiên 27/11 (0 phiên), giá trên đường 2,28%, dưới MA200 32,38, MA50 dưới MA200 → \"chưa mua vội, theo dõi và đợi cổ phiếu tạo nền ở nhịp 2\". Hợp với chart. run15Percent 11,79 (< 15): chưa phải chạy cạn sức dù kịch trần và biên 2,66 lần TB20. Bậc kế: đóng cửa lại dưới 26,89 (cú phá thất bại), hoặc quá 5 phiên sau cú phá mà còn dưới MA200 → vai về below-ma, đứng ngoài khi giá còn dưới MA50 30,96.",
+    "Không vẽ: trendline kháng cự dài 18/5 → 9/10 (34,57 ở nến cuối, chạm 18/5, 16/9, 1/10, 9/10, không đỉnh nào xuyên qua) — đường chặn các đỉnh của cả khung, cách giá 20,46%, không nhánh nào cần; kháng cự 28,80 (resistance2: đáy 8/9, 14/9, 16/10, 2/11) và cụm 29,30 — nói bằng chữ trong .md; đỉnh 20 phiên 32,00 (pivot 29/10); đáy 19/11 25,20 (support2) — nói trong read và detail; đỉnh 52 tuần 47,00 (3/3) và đáy 52 tuần 23,50 (15/12/2025) ngoài khung ảnh (24,60 – 36,67).",
+    "Mức kháng cự: resistance1 của measure là đáy 5/8 trên nến đã điều chỉnh (28,249); measure in 28,25 và validator so mức vẽ với 28,25 trên bước giá HNX → 28,30. 28,30 cũng đúng là đáy các phiên 10/11, 11/11 và 16/11 (vùng đi ngang giữa tháng 11 bị thủng phiên 17/11), nên nhãn ghi \"đáy cũ 28,30\", không gắn ngày 5/8. Hỗ trợ 26,60 = đáy 17/8 (26,582 điều chỉnh) trên bước giá.",
+    "Số đo đáng ngờ, không in: số lần chạm (28,30: 18 · 26,60: 6) là số phiên trong dải 1,5% quanh mức, 28,30 chỉ có một điểm fractal. pullbackDepthPercent −23,12% và pullbackVolumeVsPivotPercent −46,51% đo từ pivot 32,00 (29/10) — đây là một nhịp giảm, không phải nhịp chỉnh dưới đỉnh, không dùng.",
+    "Dữ liệu: không có nến 24/11 ở /analyze (như các bản trước). +10% so với đóng cửa 26/11 25,00 — 27,50 là giá trần sàn HNX. OHLC trên ảnh (O25,10 H27,50 L24,60 C27,50 +2,50 (+10,00%)) trùng nến /analyze 27/11; ảnh 16:02:30. Không ô nào pending. Lời không nhắc PVS có ở bộ lọc nào; không giải thích vì sao nhóm dầu khí tăng (không có tin trong pack).",
+    "Bố cục: ở nến cuối 24,60 / 26,60 / 26,89 / 27,50 / 28,30 nằm trong 3,70 (khoảng 30 px ảnh gốc cho 1,00 giá); hỗ trợ 26,60 và trendline 26,89 cách khoảng 9 px — cả hai ở toàn cảnh như bản PVD 20/11. Soát bằng frame-audit sau scaffold."
+  ]
+}

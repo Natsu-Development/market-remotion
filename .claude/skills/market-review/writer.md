@@ -144,7 +144,9 @@ trong ba giây đầu và bỏ đi ở chỗ nào không có gì mới; mỗi sc
   nhưng HEADLINE beat 2 in `status.<trạng thái>.headline` khi rules có (người dùng 2026-10-05: chịu áp lực → "Sức khỏe thị
   trường đang yếu", không in "Xu hướng tăng chịu áp lực" làm headline nữa); headline nói "số phiên phân phối", không "số đếm" (người dùng 2026-10-05: "số đếm giữ nguyên => số phiên phân phối" — "Số phiên phân phối giữ nguyên"); (3) ngưỡng
   kế bằng lời người, KHÔNG kiểu số học "thêm một là…, thêm ba là…" (người dùng bác 30/9): "Chỉ cần thêm một
-  phiên phân phối nữa là xu hướng bắt đầu chịu áp lực."; ở bốn phiên ngưỡng kế là MỨC NGUY HIỂM (người dùng 1/10): "Chỉ cần thêm
+  phiên phân phối nữa là xu hướng bắt đầu chịu áp lực." — trong xu hướng tăng xác nhận câu ngưỡng này (và dòng "Thêm N phiên
+  phân phối → …" của watch) CHỈ có từ `rules.distribution.ladderFrom` (2) phiên phân phối: 0 phiên (người dùng 5/11) hay 1 phiên
+  (người dùng 9/11: "until the market have 2 DD, the sentence appear") thì market không có beat 3, chỉ đếm rồi gọi tên trạng thái; ở bốn phiên ngưỡng kế là MỨC NGUY HIỂM (người dùng 1/10): "Chỉ cần thêm
   một phiên phân phối nữa là nguy hiểm, phải rà lại từng mã và rủi ro."; đã ở năm phiên thì scene CẢNH BÁO thay vì báo ngưỡng,
   rồi nói câu người dùng chốt 2026-10-05 (`rules.distribution.danger.say`) THAY câu đếm tới điều chỉnh ("Thêm một phiên nữa là
   điều chỉnh." của bản 2/10): "Xác suất có biến động hoặc điều chỉnh lớn, thị trường không còn khỏe nữa." — được nắn cho hợp
@@ -185,6 +187,35 @@ trong ba giây đầu và bỏ đi ở chỗ nào không có gì mới; mỗi sc
   của nó lệch vài mã so với số của terminal (`breadth.line.residual`): KHÔNG đọc số của đường, KHÔNG ghép số của đường
   với số terminal trong một câu; chiều của đường nói bằng chữ. Cùng chiều (chỉ số và số mã cùng giảm: điểm yếu lan rộng)
   hay nghịch chiều (chỉ số tăng mà số mã giảm: vài mã kéo chỉ số) là chuyện của scene. Câu kết dẫn sang scene sau.
+- **weeklist — Danh sách các mã cần quan tâm trong tuần** (bản PHIÊN từ 2026-11-22 — người dùng: "add another scene about the
+  stock must be consider on the weekly review and be have any stock be excluded by the end of the session today … If the stock
+  be excluded on the consider listing also have the review with this stock for me. Follow the listing weekly review already do
+  in end of each week to fill this scene"; chọn "Close under THỦNG" và "Right after the list"; cùng ngày, sau bản xem thử: "Move
+  2 new scene after the scene soi ma, before the kich ban VN-Index" — scene đứng SAU các scene soi mã người dùng chọn, NGAY
+  TRƯỚC watch; "never exclude the co phieu co ban since its price already low"; "With the stock be excluded, make it the color to
+  easy identify be excluded and sort it with the stock not be excluded (piority the stock not be excluded order first)"). Bảng là
+  ĐÚNG danh sách "Danh sách các mã cần quan tâm trong tuần tới" của bản tuần gần nhất (cùng mã, cùng nhóm — một trang mỗi nhóm,
+  mỗi beat một trang —, cùng giá VƯỢT / THỦNG); mỗi dòng giá đóng cửa hôm nay, % hôm nay và chip trạng thái: THEO DÕI, MẠNH LÊN
+  (đóng cửa trên VƯỢT), VÙNG GIÁ THẤP (vàng — cổ phiếu CƠ BẢN dưới THỦNG: nhóm này KHÔNG BAO GIỜ bị loại vì giá đã thấp), LOẠI
+  HÔM NAY (đỏ đặc — phiên này đóng cửa dưới THỦNG), ĐÃ LOẠI <ngày> (viền đỏ — thủng ở phiên trước, nằm ngoài danh sách tới bản
+  tuần sau); dòng bị loại tô đỏ và xếp SAU các mã còn trong danh sách. Lời, theo khuôn brief ghi:
+  (1) danh sách là gì và còn bao nhiêu mã ("Danh sách mã cần quan tâm của tuần có mười bốn mã, giờ còn năm mã." — số mã là
+  một trong tối đa HAI số đọc ra lời); (2) mỗi trang một câu ngắn đúng trạng thái các dòng của trang — không số, không đọc
+  giá; mã đã loại ở phiên trước chỉ nói gộp ("đã bị loại từ các phiên trước"), không đọc từng mã hay ngày; (3) mã bị loại
+  HÔM NAY: gọi mã, "thủng giá lưu ý", "bị loại khỏi danh sách", đọc tối đa MỘT giá (giá lưu ý của mã đầu); mã đóng cửa vượt
+  giá theo dõi thì "mạnh lên", không số; mã cơ bản dưới giá lưu ý thì nói lý do của người dùng — nhóm cơ bản không bị loại
+  vì giá đã về vùng thấp; (4) câu cuối: có mã bị loại hôm nay thì trao sang scene soi chart ngay sau ("Cùng mình xem kỹ HDB."),
+  không có thì câu dẫn sang kịch bản VN-Index, đúng chữ "Còn VN-Index thì sao?". Luật loại mã nói tối đa MỘT câu, như trader
+  ("thủng giá lưu ý là bị loại"). KHÔNG đọc từng giá (bảng in đủ), KHÔNG nói mã có ở bộ lọc nào, KHÔNG gọi mua bán, không tả
+  hiệu ứng ("trang", "lật"). Câu đầu tự giới thiệu danh sách (scene trước là một scene soi mã, kết bằng hai vai).
+  Scene `pick` của mã bị loại hôm nay đứng NGAY SAU bảng này, eyebrow "Soi mã bị loại · <MÃ>": câu đầu "Mã bị loại hôm nay là
+  HDB." (nhiều mã: "Mã bị loại đầu tiên là …", "Mã bị loại thứ hai là …"), không đọc lại giá lưu ý, rồi price action của bản
+  soi, rồi HAI VAI như mọi scene soi mã — trước kịch bản VN-Index thì không câu dẫn. Mã đó KHÔNG còn trong các mã người dùng
+  chọn (facts.mjs bỏ ra), nên lời mời của shortlist và "Mã đầu tiên là …" của các mã chọn không tính nó.
+- **pick — Soi mã biến động mạnh trong phiên hôm nay** (bản PHIÊN, người dùng 2026-11-22: "The scene soi ma become: soi ma bien
+  dong manh trong phien hom nay"): các mã người dùng chọn mang eyebrow "Soi mã biến động mạnh · <MÃ>" (`formats.daily.pick`);
+  lời mời của shortlist khi quá ba mã là "Cùng mình xem kỹ các mã biến động mạnh trong phiên hôm nay." (lời nói "xem kỹ",
+  không "soi"). Khuôn câu của scene không đổi ("Mã đầu tiên là …", price action, hai vai).
 - **spike** chỉ kể bảng của nó (người dùng 2026-10-05 bỏ móc 2 "mã dẫn dắt ở bảng này — để cuối": "Not need mentioned
   the stock on specific filter existed on other filter") — không "mã dẫn dắt", không "để cuối".
   Bảng spike (từ 2026-10-01) là CẢ bộ lọc: cột TĂNG và cột GIẢM, mỗi cột tối đa mười mã, xếp theo % THAY ĐỔI
@@ -201,15 +232,20 @@ trong ba giây đầu và bỏ đi ở chỗ nào không có gì mới; mỗi sc
 - **shortlist — Mã cần chú ý trong các phiên tới** (bản PHIÊN từ 2026-10-19, THAY hai scene rs và uptrend — người dùng:
   "Only keep the volume spike screen, with 2 scressn of RS strong and Uptend, combine it to one scene piority the RS strong 1M
   sort DESC and both existed on 2 filter. And naming this screen like Ma can chu y trong các phien toi", rồi "Remove 2 old
-  screen about the RS strong and Uptrend"). MỘT bảng: MỌI mã mà bộ lọc RS Strong HOẶC Uptrend tìm ra; mã cả hai bộ lọc cùng
-  tìm ra xếp TRƯỚC, rồi mã chỉ một bộ lọc, mỗi nhóm theo RS 1M giảm dần; mỗi dòng: % hôm nay · RS 1M (số + thanh) · một
-  CHIP cho mỗi bộ lọc đã tìm ra mã. Mười dòng một trang, MỖI BEAT MỘT TRANG, và MỖI TRANG MỘT CÂU đủ dài (~3 giây) để đọc
-  kịp; beat cuối bảng xoá trắng chỉ còn các mã sẽ soi ngay sau (sáng lên). Lời, theo thứ tự trang: (1) bảng là gì —
-  "<số> mã cần chú ý trong các phiên tới, mã có ở hai bộ lọc xếp trước." (câu KHÔNG mang mã; số mã là số DUY NHẤT đọc ra
-  lời); (2) các trang giữa — phần còn lại chỉ có một bộ lọc, một nhận xét từ cột % hôm nay — câu không mang mã, không số;
+  screen about the RS strong and Uptrend"; từ 2026-11-22 CHỈ bộ lọc RS Strong — người dùng: "Remove the uptrend filter since all
+  the stock of this filter already filter by me on the weekend. If in a week have any stock adapt my system, i will add it to the
+  weekly list later"). MỘT bảng: MỌI mã mà bộ lọc RS Strong tìm ra, theo RS 1M giảm dần; mỗi dòng: % hôm nay · RS 1M (số +
+  thanh) · RS 52W · khối lượng so TB20 — không chip bộ lọc. Mười dòng một trang, MỖI BEAT MỘT TRANG, và MỖI TRANG MỘT CÂU đủ
+  dài (~3 giây) để đọc kịp; beat cuối bảng xoá trắng chỉ còn các mã sẽ soi ngay sau (sáng lên). Lời, theo thứ tự trang: (1)
+  bảng là gì — "<số> mã cần chú ý trong các phiên tới, xếp từ mạnh đến yếu." (câu KHÔNG mang mã; số mã là số DUY NHẤT đọc ra
+  lời; KHÔNG nhắc Uptrend hay "hai bộ lọc"); (2) các trang giữa — một nhận xét từ cột % hôm nay — câu không mang mã, không số;
   (trang cuối) "Cứ theo dõi, chưa phải lúc hành động."; (câu cuối, ghim beat sáng mã) LỜI MỜI gọi đúng tên các mã sẽ soi,
   tách bằng chữ: "Cùng mình xem kỹ TCB và VPB." — luật của lời mời như cũ (không "soi kỹ", không "đếm ngược", không chữ
-  "review", không "dẫn đầu"); không có scene soi mã nào thì câu cuối dẫn sang kịch bản VN-Index ("Còn VN-Index thì sao?").
+  "review", không "dẫn đầu"); quá ba mã thì lời mời KHÔNG gọi mã: "Cùng mình xem kỹ từng mã ngay sau đây." (6/11: sáu mã
+  đánh vần trong một câu, 19 lượt TTS không lượt nào rõ) và headline beat cuối gọi mã đầu tiên ("Bắt đầu với VND"); không có
+  scene soi mã nào thì câu cuối dẫn sang kịch bản VN-Index ("Còn VN-Index thì sao?") — từ 2026-11-09 đó là lượt ĐẦU của mọi
+  bản phiên: bản phiên không tự soi mã (chỉ gợi ý trên trang duyệt), scene soi mã chỉ có sau khi người dùng chọn, và khi đó
+  đạo diễn gọi lại CÙNG người viết cho bảng này (câu cuối thành lời mời) và các scene `pick`.
   Tên bộ lọc ("RS Strong", "Uptrend") chỉ đọc trong câu không mang mã; KHÔNG "cả hai bộ lọc" (nói "hai bộ lọc"; verify
   `review-overlap` FAIL "cả hai / cả ba bộ lọc"); câu có mã không gọi bộ lọc của chính mã đó (bảng đã in chip). KHÔNG giải
   thích điều kiện bộ lọc (người dùng 2026-10-12), không "mua", "bán", "cơ hội". Headline mỗi beat theo trang đang hiện.
@@ -312,6 +348,11 @@ trong ba giây đầu và bỏ đi ở chỗ nào không có gì mới; mỗi sc
 Người dùng tách bản tuần thành skill riêng 2026-10-05. Luật, giọng và mọi scene ở trên áp nguyên cho bản tuần; chỉ
 những chỗ sau là khác:
 
+- **Góc của tuần** (từ 2026-10-25, người dùng: "for weekly reels, use marketing-psychology, content-research-writer,
+  copy-editing, content-creator to optimize all the content of the video"): đạo diễn đưa kèm `_angle.md` — luận điểm của
+  tuần, outline từng scene (điều thấy → pack → nghĩa là gì → câu nối), câu hỏi hook đã chọn, mô hình tâm lý gắn vào câu
+  nào (weekly-review `content-pass.md`). Viết theo nó; chỗ nó trái luật trong file này thì luật thắng. Sau bạn, một agent
+  khác chạy `/copy-editing` trên `_script.md`.
 - **Chủ ngữ là TUẦN.** Số của tuần nằm ở `weekly`: `changePercent` (so với đóng cửa tuần trước), `volumeVsPriorWeek`
   (khối lượng mỗi phiên so với tuần trước), `high` / `low` / `close`, `distributionDays`, `transitions`, `newLeaders` /
   `droppedLeaders`. Phiên cuối tuần chỉ là một phần của tuần, không phải nhân vật chính.
@@ -323,16 +364,17 @@ những chỗ sau là khác:
   brếch đao" (đo 15/15, cách đọc cũ "bờ rếch" nghe thành "bờ rách" 9/9).
 - **hook** (từ 2026-10-09 — đạo diễn và người xem trader duyệt, orchestrator gộp; ~46 chữ, trần 64, `rules.formats.weekly.hook`):
   SỐ trước, rồi câu hỏi KHÔNG có ngày, rồi lời mời — "VN-Index đóng tuần ở một nghìn bảy trăm năm mươi chín phẩy không tám
-  điểm, tăng một phẩy hai mươi ba phần trăm so với tuần trước. Thị trường còn khỏe không? Cùng mình điểm lại tuần qua và
-  lên kế hoạch giao dịch cho tuần tới nhé." Không đọc ngày của tuần (người dùng 2026-10-18: "Remove: Tuần từ mười hai đến
+  điểm, tăng một phẩy hai mươi ba phần trăm so với tuần trước. Sức khỏe của thị trường đang như thế nào? Cùng mình điểm lại
+  tuần qua và lên kế hoạch giao dịch cho tuần tới nhé." Không đọc ngày của tuần (người dùng 2026-10-18: "Remove: Tuần từ mười hai đến
   mười sáu tháng mười on the intro" — eyebrow "Tổng kết tuần · <từ> → <đến>" mang ngày); tuần chưa khép: "Tính tới thứ <T>,
-  thị trường còn khỏe không?". Điểm đóng tuần đọc ĐỦ cả hai số lẻ, không làm
+  sức khỏe của thị trường đang như thế nào?". Điểm đóng tuần đọc ĐỦ cả hai số lẻ, không làm
   tròn (người dùng 2026-10-18: "nghìn bảy trăm linh sáu not correctly for the VNIndex for the intro … 1705.91 not round
   up/down this number" — "một nghìn bảy trăm linh năm phẩy chín mươi mốt điểm"). "so với tuần trước" (tuần chưa khép: "so với cuối tuần trước") là
   BẮT BUỘC trong câu số — thiếu nó, % của tuần nghe như % của phiên (8/10: +0,07% tuần, phiên thứ Năm −0,82%); không thay
-  bằng "tuần này". Câu hỏi là `hook.question` "Thị trường còn khỏe không?" (scene market trả lời ở mọi
-  trạng thái) — KHÔNG "Tiền đang chảy vào đâu?" ở bản tuần: bản tuần không có scene flow, không ai trả lời câu đó. Tuần chưa
-  khép lại: "VN-Index đang ở …, … so với cuối tuần trước. Tuần này, tính tới thứ … ngày …, thị trường còn khỏe không?"
+  bằng "tuần này". Câu hỏi là `hook.question` "Sức khỏe của thị trường đang như thế nào?" (người dùng 2026-10-25, thay "Thị trường còn
+  khỏe không?" và "Thị trường khỏe lại chưa?" của content pass; scene market trả lời ở mọi trạng thái; headline beat 2 in
+  `hook.questionHeadline` "Sức khỏe thị trường?" vì câu hỏi dài quá một dòng headline) — KHÔNG "Tiền đang chảy vào đâu?" ở bản tuần: bản tuần không có scene flow, không ai trả lời câu đó. Tuần chưa
+  khép lại: "VN-Index đang ở …, … so với cuối tuần trước. Tuần này, tính tới thứ … ngày …, sức khỏe của thị trường đang như thế nào?"
   và `inviteOpen` ("tuần này"). Lời mời đúng chữ người dùng (2026-10-09: "With weekly the intro must have the sentence
   like: cung minh review va ke hoach giao dich cho tuan toi nhe.") — "điểm lại" thay "review". Beat 1 ← câu số (headline
   "Đóng tuần 1759,08 · +1,23%" / "Cả tuần tăng mạnh" — dòng 2 do số quyết định), beat 2 ← câu hỏi (headline "Thị trường còn
@@ -373,7 +415,10 @@ những chỗ sau là khác:
   thì hạ tỷ trọng và tuân thủ cắt lỗ. Chưa có hàng thì đứng ngoài, không mua đuổi nhịp hồi, chờ phiên FTD mới." ("hạ tỷ
   trọng và tuân thủ cắt lỗ" là câu của chính người dùng 8/10; hai câu vai soi theo vai đang giữ / chưa có hàng của scene soi
   mã từ 7/10 và GIỮ NGUYÊN CHỮ — không cắt "đứng ngoài" hay "chờ phiên FTD mới" cho vừa chữ; dài thì nắn ba câu đầu). Chịu áp lực / mức nguy hiểm: cùng hai câu đầu, rồi "Thêm một phiên phân phối nữa
-  là điều chỉnh.", "Có hàng thì rà lại điểm cắt lỗ của từng mã.", "Chưa có hàng thì không mua đuổi." Headline beat 1 "Vượt
+  là điều chỉnh.", "Có hàng thì rà lại điểm cắt lỗ của từng mã.", "Chưa có hàng thì không mua đuổi." Xu hướng tăng xác nhận
+  dưới `rules.distribution.ladderFrom` (0–1 phiên phân phối — bản tuần theo luật này từ 2026-11-15, như bản phiên 9/11): câu thứ
+  ba là "Thủng đáy nhịp hồi thì phiên FTD thất bại.", KHÔNG "Thêm … phiên phân phối nữa là …"; scene market của bản tuần không có
+  beat 4 ngưỡng — đếm, gọi tên trạng thái, kể chuyện quy tắc của tuần, rồi câu dẫn. Headline beat 1 "Vượt
   1776,85 → MA200" / "Kế hoạch tuần tới" (dòng 2 = headline beat 2 của hook); beat 2 "Thủng 1731,03 → 1651,20" / "Chờ phiên
   FTD mới" (mức nguy hiểm: "Rà lại từng mã và rủi ro"); nhãn "Chờ FTD từ ngày 4, +1,25%" ở trạng thái điều chỉnh như bản phiên
   8/10. Tối đa ba số đọc ra lời. Scene ngay trước (mã soi cuối, hoặc bảng cuối khi không có mã soi) kết bằng
@@ -404,7 +449,8 @@ phiên (Volume spike, RS Strong, Uptrend) KHÔNG có ở bản tuần (người 
   trước" khi tuần có phiên phân phối mới; s3 (beat 4) điều chỉnh: "Phiên FTD ba tháng tám đã thất bại, giờ phải tìm một
   phiên FTD mới." / mức nguy hiểm: "Hệ thống mình báo nguy hiểm, rà lại từng mã và rủi ro."; s4 câu người dùng chốt của
   trạng thái (`status.CORRECTION.say` "Nguy cơ thủng đáy phiên nỗ lực phục hồi đầu tiên rất cao." / `distribution.danger.say`);
-  s5 "Nhìn rộng ra thì sao?". Phiên FTD mất trong tuần: KHÔNG thêm câu "Thị trường đang rất nguy hiểm." của bản phiên — sáu
+  s5 `market.bridge` "Bao nhiêu cổ phiếu đang khỏe?" (người dùng 2026-10-25: "Nhìn rộng ra thì sao? => Another sentence
+  better" — scene breadth trả lời bằng số mã trên MA200). Phiên FTD mất trong tuần: KHÔNG thêm câu "Thị trường đang rất nguy hiểm." của bản phiên — sáu
   câu của scene gộp không còn chỗ, và câu mở của hook (`followThrough.lost.say`) đã nói "nguy hiểm" (F4 2026-10-09). Nhãn đếm beat 3 trả nợ thuật ngữ thay lời ("6/25 phiên phân phối" + "Giảm ≥ 0,5%, KL cao hơn
   phiên trước") — lời không giảng định nghĩa; nhãn FTD "FTD 3/8 · thất bại" ở trạng thái điều chỉnh (beat 4, cùng đường đáy
   điều chỉnh), "FTD 3/8 +1,56%" ở trạng thái khác (beat 3, cùng đáy nhịp hồi). Beat 4 chỉ có nhãn của nó; KHÔNG đồng hồ hết
@@ -461,6 +507,10 @@ phiên (Volume spike, RS Strong, Uptrend) KHÔNG có ở bản tuần (người 
   chỉ gọi BA mã của câu s1 (`maxTickers` 3). Verify `review-sectors`: FAIL khi có scene soi theo sau mà câu cuối khác lời
   mời này (bỏ qua khoảng trắng và hoa/thường), hoặc mời khi không có scene soi nào; WARN khi thiếu mã của một trong ba nhóm
   đầu hay gọi mã nào khác.
+  **Từ 2026-10-25** (người dùng: "Optimize for me the sentence on the scene 05: remove 'trung vi' word"): lời và headline
+  KHÔNG có chữ "trung vị" (bảng vẫn xếp theo trung vị; người xem không cần chữ đó). s0 "Tuần này, nhóm ngành mạnh nhất có RS
+  một tháng bảy mươi tám." (không tên nhóm), s1 mở bằng số nhóm thay "Dẫn đầu là" để không lặp "đứng đầu / dẫn đầu": "Ba nhóm
+  đầu là Dịch vụ bán lẻ với PET, Tài nguyên với NKG và Bất động sản với CII."; headline beat 1 "Bán lẻ lên đứng đầu / RS 1M đạt 78".
 - **watchlist — Bảng theo dõi tuần tới** (từ 2026-10-18 tối, người dùng sửa: "Why i don't see the 10 symbol of RS1M strong sorting DESC? I mean setting the RS1M strong of the RS strong filter to base and expand the list of symbol? Not limit to 10 symbol on the stock list to monitor? Just piority the stock have RS strong and another filter also find it at first?" — GỐC là RS Strong, MỌI mã của nó, mã được
   bộ lọc khác cùng tìm ra xếp trước, mười dòng một trang, MỖI BEAT MỘT TRANG, MỖI TRANG MỘT CÂU đủ dài để đọc kịp (~3 giây). 19 dòng,
   hai trang, bốn câu ~44 chữ: "Mười chín mã của bộ lọc RS Strong, mã có thêm bộ lọc khác xếp trước. Mã có chip breakdown đang gãy
@@ -477,6 +527,26 @@ phiên (Volume spike, RS Strong, Uptrend) KHÔNG có ở bản tuần (người 
   rồi MSB, rồi VPB, rồi HDB, rồi GMD và ANV." (beat cuối ghim vào nó; headline beat đó không in sáu mã — quá dài — mà "Xem kỹ
   từng mã / Bắt đầu với <MÃ ĐẦU>"). Các scene soi mở "Mã đầu tiên là …", "Mã thứ hai là …"; scene soi cuối kết "Vậy tuần tới
   canh gì?".
+  **Từ 2026-10-25** (người dùng: "remove the word: 'RS Strong' on scene 06 and 'mã có thêm bộ lọc khác xếp trước.' Optimize
+  this sentence of this scene, make it easy to understand by remove some technical term"; THAY các câu mẫu ở trên): lời và
+  headline của bảng KHÔNG gọi tên bộ lọc nào (RS Strong, Uptrend, Momentum, breakout, breakdown), không "bộ lọc", "chip",
+  "trendline", "FOMO" — chữ thường: "Có năm mươi chín mã đang mạnh hơn thị trường, đây là danh sách theo dõi tuần tới." · "Mã có
+  nhãn đỏ đang gãy hoặc sắp gãy xu hướng tăng, cần canh rủi ro." · "Hầu hết đã tăng trong tuần, vài mã còn chạy rất mạnh." ·
+  "Giá chạy xa rồi, rất dễ khiến mình muốn mua đuổi." · "Cứ theo dõi, chưa phải lúc hành động." · câu cuối như cũ (cùng ngày người
+  dùng bỏ câu "Nhiều mã quá thì nên ưu tiên xem phần đầu bảng trước." — không câu nào chỉ người xem nhìn chỗ nào của bảng; hai câu
+  giữa mọc từ `weekUp` của pack: tuần tăng thì chuyện tăng rồi cám dỗ mua đuổi, tuần giảm thì một câu về điều đó); headline "59 mã mạnh
+  hơn thị trường / Theo dõi tuần tới", "Nhãn đỏ: gãy xu hướng / Cần canh rủi ro", "52/59 mã tăng trong tuần / Vài mã chạy rất mạnh",
+  "Giá đã chạy xa / Dễ muốn mua đuổi".
+  **Cùng tối 2026-10-25** (người dùng: "Change the scene 06 image for me, each image with its filter to easy see, also change the
+  sentence of this scene to make-sense with this change", chọn "Within the 59"; THAY đoạn trên): bảng là MỖI TRANG MỘT BỘ LỌC trong
+  các mã của RS Strong — UPTREND, BREAKOUT, BREAKDOWN, rồi CHỈ RS STRONG (mã chỉ RS Strong tìm ra); chip tên bộ lọc và số mã ở đầu
+  trang, mười mã RS 1M cao nhất mỗi trang, không chip trên dòng. Lời mỗi trang một câu, chữ thường (`board.groups.lead` / `say` của
+  rules.json): "Danh sách theo dõi tuần tới có năm mươi chín mã, trước hết là mã trong xu hướng tăng." · "Mã vừa phá vỡ đi lên thì canh
+  xem có giữ được không." · "Mã đang gãy hoặc sắp gãy xu hướng tăng thì canh rủi ro." · "Số còn lại chỉ mạnh hơn thị trường, chưa có tín
+  hiệu." · "Cứ theo dõi, chưa phải lúc hành động." · câu cuối như cũ (70 chữ); headline "59 mã mạnh hơn thị trường / Trước hết: xu hướng
+  tăng", "Vừa phá vỡ đi lên / Canh xem có giữ được", "Gãy xu hướng tăng / Cần canh rủi ro", "Chỉ mạnh hơn thị trường / Chưa phải
+  lúc hành động". Không gọi mã trong lời. Caption của bảng `board.caption` "{n} MÃ MẠNH HƠN THỊ TRƯỜNG";
+  chip trên từng dòng giữ nguyên (bảng của người dùng 18/10).
   Cùng tối, người dùng: "Edit … to Cung minh review nhung ma dang chu y cho tuan sau nhe" và "Also have scene for all my picked
   stock and its filter, also include the price must be monitor and notice": khi có scene **picklist** ngay sau bảng, câu CUỐI của
   bảng là ĐÚNG câu người dùng "Cùng mình review những mã đáng chú ý cho tuần sau nhé." (không gọi mã, không ghim beat). Scene

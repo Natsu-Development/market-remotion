@@ -29,7 +29,8 @@ const clamp = (n) => Math.min(1, Math.max(0, round(n, 4)));
 const pct = (n) => `${signed(n, 2)}%`;
 
 /** The frame of the VNINDEX tab at 1080 wide (the leader photos' DEFAULT_SPEC): crop rect and price-scale start. */
-const DEFAULT = {cropRect: {x: 0.0574, y: 0.1592, w: 0.9102, h: 0.7982}, scaleX: 0.9037, volumeFloor: 0.657};
+// FireAnt's /b/charts layout since 2026-11-02 (frame to x 1029, price scale from 956; was 1049 / 976 — leader-fireant.mjs).
+const DEFAULT = {cropRect: {x: 0.0574, y: 0.1592, w: 0.8917, h: 0.781}, scaleX: 0.8852, volumeFloor: 0.657};
 
 /** Monday-keyed weekly bars from daily ones (the weeks FireAnt's W interval draws). */
 export const weeklyBars = (daily) => {

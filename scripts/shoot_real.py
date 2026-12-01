@@ -270,10 +270,11 @@ def find_tab(page, label: str, tmp: Path):
 
 
 def same_symbol(shown: str, want: str) -> bool:
-    """The symbol box shows `want`, allowing tesseract's I/L/1 confusion: FireAnt's thin capital I reads back as L
-    (2026-10-06: CII -> 'CLL', VCI -> 'VCL'; both exact tickers, FireAnt's first result). Any other difference still
-    stops the capture, and every photo is then calibrated on the ticker's own /analyze bars, which a wrong stock fails."""
-    norm = lambda t: t.upper().translate(str.maketrans({"L": "I", "1": "I", "|": "I"}))
+    """The symbol box shows `want`, allowing tesseract's lookalike confusions: FireAnt's thin capital I reads back as L
+    (2026-10-06: CII -> 'CLL', VCI -> 'VCL'; both exact tickers, FireAnt's first result), and its C as O (2026-11-04:
+    HCM -> 'HOM' on both reads). Any other difference still stops the capture, and every photo is then calibrated on
+    the ticker's own /analyze bars, which a wrong stock fails."""
+    norm = lambda t: t.upper().translate(str.maketrans({"L": "I", "1": "I", "|": "I", "O": "C", "0": "C"}))
     return shown.upper() == want.upper() or (len(shown) == len(want) and norm(shown) == norm(want))
 
 
@@ -593,7 +594,7 @@ def run(a, hit, ref, W, H, out: Path) -> None:
             if not same_symbol(shown, a.symbol):
                 raise RuntimeError(f"the chart shows {shown!r}, not {a.symbol.upper()} — no capture")
             if shown != a.symbol.upper():
-                print(f"symbol box OCR read {shown!r} for {a.symbol.upper()} — the I/L confusion, accepted", file=sys.stderr)
+                print(f"symbol box OCR read {shown!r} for {a.symbol.upper()} — a lookalike confusion (I/L, C/O), accepted", file=sys.stderr)
         else:
             paste_symbol(a.symbol, "1")
     if a.range:

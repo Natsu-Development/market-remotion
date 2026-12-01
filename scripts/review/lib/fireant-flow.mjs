@@ -38,6 +38,7 @@ const lean = (a, b, total) => {
  */
 export const flowFacts = (side, {date, close, freshAfter = '15:00', tolerance = 0.02, photo}) => {
   const js = side?.js;
+  if (js?.v === 2) return flowFactsV2(side, {date, close, freshAfter, tolerance, photo});
   if (!js?.counts || !js?.money || !js?.tile) return {ok: false, why: `no FireAnt numbers in the sidecar of ${photo} — shoot it with shots.mjs --only=flow`};
   if (Math.abs(js.tile.index - close) > tolerance) {
     return {ok: false, why: `FireAnt showed HSX ${js.tile.index} when ${photo} was taken, the ${date} session closed at ${close} — another session (the page shows only its latest)`};
@@ -99,5 +100,78 @@ export const flowFacts = (side, {date, close, freshAfter = '15:00', tolerance = 
         source: 'FireAnt "Top cổ phiếu tác động" (contribute-to-index, top 5 each way)',
       }};
     })() : {}),
+  };
+};
+
+/**
+ * v2 (user 2026-11-13: "Why not have the scene for fireant page: bien dong thi truong and dong tien?" → "add it to
+ * today's video for me"): FireAnt removed "Thống kê sàn" around 2026-11-02, so js/fireant-market.js photographs the
+ * cards of its market page /thi-truong instead — "Độ rộng" (HOSE up · flat · down), "Thanh khoản" (tỷ, % vs TB20),
+ * "Khối ngoại" (net) on the top card, "Tác động lên VN-Index" below. There is no money split any more (no `money`).
+ * The page shows its latest session: its own stamp date has to be the edition's and its VN-Index tile the close.
+ */
+const flowFactsV2 = (side, {date, close, freshAfter, tolerance, photo}) => {
+  const js = side.js;
+  if (!js.counts || !js.tile || !js.liquidity || !js.foreign) return {ok: false, why: `the sidecar of ${photo} lacks the market page's cards — shoot it with shots.mjs --only=flow`};
+  if (js.sessionDate !== date) return {ok: false, why: `FireAnt's market page showed the ${js.sessionDate} session (stamp "${js.stamp}") when ${photo} was taken — the edition is ${date}`};
+  if (Math.abs(js.tile.index - close) > tolerance) {
+    return {ok: false, why: `FireAnt showed VN-Index ${js.tile.index} when ${photo} was taken, the ${date} session closed at ${close} — another session`};
+  }
+  if (!inSession(side.capturedAt, date, freshAfter)) {
+    const c = side.capturedAt ? ict(new Date(side.capturedAt)) : null;
+    return {ok: false, why: `${photo} was taken ${c ? `${c.date} ${c.hm} ICT` : 'at an unknown time'}, not between the ${date} close and the next session`};
+  }
+  const {up, down, flat} = js.counts;
+  const total = up + down + flat;
+  const pc = (n, of) => round((100 * n) / of, 1);
+  const counts = lean(up, down, total);
+  const side1 = (l) => (l.startsWith('a') ? 'up' : l.startsWith('b') ? 'down' : null);
+  const c = ict(new Date(side.capturedAt));
+  const L = js.liquidity, Fo = js.foreign;
+  const r2 = (n) => round(n, 2);
+  const change = r2(js.tile.change);
+  const impact = js.impact?.up?.length ? (() => {
+    const ups = js.impact.up.map((x) => ({symbol: x.symbol, points: r2(x.points)}));
+    const dns = js.impact.down.map((x) => ({symbol: x.symbol, points: r2(x.points)}));
+    const lead = [...ups, ...dns].reduce((a, b) => (Math.abs(b.points) > Math.abs(a.points) ? b : a));
+    return {
+      up: ups, down: dns, lead, indexChange: change,
+      // A share of a near-flat index is meaningless (13/11: STB +0,89 of +0,18 = 494%) — no "one name carries the index"
+      // story under one point of change (scaffold `carrier`, rules.screener.impact).
+      leadShare: Math.abs(change) >= 1 ? round((100 * lead.points) / change, 1) : null,
+      upSum: r2(ups.reduce((a, x) => a + x.points, 0)), downSum: r2(dns.reduce((a, x) => a + x.points, 0)),
+      unit: 'điểm',
+      source: 'FireAnt /thi-truong "Tác động lên VN-Index" (KÉO TĂNG / GHÌ GIẢM, four names each way)',
+    };
+  })() : null;
+  return {
+    ok: true,
+    v: 2,
+    exchange: 'HOSE',
+    session: date, dm: dm(date),
+    index: round(js.tile.index, 2),
+    up, down, flat, total,
+    upPercent: pc(up, total), downPercent: pc(down, total), flatPercent: pc(flat, total),
+    countWord: {'a-most': 'phần lớn mã tăng', 'b-most': 'phần lớn mã giảm', a: 'mã tăng nhiều hơn mã giảm', b: 'mã giảm nhiều hơn mã tăng', even: 'mã tăng giảm gần cân bằng'}[counts],
+    countLean: side1(counts),
+    breadthTag: js.breadthTag ?? null,
+    byExchange: js.byExchange ?? null,
+    liquidity: {
+      value: L.value, unit: 'tỷ đồng', exchange: L.exchange ?? 'HOSE',
+      vsAvg20Percent: L.vsAvg20Percent, matchedVolumeVsAvg20Percent: L.matchedVolumeVsAvg20Percent, avg20MatchedVolumeM: L.avg20MatchedVolumeM,
+      word: L.vsAvg20Percent == null ? null : L.vsAvg20Percent < 0 ? 'thanh khoản thấp hơn trung bình 20 phiên' : 'thanh khoản cao hơn trung bình 20 phiên',
+    },
+    foreign: {
+      net: round(Fo.net, 1), buy: Fo.buy, sell: Fo.sell, unit: 'tỷ đồng', exchange: Fo.exchange ?? 'HOSE',
+      side: Fo.net >= 0 ? 'mua ròng' : 'bán ròng',
+      word: `khối ngoại ${Fo.net >= 0 ? 'mua ròng' : 'bán ròng'}`,
+    },
+    sector: js.sector ? {lead: js.sector.lead, up: js.sector.up, down: js.sector.down} : null,
+    ...(impact ? {impact} : {}),
+    photo,
+    fetchedAt: side.capturedAt,
+    fetchedIct: `${c.date} ${c.hm}`,
+    pageUpdated: js.updated ?? null,
+    source: `${js.url ?? 'fireant.vn/thi-truong'} · Độ rộng, Thanh khoản, Khối ngoại, Tác động lên VN-Index (${js.stamp ?? ''})`,
   };
 };

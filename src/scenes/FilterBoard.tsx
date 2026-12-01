@@ -5,7 +5,7 @@ import {Panel} from '../layout/Panel';
 import {FONTS} from '../fonts';
 import {accentColor, COLORS, LAYOUT} from '../theme';
 import {easeInOut, easeOut, ramp} from '../lib/anim';
-import type {BoardColumn, BoardEmphasis, BoardRow, SectorRow, Visual} from '../types';
+import type {BoardColumn, BoardEmphasis, BoardGroup, BoardRow, BoardStatus, SectorRow, Visual} from '../types';
 
 /** The board is the scene, like a chart: it takes the photo panels' box (1000×752), not the 880×560 card. */
 const BOX = LAYOUT.imagePanel;
@@ -21,6 +21,10 @@ const ROWS_BOTTOM = FOOT_Y - 8;
 const ROW_MIN = 52;
 const ROW_MAX = 80;
 const MAX_ROWS = 10;
+/** A board that does not scroll takes up to this many rows on one page (the picks list: the user's eleven picks, 2026-10-25) … */
+const MAX_FIT_ROWS = 12;
+/** … at this row height at least when it holds more than ten. */
+const ROW_MIN_FIT = 44;
 /** A scrolling board (`scroll`, the weekly's watchlist, 2026-10-18) keeps ten rows in view and holds at most this many
  * (scripts/review/lib/board.mjs BOARD_SCROLL_ROWS — 40 since RS Strong found 33 names on 16/10). */
 const MAX_SCROLL_ROWS = 40;
@@ -168,6 +172,8 @@ const EXTRA: Record<Extra, {top?: string; main: string; text: (r: Item) => strin
   // The picks' board (2026-10-18): the close above which the name is watched, and the close under which it is a warning.
   watchUp: {top: 'THEO DÕI', main: 'VƯỢT', text: (r) => (r.watchUp == null ? null : fmtPrice(r.watchUp)), fill: COLORS.up},
   watchDown: {top: 'LƯU Ý', main: 'THỦNG', text: (r) => (r.watchDown == null ? null : fmtPrice(r.watchDown)), fill: COLORS.down},
+  // The daily's weekly list (2026-11-22): drawn as the day's change and a chip (see statusCell); the text is the fallback.
+  status: {main: 'HÔM NAY', text: (r) => r.status?.label ?? null},
 };
 const isExtra = (c: BoardColumn): c is Extra => c in EXTRA;
 
@@ -237,6 +243,282 @@ const pillOf = (v: number | null | undefined, right: number) => {
 
 type Props = Extract<Visual, {type: 'board'}> & {beatIndex: number; beatFrame: number; beatStarts: number[]};
 
+/** A grouped board's page title (the filter's chip), the count beside it, and how long a page takes to leave, frames. */
+const GROUP = {chip: 30, chipH: 54, mid: 42, count: 22, track: 1.2, out: 8, headBase: 90, ruleY: 100} as const;
+/** A grouped board's rows start under its taller header (the page title needs to read on a phone). */
+const ROWS_TOP_G = GROUP.ruleY + 4;
+/** The grouped board's columns: rank, ticker, the week's pill, RS 1M with a long bar — no chips, the page title is the filter. */
+const X_GROUP = {rank: PAD, ticker: PAD + 36, change: 600, rsNum: 690, rsBar0: 706, rsBar1: W - PAD} as const;
+/** A page of more than ten names (2026-10-25 evening: "all stock not limited", twenty a page) splits into two columns this far apart. */
+const G_GAP = 30;
+const G_COL = (W - 2 * PAD - G_GAP) / 2;
+/** A column's x positions from its left edge `x0` (two-column pages). */
+const xCol = (x0: number) => ({rank: x0, ticker: x0 + 34, change: x0 + 300, rsNum: x0 + 352, rsBar0: x0 + 364, rsBar1: x0 + G_COL});
+
+/** A row's filter chips from `left` (TAGS order) — the grouped picks list's rows (2026-11-15); TableBoard keeps its own (filterChips). */
+const tagChips = (names: string[], left: number, mid: number) => {
+  if (!names.length) {
+    return (
+      <text x={left} y={base(mid, SIZE.extra)} fontFamily={FONTS.mono} fontWeight={500} fontSize={SIZE.extra} fill={COLORS.faint}>
+        —
+      </text>
+    );
+  }
+  const known = TAGS.filter((t) => names.includes(t.name));
+  const rest = names.filter((n) => !TAGS.some((t) => t.name === n)).map((n) => ({name: n, label: n.toUpperCase(), color: COLORS.muted}));
+  let x = left;
+  return (
+    <g>
+      {[...known, ...rest].map((t) => {
+        const w = t.label.length * (SIG * MONO + SIG_TRACK) + 20;
+        const el = (
+          <g key={t.name}>
+            <rect x={x} y={mid - 15} width={w} height={30} rx={15} fill={t.color} fillOpacity={0.18} stroke={t.color} strokeOpacity={0.85} strokeWidth={1.5} />
+            <text x={x + w / 2} y={base(mid, SIG)} textAnchor="middle" fontFamily={FONTS.mono} fontWeight={700} fontSize={SIG} letterSpacing={SIG_TRACK} fill={COLORS.white}>
+              {t.label}
+            </text>
+          </g>
+        );
+        x += w + TAG_GAP;
+        return el;
+      })}
+    </g>
+  );
+};
+
+/**
+ * The daily's weekly list (2026-11-22 — user: "add another scene about the stock must be consider on the weekly review and be have
+ * any stock be excluded by the end of the session today"): in the chips' place, the day's change (right-aligned, coloured by
+ * direction) and the row's status chip — LOẠI HÔM NAY solid red, ĐÃ LOẠI <dd/mm> red outline, MẠNH LÊN green, VÙNG GIÁ THẤP gold
+ * (a basic stock under THỦNG, never dropped), THEO DÕI white. A dropped row is RED, not dimmed (user 2026-11-22: "With the stock
+ * be excluded, make it the color to easy identify be excluded"): red ticker and a red band behind the row (OUT_BAND).
+ */
+const STATUS_TONE: Record<BoardStatus['kind'], string> = {in: COLORS.white, above: COLORS.up, low: COLORS.gold, out: COLORS.down, outBefore: COLORS.down};
+const isOut = (r: BoardRow) => r.status?.kind === 'out' || r.status?.kind === 'outBefore';
+const OUT_BAND = {out: 0.2, outBefore: 0.1} as const;
+const STATUS_CHANGE_W = 112;
+const statusCell = (r: BoardRow, left: number, mid: number) => {
+  const ch = r.changePercent;
+  const chFill = !Number.isFinite(ch) || ch === 0 ? COLORS.inkMuted : ch > 0 ? COLORS.up : COLORS.down;
+  const st = r.status;
+  const c = st ? STATUS_TONE[st.kind] ?? COLORS.white : COLORS.white;
+  const w = st ? st.label.length * (SIG * MONO + SIG_TRACK) + 22 : 0;
+  const x = left + STATUS_CHANGE_W;
+  const solid = st?.kind === 'out';
+  return (
+    <g>
+      <text x={x - 14} y={base(mid, SIZE.extra)} textAnchor="end" fontFamily={FONTS.mono} fontWeight={600} fontSize={SIZE.extra} fill={chFill} style={{fontVariantNumeric: 'tabular-nums'}}>
+        {Number.isFinite(ch) ? fmtChange(ch) : '—'}
+      </text>
+      {st ? (
+        <g>
+          <rect x={x} y={mid - 15} width={w} height={30} rx={15} fill={c} fillOpacity={solid ? 0.9 : st.kind === 'above' || st.kind === 'low' || st.kind === 'outBefore' ? 0.2 : 0.08} stroke={c} strokeOpacity={solid ? 1 : 0.9} strokeWidth={1.5} />
+          <text x={x + w / 2} y={base(mid, SIG)} textAnchor="middle" fontFamily={FONTS.mono} fontWeight={700} fontSize={SIG} letterSpacing={SIG_TRACK} fill={COLORS.white}>
+            {st.label}
+          </text>
+        </g>
+      ) : null}
+    </g>
+  );
+};
+
+/**
+ * One page per filter (the weekly's watchlist, 2026-10-25 — user: "Change the scene 06 image for me, each image with its filter
+ * to easy see", picked "Within the 59"): from each group's beat the board turns to that group — its filter's chip as the title
+ * with the count beside it, then its rows (the strongest ten by RS 1M) landing top-down; the page before fades out as the
+ * next one comes in. The rows are sized for ten so every page lines up, the state plate stays under them, and dots in the
+ * footer say which page is on.
+ */
+const GroupedBoard: React.FC<{groups: BoardGroup[]; caption?: string; columns?: BoardColumn[]; notes?: {state?: {label: string; value: string; list: string; accent?: Parameters<typeof accentColor>[0]}}; beatStarts: number[]}> = ({groups, caption, columns, notes, beatStarts}) => {
+  // The weekly's picks list by type (2026-11-15 — user: "separate it like the scene 06 with 2 type"): its rows keep the picks'
+  // columns (price · filter chips · VƯỢT · THỦNG, the X_WATCH layout) under the type's chip; ten a page, one column.
+  const watch = !!columns && (columns.includes('watchUp') || columns.includes('watchDown'));
+  // The daily's weekly list (2026-11-22): the status cell in place of the filter chips.
+  const status = !!columns && columns.includes('status');
+  const frame = useCurrentFrame();
+  const room = notes?.state ? NOTE.stateH + NOTE.gap : 0;
+  // The picks list by type (watch rows, one column) holds up to MAX_FIT_ROWS on a page — the user's eleven 'dẫn dắt' names on 15/11 —
+  // at a lower row, as the one-page picks board does; every other grouped page is sized for ten.
+  const most = Math.max(1, ...groups.map((g) => g.rows.length));
+  const fit = watch ? Math.min(MAX_FIT_ROWS, Math.max(MAX_ROWS, most)) : MAX_ROWS;
+  const rowH = Math.max(fit > MAX_ROWS ? ROW_MIN_FIT : ROW_MIN, Math.min(ROW_MAX, Math.floor((ROWS_BOTTOM - ROWS_TOP_G - room) / fit)));
+  const startOf = (g: BoardGroup) => (g.beat <= 0 ? 0 : g.beat < beatStarts.length ? beatStarts[g.beat] : Infinity);
+  const pages = groups.map((g, i) => ({g, t0: startOf(g), t1: i + 1 < groups.length ? startOf(groups[i + 1]) : Infinity}));
+  const on = pages.reduce((a, p, i) => (frame >= p.t0 ? i : a), 0);
+  const num = {fontFamily: FONTS.mono, style: {fontVariantNumeric: 'tabular-nums' as const}};
+  const colorOf = (g: BoardGroup) => (g.color ? COLORS[g.color] : TAGS.find((t) => t.name === g.filter)?.color ?? COLORS.signal);
+  const headIn = ramp(frame, 6, 22);
+
+  const pageEls = pages.map(({g, t0, t1}, i) => {
+    if (frame < t0 || frame >= t1 + GROUP.out) return null;
+    // The first page lands like any board; a later one starts 4 frames into its beat, while the page before leaves.
+    const in0 = t0 === 0 ? 12 : t0 + 4;
+    // The last page (no page after it, t1 = ∞) stays to the scene's end.
+    const out = Number.isFinite(t1) ? 1 - ramp(frame, t1, t1 + GROUP.out, easeInOut) : 1;
+    const c = colorOf(g);
+    const tIn = ramp(frame, in0 - 4, in0 + 10, easeOut) * out;
+    const chipW = g.label.length * (GROUP.chip * MONO + GROUP.track) + 28;
+    const more = g.pages ? ` · ${g.page}/${g.pages}` : g.count > g.rows.length ? ` · TOP ${g.rows.length}` : '';
+    // Twenty a page: ten a column, both columns landing together.
+    const two = !watch && g.rows.length > MAX_ROWS;
+    const perCol = two ? Math.ceil(g.rows.length / 2) : g.rows.length;
+    return (
+      <g key={g.filter + i} opacity={out}>
+        <g opacity={tIn} transform={`translate(${(1 - tIn) * -18} 0)`}>
+          <rect x={PAD} y={GROUP.mid - GROUP.chipH / 2} width={chipW} height={GROUP.chipH} rx={GROUP.chipH / 2} fill={c} fillOpacity={0.2} stroke={c} strokeOpacity={0.9} strokeWidth={1.8} />
+          <text x={PAD + chipW / 2} y={base(GROUP.mid, GROUP.chip)} textAnchor="middle" fontFamily={FONTS.mono} fontWeight={700} fontSize={GROUP.chip} letterSpacing={GROUP.track} fill={COLORS.white}>
+            {g.label}
+          </text>
+          <text x={PAD + chipW + 16} y={base(GROUP.mid, GROUP.count)} fontFamily={FONTS.mono} fontWeight={700} fontSize={GROUP.count} letterSpacing={1} fill={COLORS.white}>
+            {`${g.count} MÃ${more}`}
+          </text>
+        </g>
+        {g.rows.map((r, k) => {
+          const col = two ? Math.floor(k / perCol) : 0;
+          const j = two ? k % perCol : k;
+          const X = two ? xCol(col === 0 ? PAD : PAD + G_COL + G_GAP) : X_GROUP;
+          const y = ROWS_TOP_G + j * rowH;
+          const mid = y + rowH / 2;
+          const d = in0 + 4 * j + 2 * col;
+          const e = ramp(frame, d, d + 18, easeOut);
+          const grow = ramp(frame, d + 6, d + 34, easeOut);
+          if (watch) {
+            return (
+              <g key={r.symbol} opacity={e} transform={`translate(${(1 - e) * -24} 0)`}>
+                {status && isOut(r) ? <rect x={PAD - 10} y={y + 3} width={W - 2 * PAD + 20} height={rowH - 6} rx={8} fill={COLORS.down} fillOpacity={OUT_BAND[r.status!.kind as 'out' | 'outBefore']} /> : null}
+                <text x={X_WATCH.rank} y={base(mid, SIZE.rank)} {...num} fontSize={SIZE.rank} fill={COLORS.faint}>
+                  {String((g.start ?? 1) + k).padStart(2, '0')}
+                </text>
+                <text x={X_WATCH.ticker} y={base(mid, SIZE.ticker)} fontFamily={FONTS.display} fontWeight={800} fontSize={SIZE.ticker} fill={status && isOut(r) ? COLORS.down : COLORS.white} letterSpacing={0.5}>
+                  {r.symbol}
+                </text>
+                <text x={X_WATCH.price} y={base(mid, SIZE.num)} textAnchor="end" {...num} fontWeight={600} fontSize={SIZE.num} fill={COLORS.white}>
+                  {r.price == null ? '—' : fmtPrice(r.price)}
+                </text>
+                {status ? statusCell(r, X_WATCH.extra[0], mid) : tagChips(r.filters ?? [], X_WATCH.extra[0], mid)}
+                <text x={X_WATCH.extra[1]} y={base(mid, SIZE.num)} textAnchor="end" {...num} fontWeight={700} fontSize={SIZE.num} fill={r.watchUp == null ? COLORS.faint : COLORS.up}>
+                  {r.watchUp == null ? '—' : fmtPrice(r.watchUp)}
+                </text>
+                <text x={X_WATCH.extra[2]} y={base(mid, SIZE.num)} textAnchor="end" {...num} fontWeight={700} fontSize={SIZE.num} fill={r.watchDown == null ? COLORS.faint : COLORS.down}>
+                  {r.watchDown == null ? '—' : fmtPrice(r.watchDown)}
+                </text>
+                {k < g.rows.length - 1 ? <line x1={X_WATCH.rank} x2={W - PAD} y1={y + rowH} y2={y + rowH} stroke={COLORS.hairline} strokeWidth={1} /> : null}
+              </g>
+            );
+          }
+          const pg = pillOf(r.weekChangePercent, X.change);
+          const barW = (X.rsBar1 - X.rsBar0) * Math.min(1, Math.max(0, r.rs1m / RS_MAX)) * grow;
+          return (
+            <g key={r.symbol} opacity={e} transform={`translate(${(1 - e) * -24} 0)`}>
+              <text x={X.rank} y={base(mid, SIZE.rank)} {...num} fontSize={SIZE.rank} fill={COLORS.faint}>
+                {String((g.start ?? 1) + k).padStart(2, '0')}
+              </text>
+              <text x={X.ticker} y={base(mid, SIZE.ticker)} fontFamily={FONTS.display} fontWeight={800} fontSize={SIZE.ticker} fill={COLORS.white} letterSpacing={0.5}>
+                {r.symbol}
+              </text>
+              <rect x={pg.x} y={mid - 19} width={pg.w} height={38} rx={19} fill={pg.dir ?? COLORS.white} fillOpacity={pg.dir ? 0.18 : 0.06} />
+              {pg.dir ? (
+                <path
+                  d={(pg.v ?? 0) > 0
+                    ? `M${pg.x + 12} ${mid + 5} L${pg.x + 22} ${mid + 5} L${pg.x + 17} ${mid - 5} Z`
+                    : `M${pg.x + 12} ${mid - 5} L${pg.x + 22} ${mid - 5} L${pg.x + 17} ${mid + 5} Z`}
+                  fill={pg.dir}
+                />
+              ) : null}
+              <text x={pg.right - 12} y={base(mid, SIZE.pill)} textAnchor="end" {...num} fontWeight={600} fontSize={SIZE.pill} fill={pg.dir ? COLORS.white : COLORS.inkMuted}>
+                {pg.text}
+              </text>
+              <text x={X.rsNum} y={base(mid, SIZE.rs)} textAnchor="end" {...num} fontWeight={700} fontSize={SIZE.rs} fill={COLORS.white}>
+                {r.rs1m}
+              </text>
+              <rect x={X.rsBar0} y={mid - BAR_H / 2} width={X.rsBar1 - X.rsBar0} height={BAR_H} rx={BAR_H / 2} fill={COLORS.white} fillOpacity={0.07} />
+              <path d={barPath(X.rsBar0, mid - BAR_H / 2, barW, BAR_H)} fill={COLORS.signal} />
+              {j < perCol - 1 && k < g.rows.length - 1 ? <line x1={X.rank} x2={two ? X.rsBar1 : W - PAD} y1={y + rowH} y2={y + rowH} stroke={COLORS.hairline} strokeWidth={1} /> : null}
+            </g>
+          );
+        })}
+      </g>
+    );
+  });
+
+  // The state plate under the ten-row area, from the moment the first page has landed.
+  const first = Math.max(1, groups[0]?.rows.length ?? 1);
+  const landed = 12 + 4 * (Math.ceil(first / (first > MAX_ROWS ? 2 : 1)) - 1) + 24;
+  const sIn = notes?.state ? ramp(frame, landed, landed + 12, easeOut) : 0;
+  const stateY = Math.min(ROWS_TOP_G + rowH * fit + NOTE.gap, ROWS_BOTTOM - NOTE.stateH);
+  const stateEl = notes?.state && sIn > 0 ? (() => {
+    const c = accentColor(notes.state.accent ?? 'gold');
+    const mid = stateY + NOTE.stateH / 2;
+    return (
+      <g opacity={sIn} transform={`translate(${(1 - sIn) * -18} 0)`}>
+        <rect x={PAD - 10} y={stateY} width={W - 2 * PAD + 20} height={NOTE.stateH} rx={10} fill={c} fillOpacity={0.12} stroke={c} strokeOpacity={0.55} strokeWidth={1.5} />
+        <rect x={PAD - 10} y={stateY + 8} width={5} height={NOTE.stateH - 16} rx={2.5} fill={c} />
+        <text x={PAD + 12} y={base(mid, NOTE.state)} fontFamily={FONTS.display} fontSize={NOTE.state} fontWeight={600} fill={COLORS.inkSecondary}>
+          {`${notes.state.label}: `}
+          <tspan fontWeight={800} fill={c}>{notes.state.value}</tspan>
+          <tspan fill={COLORS.faint}>{'  ·  '}</tspan>
+          <tspan fontWeight={700} fill={COLORS.white}>{notes.state.list}</tspan>
+        </text>
+      </g>
+    );
+  })() : null;
+
+  // Footer: the caption on the left, one dot per page on the right — the page on screen long and gold.
+  const footBase = FOOT_Y + 36;
+  const dots = groups.map((g, i) => ({w: i === on ? 26 : 9, c: i === on ? COLORS.gold : COLORS.faint}));
+  const dotsW = dots.reduce((a, d) => a + d.w, 0) + 8 * Math.max(0, dots.length - 1);
+  let dx = W - PAD - dotsW;
+  return (
+    <Panel tint={COLORS.plot} box={BOX}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+        <g opacity={headIn}>
+          {watch ? (
+            <>
+              <text x={X_WATCH.price} y={GROUP.headBase} textAnchor="end" fontFamily={FONTS.mono} fontSize={SIZE.head} fill={COLORS.muted} letterSpacing={1.2}>
+                GIÁ
+              </text>
+              <text x={X_WATCH.extra[0]} y={GROUP.headBase} fontFamily={FONTS.mono} fontSize={SIZE.head} fill={COLORS.muted} letterSpacing={1.2}>
+                {status ? 'HÔM NAY' : 'BỘ LỌC'}
+              </text>
+              <text x={X_WATCH.extra[1]} y={GROUP.headBase} textAnchor="end" fontFamily={FONTS.mono} fontSize={SIZE.head} fill={COLORS.muted} letterSpacing={1.2}>
+                VƯỢT
+              </text>
+              <text x={X_WATCH.extra[2]} y={GROUP.headBase} textAnchor="end" fontFamily={FONTS.mono} fontSize={SIZE.head} fill={COLORS.muted} letterSpacing={1.2}>
+                THỦNG
+              </text>
+            </>
+          ) : (
+            <>
+              <text x={X_GROUP.change} y={GROUP.headBase} textAnchor="end" fontFamily={FONTS.mono} fontSize={SIZE.head} fill={COLORS.muted} letterSpacing={1.2}>
+                % TUẦN
+              </text>
+              <text x={X_GROUP.rsNum - 2 * SIZE.rs * MONO} y={GROUP.headBase} fontFamily={FONTS.mono} fontSize={SIZE.head} fill={COLORS.muted} letterSpacing={1.2}>
+                RS 1M
+              </text>
+            </>
+          )}
+          <line x1={PAD} x2={W - PAD} y1={GROUP.ruleY} y2={GROUP.ruleY} stroke={COLORS.hairline} strokeWidth={1} />
+        </g>
+        {pageEls}
+        {stateEl}
+        <line x1={0} x2={W} y1={FOOT_Y} y2={FOOT_Y} stroke={COLORS.panelStroke} strokeWidth={1} opacity={headIn} />
+        {caption ? (
+          <text x={PAD} y={footBase} fontFamily={FONTS.mono} fontSize={SIZE.foot} fill={COLORS.inkMuted} letterSpacing={1.2} opacity={ramp(frame, 20, 38)}>
+            {caption}
+          </text>
+        ) : null}
+        <g opacity={headIn}>
+          {dots.map((d, i) => {
+            const x = dx;
+            dx += d.w + 8;
+            return <rect key={i} x={x} y={footBase - 10} width={d.w} height={9} rx={4.5} fill={d.c} />;
+          })}
+        </g>
+      </svg>
+    </Panel>
+  );
+};
+
 /**
  * One saved screener filter as a ranked table (market-review's rs and uptrend scenes; user 2026-10-01 evening:
  * "Make the RS strong scene more attractive, must have the RS1M column, price change & more info", and for
@@ -258,6 +540,12 @@ type Props = Extract<Visual, {type: 'board'}> & {beatIndex: number; beatFrame: n
  * Every figure on screen is the fact pack's at every frame — nothing counts up.
  */
 export const FilterBoard: React.FC<Props> = (props) => {
+  // One page per filter (the weekly's watchlist, 2026-10-25): its own layout, see GroupedBoard.
+  if (props.mode !== 'sector' && props.groups?.length) return <GroupedBoard groups={props.groups} caption={props.caption} columns={props.columns} notes={props.notes} beatStarts={props.beatStarts} />;
+  return <TableBoard {...props} />;
+};
+
+const TableBoard: React.FC<Props> = (props) => {
   const {caption, columns, startRank = 1, emphasis = [], beatStarts} = props;
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -267,7 +555,7 @@ export const FilterBoard: React.FC<Props> = (props) => {
   const rows: Item[] = (props.mode === 'sector'
     ? props.rows.map((r: SectorRow): Item => ({...r, key: r.name, label: r.name}))
     : props.rows.map((r: BoardRow): Item => ({...r, key: r.symbol, label: r.symbol}))
-  ).slice(0, scroll ? MAX_SCROLL_ROWS : MAX_ROWS);
+  ).slice(0, scroll ? MAX_SCROLL_ROWS : MAX_FIT_ROWS);
   // A scrolling board sizes and times everything on the ten rows in view; the rest wait below the window.
   const n = Math.max(1, scroll ? Math.min(rows.length, MAX_ROWS) : rows.length);
   /** Rows scrolled out of view at this frame: each step eases from the offset before it, from its beat's start. */
@@ -288,7 +576,8 @@ export const FilterBoard: React.FC<Props> = (props) => {
   const notes = props.mode === 'sector' ? undefined : props.notes;
   const hasDef = !!notes?.definition?.items?.length && rows.length <= NOTE.defRows;
   const room = notes ? (notes.state ? NOTE.stateH + NOTE.gap : 0) + (hasDef ? NOTE.defMin + NOTE.gap : 0) : 0;
-  const rowH = Math.max(ROW_MIN, Math.min(ROW_MAX, Math.floor((ROWS_BOTTOM - ROWS_TOP - room) / n)));
+  // Eleven or twelve rows (the picks list, 2026-10-25) take a slightly lower row so they fit with the state plate.
+  const rowH = Math.max(n > MAX_ROWS ? ROW_MIN_FIT : ROW_MIN, Math.min(ROW_MAX, Math.floor((ROWS_BOTTOM - ROWS_TOP - room) / n)));
   const top0 = notes ? ROWS_TOP : ROWS_TOP + Math.floor((ROWS_BOTTOM - ROWS_TOP - rowH * n) / 2);
   const shows = (c: BoardColumn) => columns.includes(c);
   // The picks' board (watchUp / watchDown) and the watchlist board (a `filters` column) lay their columns out for the chips.
@@ -338,6 +627,9 @@ export const FilterBoard: React.FC<Props> = (props) => {
   const C_OUT = 10;
   const C_IN = 14;
   const slotOf = (r: Item) => (collapse ? collapse.indexOf(r.key) : -1);
+  // More names kept than the view holds (requests `show`, 2026-10-26: the previous weekly's eleven picks with the four reviewed
+  // next, twelve): the landed rows share the view's height, down to the picks board's row (MAX_FIT_ROWS at ROW_MIN_FIT).
+  const slotH = collapse && collapse.length > n ? Math.max(ROW_MIN_FIT, Math.floor((rowH * n) / collapse.length)) : rowH;
   /** When lit row k starts lighting up (frames from the scene's start): top-down, 8 frames apart. */
   const litAt = (k: number) => (collapse ? S0 + C_OUT + C_IN + 6 + 8 * Math.max(0, slotOf(rows[k])) : S0 + 6 + 8 * litOrder[k]);
 
@@ -442,14 +734,17 @@ export const FilterBoard: React.FC<Props> = (props) => {
     /** 1 outside a collapse; while it runs, every row fades out, then the kept rows land in their slots. */
     const kept = !collapse ? 1 : landing ? (slot >= 0 ? cIn : 0) : 1 - ramp(frame, S0, S0 + C_OUT, easeInOut);
     const slide = landing && slot >= 0 ? (1 - cIn) * -24 : 0;
-    const y = landing && slot >= 0 ? top0 + slot * rowH : top0 + (k - scrolled) * rowH;
-    const mid = y + rowH / 2;
+    /** This row's height: a landed row of a collapse takes its slot's (slotH), every other row the board's. */
+    const rh = landing && slot >= 0 ? slotH : rowH;
+    const y = landing && slot >= 0 ? top0 + slot * slotH : top0 + (k - scrolled) * rowH;
+    const mid = y + rh / 2;
     const e = ramp(frame, rowStart(k), rowStart(k) + 18, easeOut);
     const grow = ramp(frame, rowStart(k) + 6, rowStart(k) + 34, easeOut);
     const isFocus = !!r.focus;
     /** Lit on this beat: a focus row on the focus beat, a `spot` row on its spotlight. */
     const isLit = lighting && inSet(r);
-    const dim = active?.dim && !isLit ? 1 - (1 - DIMMED) * p : 1;
+    // A row the collapse keeps without lighting it (`keep`, requests `show` 2026-10-23) stands at full strength beside the lit ones.
+    const dim = active?.dim && !isLit && !(collapse && slot >= 0) ? 1 - (1 - DIMMED) * p : 1;
     const g = pillOf(pillValue(r), tk ? XT.week : sector ? XS.week : X.change);
     const pillX = g.x;
     const rsBar0 = tk ? XT.rsBar0 : sector ? XS.rsBar0 : X.rsBar0;
@@ -468,24 +763,24 @@ export const FilterBoard: React.FC<Props> = (props) => {
     const gold = lit ? ramp(frame, t0 + 2, t0 + 14, easeInOut) * hold : 0;
     // A slow breath once the row is lit: deterministic in the frame, small enough to read as light, not blinking.
     const breath = lit && frame > t0 + 24 ? 0.5 + 0.5 * Math.sin(((frame - t0 - 24) / 54) * 2 * Math.PI - Math.PI / 2) : 0;
-    const ring = 2 * (W - 16 + rowH - 2);
+    const ring = 2 * (W - 16 + rh - 2);
     const tickerFill = gold > 0 ? interpolateColors(gold, [0, 1], [COLORS.white, COLORS.gold]) : COLORS.white;
     const rankFill = gold > 0 ? interpolateColors(gold, [0, 1], [COLORS.faint, COLORS.gold]) : COLORS.faint;
 
     // A spot row wears the same band and outline while its spotlight lasts (it has no beat-1 mark: `mark` stays 0).
     const focusDeco = isFocus || r.spot ? (
       <g>
-        <rect x={12} y={y + 3} width={(W - 24) * sweep} height={rowH - 6} rx={10} fill={COLORS.gold} fillOpacity={0.15 + 0.05 * breath} />
-        <rect x={12} y={y + 6 - 3 * sweep} width={4 + sweep} height={rowH - 12 + 6 * sweep} rx={2.5} fill={COLORS.gold} opacity={Math.max(0.6 * mark, sweep)} />
+        <rect x={12} y={y + 3} width={(W - 24) * sweep} height={rh - 6} rx={10} fill={COLORS.gold} fillOpacity={0.15 + 0.05 * breath} />
+        <rect x={12} y={y + 6 - 3 * sweep} width={4 + sweep} height={rh - 12 + 6 * sweep} rx={2.5} fill={COLORS.gold} opacity={Math.max(0.6 * mark, sweep)} />
         {ringP > 0 ? (
           <g>
             <rect
-              x={8} y={y + 1} width={W - 16} height={rowH - 2} rx={12}
+              x={8} y={y + 1} width={W - 16} height={rh - 2} rx={12}
               fill="none" stroke={COLORS.gold} strokeWidth={7} opacity={(0.16 + 0.14 * breath) * ringP}
               filter="url(#fb-glow)"
             />
             <rect
-              x={8} y={y + 1} width={W - 16} height={rowH - 2} rx={12}
+              x={8} y={y + 1} width={W - 16} height={rh - 2} rx={12}
               fill="none" stroke={COLORS.gold} strokeOpacity={0.85} strokeWidth={2.2}
               strokeDasharray={ring} strokeDashoffset={ring * (1 - ringP)}
             />
@@ -498,14 +793,14 @@ export const FilterBoard: React.FC<Props> = (props) => {
         {String(startRank + k).padStart(2, '0')}
       </text>
     );
-    const separator = k < rows.length - 1 ? <line x1={PAD} x2={W - PAD} y1={y + rowH} y2={y + rowH} stroke={COLORS.hairline} strokeWidth={1} /> : null;
+    const separator = k < rows.length - 1 ? <line x1={PAD} x2={W - PAD} y1={y + rh} y2={y + rh} stroke={COLORS.hairline} strokeWidth={1} /> : null;
 
     if (tk) {
       // Two lines in the name's cell: the group's name (≤ 42% of the row's height) and, small and grey under it, how many
       // liquid stocks it counts; then its tickers, strongest first, on the row's middle. A lit row turns name and
       // tickers gold together; its magnifier sits after the name, on the name's line.
       const showCount = shows('members') && r.members != null;
-      const size = Math.min(nameSize(r.label, nameCell), Math.max(NAME_MIN, Math.floor(rowH * TICK.nameMax)));
+      const size = Math.min(nameSize(r.label, nameCell), Math.max(NAME_MIN, Math.floor(rh * TICK.nameMax)));
       const nameW = emWidth(r.label) * size;
       const nameY = showCount ? mid + 1 : base(mid, size * 0.92);
       // 7px under the name's baseline: clear of its descenders (g, p, y ≈ 0.22 em) at any size the cell allows.

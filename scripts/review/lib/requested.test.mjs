@@ -3,7 +3,10 @@
 // break these.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {requestKey, requestMax, requestPool, requestsPath} from './requested.mjs';
+import {mkdtempSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {readRequests, requestKey, requestMax, requestPool, requestsPath} from './requested.mjs';
 
 const R = {
   screener: {scenes: {spike: {photo: 'Volume spike'}, rs: {photo: 'RS Strong'}, uptrend: {photo: 'Uptrend'}}, requested: {listMinFilters: 2}},
@@ -45,4 +48,33 @@ test("the box takes the format's own max, else the shared one, else 3", () => {
   assert.equal(requestMax(RR, 'daily'), 3);
   assert.equal(requestMax(R, 'weekly'), 3, 'before the weekly has its own block');
   assert.equal(requestMax({}, undefined), 3);
+});
+
+test('`show` and `notes` (2026-10-23): a board\'s printed names, and the user\'s note in place of one role', () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'requests-')), '2026-10-23.json');
+  writeFileSync(path, JSON.stringify({
+    edition: '2026-10-23', symbols: ['stb', 'ACB'], skip: ['NAB'],
+    show: [{scene: 'shortlist', symbols: ['HDB', 'vpb', 'STB', 'STB', 'bad!']}, {scene: 'spike'}],
+    notes: [
+      {symbol: 'stb', role: 'holder', price: '64.6', then: 'nhịp tăng sẽ là bull trap', plate: 'Đang giữ: không thủng 64,60'},
+      {symbol: 'ORS', role: 'notHolder', price: null, then: 'không fomo', plate: 'Chưa mua: không fomo'},
+      {symbol: 'ACB', role: 'buyer', then: 'x', plate: 'y'},
+      {symbol: 'DGW', role: 'holder'},
+    ],
+  }));
+  const r = readRequests('2026-10-23', R, path);
+  assert.deepEqual(r.symbols, ['STB', 'ACB']);
+  assert.deepEqual(r.skip, ['NAB']);
+  assert.deepEqual(r.show, [{scene: 'shortlist', symbols: ['HDB', 'VPB', 'STB']}]);
+  assert.deepEqual(r.notes.map((n) => [n.symbol, n.role, n.price]), [['STB', 'holder', 64.6], ['ORS', 'notHolder', null]], 'a note needs a known role, an action and a plate');
+});
+
+test('`pace` (2026-10-28): a scene\'s faster voice, clamped, needs a scene and a number', () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'requests-')), '2026-10-28.json');
+  writeFileSync(path, JSON.stringify({
+    edition: '2026-10-28', symbols: [],
+    pace: [{scene: 'hook', speed: 1.15, pause: 0.75}, {scene: 'flow', speed: '2'}, {scene: 'market', pause: 0.2}, {speed: 1.1}, {scene: 'watch'}],
+  }));
+  const r = readRequests('2026-10-28', R, path);
+  assert.deepEqual(r.pace, [{scene: 'hook', speed: 1.15, pause: 0.75}, {scene: 'flow', speed: 1.3}, {scene: 'market', pause: 0.5}]);
 });

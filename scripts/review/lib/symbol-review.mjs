@@ -20,8 +20,9 @@
 import {readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {PATHS, ROOT, exists, round, tryJson} from './common.mjs';
+import {PATHS, ROOT, exists, round, rules as reviewRules, tryJson} from './common.mjs';
 import {indicatorValues, onTick, pricesIn, toTick} from './tick.mjs';
+import {groupsOf, levelsOf as userLevelsOf, notesOf} from './requested.mjs';
 
 export const REVIEW_DIR = 'content/review/symbols';
 /**
@@ -43,7 +44,8 @@ export const MARK_KINDS = ['level', 'ma', 'pointer', 'zone', 'volume', 'trendlin
 export const SETUP_KINDS = ['breakout', 'breakout-rejected', 'breakout-failed', 'trendline-break', 'trendline-test', 'pullback-to-support', 'ma50-test', 'extended', 'near-high', 'pullback', 'base', 'far-from-high', 'trend'];
 export const ACCENTS = ['gold', 'red', 'green', 'white', 'up', 'down'];
 export const MA_REFS = ['ma50', 'ma200'];
-export const SOURCES = ['facts', 'universe', 'analyze', 'fireant', 'derived'];
+// 'user': a price from the user's note of the edition (requests `notes`, 2026-10-23), the line its role names.
+export const SOURCES = ['facts', 'universe', 'analyze', 'fireant', 'derived', 'user'];
 export const ROLES = ['support', 'resistance'];
 const FOCUS = /^(all|last|zone|(level|ma):[a-z0-9]+)$/i;
 /** Beat 0 carries the structure (MA50, MA200, trendline, resistance, support): five; the close-up stays light. */
@@ -417,6 +419,9 @@ export const structureOf = (bars, swings) => {
 /**
  * A breakout that failed: within the last five sessions a close went above a prior swing high, and the last bar closes back
  * under it — the old high was taken and given back. Returns the most recent such high, or null.
+ * "Went above" is a crossing: the close before it sat at or under the high (2026-11-25: HDC had closed above its 12,25 swing
+ * high every session since early November and broke under it on 25/11 — a break of support, not a breakout given back; the
+ * old test, "a close in the window above it", called that a failed breakout, and NKG and VPB the same way).
  */
 export const failedBreakoutOf = (bars, swings) => {
   const last = bars.length - 1;
@@ -424,7 +429,7 @@ export const failedBreakoutOf = (bars, swings) => {
     if (h.i >= last - 1) continue;
     const from = Math.max(h.i + 1, last - 5);
     for (let k = from; k < last; k++) {
-      if (bars[k].c > h.price && bars[last].c < h.price) return {t: h.t, price: h.price, aboveOn: bars[k].t};
+      if (bars[k].c > h.price && bars[k - 1].c <= h.price && bars[last].c < h.price) return {t: h.t, price: h.price, aboveOn: bars[k].t};
     }
   }
   return null;
@@ -676,6 +681,10 @@ export const measure = (date, sym, {format = 'daily', facts = null} = {}) => {
     if (i >= 0) { row = list[i]; rowPath = `${factsPath}#screener.${t}.top[${i}]`; break; }
     // A name the user asked for on the review page (screener.requested, user 2026-10-05) right after the leaders.
     if (t === 'leaders') {
+      // A name dropped off the daily's weekly list today (screener.weeklist.reviews, user 2026-11-22), reviewed right after it.
+      const drop = F?.screener?.weeklist?.reviews ?? [];
+      const d = drop.findIndex((x) => x.symbol === SYM);
+      if (d >= 0) { row = drop[d]; rowPath = `${factsPath}#screener.weeklist.reviews[${d}]`; break; }
       const req = F?.screener?.requested ?? [];
       const j = req.findIndex((x) => x.symbol === SYM);
       if (j >= 0) { row = req[j]; rowPath = `${factsPath}#screener.requested[${j}]`; break; }
@@ -964,6 +973,50 @@ export const measure = (date, sym, {format = 'daily', facts = null} = {}) => {
   // until its FTD (2026-10-09, the first attempt since the roles), so it stays tightened as well.
   const tight = D?.danger === true || F?.state?.status === 'CORRECTION' || F?.state?.status === 'RALLY_ATTEMPT';
   const roles = rolesOf({num, classes, price, danger: tight, exchange: row.exchange ?? 'HOSE', date});
+  // The user's note on this name for the edition (requests `notes`, user 2026-10-23: "Just review for me 4 stocks with its
+  // note … STB: price note - 64.6 (giá không được thủng giá này nếu không sẽ là nhịp bull trap)"): it takes the place of the
+  // role it speaks to — its price on the step is a number the review may print and the line the action beat draws.
+  // One note per role (STB 23/10: the holder's line from the user's price note, the not-holder's from their general sentence).
+  const N = notesOf(date, format);
+  let priced = 0;
+  for (const NOTE of N.notes.filter((n) => n.symbol === SYM)) {
+    // A note on a measured line (`priceKey`, user 2026-10-25 on HDB: "Using long trendline before, in-present the price not
+    // violated this trendline"; DGW: "đợi giá breakout trendline"): the role acts on that line's value at the last bar, as
+    // measured (a trendline or an MA is not on the price step), so its plate sits on the line the review draws.
+    const onKey = NOTE.priceKey && num(NOTE.priceKey) != null ? NOTE.priceKey : null;
+    if (NOTE.priceKey && !onKey) console.warn(`${SYM}: note priceKey "${NOTE.priceKey}" is not a measured number — the note's price is used`);
+    const p = onKey ? (/^(trendline|ma\d)/.test(onKey) ? round(num(onKey), 2) : toTick(num(onKey), row.exchange ?? 'HOSE'))
+      : NOTE.price != null ? toTick(NOTE.price, row.exchange ?? 'HOSE') : null;
+    const key = onKey ?? (p == null ? null : priced++ ? `userLevel${priced}` : 'userLevel');
+    if (key && !onKey) add(key, p, 'user', `${N.path}#notes[symbol=${SYM},role=${NOTE.role}].price`, {label: 'giá trong ghi chú của người dùng'});
+    roles[NOTE.role] = {
+      case: 'user', priceKey: key, price: p, if: NOTE.if ?? null, then: NOTE.then, plate: NOTE.plate,
+      headline: NOTE.headline ?? NOTE.plate, say: NOTE.say ?? null, keys: key ? [key] : [], note: NOTE.text ?? null,
+    };
+  }
+  // The user's roles for a TYPE of pick (rules.formats.<format>.picklist.groups.types[].roles, user 2026-11-22: "With the
+  // section of các cổ phiếu cơ bản, note có thể gom dần khi giá đã ở vùng định giá thấp và khi có biến động mạnh (enrich this
+  // sentence for me) with role chưa có hàng, with role có hàng: canh nhịp hồi để cơ cấu hoặc gom thêm khi giá dưới vùng định
+  // giá của cổ phiếu"): a name the user put in that type speaks them in place of the method's roles. They name no price, so
+  // the action beat stands their plates by the last candle. Only the user's own assignment counts (requests `groups`), never
+  // facts.mjs's provisional split; a note on the name itself (above) still wins for its role.
+  const G = groupsOf(date, format);
+  const TYPE = (reviewRules().formats?.[format]?.picklist?.groups?.types ?? []).find((t) => t?.roles && G.groups?.[t.key]?.includes(SYM));
+  for (const who of ['holder', 'notHolder']) {
+    const TR = TYPE?.roles?.[who];
+    if (!TR?.then || !TR?.plate || N.notes.some((n) => n.symbol === SYM && n.role === who)) continue;
+    roles[who] = {
+      case: 'user', priceKey: null, price: null, if: TR.if ?? null, then: TR.then, plate: TR.plate,
+      headline: TR.headline ?? TR.plate, say: TR.say ?? null, keys: [], note: `rules.formats.${format}.picklist.groups.types[${TYPE.key}].roles.${who} (${G.path}#groups.${TYPE.key})`,
+    };
+  }
+  // The user's prices to watch on this name (requests `levels`, user 2026-10-25: "ANV(giá vượt 19.4, giá thủng 17.5) …"): on the
+  // price step, numbers the review prints, draws and branches on — "nếu đóng cửa vượt <userUp> …", "nếu đóng cửa dưới <userDown> …".
+  const LV = userLevelsOf(date, format);
+  for (const L of LV.levels.filter((x) => x.symbol === SYM)) {
+    if (L.up != null) add('userUp', toTick(L.up, row.exchange ?? 'HOSE'), 'user', `${LV.path}#levels[symbol=${SYM}].up`, {label: 'giá vượt người dùng theo dõi'});
+    if (L.down != null) add('userDown', toTick(L.down, row.exchange ?? 'HOSE'), 'user', `${LV.path}#levels[symbol=${SYM}].down`, {label: 'giá thủng người dùng lưu ý'});
+  }
   // The holder's two lines (2026-10-11), as numbers the writer reads with their words.
   const H = roles.holder;
   if (H.full !== undefined && Number.isFinite(H.price)) {
@@ -1002,8 +1055,17 @@ const othersAbove = (date, sym, format = 'daily') => {
   // far-from-high; CII, RS 16, takes its next setup). Before, a pick ranked nowhere and had to take its first setup.
   // The weekly's sector leader (screener.sectorLeader, 2026-10-10) comes LAST, whatever its RS 1M: it is added on top of the
   // user's picks, so it avoids their setups and a review the user's names already passed never turns invalid because of it.
-  const picks = [...(S.requested ?? [])].sort((a, b) => (b.rs1m ?? -1) - (a.rs1m ?? -1)).map((x) => x.symbol).concat(S.sectorLeader ? [S.sectorLeader.symbol] : []);
-  const top = [...(S.leaders?.top ?? []).map((x) => x.symbol), ...picks];
+  const ranked = [...(S.requested ?? [])].sort((a, b) => (b.rs1m ?? -1) - (a.rs1m ?? -1)).map((x) => x.symbol).concat(S.sectorLeader ? [S.sectorLeader.symbol] : []);
+  // A pick whose review was written for ANOTHER edition's pack (the weekly reusing the same session's daily review) is fixed:
+  // it keeps its setup whatever its RS 1M, like any review already passed, and the names measured for this edition avoid it
+  // (2026-11-07, week of 6/11: VPB's reused review, RS 28, holds breakout-failed; ranking by RS alone handed HCM, RS 71,
+  // breakout-failed too — two "vượt đỉnh thất bại" scenes — and pushed BSR off `trend`).
+  const reused = ranked.filter((o) => { const f = reviewFormat(loadReview(date, o)); return !!f && f !== format; });
+  const picks = [...reused, ...ranked.filter((o) => !reused.includes(o))];
+  // The names dropped off the daily's weekly list today (screener.weeklist.reviews, 2026-11-22) play first, right after that
+  // board: they keep their setups, the user's picks avoid them.
+  const drops = (S.weeklist?.reviews ?? []).map((x) => x.symbol);
+  const top = [...(S.leaders?.top ?? []).map((x) => x.symbol), ...drops, ...picks.filter((o) => !drops.includes(o))];
   const mine = top.indexOf(sym);
   if (mine < 0) return [];
   return top.slice(0, mine).map((o) => loadReview(date, o)).filter((o) => o?.detail?.kind).map((o) => ({symbol: o.symbol, setup: o.detail.kind}));
@@ -1219,7 +1281,8 @@ export const validateReview = (r, ctx = {}) => {
     // The structure on the wide shot: FireAnt's MA50 + MA200 plates (when FireAnt gave values), the NEAREST resistance,
     // and the nearest support or a trendline.
     const b0 = marks.filter((m) => m?.beat === 0);
-    const near = (a, b) => a != null && b != null && Math.abs(a - b) <= 0.006;
+    // A level is drawn on the price step; the method's value can be a cluster mean off it (GMD 27/10: 53,736 → 53,70).
+    const near = (a, b) => a != null && b != null && (Math.abs(a - b) <= 0.006 || Math.abs(a - toTick(b, EX)) <= 0.006);
     if (M) {
       for (const ref of MA_REFS) if (mNum(ref) != null && !b0.some((m) => m.kind === 'ma' && m.ref === ref)) e(`beat 0 has no ${ref.toUpperCase()} plate — FireAnt shows ${mNum(ref)}; the wide shot carries the structure`);
       const r1 = mNum('resistance1');
@@ -1391,7 +1454,11 @@ if (isMain) {
   for (const s of syms) {
     const r = loadReview(date, s);
     if (!r) { console.log(`✗ ${s}: no ${reviewPath(date, s)}`); bad++; continue; }
-    const errs = validateReview(r, {facts: opt('facts', null)});
+    // --taken=<setup,…> (2026-11-15, fourteen weekly picks reviewed in parallel): the setups the names ranked above this one
+    // hold, as the director worked them out — in place of othersAbove's reading of reviews that are still being written. The
+    // run without it (every review on disk) must agree.
+    const taken = opt('taken', null);
+    const errs = validateReview(r, {facts: opt('facts', null), ...(taken != null ? {others: taken.split(',').map((x) => x.trim()).filter(Boolean).map((setup) => ({symbol: '(ranked above)', setup}))} : {})});
     if (r.symbol !== s) errs.unshift(`symbol "${r.symbol}" does not match the file name ${s}`);
     if (r.date !== date) errs.unshift(`date "${r.date}" does not match the folder ${date}`);
     if (errs.length) { bad++; console.log(`✗ ${s}: ${errs.length} error(s)`); for (const x of errs) console.log(`   - ${x}`); }

@@ -18,6 +18,12 @@ export const videoOut = ({id, reel, out, frames} = {}) => {
   const dated = reel && /^\d{4}-\d{2}-\d{2}$/.test(reel.edition ?? '') && /^[a-z]+$/.test(reel.format ?? '');
   if (!out) {
     if (!dated) return {out: `out/${String(id).toLowerCase()}.mp4`, error: null};
+    // A stock-video reel (format 'stock', 2026-11-30) is one stock on one session: out/stocks/<SYM>/<sym>-<edition>.mp4,
+    // so two stocks of the same day never share a file.
+    if (reel.format === 'stock' && /^[A-Z0-9]{3,10}$/.test(reel.symbol ?? '')) {
+      const base = `out/stocks/${reel.symbol}/${reel.symbol.toLowerCase()}-${reel.edition}`;
+      return {out: frames ? `${base}-frames-${String(frames).replace(/[^0-9-]/g, '')}.mp4` : `${base}.mp4`, error: null};
+    }
     const base = `out/review/${reel.format}-${reel.edition}`;
     return {out: frames ? `${base}-frames-${String(frames).replace(/[^0-9-]/g, '')}.mp4` : `${base}.mp4`, error: null};
   }

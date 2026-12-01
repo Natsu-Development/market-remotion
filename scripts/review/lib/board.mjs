@@ -104,6 +104,8 @@ export const reviewOrderOf = (F) => {
 export const BOARD_VIEW_ROWS = 10;
 /** … and holds at most this many (src/scenes/FilterBoard.tsx MAX_SCROLL_ROWS, verify.mjs and checks.mjs say the same). */
 export const BOARD_SCROLL_ROWS = 40;
+/** … and its last beat keeps at most this many names on one page (src/scenes/FilterBoard.tsx MAX_FIT_ROWS). */
+const COLLAPSE_MAX = 12;
 /** A page turn moves at most this many rows, so the last row of the page before stays in view. */
 const PAGE_STEP = 9;
 /**
@@ -127,11 +129,14 @@ export const pagesOf = (n) => {
  *                            of a board whose spec says `board.list` (the weekly's Momentum boards, 2026-10-09)
  * @param {boolean} [o.feeds] the board closes on the invitation (default: a leader role follows it) — the weekly's last
  *                            board invites the names the user picked, with no leader role after it (2026-10-09)
- * @returns {{visual: object, rowLines: string[], beatLine: string, beats: number, focus: string[]}}
+ * @param {string[]} [o.show] the names the last beat keeps, in that order (requests `show`, 2026-10-23) — the focus rows
+ *                            among them light up, the others stand unlit beside them (`keep`)
+ * @returns {{visual: object, rowLines: string[], beatLine: string, beats: number, focus: string[], kept: string[], keep: string[]}}
  */
-export function boardOf({scene, F, R, roles = [], feeds: feedsIn, saved = null, noFocus = false}) {
+export function boardOf({scene, F, R, roles = [], feeds: feedsIn, saved = null, noFocus = false, show = []}) {
   const S = F.screener[scene];
   const spec = sceneSpecOf(R, F.format, scene);
+  if (spec.board?.groups && S.groups?.length) return groupedBoardOf({scene, S, spec, F, R});
   const columns = spec.board?.columns ?? BOARD_COLUMNS[scene] ?? ['price', 'change', 'rs1m'];
   // A scrolling board (`board.scroll`, the weekly's watchlist since 2026-10-18 evening — user: "Not limit to 10 symbol on the
   // stock list to monitor") keeps up to BOARD_SCROLL_ROWS rows, ten in view at a time, a page per beat (pagesOf).
@@ -143,6 +148,14 @@ export function boardOf({scene, F, R, roles = [], feeds: feedsIn, saved = null, 
   const fromBoard = new Map((F.screener?.leaders?.top ?? []).filter((x) => x.tierScene !== undefined).map((x) => [x.symbol, x.tierScene]));
   // noFocus: the scene after this board shows the picks itself (the weekly's "Mã đáng chú ý tuần sau", 2026-10-18).
   const focus = noFocus ? [] : reviewOrderOf(F).filter((s) => onBoard.has(s) && (!fromBoard.has(s) || fromBoard.get(s) === scene));
+  // The names the user asked the last beat to keep (requests `show`, user 2026-10-23: "print 6 symbols with the screen- beat 6
+  // of scene 05"), in their order, then any focus row they leave out: the focus rows light up, the rest stand beside them.
+  const shown = focus.length ? show.filter((s) => onBoard.has(s)) : [];
+  // At most COLLAPSE_MAX rows land (FilterBoard MAX_FIT_ROWS: the view's height at the picks board's row): the focus rows
+  // always, then the user's other names in their order.
+  let room = COLLAPSE_MAX - focus.length;
+  const kept = (shown.length ? [...shown, ...focus.filter((s) => !shown.includes(s))] : focus).filter((s) => focus.includes(s) || room-- > 0);
+  const keep = kept.filter((s) => !focus.includes(s));
   const signalKind = spec.board?.signal ?? S.signalKind ?? null;
   // No stock passed the saved filter this session (both Momentum filters on 9/10, the first live weekly): the board is
   // drawn EMPTY — one beat, no rows, the caption "<FILTER> · 0 MÃ", the state plate and the definition card from the start.
@@ -155,6 +168,7 @@ export function boardOf({scene, F, R, roles = [], feeds: feedsIn, saved = null, 
     rs1m: x.rs1m,
     ...Object.fromEntries(columns.filter((c) => FIELD[c] && x[FIELD[c]] != null).map((c) => [FIELD[c], x[FIELD[c]]])),
     ...(focus.includes(x.symbol) ? {focus: true} : {}),
+    ...(keep.includes(x.symbol) ? {keep: true} : {}),
     // A name the user picked that the board's own filter did not list (the weekly's watchlist, `board.addRequested`).
     ...(x.added ? {added: true} : {}),
   }));
@@ -168,7 +182,7 @@ export function boardOf({scene, F, R, roles = [], feeds: feedsIn, saved = null, 
   const label = `${R.screener.board?.picksLabel ?? 'Xem kỹ'}: ${focus.join(' · ')}`;
   // A scrolling board's focus rows may lie pages apart (the user's six picks of 16/10 on rows 3–15): on its focus beat the
   // table clears and only they come back, top-down in the order their scenes play (`collapse`, FilterBoard.tsx).
-  const emphasis = focus.length ? [{beat: scrolls ? pages.length : 1, set: 'focus', dim: true, label, ...(scrolls ? {collapse: focus} : {})}] : [];
+  const emphasis = focus.length ? [{beat: scrolls ? pages.length : 1, set: 'focus', dim: true, label, ...(scrolls ? {collapse: kept} : {})}] : [];
   const scroll = scrolls ? pages.slice(1).map((offset, k) => ({beat: k + 1, offset})) : [];
 
   // The weekly's Momentum boards (spec `board.list`, 2026-10-09): rows top-anchored and, under them, the state plate
@@ -224,7 +238,8 @@ export function boardOf({scene, F, R, roles = [], feeds: feedsIn, saved = null, 
         `${pages.length} TRANG, mười dòng một trang, mỗi trang một beat. Beat 1 = mười dòng đầu hiện dần từ trên xuống (RS 1M thành thanh), plate trạng thái dưới bảng hiện khi các dòng đã vào.`,
         ...pages.slice(1).map((offset, k) => `Beat ${k + 2} = bảng CUỘN tới ${pageRows(offset)} (${top.slice(offset, offset + BOARD_VIEW_ROWS).map((x) => x.symbol).join(', ')}).`),
         'Câu ghim mỗi beat là câu đang nói khi trang đó hiện ra; mỗi trang cần ~3 giây trở lên để đọc kịp mười dòng, nên câu ghim một trang không quá ngắn.',
-        ...(focus.length ? [`Beat ${pages.length + 1} = bảng xoá trắng rồi CHỈ còn ${focus.length > 1 ? `các mã sẽ soi kỹ (${names}), xếp từ trên xuống theo thứ tự scene soi,` : `mã sẽ soi kỹ (${names})`} sáng lên (nền vàng, viền, kính lúp), nhãn "${label}" thay caption — câu ghim beat này là LỜI MỜI ở cuối scene.`] : []),
+        ...(focus.length && keep.length ? [`Beat ${pages.length + 1} = bảng xoá trắng rồi CHỈ còn ${kept.length} mã người dùng chọn in ra (requests \`show\`, 2026-10-23), theo đúng thứ tự ${kept.join(', ')}: ${focus.length > 1 ? `các mã sẽ soi kỹ (${names})` : `mã sẽ soi kỹ (${names})`} sáng lên (nền vàng, viền, kính lúp), ${keep.join(' và ')} đứng cạnh, KHÔNG sáng, không mờ (không có scene soi); nhãn "${label}" thay caption — câu ghim beat này là LỜI MỜI ở cuối scene, gọi các mã sẽ soi.`] : []),
+        ...(focus.length && !keep.length ? [`Beat ${pages.length + 1} = bảng xoá trắng rồi CHỈ còn ${focus.length > 1 ? `các mã sẽ soi kỹ (${names}), xếp từ trên xuống theo thứ tự scene soi,` : `mã sẽ soi kỹ (${names})`} sáng lên (nền vàng, viền, kính lúp), nhãn "${label}" thay caption — câu ghim beat này là LỜI MỜI ở cuối scene.`] : []),
         'Lời không tả hiệu ứng (không "bảng cuộn", "lật trang", "dòng sáng").',
       ].join(' ')
     : empty
@@ -241,5 +256,37 @@ export function boardOf({scene, F, R, roles = [], feeds: feedsIn, saved = null, 
     : notes
     ? ` Dưới bảng (dòng neo ở đầu panel): plate trạng thái "${notes.state.label}: ${notes.state.value} · ${list}"${notes.definition ? ` và thẻ định nghĩa "${notes.definition.title}: ${definition.join(' · ')}" (khi bảng ≤ 6 dòng; lấy từ bộ lọc đã lưu, không gõ lại)` : ''} — ${notes.beat ? 'hiện ra ở BEAT 2 (bảng không có mã sẽ soi: beat 2 là plate, không phải beat nhấn mạnh trống); câu ghim beat 2 là câu nói danh sách này để làm gì (cảnh báo / theo dõi)' : 'hiện ngay khi các dòng đã vào, trước beat 2'}.`
     : '';
-  return {visual, rowLines, beatLine: beatLine + notesLine, beats: empty ? 1 : scrolls ? pages.length + (focus.length ? 1 : 0) : emphasis.length || notes ? 2 : 1, focus, notes, empty, scrolls, pages};
+  return {visual, rowLines, beatLine: beatLine + notesLine, beats: empty ? 1 : scrolls ? pages.length + (focus.length ? 1 : 0) : emphasis.length || notes ? 2 : 1, focus, kept, keep, notes, empty, scrolls, pages};
+}
+
+/**
+ * One page per filter (`board.groups`, the weekly's watchlist since 2026-10-25 — user: "Change the scene 06 image for me, each
+ * image with its filter to easy see", picked "Within the 59"): the pack's screener.<scene>.groups in order, a page per beat
+ * from beat 1 — the filter's chip as the page title, the group's count beside it, its strongest ten rows by RS 1M with the
+ * week's change. No chips on the rows and no focus beat: the scene after it (the picks list) shows the picks. `rows` is every
+ * name the pages show, once, for the readers of a board's rows (verify, the review page).
+ */
+function groupedBoardOf({scene, S, spec, F, R}) {
+  const columns = ['weekChange', 'rs1m'];
+  const rowOf = (x) => ({symbol: x.symbol, changePercent: x.changePercent, rs1m: x.rs1m, weekChangePercent: x.weekChangePercent});
+  // EVERY name of a group (2026-10-25 evening: "all stock not limited"), `perPage` (20) a page — two columns of ten on screen;
+  // a longer group turns over more pages, each its own beat, numbered page/pages.
+  const per = Math.max(1, spec.board.groups.perPage ?? 20);
+  const groups = S.groups.flatMap((g) => {
+    const pages = Math.max(1, Math.ceil(g.top.length / per));
+    return Array.from({length: pages}, (_, p) => ({filter: g.filter, label: g.label, count: g.count, ...(g.only ? {only: true} : {}), ...(pages > 1 ? {page: p + 1, pages, start: p * per + 1} : {}), rows: g.top.slice(p * per, (p + 1) * per).map(rowOf)}));
+  }).map((g, k) => ({beat: k, ...g}));
+  const rows = [...new Map(groups.flatMap((g) => g.rows).map((r) => [r.symbol, r])).values()];
+  const list = spec.board?.list ?? null;
+  const st = list ? stateOf(F, R) : null;
+  const notes = list ? {state: {label: 'Thị trường', value: st.value, list, accent: st.accent}, beat: 0} : null;
+  const caption = spec.board?.caption ? spec.board.caption.replaceAll('{n}', String(S.count)) : `${S.filter.toUpperCase()} · ${S.count} MÃ`;
+  const visual = {type: 'board', caption, columns, rows, groups, ...(notes ? {notes} : {})};
+  const rowLines = groups.map((g) => `${g.label} · ${g.count} mã${g.pages ? ` (trang ${g.page}/${g.pages})` : ''}: ${g.rows.map((r) => `${r.symbol} RS 1M ${r.rs1m} · ${r.weekChangePercent == null ? '—' : `${signed(r.weekChangePercent, 2)}% tuần`}`).join(', ')}`);
+  const beatLine = [
+    `${groups.length} TRANG, MỖI TRANG MỘT BỘ LỌC (người dùng 2026-10-25: "each image with its filter to easy see"; MỌI mã, ${per} mã một trang — "all stock not limited"), mỗi beat một trang: ${groups.map((g, k) => `beat ${k + 1} = trang ${g.label} (${g.count} mã${g.pages ? `, trang ${g.page}/${g.pages}` : ''})`).join('; ')}.`,
+    'Đầu mỗi trang là chip tên bộ lọc (màu của chip) và số mã của nhóm; trang quá mười mã chia hai cột; dòng: mã · % tuần · RS 1M; không chip trên dòng. Một mã hai bộ lọc cùng tìm ra nằm ở cả hai trang.',
+    'Câu ghim mỗi beat là câu nói về ĐÚNG trang đó (bộ lọc của trang, bằng chữ thường); mỗi trang cần ~3 giây để đọc kịp, câu ghim không quá ngắn. Lời không tả hiệu ứng (không "trang", "lật", "bảng cuộn").',
+  ].join(' ');
+  return {visual, rowLines, beatLine, beats: groups.length, focus: [], kept: [], keep: [], notes, empty: false, scrolls: false, pages: groups.map((_, k) => k), groups};
 }

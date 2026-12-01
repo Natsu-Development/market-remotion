@@ -1,0 +1,371 @@
+{
+  "$comment": "Contract of the fundamental-analysis skill (CANSLIM scorecard + valuation of one stock). Read by scripts/stock/fa.mjs, scripts/stock/fa-report.mjs and scripts/stock/lib/fa/*. Every threshold and assumption that decides a verdict lives here, so a changed number is a visible decision, not a code edit. Changing a number here changes what the JSON, the PDF and the stock video say: that is the user's decision.",
+  "method": "fundamental-analysis/1",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "source": {
+    "name": "VNDirect finfo",
+    "base": "https://api-finfo.vndirect.com.vn/v4",
+    "_why": "Public, GET, no auth (probed 2026-11-30). Ratios by quarter end since ~2017, daily P/E and P/B since 2017-12-15. SSI fiin is behind a block page, KBS returns no route, TCBS is behind Cloudflare (CLAUDE.md). The user's terminal (zionle.io.vn) carries prices, RS and signals but no fundamentals — it is read only for RS (CANSLIM L), from the cached universe of the session."
+  },
+  "history": {
+    "quarters": 16,
+    "years": 6,
+    "_why": "16 quarters = 3 years of YoY comparisons plus a year to compare against; 6 fiscal years give a 5-year CAGR."
+  },
+  "templates": {
+    "_why": "VNDirect serves a different ratio set per statement template. The template is detected from the ratio codes present on the latest quarter end, in this order (first hit wins).",
+    "detect": [
+      {
+        "template": "bank",
+        "anyOf": [
+          "NET_INTEREST_MARGIN_TR_AVG5Q",
+          "BAD_LOANS_RATIO_AQ",
+          "LOANS_TO_DEPOSIT_AQ"
+        ]
+      },
+      {
+        "template": "insurance",
+        "anyOf": [
+          "COMBINED_RATIO_TR",
+          "COMBINED_RATIO_YD"
+        ]
+      },
+      {
+        "template": "securities",
+        "anyOf": [
+          "FVTPL_AFS_TO_EQUITY_AQ",
+          "LOANS_TO_EQUITY_AQ",
+          "HTM_TO_EQUITY_AQ"
+        ]
+      }
+    ],
+    "fallback": "corporate",
+    "labels": {
+      "bank": "Ngân hàng",
+      "securities": "Chứng khoán",
+      "insurance": "Bảo hiểm",
+      "corporate": "Doanh nghiệp"
+    },
+    "primaryMultiple": {
+      "bank": "pb",
+      "securities": "pb",
+      "insurance": "pb",
+      "corporate": "pe"
+    },
+    "_primaryMultiple": "Financials are valued on book (their assets are marked close to market, earnings swing with provisions and trading gains): P/B first. Everyone else on earnings: P/E first. Both multiples are always computed and shown."
+  },
+  "ratioCodes": {
+    "_why": "The quarterly ratio history fetched per template (one request each, newest first). Codes absent for a template simply come back empty.",
+    "common": [
+      "NET_SALES_QR",
+      "NET_SALES_TR",
+      "NET_SALES_QR_GRYOY",
+      "NET_SALES_TR_GRYOY",
+      "NET_SALES_TR_GR3YR",
+      "NET_SALES_YD",
+      "NET_PROFIT_QR",
+      "NET_PROFIT_TR",
+      "NET_PROFIT_QR_GRYOY",
+      "NET_PROFIT_TR_GRYOY",
+      "NET_PROFIT_TR_GR3YR",
+      "NET_PROFIT_YD",
+      "EPS_TR",
+      "EPS_YD",
+      "EPS_QR_GRYOY",
+      "EPS_TR_GRYOY",
+      "EPS_TR_GR3YR",
+      "ROAE_TR_AVG5Q",
+      "ROAA_TR_AVG5Q",
+      "BVPS_AQ",
+      "OWNERS_EQUITY_AQ",
+      "TOTAL_ASSETS_AQ",
+      "OUTSTANDING_SHARES",
+      "FREEFLOAT",
+      "STATE_OWNERSHIP",
+      "FOREIGN_OWNERSHIP",
+      "NET_MARGIN_QR",
+      "NET_MARGIN_TR",
+      "DIVIDEND_PAYOUT_TR",
+      "DIVIDEND_PAID_TR",
+      "SHARES_ISSUE_PCT",
+      "ESOP_PCT",
+      "BUYBACK_TREAS_CR_3Y",
+      "FINANCIAL_LEVERAGE_AQ",
+      "EQUITY_TO_ASSET_AQ",
+      "NET_PROFIT_YD_GRYOY",
+      "NET_SALES_YD_GRYOY",
+      "EPS_YD_GRYOY"
+    ],
+    "bank": [
+      "NET_INTEREST_MARGIN_TR_AVG5Q",
+      "BAD_LOANS_RATIO_AQ",
+      "PROVISION_BAD_LOANS_AQ",
+      "DOUBTFUL_EXPENSES_TO_LOANS_TR_AVG5Q",
+      "OVERDUE_LOANS_RATIO_AQ",
+      "LOANS_TO_DEPOSIT_AQ",
+      "CUSTOMER_LOANS_AQ_GRYOY",
+      "INTEREST_INCOME_RATIO_TR",
+      "NON_INTEREST_INCOME_RATIO_TR",
+      "NET_SERVICE_INCOME_RATIO_TR",
+      "DEPOSIT_TO_ASSET_AQ",
+      "OPERATING_INCOME_TR_GRYOY",
+      "OPERATING_INCOME_QR_GRYOY",
+      "OPERATING_INCOME_YD",
+      "OPERATING_INCOME_YD_GRYOY"
+    ],
+    "securities": [
+      "LOANS_TO_EQUITY_AQ",
+      "FVTPL_AFS_TO_EQUITY_AQ",
+      "HTM_TO_EQUITY_AQ",
+      "GROSS_MARGIN_TR",
+      "DEBT_TO_EQUITY_AQ",
+      "CURRENT_RATIO_AQ",
+      "TOTAL_SALES_QR_GRYOY",
+      "TOTAL_SALES_TR_GRYOY",
+      "OPERATING_PROFIT_TR_GRYOY",
+      "TOTAL_SALES_YD_GRYOY"
+    ],
+    "insurance": [
+      "COMBINED_RATIO_TR",
+      "GROSS_MARGIN_TR",
+      "DEBT_TO_EQUITY_AQ",
+      "CURRENT_RATIO_AQ",
+      "TOTAL_SALES_QR_GRYOY",
+      "TOTAL_SALES_TR_GRYOY",
+      "FINANCIAL_INCOME_TR_GRYOY",
+      "TOTAL_SALES_YD_GRYOY"
+    ],
+    "corporate": [
+      "GROSS_MARGIN_QR",
+      "GROSS_MARGIN_TR",
+      "OPERATING_EBIT_MARGIN_TR",
+      "OPERATING_EBITDA_MARGIN_TR",
+      "DEBT_TO_EQUITY_AQ",
+      "NET_CASH_TO_EQUITY_AQ",
+      "CURRENT_RATIO_AQ",
+      "QUICK_RATIO_AQ",
+      "INTEREST_COVERAGE_TR",
+      "ROIC_TR_AVG5Q",
+      "TOTAL_SALES_QR_GRYOY",
+      "TOTAL_SALES_TR_GRYOY",
+      "GROSS_PROFIT_TR_GRYOY",
+      "CFO_TO_SALES_TR",
+      "CASH_CONVERSION_CYCLE_TR_AVG5Q",
+      "TOTAL_SALES_YD_GRYOY"
+    ],
+    "_bankRevenue": "A bank's NET_SALES is its net interest income (VCB 9M/2026: NET_SALES_YD 57.179 tỷ = OPERATING_INCOME_YD 72.983 tỷ × INTEREST_INCOME_RATIO_YD 0,783). Its revenue line is total operating income, rebuilt per quarter from OPERATING_INCOME_YD (Q1 = YTD, later quarters = YTD minus the previous quarter end of the same year)."
+  },
+  "canslim": {
+    "_why": "O'Neil's seven letters, measured with what VNDirect and the user's terminal expose. Verdicts: pass / warn / fail / na (no data). The thresholds are O'Neil's where the data matches his (25 % quarterly and annual growth, ROE 17 %, RS 80, within 15 % of the high); the warn band is a VN-market cushion. A = net profit, not EPS: Vietnamese issuers pay stock dividends almost every year and VNDirect's EPS history is not restated, so a 3-year EPS growth understates the business (VCB 30/9/2026: EPS 3y −3,5 %/yr vs net profit +7,7 %/yr on +50 % more shares). The quarterly C compares the same year's share base, so VNDirect's quarterly EPS growth equals profit growth there.",
+    "C": {
+      "name": "Lợi nhuận quý gần nhất",
+      "passPct": 25,
+      "warnPct": 15,
+      "salesPassPct": 20,
+      "_sales": "Sales growth is evidence, not a gate: a bank's 'net sales' is total operating income."
+    },
+    "A": {
+      "name": "Tăng trưởng lợi nhuận năm",
+      "growthPassPct": 25,
+      "growthWarnPct": 15,
+      "roePassPct": 17,
+      "roeWarnPct": 12,
+      "years": 3
+    },
+    "N": {
+      "name": "Giá so với đỉnh 52 tuần",
+      "passWithinPct": 15,
+      "warnWithinPct": 25,
+      "_note": "New products, new management and other news cannot be read from ratios: the criterion carries a 'cần người đọc' note."
+    },
+    "S": {
+      "name": "Cung cầu cổ phiếu",
+      "udPass": 1.2,
+      "udWarn": 0.9,
+      "sessions": 50,
+      "esopWarnPct": 2,
+      "issueWarnPct": 10,
+      "_why": "O'Neil's supply and demand read on the tape: total volume of up sessions over total volume of down sessions in the last 50 sessions (SSI bars). Share issues (SHARES_ISSUE_PCT, ESOP_PCT) are evidence: a stock dividend adds shares without diluting value, a cash issue or ESOP above the cap does."
+    },
+    "L": {
+      "name": "Dẫn dắt hay tụt hậu",
+      "passRs": 80,
+      "warnRs": 70,
+      "field": "rs_52w",
+      "_why": "The terminal's RS rating over 52 weeks (the user's own screener), read from .review-cache/<DATE>-universe.json; RS 3M and 1M ride along as evidence."
+    },
+    "I": {
+      "name": "Tổ chức và khối ngoại",
+      "passChangePp": 0.5,
+      "failChangePp": -0.5,
+      "quarters": 4,
+      "_why": "Fund holdings are not exposed; foreign ownership is the institutional money VNDirect reports per quarter. Its change over 4 quarters, in percentage points; state ownership is context, not a signal."
+    },
+    "M": {
+      "name": "Xu hướng thị trường",
+      "pass": [
+        "CONFIRMED_UPTREND"
+      ],
+      "warn": [
+        "UNDER_PRESSURE"
+      ],
+      "fail": [
+        "RALLY_ATTEMPT",
+        "CORRECTION"
+      ],
+      "dangerAt": 5,
+      "_why": "The market-review state machine of the same session (content/review-daily.facts.json, or the weekly pack): O'Neil buys only in a confirmed uptrend. A confirmed uptrend with 5+ distribution days (the user's danger level) is a warn."
+    },
+    "overall": {
+      "strong": 6,
+      "partial": 4,
+      "_why": "Seven letters: 6+ pass with M passing = đạt CANSLIM; 4–5 = đạt một phần; fewer = chưa đạt."
+    }
+  },
+  "valuation": {
+    "windowsYears": [
+      1,
+      3,
+      5
+    ],
+    "primaryWindowYears": 5,
+    "bandSd": 1,
+    "seriesSampling": "weekly",
+    "_bands": "A multiple below its 5-year mean minus one standard deviation is 'thấp', above mean plus one sd 'cao', between them 'hợp lý'. The price bounds are the band multiples times today's BVPS (P/B) or trailing EPS (P/E), in thousand VND. These are valuation ZONES of the stock against its own history, not a price call.",
+    "justifiedPb": {
+      "costOfEquityPct": 13,
+      "growthPct": 6,
+      "sensitivity": {
+        "costOfEquityPct": [
+          12,
+          13,
+          14
+        ],
+        "growthPct": [
+          5,
+          6,
+          7
+        ]
+      },
+      "_why": "Gordon growth on book value: P/B = (ROE − g) / (r − g). r = 13 %: Vietnam's 10-year government yield near 3 % plus a 10 % equity premium (beta ~1); g = 6 %: a long-run nominal growth below r. Both are assumptions, so the JSON and the PDF always print the 3×3 grid beside the point value.",
+      "costOfEquityParts": {
+        "bondYieldPct": 3,
+        "equityPremiumPct": 10,
+        "_why": "The r of the note on the justified-P/B page is printed from these two numbers (review 2026-12-01: no hard-coded 3% in the PDF). Keep costOfEquityPct = bondYieldPct + equityPremiumPct."
+      },
+      "_roeAxis": "Review 2026-12-01: ROE is the shakiest input, so justifiedPb.roeAxis prices the P/B at three ROE readings at the base r and g: normalised (the exceptional quarter of pe.ttmSkew swapped for the mean of the other three — ROE × normalizedTtm / ttm), the average of the last 12 quarterly ROE readings, and the trailing four quarters. When a quarter skews the TTM, justifiedPb.normalized holds the normalised value and verdict.vsRoe reads its zone on it (basis \"normalized\"); both readings stay in the json."
+    },
+    "zoneWords": {
+      "low": "thấp",
+      "fair": "hợp lý",
+      "high": "cao"
+    },
+    "ttmSkew": {
+      "ratio": 1.5,
+      "_why": "Audit 2026-12-01: a trailing P/E is only as steady as its four quarters. When one quarter of the TTM window earns more than 1,5× the mean of the other three (VCB Q2/2026: 14.542 tỷ = 1,61 × 9.051), fa.json adds valuation.pe.ttmSkew — the P/E with that quarter replaced by the mean of the other three, where it sits in the 5-year P/E window — and the risks, summary and PDF say the low P/E is partly one exceptional quarter."
+    },
+    "vsRoe": {
+      "nearPct": 10,
+      "words": {
+        "low": "thấp",
+        "near": "gần hợp lý",
+        "high": "cao"
+      },
+      "_why": "Audit 2026-12-01: the 5-year band spans a fall in profitability (VCB ROE 24,4% in 2022 → 17,6%), so a 'thấp' against history can be mostly de-rating. verdict.vsRoe sets today's P/B against the P/B that today's ROE justifies ((ROE − g)/(r − g)): within ±10% = 'gần hợp lý'.",
+      "_basis": "verdict.vsRoe.zone/diffPct are read on the normalised justified P/B when pe.ttmSkew exists (basis normalized, pbJustifiedUsed), else on the TTM one (basis ttm); zoneTtm/diffPctTtm and zoneNormalized/diffPctNormalized keep both."
+    },
+    "vsPeers": {
+      "nearPct": 15,
+      "roeNearPts": 2,
+      "words": {
+        "low": "thấp hơn nhóm",
+        "near": "ngang nhóm",
+        "high": "cao hơn nhóm"
+      },
+      "_why": "Review 2026-12-01: a stock cheap against its own history can still be one of the dearest of its group (VCB 27/11/2026: P/B 1,62 vs bank median 1,11, 3rd highest of 18, at a median ROE). verdict.vsPeers compares the stock's own VNDirect P/B of the peer day with the peer median (stock excluded): within ±15% = ngang nhóm; its ROE within ±2 points of the median ROE = near."
+    }
+  },
+  "peers": {
+    "_why": "Peer medians for P/E, P/B and ROE. Financials use a fixed list of liquid listed names; other templates take the stock's ICB group from content/review/industries.json and keep the largest by market cap.",
+    "bank": [
+      "VCB",
+      "BID",
+      "CTG",
+      "TCB",
+      "MBB",
+      "ACB",
+      "VPB",
+      "HDB",
+      "STB",
+      "VIB",
+      "TPB",
+      "LPB",
+      "SHB",
+      "MSB",
+      "OCB",
+      "SSB",
+      "EIB",
+      "NAB"
+    ],
+    "securities": [
+      "SSI",
+      "VND",
+      "VCI",
+      "HCM",
+      "SHS",
+      "MBS",
+      "VIX",
+      "FTS",
+      "BSI",
+      "CTS",
+      "VDS",
+      "AGR",
+      "ORS"
+    ],
+    "insurance": [
+      "BVH",
+      "BMI",
+      "PVI",
+      "MIG",
+      "PGI",
+      "BIC",
+      "VNR",
+      "PTI"
+    ],
+    "icbMax": 12,
+    "industriesFile": "content/review/industries.json"
+  },
+  "text": {
+    "_lint": "Every Vietnamese string fa.json and the PDF emit is checked against FORBIDDEN (call words) and ROLE_FORBIDDEN (targets, certainty) of scripts/review/lib/symbol-review.mjs, minus `allow`: words that are fundamentals, not calls.",
+    "allow": [
+      "vay",
+      "ký quỹ",
+      "margin",
+      "phần trăm",
+      "một phần ba"
+    ],
+    "_allow": "'cho vay khách hàng' is a bank KPI and 'cho vay ký quỹ' (margin lending) a broker KPI; percent signs are written as %, never spelled out; a third never appears.",
+    "extraForbidden": [
+      "định giá mục tiêu",
+      "giá hợp lý là",
+      "nên nắm giữ",
+      "nên tích lũy",
+      "mua vào",
+      "bán ra"
+    ]
+  },
+  "market": {
+    "dailyFacts": "content/review-daily.facts.json",
+    "weeklyFacts": "content/review-weekly.facts.json",
+    "universe": ".review-cache/<DATE>-universe.json"
+  },
+  "assetQuality": {
+    "qoq": {
+      "creditCostRatio": 1.5,
+      "nplUpPts": 0.1,
+      "coverageDownPts": 20,
+      "toiProfitGapPts": 20
+    },
+    "_why": "Review 2026-12-01 (VCB Q3/2026: thu nhập hoạt động +40,9% but profit +0,1%, credit cost 0,28% → 0,58% in one quarter, NPL 0,61% → 0,71%, coverage 279% → 243%): a bank's asset quality is read quarter on quarter too. Flags (fa.assetQuality.qoq): credit cost (VNDirect DOUBTFUL_EXPENSES_TO_LOANS_TR_AVG5Q, trailing 4 quarters) at least 1,5× the previous quarter, NPL up 0,1 point or more, coverage down 20 points or more; and when operating income YoY beats profit YoY by more than 20 points, one sentence points at costs and provisions. A flagged NPL or coverage is not listed as a strength."
+  }
+}

@@ -100,12 +100,19 @@ const paceOf = (scene, lines) => {
   );
   // A spelled ticker needs the same care as a figure: slower, and worth several takes.
   const isKey = (k) => pinned.has(k) || FIGURE_RE.test(lines[k]) || (SPELL != null && TICKER_RE.test(lines[k]));
+  // The scene's own pace (market-review requests `pace`, user 2026-10-28: "speed up the voice of the scene 01, 02, 03"):
+  // multiplies the speed and the pauses voice.pace picks, so key sentences stay slower than the rest of their scene.
+  // `slow` lists sentences the multiplier must not hurry (2026-11-01: the weekly watch's two-figure sentence lost its
+  // last figure in every one of ~24 takes at ×1.15, and was heard whole at voice.pace's own speed on 31/10).
+  const vp = scene.voicePace ?? {};
   return lines.map((line, k) => {
     let speed = sp[role] ?? sp.default ?? 1;
     if (isKey(k) && sp.key != null) speed = sp.key;
+    if (!(vp.slow ?? []).includes(k)) speed *= vp.speed ?? 1;
     let pauseAfter = pa[role] ?? pa.default ?? PAUSE;
     if (/\?\s*$/.test(line) && pa.question != null) pauseAfter = pa.question;
     if (k + 1 < lines.length && isKey(k + 1) && pa.beforeKey != null) pauseAfter = Math.max(pauseAfter, pa.beforeKey);
+    pauseAfter *= vp.pause ?? 1;
     // key: worth several takes (scripts/tts_takes.py) — the hook's lines included.
     return {speed: Math.round(speed * 100) / 100, pauseAfter: Math.round(pauseAfter * 100) / 100, key: isKey(k) || role === 'hook'};
   });

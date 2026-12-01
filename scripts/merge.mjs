@@ -92,6 +92,7 @@ const scenes = reel.scenes.map((scene) => {
     beats,
     visual: w.visual,
     ...(scene.headline ? {headline: scene.headline} : {}),
+    ...(scene.voicePace ? {voicePace: scene.voicePace} : {}),
     ...(Array.isArray(w.citedFacts) && w.citedFacts.length ? {citedFacts: w.citedFacts} : {}),
     ...(keepTiming && audio ? {audio, sentenceStarts} : {}),
   };

@@ -30,6 +30,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {topMatches} from './lib/screener-rows.mjs';
+import {requestKey, requestsPath} from './lib/requested.mjs';
 
 const read = (root, rel) => {
   try { return JSON.parse(readFileSync(resolve(root, rel), 'utf8')); } catch { return null; }
@@ -74,6 +75,10 @@ export default function reviewChecks(reel, {root, rules: R}) {
   // to review"): its review scene is a pick scene on its own chart, checked like a requested pick's.
   const SECTOR_LEADER = F.screener?.sectorLeader ?? null;
   const isSectorLeaderScene = (s) => !!SECTOR_LEADER && (s.role === 'pick' || s.role === 'leader') && new RegExp(`/${SECTOR_LEADER.symbol.toLowerCase()}-(fireant|terminal)\\.png$`).test(String(s.visual?.src));
+  // The daily's weekly list (user 2026-11-22): a name dropped off it today is reviewed in a pick scene right after the board —
+  // not one of the user's picks (facts.mjs keeps it out of screener.requested), so the picks' own order check skips it.
+  const DROPPED = F.screener?.weeklist?.reviews ?? [];
+  const isDroppedScene = (s) => s.role === 'pick' && DROPPED.some((L) => new RegExp(`/${L.symbol.toLowerCase()}-(fireant|terminal)\\.png$`).test(String(s.visual?.src)));
 
   // ---------------------------------------------------------------- review-fresh
   {
@@ -98,7 +103,9 @@ export default function reviewChecks(reel, {root, rules: R}) {
     else add('review-fresh', 'pass', `${F.screener?.unavailable ? 'every photo is' : 'screener cache and every photo are'} from after the ${session} close`);
     if (F.screener?.unavailable) {
       add('review-screener', 'warn', 'no screener in this edition — no filter board, no stock review',
-        `${F.screener.unavailable}; once the terminal answers: node scripts/review/pull.mjs, facts.mjs, shots.mjs --only=leaders, the symbol reviews, scaffold.mjs --force, then the writer for the new scenes`);
+        // The daily suggests and reviews nothing by rule from rules.formats.daily.leaders.suggestOnly.since on (user 2026-11-09):
+        // once the terminal answers there is no leader chart or review to make — only the boards and the page's suggestions.
+        `${F.screener.unavailable}; once the terminal answers: node scripts/review/pull.mjs, facts.mjs, ${F.screener?.leaders?.byRule === false && Array.isArray(F.screener?.leaders?.suggested) ? 'scaffold.mjs --force, then the writer for the new scenes — the stock reviews wait for the user\'s picks on the review page (formats.daily.leaders.suggestOnly)' : 'shots.mjs --only=leaders, the symbol reviews, scaffold.mjs --force, then the writer for the new scenes'}`);
     }
   }
 
@@ -179,6 +186,11 @@ export default function reviewChecks(reel, {root, rules: R}) {
       ...(F.screener.requested ?? []),
       ...(F.screener.sectorLeader ? [F.screener.sectorLeader] : []),
       ...(F.screener.spike?.gainers ?? []), ...(F.screener.spike?.losers ?? []),
+      // A board of one page per filter (2026-10-25) prints every name of its groups; the picks list every pick.
+      ...tableScenes.flatMap((k) => (F.screener[k]?.groups ?? []).flatMap((g) => g.top ?? [])),
+      ...(F.screener.picklist?.rows ?? []),
+      // The daily's weekly list (2026-11-22) prints every name of the latest weekly's list; the ones dropped today are reviewed.
+      ...(F.screener.weeklist?.rows ?? []), ...(F.screener.weeklist?.reviews ?? []),
     ].map((x) => x.symbol));
     for (const s of reel.scenes) {
       // A table scene lists the tickers of the rows its photo shows (plates over the company names, user
@@ -223,7 +235,7 @@ export default function reviewChecks(reel, {root, rules: R}) {
     {
       // The weekly's sector leader (screener.sectorLeader, user 2026-10-10) is a pick scene of its own, right after the
       // sectors scene; the user's picks are checked without it.
-      const picks = reel.scenes.filter((s) => s.role === 'pick' && !isSectorLeaderScene(s));
+      const picks = reel.scenes.filter((s) => s.role === 'pick' && !isSectorLeaderScene(s) && !isDroppedScene(s));
       for (const s of reel.scenes.filter(isSectorLeaderScene)) {
         const at = reel.scenes.indexOf(s);
         if (reel.scenes[at - 1]?.role !== 'sectors') bad.push(`${s.id}: the sector leader ${F.screener.sectorLeader.symbol}'s review should come right after the sectors scene, it follows ${reel.scenes[at - 1]?.role ?? 'nothing'}`);
@@ -273,7 +285,9 @@ export default function reviewChecks(reel, {root, rules: R}) {
       const rows = s.visual.rows ?? [];
       const shown = rows.map((r) => r.symbol).join(' ');
       const want = top.slice(0, rows.length).map((r) => r.symbol).join(' ');
-      if (shown !== want) bad.push(`${s.id}: the board's rows are ${shown || '—'}, the fact pack's (RS 1M) are ${want || '—'}`);
+      // A board of one page per filter (the weekly's watchlist, 2026-10-25) is read page by page: review-momentum checks
+      // each page against the pack's groups; its `rows` are only every name the pages show, once.
+      if (shown !== want && !s.visual.groups?.length) bad.push(`${s.id}: the board's rows are ${shown || '—'}, the fact pack's (RS 1M) are ${want || '—'}`);
       const legacy = rows.filter((r) => r.both || r.all3 || r.pick).map((r) => r.symbol);
       if (legacy.length || s.visual.legend) bad.push(`${s.id}: the board still marks names shared with another filter (${legacy.length ? `both/all3/pick on ${legacy.join(', ')}` : 'a legend'}) — re-run scaffold.mjs (user 2026-10-05: no shared-filter marks; the focus rows replace them)`);
       // A board followed by the picks list (2026-10-18) lights none: the list shows and lights the picks itself.
@@ -379,7 +393,7 @@ export default function reviewChecks(reel, {root, rules: R}) {
     // facts.mjs carries only reviews that pass lib/symbol-review.mjs. Terminal-photo leaders predate both: skip.
     const onFireant = reel.scenes.filter((s) => (s.role === 'leader' || s.role === 'pick') && /-fireant\.png$/.test(String(s.visual?.src)));
     // The requested names' pick scenes are written from a review too (user 2026-10-05), and so is the sector leader's (2026-10-10).
-    const top = [...(F.screener?.leaders?.top ?? []), ...(F.screener?.requested ?? []), ...(SECTOR_LEADER ? [SECTOR_LEADER] : [])];
+    const top = [...(F.screener?.leaders?.top ?? []), ...DROPPED, ...(F.screener?.requested ?? []), ...(SECTOR_LEADER ? [SECTOR_LEADER] : [])];
     // A daily with no name in all three filters and no requested name has no review scene at all (since 2026-10-06).
     const reviews = reel.scenes.filter((s) => s.role === 'leader' || s.role === 'pick').length;
     if (!reviews) add('review-symbols', 'skip', 'no symbol review scene in this edition — no symbol review expected');
@@ -400,7 +414,7 @@ export default function reviewChecks(reel, {root, rules: R}) {
     // lời một nửa". A review scene whose symbol review carries `roles` (symbol-reviewer/3, §6b/§6c) ends on a third beat
     // "Hành động" (the role plates on their lines) and says both roles.
     const ROLES_SINCE = '2026-10-07';
-    const bySym = new Map([...(F.screener?.leaders?.top ?? []), ...(F.screener?.requested ?? []), ...(SECTOR_LEADER ? [SECTOR_LEADER] : [])].map((L) => [L.symbol, L]));
+    const bySym = new Map([...(F.screener?.leaders?.top ?? []), ...DROPPED, ...(F.screener?.requested ?? []), ...(SECTOR_LEADER ? [SECTOR_LEADER] : [])].map((L) => [L.symbol, L]));
     const scenes = reel.scenes.filter((s) => (s.role === 'leader' || s.role === 'pick') && /-fireant\.png$/.test(String(s.visual?.src)));
     const bad = [];
     const noRoles = [];
@@ -445,7 +459,16 @@ export default function reviewChecks(reel, {root, rules: R}) {
       if (level != null && !text.includes(Number(level).toFixed(2).replace('.', ','))) bad.push(`the level ${Number(level).toFixed(2)} that changes the state is not on screen`);
       // Out of an uptrend the count no longer moves the state: a correction (or an attempt) ends on an FTD (2026-10-08).
       const outOfUptrend = F.state.status === 'CORRECTION' || F.state.status === 'RALLY_ATTEMPT';
-      if (outOfUptrend ? !/FTD/.test(text) : !/phân phối/i.test(text)) bad.push(outOfUptrend ? 'the FTD rule — the way out of the correction — is not on screen' : 'the distribution-day tripwire is not on screen');
+      // The FTD session itself (user 2026-11-04: "Remove the sentence: Chỉ cần thêm bốn phiên phân phối nữa là xu hướng bắt đầu
+      // chịu áp lực … since all the DD already ignore and cancel"): the count was just cleared, so the payoff shows what fails the
+      // new uptrend — the FTD's rally low ("Thủng … → FTD thất bại") — not a distribution-day tripwire (scaffold.mjs ftdDay).
+      // Extended 2026-11-05 to every confirmed-uptrend session with no distribution day on the count (user: "… since the market
+      // not have any DD session?"): no tripwire line on screen, so the payoff is the uptrend's failure level (scaffold.mjs noDd).
+      // Raised 2026-11-09 to every count under rules.distribution.ladderFrom (2 — user: "until the market have 2 DD, the sentence
+      // appear"): one distribution day shows no tripwire either.
+      // The weekly follows the same rule from 2026-11-15 (scaffold.mjs noDd): its plan no longer says the tripwire at one DD.
+      const ftdDay = F.state.status === 'CONFIRMED_UPTREND' && (F.distribution?.count ?? 0) < (R.distribution?.ladderFrom ?? 1);
+      if (outOfUptrend || ftdDay ? !/FTD/.test(text) : !/phân phối/i.test(text)) bad.push(outOfUptrend ? 'the FTD rule — the way out of the correction — is not on screen' : ftdDay ? `fewer than ${R.distribution?.ladderFrom ?? 1} distribution day(s) on the count: what fails the uptrend (its rally low → FTD thất bại) is not on screen` : 'the distribution-day tripwire is not on screen');
       // The user's danger level: the payoff names it while it is the next threshold, and keeps the warning once reached.
       const notes = [];
       const said = /nguy hiểm/i.test(`${w.narration ?? ''} ${text}`);
@@ -540,11 +563,42 @@ export default function reviewChecks(reel, {root, rules: R}) {
         const S = F.screener?.[s.role];
         if (!S) { bad.push(`${s.id}: the fact pack has no screener.${s.role} — run node scripts/review/facts.mjs --format=${fk}`); continue; }
         const rows = s.visual?.type === 'board' ? s.visual.rows ?? [] : [];
+        // One page per filter (2026-10-25 — user: "each image with its filter to easy see"): the pages are the pack's groups,
+        // in order — label, count, and the rows by RS 1M with the pack's week — and nothing else is drawn.
+        if (own[s.role].board?.groups) {
+          const PG = S.groups ?? [];
+          // A group may turn over several pages (twenty a page, 2026-10-25 evening): its pages, in order, make up the group.
+          const VG = [];
+          for (const pg of s.visual?.groups ?? []) {
+            const last = VG[VG.length - 1];
+            if (last && last.label === pg.label && pg.page > 1) last.rows = [...last.rows, ...(pg.rows ?? [])];
+            else VG.push({label: pg.label, count: pg.count, rows: [...(pg.rows ?? [])]});
+          }
+          if (!PG.length) bad.push(`${s.id}: the pack has no screener.${s.role}.groups — node scripts/review/facts.mjs --format=${fk}`);
+          else if (VG.map((g) => g.label).join() !== PG.map((g) => g.label).join()) bad.push(`${s.id}: pages ${VG.map((g) => g.label).join(', ') || '—'} are not the pack's ${PG.map((g) => g.label).join(', ')} — scaffold.mjs --format=${fk} --force`);
+          else {
+            for (const [k, g] of VG.entries()) {
+              const p = PG[k];
+              if (g.count !== p.count) bad.push(`${s.id}: page ${g.label} counts ${g.count}, the pack ${p.count}`);
+              if (g.rows.map((r) => r.symbol).join() !== p.top.map((x) => x.symbol).join()) bad.push(`${s.id}: page ${g.label} shows ${g.rows.map((r) => r.symbol).join(', ')}, the pack's are ${p.top.map((x) => x.symbol).join(', ')}`);
+              for (let i = 1; i < p.top.length; i++) if (p.top[i - 1].rs1m < p.top[i].rs1m) { bad.push(`${s.id}: the pack's page ${g.label} is not in RS 1M order at #${i + 1}`); break; }
+              for (const r of g.rows) {
+                const x = p.top.find((y) => y.symbol === r.symbol);
+                if (x && (r.rs1m !== x.rs1m || (r.weekChangePercent ?? null) !== (x.weekChangePercent ?? null))) bad.push(`${s.id}: page ${g.label} ${r.symbol} shows RS 1M ${r.rs1m} · ${r.weekChangePercent ?? '—'}% tuần, the pack ${x.rs1m} · ${x.weekChangePercent ?? '—'}%`);
+              }
+            }
+          }
+          if (rows.some((r) => r.focus)) bad.push(`${s.id}: a page-per-filter board lights no row — the picks list after it shows the picks`);
+          continue;
+        }
         const want = (S.top ?? []).slice(0, Math.min(own[s.role].top ?? 10, own[s.role].board?.scroll ? 40 : 10));
         if (rows.map((r) => r.symbol).join() !== want.map((x) => x.symbol).join()) bad.push(`${s.id}: rows ${rows.map((r) => r.symbol).join(', ') || '—'} are not the pack's ${want.map((x) => x.symbol).join(', ') || '—'}`);
         // `order: overlapFirst` (the watchlist since 2026-10-18 evening): the names another filter also found first, then the
-        // base filter's own — RS 1M descending inside each group.
-        const group = (x) => (own[s.role].order === 'overlapFirst' && (x.filters ?? []).length > 1 ? 1 : 0);
+        // base filter's own — RS 1M descending inside each group. A union board that still draws the filter chips was built that
+        // way too (the daily's shortlist up to 2026-11-22: RS Strong + Uptrend, both first) — an edition of before the user dropped
+        // Uptrend ("Remove the uptrend filter …") keeps passing; the one-filter board is plain RS 1M order.
+        const overlapFirst = own[s.role].order === 'overlapFirst' || (own[s.role].match === 'any' && (s.visual?.columns ?? []).includes('filters'));
+        const group = (x) => (overlapFirst && (x.filters ?? []).length > 1 ? 1 : 0);
         // The names the user added to the table (`added`, 2026-10-18) follow its own rows in the order picked — no rank order.
         const ranked = want.filter((x) => !x.added);
         if (want.findIndex((x) => x.added) >= 0 && want.slice(want.findIndex((x) => x.added)).some((x) => !x.added)) bad.push(`${s.id}: a name the user added sits before one of the table's own rows — added names come last`);
@@ -554,7 +608,10 @@ export default function reviewChecks(reel, {root, rules: R}) {
           if (g0 < g1) { bad.push(`${s.id}: #${i + 1} ${ranked[i].symbol} has more filters than #${i} — the names another filter found come first`); break; }
           if (g0 === g1 && (ranked[i - 1].rs1m ?? -1) < (ranked[i].rs1m ?? -1)) { bad.push(`${s.id}: the pack's rows are not in RS 1M order at #${i + 1}`); break; }
         }
-        const notPicked = want.filter((x) => x.added && !(F.screener?.requested ?? []).some((q) => q.symbol === x.symbol)).map((x) => x.symbol);
+        // The names the user asked the board's last beat to keep (requests `show`, 2026-10-23) are appended the same way when the
+        // board does not list them (facts.mjs addedRows) — 26/10: the previous weekly's picks PVD, VOS, GEX, STB.
+        const shownOn = new Set((read(root, requestsPath(requestKey(reel.format, session)))?.show ?? []).filter((x) => x?.scene === s.role).flatMap((x) => x.symbols ?? []).map((t) => String(t).toUpperCase()));
+        const notPicked = want.filter((x) => x.added && !(F.screener?.requested ?? []).some((q) => q.symbol === x.symbol) && !shownOn.has(x.symbol)).map((x) => x.symbol);
         if (notPicked.length) bad.push(`${s.id}: ${notPicked.join(', ')} added to the table but not among the requested names`);
         for (const r of rows) {
           const x = want.find((w) => w.symbol === r.symbol);
@@ -563,7 +620,8 @@ export default function reviewChecks(reel, {root, rules: R}) {
           if (r.weekChangePercent != null && r.weekChangePercent !== x.weekChangePercent) bad.push(`${s.id}: ${r.symbol} shows ${r.weekChangePercent}% for the week, the pack says ${x.weekChangePercent}`);
           // The watchlist (a union scene, 2026-10-18): every filter that found the name is a chip on its row — the pack's
           // filters, no more, no less (user: "If the symbol have many fiter listing it on the table for me").
-          if (['any', 'base'].includes(own[s.role]?.match)) {
+          // (only a board that shows the chips — the daily's shortlist lists one filter since 2026-11-22 and draws none)
+          if (['any', 'base'].includes(own[s.role]?.match) && (s.visual?.columns ?? []).includes('filters')) {
             const shown = [...(r.filters ?? [])].sort().join(' + ');
             const said = [...(x.filters ?? [])].sort().join(' + ');
             if (shown !== said) bad.push(`${s.id}: ${r.symbol} shows the filters ${shown || '—'}, the pack says ${said || '—'}`);
@@ -633,6 +691,48 @@ export default function reviewChecks(reel, {root, rules: R}) {
         if (pb.length) add('review-picklist', 'fail', `${pb.length} picks-list problem(s)`, pb.join('; '));
         else add('review-picklist', 'pass', `${PL.rows.length} picks with their filters and watch prices (${PL.rows.map((x) => `${x.symbol} ▲${x.watchUp ?? '—'} ▼${x.watchDown ?? '—'}`).join(' · ')}); lit = the chart reviews that follow`);
       }
+    }
+  }
+
+  // ---------------------------------------------------------------- review-weeklist (daily, 2026-11-22)
+  // The daily's weekly list (user 2026-11-22: "add another scene about the stock must be consider on the weekly review and be
+  // have any stock be excluded by the end of the session today … If the stock be excluded on the consider listing also have the
+  // review with this stock for me"; lib/weeklist.mjs): the board shows the pack's rows — each name's price, VƯỢT, THỦNG and
+  // status chip as the pack has them — and every name dropped today that has a photo is reviewed in a pick scene right after
+  // the board, in the board's order.
+  {
+    const WLP = F.screener?.weeklist;
+    const wants = (R.formats?.[reel.format]?.roles ?? []).includes('weeklist');
+    const board = reel.scenes.find((s) => s.role === 'weeklist');
+    if (wants || board) {
+      const bad = [];
+      let warn = null;
+      if (!WLP?.rows?.length) {
+        if (board) bad.push(`${board.id}: a weekly-list scene but the pack has no screener.weeklist rows — facts.mjs --format=${reel.format}`);
+      } else if (!board) bad.push(`the pack carries the ${WLP.weekDm} weekly list (${WLP.count} names) but the reel has no weeklist scene — scaffold.mjs --format=${reel.format} --force`);
+      else {
+        const rows = board.visual?.rows ?? [];
+        if (rows.map((r) => r.symbol).join() !== WLP.rows.map((x) => x.symbol).join()) bad.push(`${board.id}: rows ${rows.map((r) => r.symbol).join(', ')} are not the pack's list ${WLP.rows.map((x) => x.symbol).join(', ')}`);
+        for (const r of rows) {
+          const x = WLP.rows.find((y) => y.symbol === r.symbol);
+          if (!x) continue;
+          for (const k of ['price', 'watchUp', 'watchDown']) if ((r[k] ?? null) !== (x[k] ?? null)) bad.push(`${board.id}: ${r.symbol} shows ${k} ${r[k] ?? '—'}, the pack says ${x[k] ?? '—'}`);
+          if (r.status?.kind !== x.status || r.status?.label !== x.label) bad.push(`${board.id}: ${r.symbol} wears ${r.status?.kind ?? '—'} "${r.status?.label ?? ''}", the pack says ${x.status} "${x.label}"`);
+        }
+        const at = reel.scenes.indexOf(board);
+        const photoOf = (sym) => new RegExp(`/${sym.toLowerCase()}-(fireant|terminal)\\.png$`);
+        const shot = DROPPED.filter((L) => reel.scenes.some((s) => isDroppedScene(s) && photoOf(L.symbol).test(String(s.visual?.src))));
+        for (const [k, L] of shot.entries()) {
+          const s = reel.scenes[at + 1 + k];
+          if (!s || !isDroppedScene(s) || !photoOf(L.symbol).test(String(s.visual?.src))) bad.push(`the review of ${L.symbol} (dropped today) should be scene ${at + 2 + k}, right after ${board.id}${k ? ' and the drops before it' : ''}`);
+        }
+        const missing = DROPPED.filter((L) => !shot.includes(L)).map((L) => L.symbol);
+        if (missing.length) warn = [`${missing.join(', ')} dropped off the ${WLP.weekDm} list today but ${missing.length > 1 ? 'have' : 'has'} no review scene`, `pull.mjs --symbols=${missing.join(',')} --analyze-only, shots.mjs --format=${reel.format} --only=requested, one symbol-reviewer each, facts.mjs, scaffold.mjs --force`];
+      }
+      if (bad.length) add('review-weeklist', 'fail', `${bad.length} weekly-list problem(s)`, bad.join('; '));
+      else if (warn) add('review-weeklist', 'warn', ...warn);
+      else if (!WLP?.rows?.length) add('review-weeklist', 'skip', `no weekly list scene — ${WLP?.why ?? 'the pack carries no screener.weeklist (facts.mjs)'}`);
+      else add('review-weeklist', 'pass', `the ${WLP.weekDm} weekly list: ${WLP.count} names, ${WLP.left} left${WLP.out.length ? `, dropped today ${WLP.out.join(', ')} — reviewed right after the board` : ', none dropped today'}${WLP.above.length ? `, mạnh lên ${WLP.above.join(', ')}` : ''}`);
     }
   }
 

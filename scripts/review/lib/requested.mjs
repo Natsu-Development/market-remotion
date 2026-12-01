@@ -101,12 +101,103 @@ export const readRequests = (date, R, path = requestsPath(date), format = /-([a-
   // `say` (user 2026-10-21: "Also include the sentence and enrich its meaning on this video: …"): the user's own sentence
   // for this edition and the scene that speaks it ({scene: "flow", text}) — scaffold gives it a beat of its own and the
   // writer keeps the words. `spotlight` ({scene: "shortlist", symbols}): the names that sentence calls, lit on a board.
-  const say = [].concat(j.say ?? []).filter((x) => typeof x?.text === 'string' && x.text.trim() && x.scene).map((x) => ({scene: String(x.scene), text: x.text.trim()}));
+  // `beat` (market only, 2026-10-29: the user's gap sentence right after the count): the beat the sentence takes, 1 or 2
+  // (default 2, before the rule's last beat).
+  const say = [].concat(j.say ?? []).filter((x) => typeof x?.text === 'string' && x.text.trim() && x.scene).map((x) => ({
+    scene: String(x.scene), text: x.text.trim(), ...([1, 2].includes(x.beat) ? {beat: x.beat} : {}),
+  }));
   const spotlight = [].concat(j.spotlight ?? []).filter((x) => x?.scene && Array.isArray(x.symbols)).map((x) => ({
     scene: String(x.scene),
     symbols: [...new Set(x.symbols.map((t) => String(t ?? '').trim().toUpperCase()))].filter((t) => /^[A-Z0-9]{3}$/.test(t)),
   })).filter((x) => x.symbols.length);
-  return {edition: j.edition ?? date, symbols: review ?? listed, listed, reviewOnly: !!review, dropped: symbols.slice(max), invalid, skip, say, spotlight, source: j.source ?? null, readAt: j.readAt ?? null, path};
+  // `show` (user 2026-10-23: "Print: HDB, VPB, STB, ACB, ORS, DGW - print 6 symbols with the screen- beat 6 of scene 05"):
+  // the names a board's last beat keeps on screen, in that order ({scene: "shortlist", symbols}) — the names reviewed next
+  // light up as before, the others stand unlit beside them; a name the board does not list is appended to it (facts.mjs).
+  const show = [].concat(j.show ?? []).filter((x) => x?.scene && Array.isArray(x.symbols)).map((x) => ({
+    scene: String(x.scene),
+    symbols: [...new Set(x.symbols.map((t) => String(t ?? '').trim().toUpperCase()))].filter((t) => /^[A-Z0-9]{3}$/.test(t)),
+  })).filter((x) => x.symbols.length);
+  // `notes` (user 2026-10-23: "Just review for me 4 stocks with its note … ORS: có thể thăm dò & mua khi giá pullback 15 …;
+  // STB: price note - 64.6 (giá không được thủng giá này nếu không sẽ là nhịp bull trap)"): the user's note on one name for
+  // this edition, written as the role it speaks to ({symbol, role: "holder" | "notHolder", price, if, then, plate, headline,
+  // say, text}) — symbol-review.mjs measure() puts it in place of that role, so the review, its plate and its line carry it.
+  // `priceKey` in place of `price` (2026-10-25, HDB's long trendline, DGW's descending one) names a measured line instead.
+  const notes = notesIn(j);
+  // `levels` (user 2026-10-25: "Review for me the symbol: ANV(giá vượt 19.4, giá thủng 17.5), DGW(giá vượt 48, giá thủng 44),
+  // VOS(giá vượt 12.4), HDB(giá vượt 22.85)"): the user's prices to watch on a name, above (`up`) and below (`down`) — the
+  // review draws and branches on them, the picks list prints them as VƯỢT / THỦNG.
+  const levels = levelsIn(j);
+  // `pace` (user 2026-10-28: "speed up the voice of the scene 01, 02, 03 for me"): a faster (or slower) voice for one
+  // scene of this edition — {scene: <role or scene id>, speed, pause}. `speed` multiplies OmniVoice's per-sentence speed
+  // (voice.pace still sets key / hook / default under it), `pause` the silence after each sentence. scaffold copies it
+  // onto the scene as `voicePace`; voiceover.mjs applies it. Clamped so a typo cannot make the voice unintelligible.
+  const pace = [].concat(j.pace ?? []).filter((x) => x?.scene && (Number.isFinite(Number(x.speed)) || Number.isFinite(Number(x.pause)))).map((x) => ({
+    scene: String(x.scene),
+    ...(Number.isFinite(Number(x.speed)) ? {speed: Math.min(1.3, Math.max(0.8, Number(x.speed)))} : {}),
+    ...(Number.isFinite(Number(x.pause)) ? {pause: Math.min(1.5, Math.max(0.5, Number(x.pause)))} : {}),
+    // `slow` (2026-11-01/02): 0-based sentence indexes the multiplier must not hurry (a long figure). scaffold copies it
+    // into voicePace.slow; until 2026-11-03 this reader dropped it, so the 2/11 and 3/11 hook price lines ran at ×1,15.
+    ...(Array.isArray(x.slow) ? {slow: x.slow.map(Number).filter((n) => Number.isInteger(n) && n >= 0)} : {}),
+  }));
+  // `groups` (user 2026-11-15: "With the bang danh sach ma, i want separate it like the scene 06 with 2 type: Cổ phiếu cơ bản,
+  // Cổ phiếu có sức mạnh giá tốt … i will design what symbol on its type later"): the user's type for each pick — {<type key>:
+  // [names]} (rules.formats.<format>.picklist.groups.types), the review page's type button writes it; facts.mjs puts a name it
+  // does not cover in the type the rule's `default` gives. null = no assignment yet.
+  const groups = groupsIn(j, listed);
+  return {edition: j.edition ?? date, symbols: review ?? listed, listed, reviewOnly: !!review, dropped: symbols.slice(max), invalid, skip, say, spotlight, show, notes, levels, pace, groups, source: j.source ?? null, readAt: j.readAt ?? null, path};
+};
+
+/** The `groups` of a requests file (see readRequests): {<type key>: [names]} — an object, or [{key, symbols}] — kept to `listed`, a name in one type only. */
+const groupsIn = (j, listed) => {
+  const raw = j?.groups;
+  if (!raw || typeof raw !== 'object') return null;
+  const pairs = Array.isArray(raw) ? raw.map((g) => [g?.key, g?.symbols]) : Object.entries(raw);
+  const seen = new Set();
+  const out = {};
+  for (const [key, syms] of pairs) {
+    if (typeof key !== 'string' || !key.trim() || !Array.isArray(syms)) continue;
+    const kept = syms.map((t) => String(t ?? '').trim().toUpperCase()).filter((t) => listed.includes(t) && !seen.has(t));
+    kept.forEach((t) => seen.add(t));
+    out[key.trim()] = kept;
+  }
+  return Object.keys(out).length ? out : null;
+};
+
+/** The `notes` of a requests file (see readRequests): one per name, the role it speaks to, its words. */
+const notesIn = (j) => [].concat(j?.notes ?? [])
+  .filter((x) => /^[A-Z0-9]{3}$/.test(String(x?.symbol ?? '').trim().toUpperCase()) && ['holder', 'notHolder'].includes(x?.role) && typeof x?.then === 'string' && typeof x?.plate === 'string')
+  .map((x) => ({...x, symbol: String(x.symbol).trim().toUpperCase(), price: x.price != null && Number.isFinite(Number(x.price)) ? Number(x.price) : null}));
+
+/** The `levels` of a requests file (see readRequests): one per name, the prices above and below it the user watches. */
+const levelsIn = (j) => [].concat(j?.levels ?? [])
+  .filter((x) => /^[A-Z0-9]{3}$/.test(String(x?.symbol ?? '').trim().toUpperCase()))
+  .map((x) => ({symbol: String(x.symbol).trim().toUpperCase(), up: Number.isFinite(Number(x.up)) && x.up != null ? Number(x.up) : null, down: Number.isFinite(Number(x.down)) && x.down != null ? Number(x.down) : null}))
+  .filter((x) => x.up != null || x.down != null);
+
+/** The user's levels of one edition (requests `levels`, 2026-10-25) — what symbol-review.mjs measure() reads. */
+export const levelsOf = (date, format = 'daily') => {
+  const path = requestsPath(requestKey(format, date));
+  return {levels: levelsIn(tryJson(path)), path};
+};
+
+/**
+ * The user's notes of one edition (requests `notes`, 2026-10-23) — what symbol-review.mjs measure() reads, without the rules
+ * readRequests needs. {notes: [], path} when the edition has no requests file.
+ */
+export const notesOf = (date, format = 'daily') => {
+  const path = requestsPath(requestKey(format, date));
+  return {notes: notesIn(tryJson(path)), path};
+};
+
+/**
+ * The user's own types of one edition's picks (requests `groups`, 2026-11-15) — what symbol-review.mjs measure() reads for a
+ * type's roles (2026-11-22). null when the user has not assigned them: facts.mjs's provisional split is not theirs.
+ */
+export const groupsOf = (date, format = 'daily') => {
+  const path = requestsPath(requestKey(format, date));
+  const j = tryJson(path);
+  const listed = [].concat(j?.symbols ?? []).map((t) => String(t ?? '').trim().toUpperCase());
+  return {groups: groupsIn(j, listed), path};
 };
 
 const volumeRatio = (s) => (s.volume_sma20 > 0 ? s.current_volume / s.volume_sma20 : null);

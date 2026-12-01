@@ -48,7 +48,13 @@ const fmt = R.formats[FORMAT] ?? die(`--format=${FORMAT}: one of ${Object.keys(R
 // --facts=<file>: shoot for another pack (a staging copy); --dir=<path under public/>: write the photos there (tests).
 const facts = tryJson(opt('facts') ?? fmt.content.replace(/\.json$/, '.facts.json')) ?? die(`no fact pack for ${FORMAT} — run node scripts/review/facts.mjs --format=${FORMAT}`);
 const date = facts.asOf;
-const ONLY = new Set((opt('only') ?? `fireant,index-terminal,screener,leaders${fmt.roles.includes('flow') ? ',flow' : ''}`).split(',').map((s) => s.trim()));
+// A pack older than the bars pull.mjs just wrote is yesterday's: shooting now would write today's charts into that
+// edition's folder over its photos (2026-10-30: shots ran before facts.mjs and replaced the 29/10 photos, unrecoverable).
+const lastBar = tryJson(PATHS.daily)?.at?.(-1)?.t;
+if (!opt('facts') && !opt('dir') && !flag('calib-only') && lastBar && date && lastBar > date) {
+  die(`the ${FORMAT} fact pack is for ${date} but the index bars run to ${lastBar} — run node scripts/review/facts.mjs --format=${FORMAT} first (shooting now would overwrite the ${date} photos with ${lastBar}'s charts)`);
+}
+const ONLY =new Set((opt('only') ?? `fireant,index-terminal,screener,leaders${fmt.roles.includes('flow') ? ',flow' : ''}`).split(',').map((s) => s.trim()));
 /** --calib-only: keep the photos on disk, redo only their calibration (after a rules.shots change). */
 const CALIB_ONLY = flag('calib-only');
 /**
@@ -133,7 +139,8 @@ const made = [];
 const FA_STOCK = {
   size: '1080x900', interval: 'D', resetView: true, crop: 'full',
   tab: 'VNINDEX', restoreSymbol: 'VNINDEX', restoreTab: null,
-  calib: {paneFrac: [0.058, 0.18, 0.896, 0.655]}, volumeFloor: 0.657, periods: [50, 200],
+  // paneFrac stops at x 0.876 since FireAnt's 2026-11-02 layout (/b/charts) put its price tags at x 951 (0.896 took them for candles).
+  calib: {paneFrac: [0.058, 0.18, 0.876, 0.655]}, volumeFloor: 0.657, periods: [50, 200],
   ...(R.shots.fireantStock ?? {}),
 };
 const fireantMa = (rel, extra) => {
@@ -202,14 +209,17 @@ if (ONLY.has('index-terminal') && !kept(`${DIR}/vnindex-terminal.png`)) {
 if (ONLY.has('flow')) {
   const spec = R.shots.fireantFlow ?? die('rules.shots.fireantFlow is missing');
   const rel = `${DIR}/${FLOW_PHOTO}.png`;
-  shoot(`FireAnt Thống kê sàn · ${spec.exchange} (headless)`, [
+  // v2 (user 2026-11-13): FireAnt's "Thống kê sàn" is gone; js/fireant-market.js builds the same two-card photo from the
+  // cards of the public market page /thi-truong (rules.shots.fireantFlow._v2).
+  const js = spec.js ?? 'scripts/review/js/fireant-flow.js';
+  shoot(`FireAnt ${js.includes('fireant-market') ? 'Thị trường' : 'Thống kê sàn'} · ${spec.exchange} (headless)`, [
     `--url=${spec.url}`, '--profile=none', '--dark', `--viewport=${spec.viewport}`, `--scale=${spec.scale}`, `--wait=${spec.wait}`,
-    '--js=scripts/review/js/fireant-flow.js', `--js-args=${JSON.stringify({exchange: spec.exchange, aspect: spec.aspect, pieShare: spec.pieShare})}`,
+    `--js=${js}`, `--js-args=${JSON.stringify({exchange: spec.exchange, aspect: spec.aspect, pieShare: spec.pieShare, width: spec.width})}`,
     '--clip=#fireant-flow-card', `--out=public/${rel}`,
   ]);
   const side = tryJson(`public/${rel.replace(/\.png$/, '')}.json`);
   const fl = flowFacts(side, {date, close: facts.session.close, freshAfter: R.screener.freshAfter, tolerance: spec.matchTolerance, photo: rel});
-  if (fl.ok) console.log(`  HOSE ${fl.up} tăng · ${fl.down} giảm · ${fl.flat} đứng giá · tiền ${fl.money.up} / ${fl.money.down} / ${fl.money.flat} tỷ (${fl.moneyWord})`);
+  if (fl.ok) console.log(`  HOSE ${fl.up} tăng · ${fl.down} giảm · ${fl.flat} đứng giá · ${fl.money ? `tiền ${fl.money.up} / ${fl.money.down} / ${fl.money.flat} tỷ (${fl.moneyWord})` : `thanh khoản ${fl.liquidity?.value} tỷ (${fl.liquidity?.vsAvg20Percent}% so TB20) · khối ngoại ${fl.foreign?.net} tỷ`}`);
   else console.warn(`  NOT this edition's session — ${fl.why}. The flow scene (Biến động thị trường) will be dropped; re-shoot after the ${date} close, before the next session opens.`);
   made.push(rel);
 }
@@ -256,7 +266,9 @@ if (ONLY.has('screener')) {
 // the leaders and them, `requested` only them.
 // The weekly's sector leader (facts.screener.sectorLeader, user 2026-10-10: "Get one of stock on this marjor best ranking to
 // review") is photographed with them, first — `--only=requested --symbols=<SYM>` shoots it alone.
-const REQUESTED = [...(facts.screener.sectorLeader ? [facts.screener.sectorLeader] : []), ...(facts.screener.requested ?? [])];
+// The daily's names dropped off the weekly list today (facts.screener.weeklist.reviews, user 2026-11-22: "If the stock be
+// excluded on the consider listing also have the review with this stock for me") are photographed with them, first.
+const REQUESTED = [...(facts.screener.sectorLeader ? [facts.screener.sectorLeader] : []), ...(facts.screener.weeklist?.reviews ?? []), ...(facts.screener.requested ?? [])];
 async function fireantStocks(list) {
   if (!CALIB_ONLY && existsSync(PY)) wake();
   // The tab is found by its own symbol only: other tabs of the user's may carry a pick's ticker (their 2nd tab read

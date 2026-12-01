@@ -116,6 +116,72 @@
               "why": "MACD value tags 12/10, with the 0 and -20 labels they overlap (y 677-735 px)"
             }
           ]
+        },
+        {
+          "name": "vnindex-daily-v3",
+          "symbol": "VNINDEX",
+          "$comment": "Part 1's 'Thị trường hiện tại' since 2026-10-24 (user: \"Update the part 1 to latest data change\"): the market-review's FireAnt VN-Index photo of 23/10 (MA50/MA200 in its legend, 142 sessions 1/4 → 23/10), copied with its calibration and MA reading — nothing re-shot. The hook and the May–August evidence keep vnindex-daily-v2. `masks` hide FireAnt's coloured value tags on the price axis (MA200, the MA Cross marker, last price, MA50; volume; MACD), read off the photo's saturated pixels right of the plot, as on vnindex-daily-v2; the plain grid prices stay.",
+          "copyFrom": "public/shots/review/2026-10-23/vnindex-daily",
+          "lastBar": "2026-10-23",
+          "masks": [
+            {
+              "x": 0.8972,
+              "y": 0.3841,
+              "w": 0.0694,
+              "h": 0.0842
+            },
+            {
+              "x": 0.8972,
+              "y": 0.5732,
+              "w": 0.0694,
+              "h": 0.0254
+            },
+            {
+              "x": 0.8972,
+              "y": 0.7647,
+              "w": 0.0694,
+              "h": 0.0254
+            },
+            {
+              "x": 0.8972,
+              "y": 0.8085,
+              "w": 0.0694,
+              "h": 0.045
+            }
+          ]
+        },
+        {
+          "name": "vnindex-daily-v4",
+          "symbol": "VNINDEX",
+          "$comment": "Part 1's 'Thị trường hiện tại' and 'Nỗ lực hồi phục' since 2026-10-31 (user: \"Mapping the chart on this video with the market lastest for me\"): the market-review FireAnt VN-Index photo of 30/10 (15:19 ICT, after the close; MA50 1773,06 / MA200 1795,06 in its legend, 142 sessions 8/4 → 30/10), copied with its calibration and MA reading — nothing re-shot. Replaces vnindex-daily-v3 (23/10) in those two scenes. `masks` hide FireAnt's value tags on the price axis (MA200, the MA Cross marker, MA50; last price; volume; the three MACD values — the histogram one is pale mint, so it was found by its fill, not its saturation), read off the photo's pixels right of the plot as on v2/v3.",
+          "copyFrom": "public/shots/review/2026-10-30/vnindex-daily",
+          "lastBar": "2026-10-30",
+          "masks": [
+            {
+              "x": 0.8972,
+              "y": 0.3852,
+              "w": 0.0694,
+              "h": 0.0634
+            },
+            {
+              "x": 0.8972,
+              "y": 0.4706,
+              "w": 0.0694,
+              "h": 0.0242
+            },
+            {
+              "x": 0.8972,
+              "y": 0.5813,
+              "w": 0.0694,
+              "h": 0.0242
+            },
+            {
+              "x": 0.8972,
+              "y": 0.7659,
+              "w": 0.0694,
+              "h": 0.068
+            }
+          ]
         }
       ],
       "short": "Thị trường chung",
@@ -189,6 +255,27 @@
           "name": "pet-daily",
           "symbol": "PET",
           "copyFrom": "public/shots/system/leaders/pet-daily"
+        },
+        {
+          "name": "vnindex-daily-v2",
+          "symbol": "VNINDEX",
+          "lastBar": "2026-11-06",
+          "copyFrom": "public/shots/review/2026-11-06/vnindex-daily",
+          "$comment": "the 6/11 market-review photo (FTD 4/11, the 7/9 high and the 20/10 low in frame)"
+        },
+        {
+          "name": "pet-daily-v2",
+          "symbol": "PET",
+          "zoomOut": 4,
+          "zoomAt": 916,
+          "lastBar": "2026-11-06"
+        },
+        {
+          "name": "msb-daily-v2",
+          "symbol": "MSB",
+          "zoomOut": 4,
+          "zoomAt": 916,
+          "lastBar": "2026-11-06"
         }
       ],
       "intro": "Hệ thống Minervini, phần hai: bộ lọc cổ phiếu. Sau khi đọc thị trường chung ở phần một, mình dùng bảy điều kiện để lọc ra những mã mạnh.",
@@ -214,7 +301,23 @@
         ]
       ],
       "outroCard": "Cùng xây hệ thống giao dịch của chính bạn",
-      "outroEyebrow": "Hết phần 2"
+      "outroEyebrow": "Hết phần 2",
+      "latestExamples": [
+        "PET",
+        "MSB"
+      ],
+      "$latest": "Vox part 2 on the latest session (user 2026-11-08: \"do for me the part 2, mapping to the latest market today\"): measure.mjs filter `latest` = the seven conditions on that session and the correction the market just left; the examples are part 1's leaders after the August FTD (PET, MSB), still on today's board; photos below whose lastBar is that session.",
+      "rsExamples": [
+        {
+          "symbol": "MSR",
+          "from": "2026-10-28"
+        },
+        {
+          "symbol": "SHB",
+          "from": "2026-11-03"
+        }
+      ],
+      "$rsExamples": "Vox part 2, scene «Ba khung RS, ba tốc độ» (user 2026-11-10: RS 1M/3M/12M, \"the time-range and the fast response of this stock with each metrics\"): how fast each window moved, from the terminal's pull of `from` to the latest session — MSR (a year leader resting: RS 1M fell, RS 3M/12M stayed) and SHB (a weak year bouncing: RS 1M jumped, RS 12M stayed low). measure.mjs filter `latest.rs.examples`."
     },
     {
       "n": 3,

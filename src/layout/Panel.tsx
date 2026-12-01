@@ -1,7 +1,7 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {COLORS, LAYOUT} from '../theme';
-import {PAPER, usePaper} from '../paper';
+import {PAPER, usePaper, usePinned} from '../paper';
 import {enter} from '../lib/anim';
 
 /** The card every visual lives in. Fixed geometry, so scenes share a baseline. */
@@ -15,7 +15,8 @@ type Box = {x: number; y: number; width: number; height: number; radius: number}
 export const Panel: React.FC<{children: React.ReactNode; tint?: string; box?: Box}> = ({children, tint, box = LAYOUT.panel}) => {
   const frame = useCurrentFrame();
   const paper = usePaper();
-  const rise = enter(frame, {delay: 2, duration: 22, rise: 18});
+  // a card pinned on the vox wall is simply there (src/paper.ts PinnedContext)
+  const rise = usePinned() ? {opacity: 1, transform: ''} : enter(frame, {delay: 2, duration: 22, rise: 18});
 
   return (
     <>

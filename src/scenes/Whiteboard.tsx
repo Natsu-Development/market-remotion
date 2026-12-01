@@ -5,10 +5,12 @@ import {HAND_FONT, PAPER, paperColor, type PaperColor} from '../paper';
 import {FONTS} from '../fonts';
 import iconSet from '../shared/tabler-icons.json';
 import {
-  BOARD, HAND, LINE_HEIGHT, PHOTO_CAPTION, SIZE, arrowControl, boxOf, handAt, handDraws, isFaceSwap, lineWidth, markShare, peepRatio, peepSrc, penPath, polyPath,
+  BOARD, HAND, LINE_HEIGHT, PHOTO_CAPTION, SIZE, arrowControl, boxOf, charWidth, handAt, handDraws, isEmotionChange, lineWidth, markShare, penPath, polyPath,
   progressOf, schedule, smoothPath, textLines, type Item, type Pt, type WbElement,
 } from '../lib/boardSchedule';
 import type {ImageAnnotation, Visual} from '../types';
+import {CAST} from '../vox/rig/index';
+import {mirror, toSvg} from '../vox/rig/kit';
 
 type Props = Extract<Visual, {type: 'whiteboard'}> & {beatIndex: number; beatFrame: number; beatStarts: number[]};
 
@@ -137,22 +139,23 @@ const Icon: React.FC<{e: Extract<WbElement, {kind: 'icon'}>; p: number; color: s
   );
 };
 
-/** A cast member (`who` + `mood`, scripts/wb/cast.mjs) or a loose Open Peeps bust (`name`). */
-const Peep: React.FC<{e: Extract<WbElement, {kind: 'peep'}>; p: number}> = ({e, p}) => (
-  <Img
-    src={staticFile(peepSrc(e))}
-    style={{
-      position: 'absolute',
-      left: e.x,
-      top: e.y,
-      height: e.h,
-      width: e.h * peepRatio(e),
-      clipPath: `inset(0 0 ${(1 - clamp01(p)) * 100}% 0)`,
-      transform: e.flip ? 'scaleX(-1)' : undefined,
-      opacity: e.dim ? 0.4 : 1,
-    }}
-  />
-);
+/** A character of the cast (src/vox/rig), wiped in top to bottom; it faces the board's middle. */
+const Char: React.FC<{e: Extract<WbElement, {kind: 'char'}>; p: number}> = ({e, p}) => {
+  const ch = CAST[e.who];
+  if (!ch) return null;
+  const parts = ch.draw(e.emo ?? 'calm');
+  const left = (e.face ?? (e.cx < BOARD.w / 2 ? 'right' : 'left')) === 'left';
+  const w = charWidth(e);
+  return (
+    <svg
+      viewBox={`0 0 ${ch.box.w} ${ch.box.h}`}
+      width={w}
+      height={e.h}
+      style={{position: 'absolute', left: e.cx - w / 2, top: e.y, overflow: 'visible', clipPath: `inset(0 0 ${(1 - clamp01(p)) * 100}% 0)`}}
+      dangerouslySetInnerHTML={{__html: toSvg(left ? mirror(parts, ch.box.w) : parts)}}
+    />
+  );
+};
 
 const Stamp: React.FC<{e: Extract<WbElement, {kind: 'stamp'}>; p: number; color: string}> = ({e, p, color}) => {
   const size = e.size ?? SIZE.stamp;
@@ -336,8 +339,8 @@ export const Whiteboard: React.FC<Props> = ({elements, beatIndex, beatStarts}) =
   );
   const paths = useMemo(() => elements.map((e, i) => (handDraws(e) ? penPath(e, {widths: widths[i]}) : null)), [elements, widths]);
   const byIndex = new Map<number, Item>(sched.items.map((it) => [it.i, it]));
-  // a cast member redrawn on the same spot (a change of face): the old face goes once the new one is fully drawn
-  const swapOf = useMemo(() => elements.map((e, i) => elements.findIndex((f, j) => j > i && isFaceSwap(e, f))), [elements]);
+  // a character redrawn on the same spot (a change of emotion): the old drawing goes once the new one is fully drawn
+  const swapOf = useMemo(() => elements.map((e, i) => elements.findIndex((f, j) => j > i && isEmotionChange(e, f))), [elements]);
   const hand = handAt(sched.items, t, paths);
   const push = 1 + 0.025 * Math.min(1, frame / Math.max(1, durationInFrames - 1));
   // the board scales about (50 %, 45 %) as it pushes in; the pen tip follows the same map so it stays on the ink
@@ -370,7 +373,7 @@ export const Whiteboard: React.FC<Props> = ({elements, beatIndex, beatStarts}) =
             case 'heading': node = <Heading e={e} p={p} color={color} widths={widths[i]} />; break;
             case 'text': node = <Text e={e} p={p} color={color} widths={widths[i]} />; break;
             case 'icon': node = <Icon e={e} p={p} color={color} />; break;
-            case 'peep': node = <Peep e={e} p={p} />; break;
+            case 'char': node = <Char e={e} p={p} />; break;
             case 'stamp': node = <Stamp e={e} p={p} color={paperColor((e.color as PaperColor | undefined) ?? 'red')} />; break;
             case 'box': node = <Box e={e} p={p} color={color} />; break;
             case 'arrow': node = <Arrow e={e} p={p} color={color} />; break;

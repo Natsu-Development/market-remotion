@@ -13,14 +13,14 @@ export type VoxTheme = {
   note: string;
   bg: string;
   tile: string;
+  /** Size the tile is laid at (px); 512 unless the tile was made larger so its marks repeat less often. */
+  tileSize?: number;
   /** Chart-paper grid: cell size (px), a heavier line every `major` cells; `dots` = a dot at each crossing instead. */
   grid?: {cell: number; major: number; minor: string; majorColor: string; width: number; majorWidth: number; dots?: boolean};
   /** A faint candlestick chart printed across the paper. */
   watermark?: {up: string; down: string; opacity: number};
   /** The spoken word's colour on its highlight (dark papers need dark text on the amber marker). */
   captionMarkInk?: string;
-  /** Solid black areas of a character (hair) on this paper; dark papers keep them dark instead of mapping to chalk. */
-  figureFill?: string;
   /** light-palette colour → this theme's colour */
   map: Record<string, string>;
   /** How strong the marker swipes and the caption highlight are on this paper. */
@@ -73,7 +73,7 @@ export const THEMES: Record<string, VoxTheme> = {
       [INKS.yellow]: '#E7BE3F',
       '#FFFFFF': '#283740',
     },
-    markerOpacity: 0.45, captionMarkInk: '#1F2A30', figureFill: '#55626A',
+    markerOpacity: 0.45, captionMarkInk: '#1F2A30',
     captionInk: '#F1EFE6', captionMark: 'rgba(231, 190, 63, 0.95)', card: '#F1EFE6', cardInk: '#F1EFE6', bubble: '#283740',
     vignette: 'rgba(0, 0, 0, 0.28)', handShadow: 'rgba(0, 0, 0, 0.45)',
   },
@@ -115,7 +115,7 @@ THEMES.navy = {
     [INKS.ink]: '#EEF3FA', [INKS.red]: '#FF8A80', [INKS.green]: '#6EE7A8', [INKS.blue]: '#8EC5FF', [INKS.grey]: '#A9B6C8',
     [INKS.yellow]: '#FFC94A', '#FFFFFF': '#1D3150',
   },
-  markerOpacity: 0.5, captionMarkInk: '#14233A', figureFill: '#4A5A73',
+  markerOpacity: 0.5, captionMarkInk: '#14233A',
   captionInk: '#EEF3FA', captionMark: 'rgba(255, 201, 74, 0.95)', card: '#EEF3FA', cardInk: '#EEF3FA', bubble: '#1D3150',
   vignette: 'rgba(0, 0, 0, 0.30)', handShadow: 'rgba(0, 0, 0, 0.45)',
 };
@@ -128,8 +128,34 @@ THEMES.candle = {
   vignette: 'rgba(60, 50, 30, 0.10)', handShadow: 'rgba(28, 28, 30, 0.20)',
 };
 
-/** The theme the edition uses (set after scripts/vox/bg-eval.mjs). */
-export const DEFAULT_THEME = 'chart';
+/**
+ * The whiteboard chain's paper (src/paper.ts PAPER.bg, src/layout/Paper.tsx), ported to the wall (user 2026-10-23:
+ * "Render the intro with dot-grid journal and cream paper"): flat cream with faint ink fibres and the chain's warm
+ * vignette. Its red, green and grey sat under 4.5:1 there (3.97, 3.51, 3.09); the chart paper's deepened inks clear it.
+ */
+THEMES.cream = {
+  name: 'cream', title: 'Cream paper', note: 'The whiteboard chain\'s cream with ink fibres and a warm vignette',
+  bg: '#F5EBD7', tile: 'vox/paper-cream.png', tileSize: 1024,
+  map: {[INKS.red]: '#BF312A', [INKS.green]: '#277549', [INKS.grey]: '#64666D', '#FFFFFF': '#FFFCF4'}, markerOpacity: 0.9,
+  captionInk: INKS.ink, captionMark: 'rgba(255, 216, 74, 0.92)', card: '#FFFCF4', cardInk: INKS.ink, bubble: '#FFFCF4',
+  vignette: 'rgba(120, 90, 40, 0.10)', handShadow: 'rgba(28, 28, 30, 0.20)',
+};
+
+/**
+ * The cream the user picked for the opener (2026-10-23: "i choose the cream, smooth", out of ten creams on the background
+ * page): the chain's flat paper with its faint fibres (the same tile as `cream`), the chain's warmer edge, and red, green
+ * and grey darkened along their own hue just until they clear 4.6:1 on #F5EBD7.
+ */
+THEMES['cream-smooth'] = {
+  name: 'cream-smooth', title: 'Cream, smooth', note: 'The chain\'s cream with its fibres, a warmer edge and inks deepened for it',
+  bg: '#F5EBD7', tile: 'vox/paper-cream.png', tileSize: 1024,
+  map: {[INKS.red]: '#CA2823', [INKS.green]: '#157947', [INKS.grey]: '#666970'}, markerOpacity: 0.9,
+  captionInk: INKS.ink, captionMark: 'rgba(255, 216, 74, 0.92)', card: '#FFFCF4', cardInk: INKS.ink, bubble: '#FFFCF4',
+  vignette: 'rgba(120, 90, 40, 0.18)', handShadow: 'rgba(28, 28, 30, 0.20)',
+};
+
+/** The theme the edition uses: the user's pick of 2026-10-23 (chart paper before, chosen by scripts/vox/bg-eval.mjs). */
+export const DEFAULT_THEME = 'cream-smooth';
 
 export const themeOf = (name?: string): VoxTheme => THEMES[name ?? DEFAULT_THEME] ?? THEMES[DEFAULT_THEME];
 export const mapInk = (th: VoxTheme, c: string): string => th.map[c] ?? c;

@@ -1,19 +1,22 @@
 import React, {useContext, useMemo} from 'react';
-import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {HAND_FONT} from '../paper';
+import {AbsoluteFill, Audio, Freeze, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {HAND_FONT, PinnedContext, StyleContext} from '../paper';
 import {FONTS} from '../fonts';
 import iconSet from '../shared/tabler-icons.json';
-import type {Reel as ReelContent, Scene} from '../types';
+import type {Reel as ReelContent, Scene, Visual} from '../types';
 import {sceneFrames} from '../Reel';
+import {LAYOUT} from '../theme';
+import {ImagePanel} from '../scenes/ImagePanel';
+import {activeBeatIndex} from '../layout/SceneShell';
 import {
   FRAME, INKS, WALL, buildPlan, cameraAt, drawnLength, handAt, viewOrigin,
-  type CastSet, type Drawable, type GlyphSet, type Plan, type SceneIn, type Stroke,
+  type Drawable, type GlyphSet, type Plan, type SceneIn, type Stroke,
 } from './plan';
 import {viewExtras} from './views';
+import {titleOf, voxScenes} from './scenes';
 import {mapInk, themeOf, THEMES, type VoxTheme} from './theme';
 import {Captions, type WordTimes} from './Captions';
 import glyphData from './glyphs.json';
-import castData from './cast.json';
 import wordData from './words.json';
 
 /** The vox edition's look (user 2026-10-22: a new template, format and background colour). */
@@ -30,7 +33,6 @@ export const VOX = {
 
 const ICONS = iconSet as unknown as Record<string, string[]>;
 const G = (glyphData as unknown as {glyphs?: object}).glyphs ? (glyphData as unknown as GlyphSet) : null;
-const CAST = Object.keys(castData as object).length ? (castData as unknown as CastSet) : null;
 const WORDS = wordData as unknown as WordTimes;
 
 const ThemeCtx = React.createContext<VoxTheme>(THEMES.paper);
@@ -64,16 +66,13 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
   const th = useContext(ThemeCtx);
   let opacity = 1;
   if (fadeAt != null && t > fadeAt) opacity = Math.max(0, 1 - (t - fadeAt) / 0.33);
-  let faceGone = false;
-  if (d.erase && t >= d.erase.at) {
-    if (d.erase.faceOnly) faceGone = true;
-    else opacity = Math.min(opacity, Math.max(0, 1 - (t - d.erase.at) / 0.12));
-  }
   if (opacity <= 0) return null;
   const started = d.strokes.length ? t >= d.strokes[0].t0 : t >= d.t0;
   if (!started && !d.staticText && !d.image) return null;
-  const visibleStroke = (i: number) => !(faceGone && d.faceFrom != null && i >= d.faceFrom);
-  const visibleFill = (i: number) => !(faceGone && d.faceFillFrom != null && i >= d.faceFillFrom);
+  // a character's parts that a later emotion rubbed out are gone from the end of that rub-out on
+  const gone = (part?: string) => !!part && !!d.eraseParts?.some((e) => t >= e.at && e.parts.includes(part));
+  const visibleStroke = (i: number) => !gone(d.strokes[i].part);
+  const visibleFill = (i: number) => !gone(d.fills[i].part);
 
   const reveals = new Map<string, Stroke[]>();
   d.strokes.forEach((st, i) => {
@@ -90,61 +89,83 @@ const DrawableView: React.FC<{d: Drawable; t: number; fadeAt: number | null; idx
     return {id: all ? null : `m${idx}-${k}`, any, all};
   };
 
+  const defs = (
+    <defs>
+      {[...reveals.entries()].map(([k, list]) => {
+        const m = maskOf(k);
+        if (!m.id || !m.any) return null;
+        return (
+          <mask key={k} id={m.id} maskUnits="userSpaceOnUse" x={-10000} y={-10000} width={40000} height={40000}>
+            {list.map((st, j) => <InkStroke key={j} st={st} t={t} color="#FFFFFF" opacity={1} />)}
+          </mask>
+        );
+      })}
+    </defs>
+  );
+  const written = d.glyphs.map((g, i) => {
+    if (gone(g.part)) return null;
+    const m = maskOf(`g${i}`);
+    if (!m.any) return null;
+    return (
+      <text
+        key={`g${i}`}
+        x={g.x}
+        y={g.y}
+        fontFamily={HAND_FONT}
+        fontSize={g.size}
+        fill={mapInk(th, g.color)}
+        mask={m.id ? `url(#${m.id})` : undefined}
+        transform={g.rot ? `rotate(${((g.rot.a * 180) / Math.PI).toFixed(2)} ${g.rot.cx.toFixed(1)} ${g.rot.cy.toFixed(1)})` : undefined}
+        style={{whiteSpace: 'pre'}}
+      >
+        {g.ch}
+      </text>
+    );
+  });
+
+  if (d.kind === 'char') {
+    // a character is painted part by part in its rig's order: each part's colour, then its line, so a sleeve's colour
+    // covers the body's line under it and the face sits on the head
+    const items: {z: number; o: number; el: React.ReactNode}[] = [];
+    d.fills.forEach((f, i) => {
+      if (!visibleFill(i)) return;
+      const m = maskOf(`f${i}`);
+      if (!m.any) return;
+      items.push({z: f.z ?? 0, o: 0, el: <path key={`c${i}`} d={polyD(f.pts, f.holes)} fill={f.color} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />});
+    });
+    d.strokes.forEach((st, i) => {
+      if (st.kind !== 'ink' || !visibleStroke(i)) return;
+      items.push({z: st.z ?? 0, o: 1, el: <InkStroke key={`s${i}`} st={st} t={t} />});
+    });
+    items.sort((a, b) => a.z - b.z || a.o - b.o);
+    return (
+      <g opacity={opacity}>
+        {defs}
+        {items.map((x) => x.el)}
+        {written}
+      </g>
+    );
+  }
+
   return (
     <g opacity={opacity}>
-      <defs>
-        {[...reveals.entries()].map(([k, list]) => {
-          const m = maskOf(k);
-          if (!m.id || !m.any) return null;
-          return (
-            <mask key={k} id={m.id} maskUnits="userSpaceOnUse" x={-10000} y={-10000} width={40000} height={40000}>
-              {list.map((st, j) => <InkStroke key={j} st={st} t={t} color="#FFFFFF" opacity={1} />)}
-            </mask>
-          );
-        })}
-      </defs>
+      {defs}
       {/* tints fade in after the strokes */}
       {d.fills.map((f, i) => (f.tint && t >= d.fillAt ? (
         <path key={`t${i}`} d={polyD(f.pts, f.holes)} fill={mapInk(th, f.color)} fillOpacity={f.opacity * Math.min(1, (t - d.fillAt) / 0.22)} stroke="none" />
       ) : null))}
-      {/* a character's flat colours, under all of its lines */}
-      {d.fills.map((f, i) => {
-        if (!f.under || !visibleFill(i)) return null;
-        const m = maskOf(`f${i}`);
-        if (!m.any) return null;
-        return <path key={`c${i}`} d={polyD(f.pts, f.holes)} fill={f.color} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
-      })}
       {/* marker swipes under everything else */}
       {d.strokes.map((st, i) => (st.kind === 'marker' && visibleStroke(i) ? <InkStroke key={`mk${i}`} st={st} t={t} /> : null))}
       {d.strokes.map((st, i) => (st.kind === 'ink' && visibleStroke(i) ? <InkStroke key={`s${i}`} st={st} t={t} /> : null))}
       {/* areas coloured in by their scribble */}
       {d.fills.map((f, i) => {
-        if (f.tint || f.under || !visibleFill(i)) return null;
+        if (f.tint || !visibleFill(i)) return null;
         const m = maskOf(`f${i}`);
         if (!m.any) return null;
-        const fillColor = d.kind === 'peep' && th.figureFill ? th.figureFill : mapInk(th, f.color);
-        return <path key={`f${i}`} d={polyD(f.pts, f.holes)} fill={fillColor} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
+        return <path key={`f${i}`} d={polyD(f.pts, f.holes)} fill={mapInk(th, f.color)} fillOpacity={f.opacity} fillRule="evenodd" stroke="none" mask={m.id ? `url(#${m.id})` : undefined} />;
       })}
       {/* handwriting: the real letters, uncovered along their strokes */}
-      {d.glyphs.map((g, i) => {
-        const m = maskOf(`g${i}`);
-        if (!m.any) return null;
-        return (
-          <text
-            key={`g${i}`}
-            x={g.x}
-            y={g.y}
-            fontFamily={HAND_FONT}
-            fontSize={g.size}
-            fill={mapInk(th, g.color)}
-            mask={m.id ? `url(#${m.id})` : undefined}
-            transform={g.rot ? `rotate(${((g.rot.a * 180) / Math.PI).toFixed(2)} ${g.rot.cx.toFixed(1)} ${g.rot.cy.toFixed(1)})` : undefined}
-            style={{whiteSpace: 'pre'}}
-          >
-            {g.ch}
-          </text>
-        );
-      })}
+      {written}
     </g>
   );
 };
@@ -204,8 +225,8 @@ const CandleWatermark: React.FC<{w: number; h: number; wm: NonNullable<VoxTheme[
 };
 
 /** The paper of the wall: one seamless tile repeated, so it moves with the wall as the camera glides. */
-const PaperWall: React.FC<{w: number; h: number; color: string; tile: string}> = ({w, h, color, tile}) => (
-  <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, backgroundColor: color, backgroundImage: `url(${staticFile(tile)})`, backgroundRepeat: 'repeat', backgroundSize: '512px 512px'}} />
+const PaperWall: React.FC<{w: number; h: number; color: string; tile: string; size?: number}> = ({w, h, color, tile, size = 512}) => (
+  <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, backgroundColor: color, backgroundImage: `url(${staticFile(tile)})`, backgroundRepeat: 'repeat', backgroundSize: `${size}px ${size}px`}} />
 );
 
 const LogoCard: React.FC<{im: NonNullable<Drawable['image']>; t: number; t0: number}> = ({im, t, t0}) => {
@@ -276,19 +297,35 @@ const Brand: React.FC<{logo?: string; name: string}> = ({logo, name}) => {
   );
 };
 
+/** Where a pinned photo's card sits in its view: its top under the handwritten title (the card is LAYOUT.imagePanel). */
+const PHOTO_TOP = 420;
+
+/**
+ * A FireAnt photo with its marks and its camera (ImagePanel, the dark reels' photo panel, on paper: a sheet with tape),
+ * pinned on the wall in its scene's view (part 1, user 2026-10-23: the chart scenes keep the real photos the numbers come
+ * from). It runs inside its scene's Sequence, so its beats count from the scene's start as in every other reel.
+ */
+const PinnedPhoto: React.FC<{scene: Scene}> = ({scene}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const beatStarts = scene.beats.map((b) => Math.round(b.at * fps));
+  const beatIndex = activeBeatIndex(scene.beats, frame, fps);
+  return <ImagePanel {...(scene.visual as Extract<Visual, {type: 'image'}>)} beatIndex={beatIndex} beatFrame={frame - beatStarts[beatIndex]} beatStarts={beatStarts} />;
+};
+
 export const planFor = (reel: ReelContent): Plan => {
   const scenes = reel.scenes as unknown as SceneIn[];
+  const titles = scenes.map(titleOf);
   const parts = scenes.filter((s) => s.visual.type !== 'outro').length;
   const series = (reel as unknown as {voxLabel?: string}).voxLabel ?? 'MỞ ĐẦU';
   const extras = viewExtras(ICONS);
   let n = 0;
-  return buildPlan(scenes, {G, cast: CAST, icons: ICONS}, (i, scene, origin, g) => {
-    const heading = (scene.visual.elements ?? []).find((e) => e.kind === 'heading') as {text?: string} | undefined;
+  return buildPlan(voxScenes(scenes, G), {G, icons: ICONS}, (i, scene, origin, g) => {
     if (scene.visual.type !== 'outro') n++;
     const outro = scene.visual as unknown as {brand?: string; line?: string; logo?: string};
     return extras(i, scene, origin, g, {
       label: `${series} · ${n}/${parts}`,
-      heading: heading?.text,
+      heading: titles[i],
       disclaimer: reel.disclaimer ?? 'Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.',
       brand: outro.brand ?? (typeof reel.footer === 'string' ? reel.footer : 'Chứng Vịt'),
       logo: outro.logo ?? (reel as unknown as {logo?: string}).logo,
@@ -328,30 +365,51 @@ export const VoxReel: React.FC<{reel: ReelContent}> = ({reel}) => {
     return b ? plan.sceneStart[d.scene] + b.at : null;
   };
   let offset = 0;
-  const audio = scenes.map((s) => {
+  const frames = scenes.map((s) => {
     const from = offset;
     const n = sceneFrames(s, fps);
     offset += n;
-    return s.audio ? <Sequence key={s.id} from={from} durationInFrames={n}><Audio src={staticFile(s.audio)} /></Sequence> : null;
+    return {from, n};
   });
+  const audio = scenes.map((s, i) => (s.audio ? <Sequence key={s.id} from={frames[i].from} durationInFrames={frames[i].n}><Audio src={staticFile(s.audio)} /></Sequence> : null));
+  // a photo holds its last frame while the camera glides on to the next view, and shows its first one while the camera
+  // glides onto it: it is pinned on the wall before anyone looks (src/paper.ts PinnedContext)
+  const hold = Math.ceil((WALL.glide / 2) * fps) + 3;
 
   return (
     <ThemeCtx.Provider value={th}>
     <AbsoluteFill style={{backgroundColor: th.bg, overflow: 'hidden'}}>
       {audio}
       <div style={{position: 'absolute', left: -cam[0], top: -cam[1], width: wallW, height: wallH}}>
-        <PaperWall w={wallW} h={wallH} color={th.bg} tile={th.tile} />
+        <PaperWall w={wallW} h={wallH} color={th.bg} tile={th.tile} size={th.tileSize} />
         {th.watermark ? <CandleWatermark w={wallW} h={wallH} wm={th.watermark} /> : null}
         {th.grid ? <GridLayer w={wallW} h={wallH} grid={th.grid} /> : null}
         {plan.drawables.map((d, i) => {
           if (!near.has(d.scene)) return null;
           if (d.image) return <LogoCard key={d.key} im={d.image} t={t} t0={d.t0} />;
           if (d.staticText) {
-            const from = d.key.endsWith('#label') ? plan.sceneStart[d.scene] : d.t0;
+            // a view's series label is on the wall as the camera starts gliding to it
+            const from = d.key.endsWith('#label') ? plan.sceneStart[d.scene] - (d.scene > 0 ? WALL.glide / 2 : 0) : d.t0;
             const op = Math.max(0, Math.min(1, (t - from) / 0.35));
             return op > 0 ? <StaticText key={d.key} st={d.staticText} opacity={op} /> : null;
           }
           return null;
+        })}
+        {scenes.map((s, i) => {
+          if (s.visual.type !== 'image' || !near.has(i)) return null;
+          const [vx, vy] = viewOrigin(i);
+          const {from, n} = frames[i];
+          return (
+            <div key={`photo-${s.id}`} style={{position: 'absolute', left: vx, top: vy + PHOTO_TOP - LAYOUT.imagePanel.y, width: FRAME.w, height: FRAME.h}}>
+              <StyleContext.Provider value="paper">
+                <PinnedContext.Provider value>
+                  {i > 0 ? <Sequence from={from - hold} durationInFrames={hold} layout="none"><Freeze frame={0}><PinnedPhoto scene={s} /></Freeze></Sequence> : null}
+                  <Sequence from={from} durationInFrames={n} layout="none"><PinnedPhoto scene={s} /></Sequence>
+                  <Sequence from={from + n} durationInFrames={hold} layout="none"><Freeze frame={n - 1}><PinnedPhoto scene={s} /></Freeze></Sequence>
+                </PinnedContext.Provider>
+              </StyleContext.Provider>
+            </div>
+          );
         })}
         <svg width={wallW} height={wallH} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
           {plan.drawables.map((d, i) => (near.has(d.scene) && d.strokes.length ? <DrawableView key={d.key} d={d} t={t} fadeAt={fadeAtOf(d)} idx={i} /> : null))}

@@ -104,12 +104,21 @@ const paceOf = (scene, lines) => {
   );
   // A spelled ticker needs the same care as a figure: slower, and worth several takes.
   const isKey = (k) => pinned.has(k) || FIGURE_RE.test(lines[k]) || (SPELL != null && TICKER_RE.test(lines[k]));
+  // The scene's own pace (market-review requests `pace`, user 2026-10-28: "speed up the voice of the scene 01, 02, 03";
+  // vox part 1, user 2026-10-31: "Speed up … the voice for the scene 1-2-3 … since the current voice start so slow"):
+  // multiplies the speed and the pauses voice.pace picks, so key sentences stay slower than the rest of their scene.
+  const vp = scene.voicePace ?? {};
   return lines.map((line, k) => {
+    // `voicePace.sentences[k]` overrides it for one sentence: a long figure the faster read keeps swallowing (part 1's
+    // rally low "một nghìn sáu trăm bảy mươi bảy phẩy mười chín", 0 of 9 takes whole at ×1.15, 2026-10-31)
+    const own = {...vp, ...(vp.sentences?.[k] ?? {})};
     let speed = sp[role] ?? sp.default ?? 1;
     if (isKey(k) && sp.key != null) speed = sp.key;
+    speed *= own.speed ?? 1;
     let pauseAfter = pa[role] ?? pa.default ?? PAUSE;
     if (/\?\s*$/.test(line) && pa.question != null) pauseAfter = pa.question;
     if (k + 1 < lines.length && isKey(k + 1) && pa.beforeKey != null) pauseAfter = Math.max(pauseAfter, pa.beforeKey);
+    pauseAfter *= own.pause ?? 1;
     // key: worth several takes (scripts/tts_takes.py) — the hook's lines included.
     return {speed: Math.round(speed * 100) / 100, pauseAfter: Math.round(pauseAfter * 100) / 100, key: isKey(k) || role === 'hook'};
   });
@@ -132,10 +141,16 @@ const PAUSE = Number(opt('pause', '0.28'));
 const VOICE = opt('voice', 'Linh');
 const RATE = Number(opt('rate', '165'));
 
-/** Silence before the first word, so the scene's fade-in lands first. */
-const LEAD_IN = 0.25;
-/** Silence after the last word, so the next scene doesn't clip the tail. */
-const TAIL = 0.9;
+/**
+ * Silence before the first word, so the scene's fade-in lands first, and after the last word, so the next scene doesn't
+ * clip the tail. A reel may set its own `sceneJoin: {leadIn, tail}`: the vox edition glides its camera across every
+ * switch (src/vox/plan.ts WALL.glide), so part 1 joins its scenes with 0.1 + 0.6 s — the glide starts just after the
+ * last word and lands as the next one starts — where 0.25 + 0.9 s left 1,2 s of silence at every switch (user
+ * 2026-10-31: "Fix some gap of each scene switch in this video and ensure it switch smoothly").
+ */
+const JOIN = {leadIn: 0.25, tail: 0.9, ...JSON.parse(readFileSync(CONTENT, 'utf8')).sceneJoin};
+const LEAD_IN = JOIN.leadIn;
+const TAIL = JOIN.tail;
 /** A scene's tail: TAIL plus its optional `holdTail` (seconds of held picture after the last word, 0–3). */
 const tailOf = (scene) => {
   const h = scene?.holdTail ?? 0;
@@ -331,6 +346,11 @@ try {
   LEXICON = lexiconOf(R);
   SPELL = spellerOf(R);
   PACE = R.voice?.pace ?? null;
+  // A voice's own pace (voice.paceByRef, keyed by the reference clip's file name): a designed voice reads slower than
+  // ThanhBinh at the same settings (user 2026-10-24: "make it faster and more attractive"), so its speeds and pauses
+  // are its own; every other voice keeps voice.pace. tts_takes.py's rebuilds pass --ref, so they get the same pace.
+  const byRef = R.voice?.paceByRef?.[basename(REF_AUDIO)];
+  if (byRef) PACE = {speed: {...PACE?.speed, ...byRef.speed}, pauseAfter: {...PACE?.pauseAfter, ...byRef.pauseAfter}};
 } catch (e) {
   console.warn(`no pronunciation lexicon (${e.message}) — terms are read as written`);
 }

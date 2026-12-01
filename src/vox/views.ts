@@ -4,7 +4,7 @@
  * it stays the like-and-share card as before, redesigned for the new template).
  */
 import {flattenPath, rbox, type Pt} from './geom.ts';
-import {INKS, LABEL, SPEED, TITLE, measureText, mkStroke, tr, writeText, type Drawable, type GlyphSet, type SceneIn, type Stroke} from './plan.ts';
+import {INKS, LABEL, LINE_HEIGHT, SPEED, TITLE, measureText, mkStroke, tr, writeText, type Drawable, type GlyphSet, type SceneIn, type Stroke} from './plan.ts';
 
 const blank = (key: string, scene: number, beat = 0): Drawable => ({key, scene, beat, kind: 'extra', strokes: [], glyphs: [], fills: [], t0: 0, t1: 0, fillAt: 0});
 
@@ -33,10 +33,13 @@ export const viewExtras = (icons: Record<string, string[]>) => (i: number, scene
     if (meta.heading) {
       const title = blank(`${scene.id}#title`, i);
       const box = writeText(G, meta.heading, vx + TITLE.x, vy + TITLE.y, TITLE.size, INKS.ink, 'left', title.glyphs, title.strokes, undefined, SPEED.title);
-      // a yellow marker swipe under the lower half of the words, put on after the writing and shown beneath it
-      const y = box.y0 + TITLE.size * 0.78;
-      const m = mkStroke([[box.x0 - 10, y + 3], [box.x1 + 14, y - 3]], TITLE.size * 0.42, INKS.yellow, 'marker', SPEED.shape * 1.5, 0.9);
-      if (m) title.strokes.push(m);
+      // a yellow marker swipe under the lower half of the words, put on after the writing and shown beneath it; one per
+      // line, as a long title is written on two (user 2026-10-23, scene 01)
+      meta.heading.normalize('NFC').split('\n').forEach((ln, li) => {
+        const y = box.y0 + li * TITLE.size * LINE_HEIGHT + TITLE.size * 0.78;
+        const m = mkStroke([[box.x0 - 10, y + 3], [box.x0 + measureText(G, ln, TITLE.size) + 14, y - 3]], TITLE.size * 0.42, INKS.yellow, 'marker', SPEED.shape * 1.5, 0.9);
+        if (m) title.strokes.push(m);
+      });
       pre.push(title);
     }
     return {pre, post: []};

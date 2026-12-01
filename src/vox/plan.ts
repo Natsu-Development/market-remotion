@@ -5,10 +5,12 @@
  * arithmetic the renderer draws with.
  *
  * Inputs are the whiteboard reel's content (content/wb-*.json, unchanged: narration, voice, beats, board elements), the
- * handwriting stroke set (src/vox/glyphs.json, Patrick Hand with every Vietnamese letter), the cast (src/vox/cast.json,
- * Draw Things characters traced into pen strokes) and the Tabler icons.
+ * handwriting stroke set (src/vox/glyphs.json, Patrick Hand with every Vietnamese letter), the cast (src/vox/rig/: the
+ * duck, the shark and the sheep as vector rigs, 2026-11-17) and the Tabler icons.
  */
 import {arrowHead, catmull, cumlen, dist, flattenPath, length, lengthAt, line, pointAtLength, quad, rbox, ring, timing, travel, type Pt} from './geom.ts';
+import {CAST} from './rig/index.ts';
+import {INK as RIG_INK, LW as RIG_LW, mapPath, type Part} from './rig/kit.ts';
 
 // ---------------------------------------------------------------- layout of a view and of the wall
 
@@ -33,18 +35,27 @@ export const viewOrigin = (i: number): Pt => {
 // ---------------------------------------------------------------- pacing
 
 export const VPACE = {
-  /** The first stroke of a scene waits for the camera to land. */
-  firstBeatLeadIn: 0.75,
+  /**
+   * The first stroke of a scene comes this long after the camera lands (half a glide after the scene starts), so a new
+   * view is never blank while the voice is already on it; it used to wait 0.75 s after the first word, which left an
+   * empty board for 0.5 s after every landing (user 2026-10-31: "ensure it switch smoothly").
+   */
+  afterLanding: 0.1,
   beatLeadIn: 0.2,
   beforeNextBeat: 0.35,
   beforeSceneEnd: 0.75,
-  /** An element may be drawn at most this much faster than its natural pace before the beat overflows. */
-  maxSpeedUp: 3.6,
+  /**
+   * An element may be drawn at most this much faster than its natural pace before the beat overflows. 3.6 until
+   * 2026-10-31, when part 1's narration was sped up ×1.15 (user: "speed up … all the scene since the current voice so
+   * slow"): a faster voice gets a slightly faster pen. 3.8 since 2026-11-17: the new cast's busiest board (part 1,
+   * "Phiên phân phối": the shark and the three-sheep herd in one 7-second beat) needs 1 % more.
+   */
+  maxSpeedUp: 3.8,
   /** Hops between strokes: handwriting is practised (small k); drawings hop like the reference. */
   hopText: 0.45,
   hopDraw: 0.8,
-  /** A figure's strokes are short and close together (the traced Draw Things cast has 40–90): small, practised hops. */
-  hopFigure: 0.4,
+  /** A character's strokes are short and close together (a rig has 40–70): small, practised hops. */
+  hopFigure: 0.32,
   dwell: 0.012,
   /** Leaving the frame and coming back. */
   leave: 0.22,
@@ -59,7 +70,7 @@ export const VPACE = {
  * How fast the pen moves for each kind of mark (px/s at full speed). Words are written much quicker than shapes are
  * ruled: the reference plays its Tegaki handwriting 5× faster than Tegaki's own pace for a whiteboard film.
  */
-export const SPEED = {text: 2800, title: 3400, shape: 1600, figure: 2700} as const;
+export const SPEED = {text: 2800, title: 3400, shape: 1600, figure: 3000} as const;
 
 // ---------------------------------------------------------------- colours of the vox edition
 
@@ -83,23 +94,39 @@ export type GlyphSet = {
   glyphs: Record<string, {adv: number; w: number; strokes: {pts: Pt[]}[]}>;
 };
 
-export type StrokeFile = {w: number; h: number; pen: number; strokes: {pts: Pt[]; w: number}[]; fills: {pts: Pt[]; holes?: Pt[][]; color?: string}[]};
-/** A drawing's flat colours: closed regions of its line art with the colour Draw Things gave them (scripts/vox/natural). */
-export type ColorFile = {w: number; h: number; fills: {pts: Pt[]; holes?: Pt[][]; color: string}[]};
-export type CastMember = {
-  height: number;
-  /** base pose: the stable lines and one face per emotion (calm = the master's own face); other poses whole. */
-  base: {w: number; h: number; stable: StrokeFile; faces: Record<string, StrokeFile>; zone: [number, number, number, number]; color?: ColorFile};
-  poses: Record<string, StrokeFile & {color?: ColorFile}>;
-};
+/**
+ * A character on a board (2026-11-17): `{kind: 'char', who: 'duck' | 'shark' | 'sheep' | 'herd', emo, cx, y, h}` —
+ * centred on cx, its box's top at y, h tall (board px = frame px). The same character on the same spot again later in
+ * the scene is an emotion change: only the parts that differ are rubbed out and drawn again.
+ */
+export type CharEl = {kind: 'char'; who: string; emo?: string; cx: number; y: number; h: number; face?: 'left' | 'right'; at?: number; until?: number};
+
+/** Every rig is drawn facing right (its gesturing hand on the right); facing left mirrors it. */
+const spotOf = (e: {cx: number; y: number; h: number}): string => `${e.cx}|${e.y}|${e.h}`;
 
 /**
- * Which way each cast member's drawings face (their cards: the trader turned slightly right, the crowd member slightly
- * left). User 2026-10-22: two characters on one screen face each other — a figure on the left half of the board turns
- * to face right, one on the right half to face left; one alone faces the board's middle.
+ * Which way every character on a board looks (user 2026-10-22: two characters on one screen face each other — the left
+ * one turns right, the right one left, also when both stand on the same half; one alone faces the board's middle).
  */
-export const CAST_FACING: Record<string, 'left' | 'right'> = {trader: 'right', 'crowd-a': 'left'};
-export type CastSet = Record<string, CastMember>;
+export const facingOf = (els: {kind: string; who?: string; cx?: number; y?: number; h?: number}[]): Map<string, 'left' | 'right'> => {
+  const spots = new Map<string, number>();
+  for (const e of els) if (e.kind === 'char' && e.who) spots.set(spotOf(e as {cx: number; y: number; h: number}), e.cx as number);
+  const out = new Map<string, 'left' | 'right'>();
+  const list = [...spots.entries()].sort((a, b) => a[1] - b[1]);
+  if (list.length === 2) {
+    out.set(list[0][0], 'right');
+    out.set(list[1][0], 'left');
+  } else for (const [k, c] of list) out.set(k, c < 500 ? 'right' : 'left');
+  return out;
+};
+
+/** A character's box on the board (left, top, width, height) and its head's width in px. */
+export const charBox = (e: {who: string; cx: number; y: number; h: number}): {x: number; y: number; w: number; h: number; head: number} | null => {
+  const ch = CAST[e.who];
+  if (!ch) return null;
+  const k = e.h / ch.box.h;
+  return {x: e.cx - (ch.box.w * k) / 2, y: e.y, w: ch.box.w * k, h: e.h, head: ch.headW * k};
+};
 
 type BoardEl = Record<string, any> & {kind: string; at?: number; until?: number; color?: string; id?: string};
 export type SceneIn = {
@@ -125,6 +152,9 @@ export type Stroke = {
   kind: 'ink' | 'reveal' | 'marker' | 'erase';
   opacity: number;
   target?: {glyph?: number; fill?: number};
+  /** A character's part this stroke belongs to, and the part's paint order. */
+  part?: string;
+  z?: number;
   T: number;
   taus: number[];
   /** Hop before this stroke (seconds, at natural pace). */
@@ -134,9 +164,12 @@ export type Stroke = {
   t1: number;
 };
 
-export type GlyphPlace = {ch: string; x: number; y: number; size: number; color: string; rot?: {a: number; cx: number; cy: number}};
-/** A filled area: coloured in by the hand with a scribble (`tint` false), or a tint that fades in after the strokes. */
-export type Fill = {pts: Pt[]; holes?: Pt[][]; color: string; opacity: number; tint?: boolean; under?: boolean};
+export type GlyphPlace = {ch: string; x: number; y: number; size: number; color: string; rot?: {a: number; cx: number; cy: number}; part?: string};
+/**
+ * A filled area: coloured in by the hand with a scribble (`tint` false), or a tint that fades in after the strokes. A
+ * character's areas carry their part and paint order (`z`): a sleeve's colour covers the body's line under it.
+ */
+export type Fill = {pts: Pt[]; holes?: Pt[][]; color: string; opacity: number; tint?: boolean; under?: boolean; part?: string; z?: number};
 
 export type Drawable = {
   key: string;
@@ -147,15 +180,13 @@ export type Drawable = {
   strokes: Stroke[];
   glyphs: GlyphPlace[];
   fills: Fill[];
-  /** A previous drawable on the same spot this one replaces; `faceOnly` = only its face layer goes (an emotion change). */
-  replaces?: {index: number; faceOnly: boolean};
-  /** Set on a replaced drawable: when it is rubbed out, and whether only its face layer goes. */
-  erase?: {at: number; faceOnly: boolean};
-  /** For a character: strokes and fills from these indices on are the face layer. */
-  faceFrom?: number;
-  faceFillFrom?: number;
-  /** For a character: the face zone on the wall (where an emotion change rubs out). */
-  faceZone?: [number, number, number, number];
+  /**
+   * For a character: parts of it that a later emotion rubbed out, and when (the end of that emotion's rub-out stroke).
+   * A part listed here is hidden from `at` on; the rest of the drawing stays.
+   */
+  eraseParts?: {at: number; parts: string[]}[];
+  /** For a character's emotion change: which earlier drawables lose which parts once this one's rub-out is done. */
+  takes?: {owner: number; parts: string[]}[];
   // scheduled
   t0: number;
   t1: number;
@@ -230,14 +261,25 @@ const scribbleBox = (x0: number, y0: number, x1: number, y1: number, pen: number
   return out;
 };
 
-const LINE_HEIGHT = 1.18;
+export const LINE_HEIGHT = 1.18;
+
+/**
+ * Characters the stroke set lacks (user 2026-10-23, scene 04 "VN-Index 2018 → 2020: −46,4%"): they kept a space's
+ * advance but rendered in a fallback font, wider than that, and ran over the next word. The minus sign is written as a
+ * hyphen; the arrow is drawn as pen lines about an em wide.
+ */
+const STAND_IN: Record<string, string> = {'\u2212': '-'};
+const ARROW = '\u2192';
+const ARROW_EM = 0.95;
+const advance = (G: GlyphSet, ch: string, k: number): number =>
+  ch === ARROW ? G.size * ARROW_EM * k : (G.glyphs[STAND_IN[ch] ?? ch]?.adv ?? G.glyphs[' ']?.adv ?? G.size * 0.25) * k;
 
 /** Text measured with the stroke set's advances (no kerning). */
 export const measureText = (G: GlyphSet | null, text: string, size: number): number => {
   if (!G) return text.length * size * 0.42;
   const k = size / G.size;
   let w = 0;
-  for (const ch of text.normalize('NFC')) w += (G.glyphs[ch]?.adv ?? G.glyphs[' ']?.adv ?? G.size * 0.25) * k;
+  for (const ch of text.normalize('NFC')) w += advance(G, ch, k);
   return w;
 };
 
@@ -262,10 +304,20 @@ export const writeText = (
     minX = Math.min(minX, lx);
     maxX = Math.max(maxX, lx + w);
     let cx = lx;
-    for (const ch of ln) {
+    for (const raw of ln) {
+      const ch = STAND_IN[raw] ?? raw;
       const g = G?.glyphs[ch];
-      const adv = (g?.adv ?? G?.glyphs[' ']?.adv ?? (G ? G.size * 0.25 : size * 0.42 / k)) * k;
-      if (ch.trim()) {
+      const adv = G ? advance(G, raw, k) : size * 0.42;
+      if (raw === ARROW && G) {
+        // drawn, not written: a shaft at the hyphen's height and two barbs, in the pen's width
+        const y = base - 0.236 * size;
+        const pen = Math.max(3, (G.glyphs['-']?.w ?? 90) * k);
+        const shaft = line([cx + 0.08 * size, y], [cx + adv - 0.1 * size, y], glyphs.length + 7);
+        for (const piece of [shaft, ...arrowHead(shaft[shaft.length - 3] ?? shaft[0], shaft[shaft.length - 1], 0.24 * size)]) {
+          const s = mkStroke(rotation ? rot(piece, rotation.a, rotation.cx, rotation.cy) : piece, pen, color, 'ink', speed);
+          if (s) strokes.push(s);
+        }
+      } else if (ch.trim()) {
         const gi = glyphs.length;
         glyphs.push({ch, x: cx, y: base, size, color, rot: rotation});
         if (g && g.strokes.length) {
@@ -289,7 +341,100 @@ export const writeText = (
   return {x0: minX, x1: maxX, y0: top, y1: top + lines.length * size * LINE_HEIGHT};
 };
 
-type Ctx = {G: GlyphSet | null; cast: CastSet | null; icons: Record<string, string[]>; ox: number; oy: number};
+type Ctx = {G: GlyphSet | null; icons: Record<string, string[]>; ox: number; oy: number; facing?: Map<string, 'left' | 'right'>};
+
+/** A character's drawable keeps, per part, what it looks like (to tell which parts an emotion change redraws) and where. */
+type CharMeta = {spot: string; sigs: Record<string, string>; boxes: Record<string, [number, number, number, number]>};
+
+/**
+ * The order the hand draws a character in: the head and the face first, then the body, then the arms and what they
+ * hold — all as lines — then it colours the areas in, and the marks around the head (sweat, ?, the bulb) come last.
+ */
+const drawRank = (p: Part): number => (p.z >= 30 ? 3 : p.z >= 4 && p.z < 19 ? 0 : p.z < 4 ? 1 : 2);
+
+/** The marks that point a price's way (a rising arrow, a crash): see `mapFor` in buildChar. */
+const KEEPS_DIRECTION = /^sym:(up|crash)$/;
+
+/** One character element → a drawable of pen strokes, coloured areas and written marks, every one tagged with its part. */
+const buildChar = (e: BoardEl, ctx: Ctx, d: Drawable): Drawable | null => {
+  const ch = CAST[e.who];
+  if (!ch) return null;
+  const {G, ox, oy} = ctx;
+  const k = e.h / ch.box.h;
+  const left = ox + e.cx - (ch.box.w * k) / 2, top = oy + e.y;
+  const spot = spotOf(e as unknown as {cx: number; y: number; h: number});
+  const facing = e.face ?? ctx.facing?.get(spot) ?? (e.cx < 500 ? 'right' : 'left');
+  const flip = facing === 'left';
+  const P = ([x, y]: Pt): Pt => [left + (flip ? ch.box.w - x : x) * k, top + y * k];
+  /**
+   * A mark that shows a price going up or down keeps its direction when the figure is mirrored: it moves to the other
+   * side but does not flip (mirrored, a rising arrow reads as a fall).
+   */
+  const mapFor = (p: Part): ((q: Pt) => Pt) => {
+    if (!flip || !p.d || !KEEPS_DIRECTION.test(p.id)) return P;
+    let x0 = Infinity, x1 = -Infinity;
+    mapPath(p.d, (q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); return q; });
+    const dx = ch.box.w - (x0 + x1);
+    return ([x, y]) => [left + (x + dx) * k, top + y * k];
+  };
+  const parts = ch.draw(e.emo ?? 'calm');
+  const meta: CharMeta = {spot: `${e.who}|${spot}|${facing}`, sigs: {}, boxes: {}};
+  const grow = (id: string, pts: Pt[], pad: number) => {
+    const b = meta.boxes[id] ?? [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of pts) { b[0] = Math.min(b[0], x - pad); b[1] = Math.min(b[1], y - pad); b[2] = Math.max(b[2], x + pad); b[3] = Math.max(b[3], y + pad); }
+    meta.boxes[id] = b;
+  };
+  for (const p of parts) meta.sigs[p.id] = JSON.stringify(p);
+  const order = parts.map((p, i) => ({p, i})).sort((a, b) => drawRank(a.p) - drawRank(b.p) || a.p.z - b.p.z || a.i - b.i).map(({p}) => p);
+  const lines = (p: Part) => {
+    const w = (p.w ?? RIG_LW) * k;
+    if (p.dot) {
+      const c = P([p.dot[0], p.dot[1]]);
+      const s = mkStroke([c], p.dot[2] * 2 * k, p.fill ?? p.ink ?? RIG_INK, 'ink', SPEED.figure);
+      if (s) { s.part = p.id; s.z = p.z; d.strokes.push(s); grow(p.id, [c], p.dot[2] * k); }
+      return;
+    }
+    if (p.text) {
+      // written in the hand's own letters, upright even when the figure is mirrored
+      const size = p.text.size * k;
+      const tw = measureText(G, p.text.s, size);
+      const x0 = flip ? left + (ch.box.w - p.text.x) * k - tw : left + p.text.x * k;
+      const asc = G ? G.ascent * (size / G.size) : size * 0.8, desc = G ? G.descent * (size / G.size) : size * 0.25;
+      const boxTop = top + p.text.y * k - asc - (size * LINE_HEIGHT - (asc + desc)) / 2;
+      const g0 = d.glyphs.length, s0 = d.strokes.length;
+      writeText(G, p.text.s, x0, boxTop, size, p.text.color, 'left', d.glyphs, d.strokes, undefined, SPEED.figure);
+      for (let i = g0; i < d.glyphs.length; i++) d.glyphs[i].part = p.id;
+      for (let i = s0; i < d.strokes.length; i++) { d.strokes[i].part = p.id; d.strokes[i].z = p.z; }
+      grow(p.id, [[x0, boxTop], [x0 + tw, boxTop + size * LINE_HEIGHT]], 2);
+      return;
+    }
+    if (!p.d || p.ink === null) return;
+    for (const poly of flattenPath(mapPath(p.line ?? p.d, mapFor(p)), 1.2)) {
+      const s = mkStroke(poly, w, p.ink ?? RIG_INK, 'ink', SPEED.figure);
+      if (s && s.L >= 1.5) { s.part = p.id; s.z = p.z; d.strokes.push(s); grow(p.id, poly, w / 2); }
+    }
+  };
+  const area = (p: Part) => {
+    if (!p.d || !p.fill) return;
+    for (const pts of flattenPath(mapPath(p.d, mapFor(p)), 1.6)) {
+      if (pts.length < 3) continue;
+      const fi = d.fills.length;
+      d.fills.push({pts, color: p.fill, opacity: p.fillOpacity ?? 1, under: true, part: p.id, z: p.z});
+      grow(p.id, pts, 1);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [px, py] of pts) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
+      // a broad marker, quick: colouring in is the fast part of the drawing
+      const pen = Math.max(5, Math.min(26, Math.min(x1 - x0, y1 - y0) / 3));
+      const s = mkStroke(scribbleBox(x0, y0, x1, y1, pen), pen * 2.3, p.fill, 'reveal', SPEED.figure * 4.5, 1, {fill: fi});
+      if (s) { s.part = p.id; s.z = p.z; d.strokes.push(s); }
+    }
+  };
+  for (const p of order) if (drawRank(p) < 3) lines(p);
+  for (const p of order) if (drawRank(p) < 3) area(p);
+  for (const p of order) if (drawRank(p) === 3) { lines(p); area(p); }
+  (d as unknown as {char: CharMeta}).char = meta;
+  return d;
+};
 
 /** One board element → a drawable (strokes in wall px), or null for kinds the vox edition draws elsewhere. */
 const buildElement = (e: BoardEl, ctx: Ctx, scene: number, key: string): Drawable | null => {
@@ -411,76 +556,8 @@ const buildElement = (e: BoardEl, ctx: Ctx, scene: number, key: string): Drawabl
       writeText(G, e.text, x + e.w / 2, y + (e.h - th) / 2, size, color, 'center', glyphs, strokes);
       return d;
     }
-    case 'peep': {
-      const member = e.who ? ctx.cast?.[e.who] : null;
-      if (!member) return null; // the cast is drawn from the library only
-      const moodFace = e.mood === 'calm' || !e.mood ? 'neutral' : e.mood;
-      const poseKey = e.pose && e.pose !== 'stand' ? `${e.pose === 'computer' ? 'computer' : e.pose}_${e.mood ?? 'calm'}` : null;
-      const file = poseKey ? member.poses[poseKey] : null;
-      // the box of the old bust: keep its top and its centre, height h × 1.12 so a waist-up figure shows the head as large
-      const H = e.h * 1.12;
-      const srcW = file ? file.w : member.base.w, srcH = file ? file.h : member.base.h;
-      const k = H / srcH;
-      const W = srcW * k;
-      const cxBox = ox + e.x + (e.h * 0.832) / 2;
-      const left = cxBox - W / 2, top = oy + e.y - (H - e.h) * 0.6;
-      // face the middle of the board: a figure left of centre looks right, one right of centre looks left
-      const wantsRight = e.x + (e.h * 0.832) / 2 < 500;
-      const art = CAST_FACING[e.who] ?? 'right';
-      const flip = wantsRight ? art === 'left' : art === 'right';
-      const place = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [flip ? left + (srcW - px) * k : left + px * k, top + py * k]);
-      const addFile = (f: StrokeFile) => {
-        for (const st of f.strokes) {
-          const s = mkStroke(place(st.pts), Math.max(1.6, st.w * k), INKS.ink, 'ink', SPEED.figure);
-          // specks under 3 px cannot be seen at this size and each costs the hand a hop
-          if (s && s.L >= 3) strokes.push(s);
-        }
-        // solid areas (hair, eyes, shoes) are coloured in by a quick scribble over each one, as the reference does
-        for (const fl of f.fills) {
-          const pts = place(fl.pts);
-          const fi = fills.length;
-          fills.push({pts, holes: fl.holes?.map(place), color: fl.color ?? INKS.ink, opacity: 1});
-          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-          for (const [px, py] of pts) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
-          const pen = Math.max(2.5, f.pen * k * 1.6);
-          const sc = scribbleBox(x0, y0, x1, y1, pen);
-          const s = mkStroke(sc, pen * 2.2, INKS.ink, 'reveal', SPEED.figure * 1.5, 1, {fill: fi});
-          if (s) strokes.push(s);
-        }
-      };
-      // flat colours under the lines, coloured in by quick marker scribbles once the outline is drawn
-      const addColor = (c?: ColorFile) => {
-        if (!c) return;
-        for (const fl of c.fills) {
-          const pts = place(fl.pts);
-          const fi = fills.length;
-          fills.push({pts, holes: fl.holes?.map(place), color: fl.color, opacity: 1, under: true});
-          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-          for (const [px, py] of pts) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
-          // a broad marker, quick: colouring in is the fast part of the drawing
-          const pen = Math.max(9, Math.min(26, Math.min(x1 - x0, y1 - y0) / 3));
-          const s = mkStroke(scribbleBox(x0, y0, x1, y1, pen), pen * 2.3, fl.color, 'reveal', SPEED.figure * 4.5, 1, {fill: fi});
-          if (s) strokes.push(s);
-        }
-      };
-      if (file) {
-        addFile(file);
-        addColor(file.color);
-      } else {
-        addFile(member.base.stable);
-        addColor(member.base.color);
-        d.faceFrom = strokes.length;
-        d.faceFillFrom = fills.length;
-        const face = member.base.faces[moodFace] ?? member.base.faces.neutral;
-        if (face) addFile(face);
-        const z = member.base.zone;
-        const zp = place([[z[0], z[1]], [z[2], z[3]]]);
-        d.faceZone = [Math.min(zp[0][0], zp[1][0]), Math.min(zp[0][1], zp[1][1]), Math.max(zp[0][0], zp[1][0]), Math.max(zp[0][1], zp[1][1])];
-      }
-      (d as any).spot = `${e.who}|${e.x}|${e.y}|${e.h}|${poseKey ?? 'base'}`;
-      (d as any).who = e.who;
-      return d;
-    }
+    case 'char':
+      return buildChar(e, ctx, d);
     default:
       return null;
   }
@@ -504,7 +581,7 @@ const lastPt = (d: Drawable): Pt | null => (d.strokes.length ? d.strokes[d.strok
  */
 export const buildPlan = (
   scenes: SceneIn[],
-  inputs: {G: GlyphSet | null; cast: CastSet | null; icons: Record<string, string[]>},
+  inputs: {G: GlyphSet | null; icons: Record<string, string[]>},
   extra: (i: number, scene: SceneIn, origin: Pt, G: GlyphSet | null) => {pre: Drawable[]; post: Drawable[]},
 ): Plan => {
   const drawables: Drawable[] = [];
@@ -517,7 +594,7 @@ export const buildPlan = (
   scenes.forEach((scene, si) => {
     const [vx, vy] = viewOrigin(si);
     let carry = 0;
-    const ctx: Ctx = {...inputs, ox: vx + BOARD_IN_VIEW.x, oy: vy + BOARD_IN_VIEW.y};
+    const ctx: Ctx = {...inputs, ox: vx + BOARD_IN_VIEW.x, oy: vy + BOARD_IN_VIEW.y, facing: facingOf((scene.visual.elements ?? []) as {kind: string}[])};
     const {pre, post} = extra(si, scene, [vx, vy], inputs.G);
     const own: Drawable[] = [...pre];
     (scene.visual.elements ?? []).forEach((e, ei) => {
@@ -525,43 +602,62 @@ export const buildPlan = (
       if (dr) own.push(dr);
     });
     own.push(...post);
-    // the same cast member on the same spot again = a change of face (base pose) or of pose: it replaces the earlier one
+    // the same character on the same spot again = an emotion change: only the parts that differ are rubbed out (from
+    // whichever earlier drawing they are on) and drawn again; the parts that stay the same are not touched
+    const onBoard = new Map<string, Map<string, {owner: number; sig: string; box: [number, number, number, number]}>>();
     own.forEach((dr, i) => {
-      const spot = (dr as any).spot as string | undefined;
-      if (!spot) return;
-      const [who, x, y, h] = spot.split('|');
-      for (let j = i - 1; j >= 0; j--) {
-        const prev = own[j] as any;
-        if (!prev.spot) continue;
-        const [pw, px, py, ph, ppose] = prev.spot.split('|');
-        if (pw === who && px === x && py === y && ph === h) {
-          const faceOnly = ppose === 'base' && spot.endsWith('|base');
-          dr.replaces = {index: drawables.length + j, faceOnly};
-          (dr as any).replacesOwn = j;
-          if (faceOnly && dr.faceFrom != null) {
-            // keep only the new face: the stable lines are already on the board; re-point the fill targets
-            const fillShift = dr.faceFillFrom ?? 0;
-            const face = dr.strokes.slice(dr.faceFrom).map((st) => (st.target?.fill != null ? {...st, target: {fill: st.target.fill - fillShift}} : st));
-            dr.fills.splice(0, fillShift);
-            dr.strokes.splice(0, dr.strokes.length, ...face);
-            dr.faceFrom = 0;
-            dr.faceFillFrom = 0;
-          }
-          // the hand rubs out what goes: the old face zone, or the whole old figure
-          const zone = faceOnly ? prev.faceZone : boundsOf(prev);
-          if (zone) {
-            const [zx0, zy0, zx1, zy1] = zone;
-            const rub = mkStroke(scribbleBox(zx0, zy0, zx1, zy1, Math.max(14, (zy1 - zy0) / 6)), 1, INKS.ink, 'erase', SPEED.figure * 1.6);
-            if (rub) {
-              dr.strokes.unshift(rub);
-              // every stroke moved one place along: the face layer starts one later (scene 2, 22/10: an erase of the
-              // face that started one stroke early hid the scribble that colours the hair in)
-              if (dr.faceFrom != null) dr.faceFrom += 1;
-            }
-          }
-          break;
-        }
+      const meta = (dr as unknown as {char?: CharMeta}).char;
+      if (!meta) return;
+      const was = onBoard.get(meta.spot);
+      const now = new Map<string, {owner: number; sig: string; box: [number, number, number, number]}>();
+      for (const id of Object.keys(meta.sigs)) now.set(id, {owner: i, sig: meta.sigs[id], box: meta.boxes[id] ?? [0, 0, 0, 0]});
+      if (!was) { onBoard.set(meta.spot, now); return; }
+      const redraw = new Set<string>();
+      const gone = new Map<number, string[]>();
+      let zone: [number, number, number, number] | null = null;
+      const take = (id: string, old: {owner: number; box: [number, number, number, number]}) => {
+        gone.set(old.owner, [...(gone.get(old.owner) ?? []), id]);
+        const b = old.box;
+        zone = zone ? [Math.min(zone[0], b[0]), Math.min(zone[1], b[1]), Math.max(zone[2], b[2]), Math.max(zone[3], b[3])] : [...b];
+      };
+      for (const [id, n] of now) {
+        const old = was.get(id);
+        if (!old || old.sig !== n.sig) {
+          redraw.add(id);
+          if (old) take(id, old);
+        } else now.set(id, old); // unchanged: it stays on the earlier drawing
       }
+      for (const [id, old] of was) if (!now.has(id)) take(id, old);
+      // keep only the redrawn parts' strokes, areas and marks (re-pointing each scribble at its area's new index)
+      const fillMap = new Map<number, number>();
+      const fills = dr.fills.filter((f, fi) => {
+        if (!redraw.has(f.part ?? '')) return false;
+        fillMap.set(fi, fillMap.size);
+        return true;
+      });
+      const glyphMap = new Map<number, number>();
+      const glyphs = dr.glyphs.filter((g, gi) => {
+        if (!redraw.has(g.part ?? '')) return false;
+        glyphMap.set(gi, glyphMap.size);
+        return true;
+      });
+      const strokes = dr.strokes.filter((st) => redraw.has(st.part ?? '')).map((st) => {
+        if (st.target?.fill != null) return {...st, target: {fill: fillMap.get(st.target.fill)}};
+        if (st.target?.glyph != null) return {...st, target: {glyph: glyphMap.get(st.target.glyph)}};
+        return st;
+      });
+      dr.fills = fills;
+      dr.glyphs = glyphs;
+      dr.strokes = strokes;
+      // the hand rubs out what goes first
+      if (zone) {
+        const [zx0, zy0, zx1, zy1] = zone as [number, number, number, number];
+        // a broad eraser, quick: rubbing out is not drawing
+        const rub = mkStroke(scribbleBox(zx0, zy0, zx1, zy1, Math.max(16, Math.min(44, (zy1 - zy0) / 4))), 1, INKS.ink, 'erase', SPEED.figure * 2.6);
+        if (rub) dr.strokes.unshift(rub);
+      }
+      dr.takes = [...gone.entries()].map(([owner, parts]) => ({owner, parts}));
+      onBoard.set(meta.spot, now);
     });
     // schedule beat by beat
     const beatsAt = scene.beats.map((b) => b.at ?? 0);
@@ -569,7 +665,9 @@ export const buildPlan = (
     for (let k = 0; k < nb; k++) {
       const beatAt = beatsAt[k] ?? 0;
       // a beat that overran keeps the hand busy: this one starts when it is free
-      const ws = Math.max(sceneStart[si] + beatAt + (k === 0 ? VPACE.firstBeatLeadIn : VPACE.beatLeadIn), carry);
+      // (the reel's very first scene has no glide to wait for: its first stroke comes as soon as any beat's would)
+      const landed = k === 0 && si > 0 ? sceneStart[si] + WALL.glide / 2 + VPACE.afterLanding : 0;
+      const ws = Math.max(sceneStart[si] + beatAt + VPACE.beatLeadIn, landed, carry);
       const we = sceneStart[si] + (k + 1 < nb ? beatsAt[k + 1] - VPACE.beforeNextBeat : scene.duration - VPACE.beforeSceneEnd);
       const mine = own.filter((dr) => dr.beat === k);
       // natural times: strokes + hops inside each drawable, glides between drawables
@@ -578,7 +676,7 @@ export const buildPlan = (
       const glides: number[] = [];
       for (const dr of mine) {
         const textish = dr.glyphs.length > 0;
-        const figure = dr.kind === 'peep';
+        const figure = dr.kind === 'char';
         dr.strokes.forEach((st, i) => {
           const k = textish ? VPACE.hopText : figure ? VPACE.hopFigure : VPACE.hopDraw;
           st.hop = i === 0 ? 0 : travel(dist(dr.strokes[i - 1].pts[dr.strokes[i - 1].pts.length - 1], st.pts[0]), k) + VPACE.dwell * (figure ? 0.5 : 1);
@@ -606,11 +704,13 @@ export const buildPlan = (
         dr.fillAt = cur;
         if (dr.fills.some((f) => f.tint)) cur += VPACE.fill / speedUp;
         dr.t1 = cur;
-        // the replaced figure loses its face (or itself) once the rub-out stroke is done
-        if (dr.replaces) {
+        // an emotion change: the earlier drawings lose the parts it redraws once its rub-out stroke is done
+        if (dr.takes) {
           const rub = dr.strokes.find((st) => st.kind === 'erase');
-          const prev = own[(dr as any).replacesOwn];
-          if (prev) prev.erase = {at: rub ? rub.t1 : dr.t0, faceOnly: dr.replaces.faceOnly};
+          for (const {owner, parts} of dr.takes) {
+            const prev = own[owner];
+            if (prev) (prev.eraseParts ??= []).push({at: rub ? rub.t1 : dr.t0, parts});
+          }
         }
         if (!dr.strokes.length) { dr.t0 = dr.t1 = dr.fillAt = cur; }
       });

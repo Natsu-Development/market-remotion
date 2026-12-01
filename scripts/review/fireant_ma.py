@@ -16,7 +16,9 @@ self-calculation." So the value of each MA is what FireAnt PRINTS, read three wa
             value — matched to a legend row by colour
   line      the MA line itself at the last candle: pixels of the row's colour in the columns around
             calib.last_x, converted to a price through the calibration (y = a + b*price). It only
-            CHECKS the printed value (lineVsValuePx); it is never the value.
+            CHECKS the printed value (lineVsValuePx); it is never the value. A legend value its line
+            sits more than LINE_TOL_PX from was misread (a candle through the digits): the price-scale
+            tag that sits on the line takes over, or the MA is null.
 
 A value FireAnt does not show (indicator absent, unreadable) is null with the reason in `why`.
 The last stdout line is the JSON written to `out`.
@@ -44,8 +46,26 @@ if dbg:
 # Page-area geometry of FireAnt's chart at 1080 wide (measured 2026-10-01 on msr-fireant.png: OHLC header
 # y ~143, legend rows from y ~168 at 22-24 px pitch, chart pane x 62..975, price scale x 975..1048).
 LEGEND = (62, 128, 820, 262)
-SCALE = (976, 130, 1049, 800)
-PANE_X = (62, 972)
+
+
+def frame_right_edge(a: np.ndarray) -> int:
+    """The x where FireAnt's chart frame ends: the first column past the price scale that is one flat dark colour down
+    the panes (the chart's own columns never are — a background gradient, grid lines, candles, labels). Measured
+    2026-11-02: 1049 on the old /charts page (the sidebar starts there), 1029 on /b/charts (a 1 px frame border, the
+    new app shell's wider sidebar after it): everything right of the candles moved 20 px left."""
+    h, w = a.shape[:2]
+    rows = a[int(h * 0.2):int(h * 0.9)]
+    for x in range(990, w - 4):
+        vals, counts = np.unique(rows[:, x], axis=0, return_counts=True)
+        k = counts.argmax()
+        if counts[k] >= 0.75 * len(rows) and vals[k].sum() < 200:
+            return x
+    return 1049
+
+
+EDGE = frame_right_edge(A) if W == 1080 else 1049
+SCALE = (EDGE - 73, 130, EDGE, 800)   # (976, 130, 1049, 800) on the old page, (956, 130, 1029, 800) on /b/charts
+PANE_X = (62, EDGE - 77)              # (62, 972) on the old page, (62, 952) on /b/charts
 # Where FireAnt's volume bars stand (photo fraction of their base): the bottom of the price pane — 0.916 on a tab with
 # price + volume only, 0.657 on the user's VNINDEX tab, whose MACD pane sits under it (2026-10-03).
 VOLUME_FLOOR = float(spec.get('volumeFloor', 0.95))
@@ -147,6 +167,10 @@ def consensus(readings):
 # text at the left edge, NOT by OCR line grouping: candles and MA lines run right under (and through) the legend, and
 # tesseract glued them into the rows (a PVT "row" 0.12 tall, candle "rows" on VNINDEX, 2026-10-03).
 TITLE_X = (71, 250)
+# The plot colours of the user's "MA Cross 50 200" indicator, as its legend prints them: medians over the 60 stock photos
+# of 12/10–28/10 (MA50 49–54 / 129–139 / 62–66, MA200 185–218 / 76–92 / 30–34 where no candle tints the row). Used only
+# when OCR merges the row's two values into one word and no word box carries one plot's colour.
+CROSS_COLOURS = {50: [52, 135, 63], 200: [200, 85, 34]}
 
 
 def hue_of(c):
@@ -253,6 +277,22 @@ def legend_rows_of(arr, im):
         # again with the box held to its own text before giving up on it.
         if not words:
             words = ocr_band(1, 1, f'row-{y0}-tight')
+        # The same dotted line running ALONG the row past its last value (AAS 21/10: close 10.30 level with the MA Cross
+        # row) keeps x_end at the pane's edge, and tesseract reads nothing in the long box. End the box where only a
+        # stripe one or two pixels tall goes on — no glyph column is that thin for 22 px.
+        if not words:
+            tall = ((((band.mean(axis=2) > 95) & ((band.max(axis=2) - band.min(axis=2)) < 45)) | (((band.max(axis=2) - band.min(axis=2)) > 60) & (band.max(axis=2) > 90))).sum(axis=0)) >= 3
+            x_cut, gap = TITLE_X[0], 0
+            for x in range(TITLE_X[0], x_end + 1):
+                if tall[x]:
+                    x_cut, gap = x, 0
+                else:
+                    gap += 1
+                    if gap > 22 and x > TITLE_X[0] + 60:
+                        break
+            if x_cut < x_end:
+                x_end = x_cut
+                words = ocr_band(3, 4, f'row-{y0}-cut')
         rows.append({'y0': y0, 'y1': y1, 'x0': 62, 'x1': x_end, 'words': words, 'text': ' '.join(w['text'] for w in words)})
     return rows
 
@@ -292,6 +332,15 @@ for r in value_rows:
             li = next((i for i, w in enumerate(ws) if re.match(r'^L\s*\d', w['text'])), None)
             if li is not None and li + 1 < len(ws) and re.match(r'^\d+[.,]\d+$', ws[li + 1]['text']):
                 cw = [ws[li + 1]]
+            # … or read it as a word of its own ("L1694.77 C 1705.91", VNINDEX 1W 16/10): the close is the number after it.
+            elif li is not None and li + 2 < len(ws) and re.match(r'^[C©€]$', ws[li + 1]['text']) and re.match(r'^\d+[.,]\d+$', ws[li + 2]['text']):
+                cw = [ws[li + 2]]
+            # … or with the L detached too ("L 1692.36 C 1725.36", VNINDEX 1W 6/11): the close is the number after a lone C
+            # that follows the L's number.
+            if not cw and li is None:
+                lj = next((i for i, w in enumerate(ws) if re.match(r'^L$', w['text']) and i + 1 < len(ws) and re.match(r'^\d+[.,]\d+$', ws[i + 1]['text'])), None)
+                if lj is not None and lj + 3 < len(ws) and re.match(r'^[C©€]$', ws[lj + 2]['text']) and re.match(r'^\d+[.,]\d+$', ws[lj + 3]['text']):
+                    cw = [ws[lj + 3]]
         reads = [re.sub(r'^[C©€]', '', cw[-1]['text'])] + list(reread_dark(cw[-1]['x'], cw[-1]['y'], cw[-1]['w'], cw[-1]['h'], 'hover-close')) if cw else []
         got, _ = consensus(reads)
         hover_check = {'expectClose': spec['expectClose'], 'readClose': got, 'ok': got is not None and abs(got - spec['expectClose']) < 0.011, 'header': text}
@@ -302,18 +351,27 @@ for r in value_rows:
         continue
     # The values are the numeric words right of the title: one per plot, in plot order (MA Cross: the short MA, then
     # the long one — the order of its inputs "50 200"). Each is re-read (max channel, digits only) and voted.
-    title_end = max((w['x'] + w['w'] for w in ws if re.search(r'[A-Za-zÀ-ỹ]{2,}', w['text'])), default=TITLE_X[0])
+    # Only the words left of the first decimal value are title: OCR noise after the values (ACB 23/10: the row's trailing "⌀"
+    # read as "IL") would otherwise push the title's end past both values and leave the row with none.
+    first_val = min((w['x'] for w in ws if numeric(w) and re.search(r'\d[.,]\d', w['text'])), default=W)
+    title_end = max((w['x'] + w['w'] for w in ws if re.search(r'[A-Za-zÀ-ỹ]{2,}', w['text']) and w['x'] < first_val), default=TITLE_X[0])
     vals = [w for w in ws if numeric(w) and w['x'] > title_end - 2 and re.search(r'[.,]', w['text']) or (numeric(w) and w['x'] > title_end - 2 and len(re.sub(r'\D', '', w['text'])) >= 4)]
     periods = [int(w['text']) for w in ws if re.fullmatch(r'\d{1,3}', w['text']) and w['x'] < (vals[0]['x'] if vals else W)][-2:] if cross else [int(single.group(1))]
     if cross and len(periods) < 2:
         periods = list(spec.get('periods', [50, 200]))
+    # Fewer value words than plots: OCR merged the two values into one word (OCB 28/10: a July wick through the row read
+    # "10.40IN9.26"), so no word box holds one plot's colour — the merged box tints MA50 orange-brown and MA200 has none,
+    # and neither line is traced. The plots keep the layout's own colours (CROSS_COLOURS); the traced line then checks
+    # the value or hands it to the price-scale tag on it, as for any unreadable value.
+    merged = cross and len(vals) < len(periods)
     for k, period in enumerate(periods):
         if k >= len(vals):
-            legend_rows[period] = {'text': text, 'value': None, 'colour': None, 'why': 'no value on the legend row'}
+            legend_rows[period] = {'text': text, 'value': None, 'colour': CROSS_COLOURS.get(period) if merged else None, 'why': 'no value on the legend row', 'kind': 'MA Cross' if cross else single.group(0).strip()}
             continue
         v = vals[k]
         value, votes = consensus([re.sub(r'[oO]', '0', v['text']), *reread_dark(v['x'], v['y'], v['w'], v['h'], f'legend-ma{period}')])
-        legend_rows[period] = {'text': text, 'value': value, 'votes': votes, 'colour': dominant_colour(v['x'], v['y'], v['x'] + v['w'], v['y'] + v['h']), 'kind': 'MA Cross' if cross else single.group(0).strip()}
+        colour = CROSS_COLOURS.get(period) if merged and period in CROSS_COLOURS else dominant_colour(v['x'], v['y'], v['x'] + v['w'], v['y'] + v['h'])
+        legend_rows[period] = {'text': text, 'value': value, 'votes': votes, 'colour': colour, 'kind': 'MA Cross' if cross else single.group(0).strip()}
 img, A = img_clean, A_clean
 
 # ------------------------------------------------------------------ price-scale tags
@@ -323,6 +381,7 @@ sy1 = min(sy1, int(H * VOLUME_FLOOR) + 4)          # the price pane's tags only 
 col = A[sy0:sy1, sx0 + 4:sx1 - 4]
 sat = col.max(axis=2) - col.min(axis=2)
 filled = (sat > 50).mean(axis=1) > 0.5            # rows where most of the scale is one saturated colour
+row_bg = np.median(col, axis=1)                     # each row's box colour (the text covers well under half the row)
 tags = []
 y = 0
 while y < len(filled):
@@ -330,8 +389,14 @@ while y < len(filled):
         start = y
         while y < len(filled) and filled[y]:
             y += 1
-        if y - start >= 10:
-            ty0, ty1 = sy0 + start, sy0 + y
+        # Tags of plots at nearly the same price stack flush, one filled run of several colours (OCB 26/10: the last price
+        # 10.44, MA50 10.41 and MA200 10.26 in one 51 px run, read as no value at all): cut the run where the box colour
+        # changes, so each tag is read on its own.
+        cuts = [start] + [r for r in range(start + 1, y) if np.abs(row_bg[r] - row_bg[r - 1]).sum() > 60] + [y]
+        for s, e in zip(cuts, cuts[1:]):
+            if e - s < 10:
+                continue
+            ty0, ty1 = sy0 + s, sy0 + e
             bg = [int(v) for v in np.median(A[ty0:ty1, sx0 + 4:sx1 - 4].reshape(-1, 3), axis=0)]
             reads = reread_tag((sx0 + 8, ty0, sx1 - 2, ty1), bg, f'tag-{ty0}')
             value, votes = consensus(reads)
@@ -442,11 +507,25 @@ def line_path(colour, tol=46):
     return off_line(pts)
 
 
+# A printed MA value whose own line sits further than this from it was misread. Over the 124 reads of 12/10–23/10 the line
+# lands within 10 px of a good value (median 0.8, p95 3.7, worst 9.6 — candles crossing the line at the last bar); the
+# misreads land hundreds of px away (OCB 26/10 "19:26" for 10.26: 1474 px; ANV 23/10 "62.9" for 21.52: 1311 px).
+LINE_TOL_PX = 15
+
+
 def nearest_tag(colour):
     if not colour or not tags:
         return None
     t = min(tags, key=lambda t: np.abs(np.array(t['bg']) - np.array(colour)).sum())
     return t if np.abs(np.array(t['bg']) - np.array(colour)).sum() < 90 else None
+
+
+def tag_on_line(ly, colour):
+    """Of the price-scale tags whose value sits on the line at ly, the nearest in colour — or None. The candle that spoils
+    a legend value's digits also tints its colour (OCB 26/10: [160,63,37] for an orange [253,105,34] tag), so the tag is
+    not matched by colour alone. Never with --hover-back: a tag prints the chart's last bar, not the edition's."""
+    on_line = [t for t in ([] if back else tags) if t['value'] is not None and abs(ly - (a + b * t['value'])) <= LINE_TOL_PX]
+    return min(on_line, key=lambda t: np.abs(np.array(t['bg']) - np.array(colour or [0, 0, 0])).sum()) if on_line else None
 
 
 ma = {}
@@ -469,9 +548,28 @@ for p in periods:
         'path': path,
         'source': 'legend' if row['value'] is not None else ('price-scale tag' if tag else None),
     }
+    if value is None and ly is not None:
+        # An unreadable legend value with a tint too far from its tag's colour (OCB 27/10: a candle through "10.26" read
+        # "10J26", colour [140,61,43]): the price-scale tag whose value sits on the line.
+        t = tag_on_line(ly, row.get('colour'))
+        if t:
+            value = t['value']
+            entry.update(value=value, source='price-scale tag', tag={'value': t['value'], 'y': t['y']},
+                         why=f"legend value unreadable; the price-scale tag {t['value']} sits on the line")
     if value is not None and ly is not None:
         entry['lineVsValuePx'] = round(ly - (a + b * value), 1)
-    if not back and row['value'] is not None and tag and tag['value'] is not None and abs(tag['value'] - row['value']) > 0.011:
+        # The line only CHECKS the printed value. A legend value its own line disagrees with was misread (OCB 26/10: a July
+        # candle runs through the legend's "10.26", OCR returned 19:26 and the line sat 1474 px from it): the price-scale tag
+        # takes over when ITS value sits on the line; otherwise the MA is unread — null, never computed.
+        if entry['source'] == 'legend' and abs(entry['lineVsValuePx']) > LINE_TOL_PX:
+            t = tag_on_line(ly, row.get('colour'))
+            if t:
+                entry.update(value=t['value'], source='price-scale tag', tag={'value': t['value'], 'y': t['y']}, lineVsValuePx=round(ly - (a + b * t['value']), 1),
+                             why=f"legend read {value}, its line {entry['lineVsValuePx']} px away — misread; the price-scale tag {t['value']} sits on the line")
+            else:
+                entry.update(value=None, source=None,
+                             why=f"legend read {value}, its line {entry['lineVsValuePx']} px away — misread, and no price-scale tag sits on the line")
+    if entry['source'] == 'legend' and not back and tag and tag['value'] is not None and abs(tag['value'] - row['value']) > 0.011:
         entry['why'] = f"legend says {row['value']}, the price-scale tag {tag['value']} — legend kept"
     ma[f'ma{p}'] = entry
 

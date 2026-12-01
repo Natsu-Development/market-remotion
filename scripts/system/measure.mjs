@@ -31,7 +31,7 @@ import {cli, die, readJson, rules, tryJson, writeJson} from '../review/lib/commo
 import {analyze} from '../review/lib/market-state.mjs';
 import {avgVolBefore, barsOf, sma} from './lib/bars.mjs';
 
-const {opt} = cli();
+const {opt, flag} = cli();
 const S = readJson('content/system/series.json');
 const AS_OF = S.asOf;
 const ONLY = opt('only') ? new Set(opt('only').split(',')) : null;
@@ -125,29 +125,143 @@ const templateOf = (B, rs52w) => {
  * the session's snapshot overrides it. Pinned to asOf (2026-10-11): .review-cache is shared with the daily reels, whose
  * later pulls would otherwise move the series' universe away from its asOf.
  */
-const universe = () => {
+const universe = (asOf = AS_OF) => {
   const all = readdirSync('.review-cache').filter((f) => /^\d{4}-\d{2}-\d{2}-universe\.json$/.test(f)).sort();
-  const files = all.filter((f) => f.slice(0, 10) <= AS_OF);
-  if (!files.length) die(`no .review-cache/<date>-universe.json on or before ${AS_OF} (run the market-review pull once)`);
+  const files = all.filter((f) => f.slice(0, 10) <= asOf);
+  if (!files.length) die(`no .review-cache/<date>-universe.json on or before ${asOf} (run the market-review pull once)`);
   const u = readJson(`.review-cache/${files.at(-1)}`);
-  const snap = tryJson(`content/review/snapshots/${AS_OF}.json`)?.rows ?? {};
-  const rows = new Map(u.stocks.map((s) => [s.symbol, {rs52w: s.rs_52w, rs1m: s.rs_1m, price: s.current_price, volSma20: s.volume_sma20}]));
-  for (const [sym, r] of Object.entries(snap)) rows.set(sym, {...rows.get(sym), rs52w: r.rs_52w, rs1m: r.rs_1m});
-  return {from: files.at(-1).slice(0, 10), snapshot: Object.keys(snap).length ? AS_OF : null, rows};
+  const snap = tryJson(`content/review/snapshots/${asOf}.json`)?.rows ?? {};
+  const rows = new Map(u.stocks.map((s) => [s.symbol, {rs52w: s.rs_52w, rs1m: s.rs_1m, rs3m: s.rs_3m, price: s.current_price, volSma20: s.volume_sma20}]));
+  for (const [sym, r] of Object.entries(snap)) rows.set(sym, {...rows.get(sym), rs52w: r.rs_52w, rs1m: r.rs_1m, rs3m: r.rs_3m ?? rows.get(sym)?.rs3m});
+  return {from: files.at(-1).slice(0, 10), snapshot: Object.keys(snap).length ? asOf : null, rows};
+};
+/** One session's pull of the terminal's screener (.review-cache/<date>-universe.json): symbol → its RS on three windows and its price. */
+const pullOf = (date) => {
+  const u = tryJson(`.review-cache/${date}-universe.json`) ?? die(`no .review-cache/${date}-universe.json (the terminal's pull of that session)`);
+  return new Map(u.stocks.map((s) => [s.symbol, {rs1m: s.rs_1m, rs3m: s.rs_3m, rs52w: s.rs_52w, price: s.current_price}]));
 };
 const MIN_VALUE_BN = 10;
 /** Stocks trading ≥ 10 bn VND a session over their last 20 (price in thousands × shares), from the universe's own volume. */
-const liquidUniverse = async (U) => {
+const liquidUniverse = async (U, asOf = AS_OF) => {
   const out = [];
   for (const [sym, r] of U.rows) {
     if (!r.price || !r.volSma20 || (r.price * r.volSma20) / 1e6 < MIN_VALUE_BN * 0.7) continue;
     let B;
-    try { B = await barsOf(sym, AS_OF); } catch { continue; }
-    if (B.length < 260 || B.at(-1).t !== AS_OF) continue;
+    try { B = await barsOf(sym, asOf); } catch { continue; }
+    if (B.length < 260 || B.at(-1).t !== asOf) continue;
     const v20 = B.slice(-20).reduce((s, b) => s + b.c * b.v, 0) / 20 / 1e6;
     if (v20 >= MIN_VALUE_BN) out.push({sym, B, rs: r});
   }
   return out;
+};
+
+/**
+ * Part 2 on the LATEST session (user 2026-11-08: "do for me the part 2, mapping to the latest market today" — the vox
+ * edition): the seven conditions on market-review's newest pull (its universe and the terminal's RS of that session),
+ * and the correction the market has just left, by rule: from the highest high of the uptrend the previous FTD confirmed
+ * to the rally low the newest FTD came from (scripts/review/lib/market-state.mjs with market-review's rules). `power` =
+ * the stocks passing all seven that closed higher on the low's session than on the high's. `examples` = the stocks the
+ * reel shows (series.json filter `latestExamples`), each with its seven conditions, its move through the correction and
+ * since, the highest high after the low, and FireAnt's MAs off its photo of that session (a photo whose lastBar is it).
+ */
+const filterLatest = async (part) => {
+  const R = rules();
+  const L = readJson('content/review/vnindex.daily.json');
+  const k = L.length - 1, T = L[k].t;
+  const st = analyze(L, {distribution: R.distribution, followThrough: R.followThrough});
+  const ftd = st.ftd ?? die('filter latest: the state machine has no FTD');
+  const prev = st.ftds.filter((f) => f.t < ftd.t).at(-1) ?? die('filter latest: no FTD before the newest one');
+  const iL = (t) => { const i = L.findIndex((b) => b.t === t); if (i < 0) die(`filter latest: no index bar on ${t}`); return i; };
+  const lowK = lowest(L, iL(prev.t), iL(ftd.t));
+  if (Math.abs(L[lowK].l - ftd.rallyLow) > 0.01) die(`filter latest: the lowest low ${L[lowK].l} (${L[lowK].t}) is not the rally low ${ftd.rallyLow}`);
+  const highK = highest(L, iL(prev.t), lowK);
+  const HI = L[highK].t, LO = L[lowK].t;
+  const U = universe(T);
+  const Lq = await liquidUniverse(U, T);
+  const at = (B, t) => B.findIndex((b) => b.t === t);
+  const rows = Lq.map(({sym, B, rs}) => {
+    const a = at(B, HI), l = at(B, LO);
+    return {sym, B, rs, t: templateOf(B, rs.rs52w), correction: a < 0 || l < 0 ? null : pct(B[l].c, B[a].c)};
+  });
+  // The vox part 2's FIVE conditions (user 2026-11-10: "don't need the scene 05 with vị trí giá" — the 52-week position
+  // conditions 5–6 left the reel; their terminal has no such condition either: its "Uptrend Minervini" filter is the MAs
+  // and RS 52W ≥ 70): the four trend conditions, then RS ≥ 70 on the terminal's RS 52W (the reel calls it RS 12M).
+  const KEYS = ['priceOverMa200', 'ma200Rising', 'ma50OverMa200', 'priceOverMa50', 'rs70'];
+  let alive = rows;
+  const steps = KEYS.map((key) => { alive = alive.filter((r) => r.t.criteria[key]); return {condition: key, left: alive.length}; });
+  const passers = rows.filter((r) => KEYS.every((key) => r.t.criteria[key])).sort((a, b) => b.rs.rs52w - a.rs.rs52w || b.rs.rs1m - a.rs.rs1m);
+  const risers = rows.filter((r) => r.correction != null && r.correction > 0);
+  const power = passers.filter((r) => risers.includes(r));
+  const row = (r) => ({symbol: r.sym, close: r.B.at(-1).c, rs52w: r.rs.rs52w, rs3m: r.rs.rs3m ?? null, rs1m: r.rs.rs1m, correctionChangePercent: r.correction,
+    aboveLowPercent: r.t.aboveLowPercent, belowHighPercent: r.t.belowHighPercent});
+  // RS on the terminal's three windows (user 2026-11-10: "the scene RS strong, must follow by the RS1M, RS3M, RS12M compare
+  // with other stock … the time-range and the fast response of this stock with each metrics" + "follow my terminal to get
+  // the info you need from the RS metrics with existed filter value"): each RS is the stock's price change over the window
+  // ranked against every stock of the screener, 0–99 (checked on the 6/11 pull: |percentile of period_returns − RS| ≈ 1–1.6).
+  // The thresholds are the saved filters' own values (content/review/filters.json, GET /api/config/{id}.metrics_filter);
+  // the windows' speed is shown on the stocks series.json filter `rsExamples` names, from their `from` session's pull to T.
+  const F = tryJson('content/review/filters.json');
+  const valueOf = (name, field) => F?.filters?.find((f) => f.name === name)?.conditions?.find((c) => c.field === field && c.op === '>=')?.value ?? null;
+  const snapT = tryJson(`content/review/snapshots/${T}.json`);
+  const onFilter = (name, sym) => (snapT?.filters?.[name]?.symbols ?? []).includes(sym);
+  const pT = pullOf(T);
+  const sessionsBetween = (a, b) => L.filter((x) => x.t > a && x.t <= b).length;
+  const rsRows = (part.rsExamples ?? []).map(({symbol, from}) => {
+    const a = pullOf(from).get(symbol) ?? die(`no ${symbol} in the pull of ${from}`);
+    const b = pT.get(symbol) ?? die(`no ${symbol} in the pull of ${T}`);
+    return {symbol, from: {date: from, ...a}, to: {date: T, ...b}, sessions: sessionsBetween(from, T),
+      rs1mChange: b.rs1m - a.rs1m, rs3mChange: b.rs3m - a.rs3m, rs52wChange: b.rs52w - a.rs52w,
+      onRsStrong: onFilter('RS Strong', symbol), passesTrend: rows.find((r) => r.sym === symbol)?.t ?? null};
+  }).map((x) => ({...x, passesTrend: x.passesTrend ? KEYS.slice(0, 4).every((key) => x.passesTrend.criteria[key]) : false}));
+  const rs = {
+    windows: [{key: 'rs1m', field: 'rs_1m', months: 1, label: 'RS 1M'}, {key: 'rs3m', field: 'rs_3m', months: 3, label: 'RS 3M'},
+      {key: 'rs52w', field: 'rs_52w', months: 12, label: 'RS 12M', terminalLabel: 'RS 52W'}],
+    scale: {min: 1, max: 99},
+    filters: {source: `content/review/filters.json (${F?.fetchedAt ?? '—'})`,
+      rsStrong: {rs1m: valueOf('RS Strong', 'rs_1m'), volumeSma20: valueOf('RS Strong', 'volume_sma20'), countOnDate: snapT?.filters?.['RS Strong']?.count ?? null},
+      uptrendMinervini: {rs52w: valueOf('Uptrend Minervini', 'rs_52w')},
+      momentumBreakout: {rs1m: valueOf('Momentum breakout', 'rs_1m'), rs3m: valueOf('Momentum breakout', 'rs_3m'), rs52w: valueOf('Momentum breakout', 'rs_52w')}},
+    passers: {count: passers.length, rs52wMin: passers.length ? Math.min(...passers.map((r) => r.rs.rs52w)) : null,
+      rs1mAtLeastRsStrong: passers.filter((r) => r.rs.rs1m >= (valueOf('RS Strong', 'rs_1m') ?? 60)).length},
+    examples: rsRows,
+  };
+  const examples = {};
+  for (const sym of part.latestExamples ?? []) {
+    const B = await barsOf(sym, T);
+    const t = templateOf(B, U.rows.get(sym)?.rs52w ?? null);
+    const a = at(B, HI), l = at(B, LO), n = B.length - 1;
+    const hk = highest(B, l, n);
+    const photo = part.photos?.find((x) => x.symbol === sym && x.lastBar === T);
+    examples[sym] = {...t, rs1m: U.rows.get(sym)?.rs1m ?? null, rs3m: U.rows.get(sym)?.rs3m ?? null,
+      conditions: KEYS.length, passConditions: KEYS.filter((key) => t.criteria[key]).length,
+      correction: {from: {date: HI, close: B[a].c}, to: {date: LO, close: B[l].c}, changePercent: pct(B[l].c, B[a].c)},
+      sinceLow: {from: {date: LO, close: B[l].c}, changePercent: pct(B[n].c, B[l].c)},
+      highAfterLow: {date: B[hk].t, high: B[hk].h, closeToHighPercent: pct(B[n].c, B[hk].h)},
+      closeVsMa50Percent: pct(B[n].c, sma(B, 50)[n]),
+      board: {inPower: power.some((r) => r.sym === sym), rank: passers.findIndex((r) => r.sym === sym) + 1},
+      fireant: photo ? maRead(part.name, photo.name) : null, photo: photo?.name ?? null};
+  }
+  const vnPhoto = part.photos?.find((x) => x.symbol === 'VNINDEX' && x.lastBar === T);
+  return {
+    _comment: `Rebuilt on the latest session (${T}) for the vox part 2: universe = market-review's pull ${U.from} (RS: the terminal's, snapshot ${U.snapshot ?? '—'}), stocks trading ≥ ${MIN_VALUE_BN} bn VND a session over 20 sessions; the FIVE conditions (four trend + RS 52W ≥ 70; the 52-week position conditions left the reel 2026-11-10); correction = VN-Index's highest high since the FTD of ${prev.t} (${HI}) to the rally low of the FTD of ${ftd.t} (${LO}); power = passers of all five that closed higher on ${LO} than on ${HI}, by RS 52W then RS 1M; rs = the terminal's three RS windows, its saved filters' RS values and how fast each window moved on series.json filter rsExamples.`,
+    date: T,
+    index: {date: T, close: L[k].c, prev: L[k - 1].c, changePercent: pct(L[k].c, L[k - 1].c), status: st.status, since: st.since,
+      activeDistributionDays: st.distribution.count,
+      ftd: {date: ftd.t, day: ftd.day, changePercent: r2(ftd.changePercent), volumeRatio: r2(ftd.volumeRatio), close: ftd.close, day1: ftd.day1, rallyLow: ftd.rallyLow},
+      previousFtd: {date: prev.t, ended: prev.ended ?? null},
+      correction: {high: {date: HI, value: L[highK].h, close: L[highK].c}, low: {date: LO, value: L[lowK].l, close: L[lowK].c},
+        fallPercent: r2((L[lowK].l / L[highK].h - 1) * 100), closeToClosePercent: pct(L[lowK].c, L[highK].c), sessions: lowK - highK},
+      sinceLowPercent: pct(L[k].c, L[lowK].c),
+      fireant: vnPhoto ? maRead(part.name, vnPhoto.name) : null, photo: vnPhoto?.name ?? null},
+    funnel: {stocks: rows.length, minValueBn: MIN_VALUE_BN, conditions: KEYS.length, steps,
+      trendLeft: steps[3].left, rsLeft: steps[4].left, cutByFirst: rows.length - steps[0].left, cutByRs: steps[3].left - steps[4].left,
+      passersRsMin: passers.length ? Math.min(...passers.map((r) => r.rs.rs52w)) : null,
+      passersRsMax: passers.length ? Math.max(...passers.map((r) => r.rs.rs52w)) : null},
+    power: {window: {from: HI, to: LO}, risers: risers.length, risersRs70: risers.filter((r) => r.rs.rs52w >= 70).length,
+      passers: passers.length, count: power.length, rows: power.map(row), others: passers.filter((r) => !power.includes(r)).map(row)},
+    rs,
+    examples,
+  };
 };
 
 // ---------------------------------------------------------------------------------------------------- parts
@@ -511,6 +625,7 @@ const PARTS = {
       leaders: await PARTS.leaders(part),
       tickers: {SHB: await quote('SHB'), MSB: await quote('MSB'), PET: await quote('PET'),
         VNINDEX: {date: V[n].t, last: V[n].c, prev: V[n - 1].c, changePercent: pct(V[n].c, V[n - 1].c)}},
+      latest: await filterLatest(part),
     };
   },
 
@@ -707,6 +822,27 @@ const PARTS = {
           prev: {date: X[i - 1].t, status: p.status, since: p.since, activeDistributionDays: p.distribution.count},
           source: 'SSI iBoard daily (final bars, fetched after the session)'};
       })(),
+      // The latest session (user 2026-10-24: "Update the part 1 to latest data change"): the same state machine on every
+      // session of market-review's pull (content/review/vnindex.daily.json, SSI-final bars with its overrides) — the rally
+      // attempts that failed after the correction of 8/10, today's attempt, and FireAnt's MA50/MA200 off the photo of
+      // that session (the series.json timing photo whose lastBar is that session: vnindex-daily-v3 for 23/10, v4 for 30/10).
+      latest: (() => {
+        const L = readJson('content/review/vnindex.daily.json');
+        const b = analyze(L, {distribution: R.distribution, followThrough: R.followThrough});
+        const k = L.length - 1;
+        const failed = b.transitions.filter((t) => t.t > '2026-10-08' && t.why === 'undercut the rally low')
+          .map((t) => ({day1: t.attempt.day1, rallyLow: t.attempt.rallyLow, failedOn: t.t, sessions: t.attempt.days}));
+        const photo = part.photos?.find((x) => x.lastBar === L[k].t);
+        const fireant = photo ? maRead(part.name, photo.name) : null;
+        return {date: L[k].t, close: L[k].c, changePercent: pct(L[k].c, L[k - 1].c), volumeVsPrev: r2(L[k].v / L[k - 1].v),
+          status: b.status, since: b.since, rallyDay: b.rallyDay, day1: b.day1, rallyLow: b.rallyLow, isFtd: b.today.isFtd,
+          ftd: b.ftd ? {date: b.ftd.t, day: b.ftd.day, changePercent: r2(b.ftd.changePercent), volumeRatio: r2(b.ftd.volumeRatio)} : null,
+          failedRallyAttempts: failed, failedCount: failed.length,
+          activeDistributionDays: b.distribution.count, active: b.distribution.active.map((d) => ({date: d.t, changePercent: r2(d.changePercent)})),
+          tier: [...TIER_NAMES].reverse().find(([, key]) => b.distribution.count >= TIERS[key])?.[0] ?? null,
+          fireant, closeVsMa50: fireant?.ma50 ? (L[k].c > fireant.ma50 ? 'above' : 'below') : null,
+          source: 'content/review/vnindex.daily.json (market-review pull, SSI iBoard daily) through scripts/review/lib/market-state.mjs'};
+      })(),
     };
   },
 };
@@ -714,6 +850,20 @@ const PARTS = {
 // a part that `composes` others reads their files, so it is measured after every other part
 for (const part of [...S.parts].sort((a, b) => Boolean(a.composes) - Boolean(b.composes))) {
   if (ONLY && !ONLY.has(part.name)) continue;
+  if (flag('latest') && part.name === 'filter') {
+    // `--only=filter --latest`: rebuild ONLY the latest-session block (the vox part 2) and splice it into the part's file and
+    // its fact pack. The rest of both files stays byte for byte: rerunning the whole part refetches SSI bars, which has
+    // already moved the 7/10 universe (126 → 125, 2026-11-08) under figures the old reels print.
+    const latest = await filterLatest(part);
+    for (const f of [`content/${part.name}.system.json`, `content/${part.name}.facts.json`]) {
+      const j = tryJson(f);
+      if (!j) continue;
+      if (f.endsWith('.facts.json')) { if (j.system) j.system.latest = latest; } else j.latest = latest;
+      writeJson(f, j);
+      console.log(`${f}  ← latest (${latest.date})`);
+    }
+    continue;
+  }
   const fn = PARTS[part.name] ?? die(`no measure for part "${part.name}"`);
   const out = {series: S.series, part: part.n, concept: part.concept, asOf: AS_OF, ...(await fn(part))};
   writeJson(`content/${part.name}.system.json`, out);

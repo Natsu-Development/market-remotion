@@ -8,6 +8,9 @@
  * sits on candles), as it does for the market-review leaders.
  *
  *   node scripts/system/place.mjs <name>          writes visual.crop/masks/annotations/shots into content/<name>.json
+ *   node scripts/system/place.mjs timing --reel=content/wb-timing.json --prefix=wb- --scenes=timing-levels,timing-rally
+ *                                                 another edition of the part (its scene ids carry `prefix`), only
+ *                                                 those scenes (the vox part 1, 2026-10-24: its boards are not photos)
  *
  * Spec, per scene id:
  *   photo   the photo's name under public/shots/system/<name>/ (series.json `photos`)
@@ -40,12 +43,16 @@ import {barsOf} from './lib/bars.mjs';
 import {readPng} from './lib/png.mjs';
 
 const {argv} = {argv: process.argv.slice(2).filter((a) => !a.startsWith('--'))};
-cli();
+const {opt} = cli();
 const name = argv[0] ?? die('usage: node scripts/system/place.mjs <name>');
 const S = readJson('content/system/series.json');
 const part = S.parts.find((p) => p.name === name) ?? die(`no part "${name}" in content/system/series.json`);
-const spec = readJson(`content/system/${name}.marks.json`);
-const reelPath = `content/${name}.json`;
+// --marks: another spec for another edition of the part (2026-11-08: the vox part 2 on the 6/11 photos keeps its own
+// file, content/system/filter-vox.marks.json, so the dark/paper part 2's spec stays as approved)
+const spec = readJson(opt('marks', `content/system/${name}.marks.json`));
+const reelPath = opt('reel', `content/${name}.json`);
+const PREFIX = opt('prefix', '');
+const ONLY = opt('scenes') ? new Set(opt('scenes').split(',')) : null;
 const reel = readJson(reelPath);
 const FA = rules().shots.fireantStock;
 const PANEL = {w: 1000, h: 752};
@@ -57,7 +64,8 @@ const r4 = (n) => Math.round(n * 1e4) / 1e4;
 const report = [];
 
 for (const [sceneId, spec0] of Object.entries(spec.scenes)) {
-  const scene = reel.scenes.find((s) => s.id === sceneId) ?? die(`${reelPath}: no scene "${sceneId}"`);
+  if (ONLY && !ONLY.has(sceneId)) continue;
+  const scene = reel.scenes.find((s) => s.id === PREFIX + sceneId) ?? die(`${reelPath}: no scene "${PREFIX + sceneId}"`);
   const ph = part.photos.find((p) => p.name === spec0.photo) ?? die(`${sceneId}: photo "${spec0.photo}" is not in series.json`);
   const base = `public/shots/system/${name}/${spec0.photo}`;
   const [W, H] = pngSize(`${base}.png`);

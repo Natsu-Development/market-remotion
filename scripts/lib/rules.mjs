@@ -20,7 +20,7 @@ export const DEFAULT_RULES = 'src/shared/content-rules.json';
 /** Top-level blocks that describe the engine, not the content. */
 const ENGINE_KEYS = ['layout', 'audio', 'series'];
 /** voice.* fields that belong to the TTS engine; `lexicon` stays with the reel's own rules. */
-const ENGINE_VOICE_KEYS = ['engine', 'model', 'dtype', '_dtypeWhy', 'refAudio', 'refTextOverlapWords', '_refWhy', 'pace', '_pace'];
+const ENGINE_VOICE_KEYS = ['engine', 'model', 'dtype', '_dtypeWhy', 'refAudio', 'refTextOverlapWords', '_refWhy', 'pace', '_pace', 'paceByRef', '_paceByRef'];
 
 const cache = new Map();
 const read = (root, rel) => {

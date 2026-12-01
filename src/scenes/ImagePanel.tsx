@@ -2,7 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Panel} from '../layout/Panel';
 import {FONTS} from '../fonts';
-import {PAPER, usePaper} from '../paper';
+import {PAPER, usePaper, usePinned} from '../paper';
 import {accentColor, COLORS, LAYOUT} from '../theme';
 import {pop, ramp} from '../lib/anim';
 import {
@@ -176,7 +176,9 @@ export const ImagePanel: React.FC<Props> = ({
   const paper = usePaper();
   const [nat, setNat] = useState<[number, number] | null>(null);
   const imageH = caption ? H - CAPTION_BAR : H;
-  const reveal = ramp(frame, 4, 4 + REVEAL);
+  // pinned on the vox wall (src/paper.ts): the photo and its caption are there from the first frame
+  const pinned = usePinned();
+  const reveal = pinned ? 1 : ramp(frame, 4, 4 + REVEAL);
   const push = zoom === false ? 1 : 1 + 0.045 * ramp(frame, 0, 480, (t) => t);
   const g = photoGeometry(nat, crop, W, imageH, fit, focus);
   const {full, shown} = g;
@@ -288,7 +290,7 @@ export const ImagePanel: React.FC<Props> = ({
             letterSpacing: 1.4,
             color: paper ? PAPER.grey : COLORS.inkMuted,
             whiteSpace: 'nowrap',
-            opacity: ramp(frame, 20, 40),
+            opacity: pinned ? 1 : ramp(frame, 20, 40),
           }}
         >
           {`ẢNH · ${source}`.toUpperCase()}
@@ -313,7 +315,7 @@ export const ImagePanel: React.FC<Props> = ({
             letterSpacing: 1.6,
             color: paper ? PAPER.ink : COLORS.inkMuted,
             whiteSpace: 'nowrap',
-            opacity: ramp(frame, 30, 52),
+            opacity: pinned ? 1 : ramp(frame, 30, 52),
           }}
         >
           {caption}

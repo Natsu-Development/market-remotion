@@ -109,7 +109,9 @@ const SITES = {
     defaultProfile: true,
     /** Saved layouts need the real login, so FireAnt goes through the real Chrome (shoot_real.py). */
     defaultReal: true,
-    url: () => 'https://fireant.vn/charts',
+    // 2026-11-02: FireAnt moved its chart page to /b/charts (ported 2026-11-08 from the main checkout's fix: shoot_real's
+    // window guard needs the AXDocument to start with this URL, and aborted before any input on the old one).
+    url: () => 'https://fireant.vn/b/charts',
     /** FireAnt's header shows "Đăng nhập" when the browser holds no session. */
     signedIn: async (page) => !(await page.eval(`document.body.innerText.includes('Đăng nhập')`)),
     /**

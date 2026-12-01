@@ -5,6 +5,13 @@ ticker: daily
 rules: content/system/rules.json
 logo: logo/chung-vit.png
 
+# Bản vox (V0Intro, content/wb-intro.json, 24/10), người dùng: "Also have the scene to define: Các thành phần của một hệ thống
+# giao dịch, combine the scene 04 and 05 to a scene." — scene 04 mới `wb-intro-parts` (concept, ngay sau concept): năm thành phần
+# theo thứ tự dùng — thị trường chung · chọn cổ phiếu · điểm mua (mẫu hình giá) · cắt lỗ · điểm bán — mỗi dòng một icon, tên và
+# câu hỏi nó trả lời; không nhắc phần nào của chuỗi (sửa 7 vẫn giữ). Principle + counterpoint gộp thành MỘT scene (id
+# `wb-intro-principle`, eyebrow "Có và không có hệ thống"): phép tính lỗ nguyên văn, rồi không có / có hệ thống trên hai nửa
+# đối xứng (GỒNG LỖ / CHỐT LÃI). Số scene giữ 8. Bản tối (content/intro.json, M0Intro) không đổi; các mục dưới là của bản tối.
+
 # Vòng soát 3 (9/10 ~12:00; đạo diễn + một trader từng thua lỗ, phiên điều phối gộp thành fixes-82.md): hộp hook "Mua đúng lúc
 # nguy hiểm"; nỗi đau thêm giấu cả nhà, bình quân giá để gỡ, bán đúng đáy rồi lần sau vẫn mua đuổi; concept: "tuân thủ" cụ thể (chạm
 # điểm cắt lỗ là bán, kể cả lúc đang tiếc), bốn câu hỏi mua gì · mua lúc nào · bán khi nào · khi nào đứng ngoài; principle tách câu 1;

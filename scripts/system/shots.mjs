@@ -114,7 +114,7 @@ for (const part of parts) {
     // `ma: false`: the pack keeps FireAnt's MAs read off another photo of the part (part 1: the 7/10 legend)
     if (ph.ma === false) { console.log('  FireAnt MAs: not read (ma: false)'); continue; }
     const ma = py('scripts/review/fireant_ma.py', {img: abs(`public/${rel}`), calib: abs(`public/${base}.calib.json`), out: abs(`public/${base}.ma.json`),
-      periods: FA.periods, symbol: ph.symbol, date: S.asOf, expectClose: bars.at(-1).c, volumeFloor: FA.volumeFloor});
+      periods: FA.periods, symbol: ph.symbol, date: ph.lastBar ?? S.asOf, expectClose: bars.at(-1).c, volumeFloor: FA.volumeFloor});
     for (const p of FA.periods) console.log(`  FireAnt MA${p}: ${ma?.ma?.[`ma${p}`]?.value ?? '—'}${ma?.ma?.[`ma${p}`]?.why ? ` — ${ma.ma[`ma${p}`].why}` : ''}`);
     // Zoomed far out, neighbouring candles touch and calib_auto's column spacing is wrong (SHB 8 notches: residual 26 px).
     // FireAnt's own MA tags and curves then fix both axes (scripts/system/calib_wide.py).

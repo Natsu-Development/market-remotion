@@ -14,7 +14,7 @@ let mod = null;
 export const boardLib = async (root) => (mod ??= await import(pathToFileURL(resolve(root, 'src/lib/boardSchedule.ts')).href));
 
 const TEXTY = new Set(['heading', 'text', 'bubble', 'stamp']);
-const short = (e) => `${e.kind}${e.text ? ` «${String(e.text).replace(/\n/g, ' / ').slice(0, 32)}»` : e.who ? ` ${e.who}·${e.mood ?? 'calm'}` : e.name ? ` ${e.name}` : e.src ? ` ${String(e.src).split('/').pop()}` : ''}`;
+const short = (e) => `${e.kind}${e.text ? ` «${String(e.text).replace(/\n/g, ' / ').slice(0, 32)}»` : e.who ? ` ${e.who}·${e.emo ?? 'calm'}` : e.name ? ` ${e.name}` : e.src ? ` ${String(e.src).split('/').pop()}` : ''}`;
 const hit = (a, b, tol = 6) => a.x + tol < b.x + b.w && b.x + tol < a.x + a.w && a.y + tol < b.y + b.h && b.y + tol < a.y + a.h;
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -29,8 +29,9 @@ export const gradeScene = (B, s) => {
   els.forEach((e, j) => {
     const r = boxes[j];
     if (!r || !Number.isFinite(r.x + r.y + r.w + r.h)) { fail.push(`${tag(j, e)}: cannot measure it (missing coordinates?)`); return; }
-    if (r.x < -4 || r.y < -4 || r.x + r.w > B.BOARD.w + 4 || r.y + r.h > B.BOARD.h + 4) {
-      fail.push(`${tag(j, e)}: runs outside the board (x ${r1(r.x)}–${r1(r.x + r.w)}, y ${r1(r.y)}–${r1(r.y + r.h)} of ${B.BOARD.w}×${B.BOARD.h})`);
+    const bottom = e.kind === 'char' ? B.STAGE_BOTTOM : B.BOARD.h;
+    if (r.x < -4 || r.y < -4 || r.x + r.w > B.BOARD.w + 4 || r.y + r.h > bottom + 4) {
+      fail.push(`${tag(j, e)}: runs outside the board (x ${r1(r.x)}–${r1(r.x + r.w)}, y ${r1(r.y)}–${r1(r.y + r.h)} of ${B.BOARD.w}×${bottom})`);
     }
     if (e.kind === 'heading' && r.w > 940) fail.push(`${tag(j, e)}: heading is ~${Math.round(r.w)} px wide, the paper fits 940 — shorter words or size ≤ ${Math.floor((e.size ?? B.SIZE.heading) * 940 / r.w)}`);
     if ((e.kind === 'text' || e.kind === 'bubble') && e.size != null && (e.size < 24 || e.size > 120)) warn.push(`${tag(j, e)}: size ${e.size} — handwriting reads at 28–84 on a phone`);
@@ -47,8 +48,8 @@ export const gradeScene = (B, s) => {
         const [ea, ja] = vis[a], [eb, jb] = vis[b];
         const key = `${ja}-${jb}`;
         if (seen.has(key) || !hit(boxes[ja], boxes[jb])) continue;
-        // the same cast member redrawn on the same spot is a change of face, not two things on top of each other
-        if (B.isFaceSwap(ea, eb)) continue;
+        // the same character redrawn on the same spot is a change of emotion, not two things on top of each other
+        if (B.isEmotionChange(ea, eb)) continue;
         seen.add(key);
         const texty = TEXTY.has(ea.kind) || TEXTY.has(eb.kind);
         (texty ? fail : warn).push(`${s.id}: ${short(ea)} (element ${ja}) overlaps ${short(eb)} (element ${jb}) on beat ${k + 1}`);

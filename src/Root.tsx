@@ -16,15 +16,11 @@ import pivot from '../content/pivot.json';
 import stoploss from '../content/stoploss.json';
 import selling from '../content/selling.json';
 import timing from '../content/timing.json';
-// the paper (whiteboard) edition of the same chain (content/whiteboard/series.json, user 2026-10-15): style "paper",
-// handwritten boards drawn by a hand (src/scenes/Whiteboard.tsx), FireAnt photos pinned where the numbers are real
+// the boards of the chain's vox edition (content/wb-*.json, first written for the paper edition of 2026-10-15)
 import wbIntro from '../content/wb-intro.json';
+import wbIntroC11 from '../content/wb-intro-c11.json';
 import wbTiming from '../content/wb-timing.json';
 import wbFilter from '../content/wb-filter.json';
-import wbVcp from '../content/wb-vcp.json';
-import wbPivot from '../content/wb-pivot.json';
-import wbStoploss from '../content/wb-stoploss.json';
-import wbSelling from '../content/wb-selling.json';
 
 /**
  * One composition per content file. Duration is derived from each scene list,
@@ -48,17 +44,18 @@ const REELS: {id: string; content: ReelContent}[] = [
   {id: 'M6StopLoss', content: stoploss as unknown as ReelContent},
   {id: 'M7Selling', content: selling as unknown as ReelContent},
   {id: 'M8Timing', content: timing as unknown as ReelContent},
-  // whiteboard edition — W<n> follows the chain's order (0 opener, 1 timing … 6 selling)
-  {id: 'W0Intro', content: wbIntro as unknown as ReelContent},
-  {id: 'W1Timing', content: wbTiming as unknown as ReelContent},
-  {id: 'W2Filter', content: wbFilter as unknown as ReelContent},
-  {id: 'W3VCP', content: wbVcp as unknown as ReelContent},
-  {id: 'W4Pivot', content: wbPivot as unknown as ReelContent},
-  {id: 'W5StopLoss', content: wbStoploss as unknown as ReelContent},
-  {id: 'W6Selling', content: wbSelling as unknown as ReelContent},
+  // the whiteboard edition W0–W6 (paper boards, Open Peeps) was retired 2026-11-17 with its cast (user: the new
+  // "Thế giới Chứng Vịt" cast replaces the old characters and their code); its videos were deleted 23/10, and
+  // content/wb-vcp|pivot|stoploss|selling.json stay as the drafts of parts 3–6 for the vox edition
   // the vox edition (branch whiteboard-vox, user 2026-10-22): the same reel on one wall, drawn stroke by stroke by a hand
-  // that follows the ink (src/vox/), Draw Things characters, captions, a new template — V<n> mirrors W<n>
+  // that follows the ink (src/vox/), the Chứng Vịt cast (src/vox/rig, 2026-11-17), captions, a new template
   {id: 'V0Intro', content: wbIntro as unknown as ReelContent},
+  // the same intro in a second designed voice ("Nam trẻ, giọng vừa · giọng 1"), for the user to compare
+  {id: 'V0IntroC11', content: wbIntroC11 as unknown as ReelContent},
+  {id: 'V1Timing', content: wbTiming as unknown as ReelContent},
+  // part 2 on the latest session (user 2026-11-08: "do for me the part 2, mapping to the latest market today"):
+  // content/wb-filter.json is now the vox part's (the paper W2Filter of 16/10 is in git, 56d0930)
+  {id: 'V2Filter', content: wbFilter as unknown as ReelContent},
 ];
 
 export const RemotionRoot: React.FC = () => (

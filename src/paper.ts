@@ -60,3 +60,11 @@ export type ReelStyle = 'dark' | 'paper';
 export const StyleContext = React.createContext<ReelStyle>('dark');
 export const useStyle = (): ReelStyle => React.useContext(StyleContext);
 export const usePaper = (): boolean => React.useContext(StyleContext) === 'paper';
+
+/**
+ * A photo pinned on the vox wall (src/vox/VoxReel.tsx) is already there when the camera glides onto its view: no rise,
+ * no left-to-right reveal, its caption printed from the first frame (user 2026-10-31: the dark card sweeping in after
+ * every switch read as a gap). Every other reel keeps the photo panel's entrance.
+ */
+export const PinnedContext = React.createContext(false);
+export const usePinned = (): boolean => React.useContext(PinnedContext);

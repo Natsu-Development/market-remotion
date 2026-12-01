@@ -39,10 +39,8 @@ const BASE = loadRules(ROOT);
 let R = BASE;
 /** The Tabler icons a whiteboard may draw (scripts/wb/icons.mjs). */
 const ICONS = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'src/shared/tabler-icons.json'), 'utf8')); } catch { return {}; } })();
-/** The whiteboard chain's cast — roles, their moods and poses (content/whiteboard/cast.json, scripts/wb/cast.mjs). */
-const CAST = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'content/whiteboard/cast.json'), 'utf8')); } catch { return null; } })();
-/** The file a peep element draws (src/lib/boardSchedule.ts peepSrc). */
-const peepFile = (e) => (e.who ? `whiteboard/cast/${e.who}-${e.mood ?? 'calm'}${e.pose && e.pose !== 'stand' ? `-${e.pose}` : ''}.svg` : `whiteboard/peeps/${e.name}.svg`);
+/** The cast (2026-11-17): the duck, the shark, the sheep — vector rigs with their emotions (src/vox/rig). */
+const CAST = (await import(pathToFileURL(resolve(ROOT, 'src/vox/rig/index.ts')).href).catch(() => null))?.CAST ?? null;
 
 const SEV = {pass: 'PASS', warn: 'WARN', fail: 'FAIL', skip: 'SKIP'};
 
@@ -154,7 +152,7 @@ const VISUAL_REQUIRED = {
   whiteboard: ['elements'],
 };
 /** The whiteboard panel's element kinds and marker colours (src/lib/boardSchedule.ts, src/paper.ts). */
-const WB_KINDS = new Set(['heading', 'text', 'icon', 'peep', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo']);
+const WB_KINDS = new Set(['heading', 'text', 'icon', 'char', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo']);
 const WB_COLORS = new Set(['ink', 'red', 'blue', 'green', 'grey', 'yellow']);
 /** Drawn panels removed 2026-10-06 (user: "remove the drawn scene since already have the picture and indicator of fireant"). */
 const REMOVED_VISUALS = new Set(['candles', 'macd', 'rsi', 'pictogram', 'bars', 'list', 'cards', 'zigzag', 'riskReward']);
@@ -338,20 +336,18 @@ function checkSchema(t, reel) {
         if (!Array.isArray(v.elements) || !v.elements.length) errs.push(`${at}: whiteboard.elements needs at least one element`);
         for (const [j, e] of (Array.isArray(v.elements) ? v.elements : []).entries()) {
           const where = `${at} element ${j}`;
+          if (e?.kind === 'peep') { errs.push(`${where}: {kind: 'peep'} (the Open Peeps / Draw Things cast) was retired 2026-11-17 — {kind: 'char', who, emo, cx, y, h}`); continue; }
           if (!e || !WB_KINDS.has(e.kind)) { errs.push(`${where}: kind "${e?.kind}" not in ${[...WB_KINDS].join('|')}`); continue; }
           if (e.at !== undefined && !(Number.isInteger(e.at) && e.at >= 0)) errs.push(`${where}: at must be a beat index`);
           if (e.until !== undefined && !(Number.isInteger(e.until) && e.until >= (e.at ?? 0))) errs.push(`${where}: until must be a beat index at or after its beat (${e.at ?? 0})`);
           if (e.color !== undefined && !WB_COLORS.has(e.color)) errs.push(`${where}: color "${e.color}" not in ${[...WB_COLORS].join('|')}`);
-          if (e.kind === 'peep') {
-            // a character is a cast member (who + mood [+ pose], one fixed person per role) or a loose bust by name
-            if (e.who != null) {
-              const role = CAST?.roles?.[e.who];
-              if (!role) errs.push(`${where}: who "${e.who}" is not a role of content/whiteboard/cast.json (${Object.keys(CAST?.roles ?? {}).join('|')})`);
-              else {
-                if (!role.moods.includes(e.mood ?? 'calm')) errs.push(`${where}: ${e.who} has no mood "${e.mood}" (${role.moods.join('|')})`);
-                if (e.pose != null && !(role.poses ?? ['stand']).includes(e.pose)) errs.push(`${where}: ${e.who} has no pose "${e.pose}" (${(role.poses ?? ['stand']).join('|')})`);
-              }
-            } else if (!e.name) errs.push(`${where}: a peep needs who (a cast role) or name (a bust)`);
+          if (e.kind === 'char') {
+            // a character of the cast with one of its emotions, placed by its centre (cx), top (y) and height (h)
+            const ch = CAST?.[e.who];
+            if (!ch) errs.push(`${where}: who "${e.who}" is not in the cast (${Object.keys(CAST ?? {}).join('|')})`);
+            else if (!ch.emotions[e.emo ?? 'calm']) errs.push(`${where}: ${e.who} has no emotion "${e.emo}" (${ch.order.join('|')})`);
+            for (const k of ['cx', 'y', 'h']) if (typeof e[k] !== 'number') errs.push(`${where}: ${k} must be a number`);
+            if (e.face !== undefined && e.face !== 'left' && e.face !== 'right') errs.push(`${where}: face must be left or right`);
           }
         }
       }
@@ -917,7 +913,6 @@ function checkVoiceAssets(t, reel) {
         if (!e.src || !existsSync(resolve(ROOT, 'public', e.src))) bad.push(`${s.id} element ${j}: photo public/${e.src} missing`);
         else if (!existsSync(resolve(ROOT, 'public', String(e.src).replace(/\.png$/, '') + '.json'))) bad.push(`${s.id} element ${j}: public/${e.src} has no .json sidecar — it was not taken by scripts/shoot.mjs`);
       }
-      if (e.kind === 'peep' && !existsSync(resolve(ROOT, 'public', peepFile(e)))) bad.push(`${s.id} element ${j}: peep public/${peepFile(e)} missing${e.who ? ' — node scripts/wb/cast.mjs build' : ''}`);
       if (e.kind === 'icon' && !ICONS[e.name]) bad.push(`${s.id} element ${j}: icon "${e.name}" is not in src/shared/tabler-icons.json — node scripts/wb/icons.mjs add ${e.name}`);
     }
   }
@@ -946,8 +941,10 @@ function checkAudio(t, reel, id) {
     if (dur > frames + 0.02) {
       bad.push(`${s.id}: ${dur.toFixed(2)}s of voice in a ${frames.toFixed(2)}s scene — the last word is cut off`);
     }
-    // a held tail (voiceover.mjs `holdTail`, part 1's hook reveal) is picture, not speech
-    const speech = dur - R.audio.leadIn - R.audio.tail - (s.holdTail ?? 0);
+    // a held tail (voiceover.mjs `holdTail`, part 1's hook reveal) is picture, not speech; a reel's own `sceneJoin`
+    // (voiceover.mjs) replaces the engine's lead-in and tail
+    const join = {...R.audio, ...reel.sceneJoin};
+    const speech = dur - join.leadIn - join.tail - (s.holdTail ?? 0);
     if (speech > 0 && s.narration) {
       // Count what the voice SAYS: a lexicon term like MACD is one token on paper, four syllables aloud.
       const rate = words(sayAs(s.narration)).length / speech;

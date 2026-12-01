@@ -1,6 +1,7 @@
 /**
- * The whiteboard panel's timing and geometry, as pure functions — no imports, so scripts/wb/*.mjs can import this file
- * straight into Node (type stripping) and grade a board with the same arithmetic the renderer draws it with.
+ * The whiteboard panel's timing and geometry, as pure functions — only the cast's rigs imported (src/vox/rig, pure too),
+ * so scripts/wb/*.mjs can import this file straight into Node (type stripping) and grade a board with the same
+ * arithmetic the renderer draws it with.
  *
  * A board is a list of elements in board-local pixels (BOARD is 1000 × 820 inside the 1080 × 1920 frame). Each element
  * belongs to a beat (`at`, default 0) and the elements of a beat are drawn ONE AFTER ANOTHER by one hand, in array
@@ -8,9 +9,16 @@
  * pen" rule of the whiteboard Introduction film, with the drawing times scaled down to fit the beat when the narration is
  * quick. Everything stays on the board once drawn (`until` lets a later beat take the space back).
  */
+import {CAST} from '../vox/rig/index.ts';
 
 /** 790 tall, not the full 820 to the headline's cap: a last row at the very bottom sat 25 px off the headline (test board, 15/10). */
 export const BOARD = {x: 40, y: 470, w: 1000, h: 790} as const;
+/**
+ * How far down a character may stand (board px). In the vox edition the board's lower edge is not drawn: the band under
+ * it, above the captions (frame y 1262 = board 950), is the cast's stage, so a character can be drawn big enough for its
+ * face to read on a phone (2026-11-17) without crowding the board's words.
+ */
+export const STAGE_BOTTOM = 930;
 
 /** The drawing hand (hand-clean.png of ../vox-video-economics, srt-whiteboard-animation's hand with its branding painted out). */
 export const HAND = {
@@ -59,12 +67,10 @@ export type WbElement = Common & (
   /** A Tabler outline icon (src/shared/tabler-icons.json, scripts/wb/icons.mjs), drawn stroke by stroke. */
   | {kind: 'icon'; name: string; x: number; y: number; size: number; stroke?: number}
   /**
-   * A character, wiped in top to bottom under a hatching hand: one of the chain's CAST (`who` = a role of
-   * content/whiteboard/cast.json, `mood` = its face, `pose` = its body; public/whiteboard/cast/<who>-<mood>[-<pose>].svg,
-   * composed by scripts/wb/cast.mjs — the same person on every board, their face chosen by what happens to them), or
-   * a loose Open Peeps bust by `name` (public/whiteboard/peeps/<name>.svg, 240 × 324) for extras.
+   * A character of the cast (src/vox/rig, 2026-11-17: duck, shark, sheep, herd), one of its emotions, centred on `cx`
+   * with its box's top at `y`, `h` tall. The same character on the same spot again is an emotion change.
    */
-  | {kind: 'peep'; who?: string; mood?: string; pose?: string; name?: string; x: number; y: number; h: number; flip?: boolean; dim?: boolean}
+  | {kind: 'char'; who: string; emo?: string; cx: number; y: number; h: number; face?: 'left' | 'right'}
   /** A rubber stamp: bordered red capitals that slam in (no hand). */
   | {kind: 'stamp'; x: number; y: number; text: string; size?: number; rot?: number}
   /** A rounded frame; `fill` tints the inside with the marker colour. */
@@ -84,18 +90,17 @@ export type WbElement = Common & (
 );
 
 export type WbKind = WbElement['kind'];
-export const KINDS: WbKind[] = ['heading', 'text', 'icon', 'peep', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo'];
+export const KINDS: WbKind[] = ['heading', 'text', 'icon', 'char', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo'];
 
-type PeepEl = Extract<WbElement, {kind: 'peep'}>;
-/** The cast busts' width ÷ height (Open Peeps' Effigy viewBox, scripts/wb/cast.mjs); the loose busts are 240 × 324. */
-export const CAST_RATIO = 940.2702702702704 / 1130.5875;
-export const peepRatio = (e: PeepEl): number => (e.who ? CAST_RATIO : 240 / 324);
-/** The file under public/ a peep element draws. */
-/** The same cast member drawn again on the same spot: a change of face (sad → fear), not two things on top of each other. */
-export const isFaceSwap = (a: WbElement, b: WbElement): boolean =>
-  a.kind === 'peep' && b.kind === 'peep' && !!a.who && a.who === b.who && a.x === b.x && a.y === b.y && a.h === b.h;
-export const peepSrc = (e: PeepEl): string =>
-  e.who ? `whiteboard/cast/${e.who}-${e.mood ?? 'calm'}${e.pose && e.pose !== 'stand' ? `-${e.pose}` : ''}.svg` : `whiteboard/peeps/${e.name}.svg`;
+type CharEl = Extract<WbElement, {kind: 'char'}>;
+/** A character's width on the board (its rig's box at height h). */
+export const charWidth = (e: CharEl): number => {
+  const ch = CAST[e.who];
+  return ch ? (ch.box.w * e.h) / ch.box.h : e.h;
+};
+/** The same character drawn again on the same spot: a change of emotion, not two things on top of each other. */
+export const isEmotionChange = (a: WbElement, b: WbElement): boolean =>
+  a.kind === 'char' && b.kind === 'char' && a.who === b.who && a.cx === b.cx && a.y === b.y && a.h === b.h;
 export const COLORS_WB: WbColor[] = ['ink', 'red', 'blue', 'green', 'grey', 'yellow'];
 
 /**
@@ -170,8 +175,8 @@ export const boxOf = (e: WbElement): Rect => {
     }
     case 'icon':
       return {x: e.x, y: e.y, w: e.size, h: e.size};
-    case 'peep':
-      return {x: e.x, y: e.y, w: e.h * peepRatio(e), h: e.h};
+    case 'char':
+      return {x: e.cx - charWidth(e) / 2, y: e.y, w: charWidth(e), h: e.h};
     case 'stamp': {
       const size = e.size ?? SIZE.stamp;
       return {x: e.x, y: e.y, w: lineWidth(e.text, size) * 1.1 + 40, h: size * 1.25 + 12};
@@ -211,8 +216,8 @@ export const defaultDur = (e: WbElement): number => {
       return clamp(0.026 * e.text.replace(/\n/g, '').length, 0.3, 1.8) + (e.mark ? (e.mark === 'highlight' ? 0.3 : 0.4) : 0);
     case 'icon':
       return 0.45;
-    case 'peep':
-      return 0.7;
+    case 'char':
+      return 1.2;
     case 'stamp':
       return 0.3;
     case 'box':
@@ -288,7 +293,7 @@ export const penPath = (e: WbElement, measured?: {widths?: number[]}): Pt[] | nu
     }
     case 'icon':
       return hatch(boxOf(e), e.size > 110 ? 3 : 2);
-    case 'peep':
+    case 'char':
       return hatch(boxOf(e), 4);
     case 'box': {
       const r = e.r ?? 16;

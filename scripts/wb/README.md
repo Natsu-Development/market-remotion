@@ -30,7 +30,7 @@ Trường chung: `at` (beat, mặc định 0) · `until` (beat cuối còn hiệ
 | `heading` | `text`, `y` (60), `size` (84), `underline` (true: gạch đỏ) | viết + gạch | tiêu đề bảng, 1 cái/scene, ≤ 940 px rộng (≈ 22 ký tự ở 84) |
 | `text` | `x`, `y`, `text`, `size`, `align` (left/center/right), `mark` (highlight/ring/strike/box), `markColor` | viết, rồi đánh dấu | mọi chữ; `highlight` = bút dạ vàng dưới chữ, `ring` = khoanh tròn đỏ, `strike` = gạch bỏ, `box` = đóng khung |
 | `icon` | `name` (Tabler outline), `x`, `y`, `size`, `stroke` (1.8) | tô nét | khái niệm: trending-up, scissors, shield, filter, target, alert-triangle… `node scripts/wb/icons.mjs list` / `add <tên>` |
-| `peep` | `who` (vai trong dàn nhân vật), `mood` (cảm xúc), `pose`, `x`, `y`, `h`, `flip`, `dim` — hoặc `name` (`peep-2`…, bust lẻ cho vai quần chúng) | quét từ trên xuống | người: xem mục **Dàn nhân vật** dưới |
+| `char` | `who` (`duck`/`shark`/`sheep`/`herd`), `emo` (cảm xúc), `cx` (tâm), `y` (đỉnh khung), `h` (cao), `face` (left/right, mặc định quay vào giữa bảng) | vẽ nét → tô màu → ký hiệu | nhân vật: xem mục **Dàn nhân vật** dưới |
 | `stamp` | `x`, `y`, `text`, `size` (56), `rot` (−5) | đóng dấu (không tay) | phán quyết: MUA, BÁN, CẮT LỖ, ĐỨNG NGOÀI, NGUY HIỂM |
 | `box` | `x`, `y`, `w`, `h`, `r`, `dashed`, `fill`, `width` | kẻ khung | vùng, nhóm, "nền giá", cột so sánh |
 | `arrow` | `from`, `to`, `bend`, `head`, `dashed`, `width` | kéo mũi tên | quan hệ, chiều giá, "từ đây tới đây" |
@@ -40,54 +40,60 @@ Trường chung: `at` (beat, mặc định 0) · `until` (beat cuối còn hiệ
 
 Màu của mark trên `photo`: accent của mark như ImagePanel (`gold` vàng, `red`, `green`, `up`/`down`).
 
-## Dàn nhân vật (`content/whiteboard/cast.json` → `public/whiteboard/cast/`, `node scripts/wb/cast.mjs sheet` để nhìn)
+## Dàn nhân vật — "Thế giới Chứng Vịt" (`src/vox/rig/`, từ 2026-11-17)
 
-Người dùng 2026-10-16: "the character must be consistent for each role … must have its emotion … with loss and win".
-Mỗi vai là MỘT người cố định — cùng đầu tóc, da, màu áo — trên mọi bảng của mọi phần; chỉ gương mặt (`mood`) và
-tư thế (`pose`) đổi theo chuyện xảy ra với họ. `{"kind": "peep", "who": "trader", "mood": "sad", "x": …, "y": …, "h": 240}`.
+Người dùng 2026-11-16/17: thiết kế nhân vật mới theo first principles, nhiều cảm xúc hơn, bỏ dàn nhân vật cũ (Open Peeps,
+Draw Things) cùng code của nó. Mỗi nhân vật là một **rig vector** — một bản vẽ, mỗi cảm xúc là một bộ tham số (lông mày,
+mắt, miệng/mỏ, tay và tư thế, ký hiệu quanh đầu, màu mặt) — nên không bao giờ lệch giữa các cảm xúc, và đổi cảm xúc chỉ
+xoá và vẽ lại đúng những phần khác nhau. Xem cả bộ: `node scripts/vox/cast-check.mjs` (soát từng cảm xúc: tay gắn tay,
+đạo cụ nằm trong tay, mắt không bị che, ký hiệu không đè mặt, thời gian vẽ).
 
-| `who` | là ai | `mood` có | `pose` có |
-|---|---|---|---|
-| `trader` | nhà đầu tư cá nhân — người xem, nhân vật chính của cả chuỗi (áo xanh dương) | calm · happy · joy · sad · fear · tired · angry · think · awe · explain | stand · coffee (đứng ngoài, chờ) · computer (nhìn bảng điện) |
-| `shark` | cá mập — dòng tiền lớn (tóc bạc, kính đen, áo vest đen) | calm · sly · happy · joy · think | stand |
-| `crowd-a`, `crowd-b` | đám đông — mua theo tin, hoảng loạn khi giá đạp (áo xám) | calm · fear · awe · joy · sad · tired · angry | stand |
+| `who` | là ai | `emo` có |
+|---|---|---|
+| `duck` | Vịt — nhà giao dịch, linh vật của kênh (vịt trắng, mũ lưỡi trai đội ngược, hoodie xanh không tay, cánh trắng mềm thay tay — cánh mọc ra từ nách áo ở hai bên sườn, đầu cánh là ba chóp lông nhọn, không có bàn tay người; cốc nến; kính đen chỉ khi "làm chủ") | chu kỳ cảm xúc thị trường: hopeful · happy · greedy · euphoric · anxious · denial · fear · panic · despair · sad · tired · relief; trạng thái của hệ thống: calm · explain · patient · think · aha · awe · confident · determined · shock · regret · angry · confused |
+| `shark` | Cá mập — dòng tiền lớn (gi-lê sẫm, cà vạt đỏ, nụ cười răng cá mập; hai vây ngực chìa ra từ hai bên sườn như vây cá — không có bàn tay người) | calm (vây chìa ra, chúc xuống) · sly (vây phủ lên chồng xu) · happy (túi tiền trên vây) · point (chìa vây về đám đông, nháy mắt) · shock (hất vây lên) · angry (hai vây chìa thẳng, cứng) |
+| `sheep` | Cừu — đám đông, tâm lý bầy đàn (chân trước màu tối, thuôn dần, có đầu gối, móng chẻ đôi gần đen; chân chui ra từ dưới mép lông hai bên sườn — không có bàn tay người) | calm · awe · greedy · happy · fear · panic · sad |
+| `herd` | Bầy cừu — ba con, con trước mang cả cảm xúc | như `sheep` |
 
-Cảm xúc theo chuyện — đặt từ bảng ĐẦU của chuỗi (mở đầu) và giữ nguyên nghĩa suốt sáu phần:
-- **Thua lỗ** (giá rơi, chạm cắt lỗ, gồng lỗ, bình quân giá, −50 %): `trader` `sad`; hoảng loạn/bán tháo: `fear`; gồng lâu: `tired`;
-  đổ lỗi ("tại lái"): `angry`.
-- **Thắng** (phá vỡ thành công, bán khi mạnh, lãi): `trader` `happy`; lãi lớn/cao trào: `joy`.
-- **Đứng ngoài, tuân thủ, chờ FTD, ghi lý do trước lệnh**: `trader` `calm` (pose `coffee` khi "đứng ngoài"); cân nhắc theo luật: `think`.
-- **FOMO, mua đuổi**: `trader` hoặc `crowd` `awe`/`joy`; đám đông bán tháo: `crowd` `fear`.
-- **Cá mập**: gom hàng khi đám đông bán: `sly`; kéo giá, phân phối trên đỉnh: `happy`/`joy`; chờ: `calm`.
-Nhân vật nói bằng `bubble` (đuôi hướng về miệng); cảm xúc là gương mặt, không viết "buồn"/"vui" lên bảng.
+Cảm xúc theo chuyện: thua lỗ leo thang `anxious` → `fear` → `panic` → `despair`; khoản lỗ đầu `sad`; gồng nhiều vòng
+`tired`; chối bỏ "chỉ là điều chỉnh" `denial`; cắt lỗ kịp `relief`; FOMO `greedy` (vịt hoặc bầy cừu); đỉnh chu kỳ
+`euphoric`; đứng ngoài chờ FTD `patient` (kính đen + cốc); FTD xác nhận `confident`; kỷ luật cắt lỗ `determined`; trình
+bày `explain`; số liệu bất ngờ `awe`; cá mập phân phối cho đám đông `shark·happy` + `herd·awe`, gom hàng `shark·sly`.
+Cảm xúc là gương mặt + tay + ký hiệu, không viết "buồn"/"vui" lên bảng.
+
+**Cỡ** (đọc được trên điện thoại): đầu nhân vật ≥ 180 px — `duck` h ≥ 303, `shark` h ≥ 299, `sheep`/`herd` h ≥ 307. Nhân
+vật đứng trên **dải sân khấu** dưới bảng: khung được xuống tới y 930 (bảng chữ vẫn tới 790; phụ đề ở y 950), thường
+`y` ≈ 600–620 cho h ≈ 310. Hai nhân vật một bảng: cùng `h`, cùng `y`, đối xứng qua x 500 (`cx` cộng lại = 1000).
+`node scripts/vox/lint.mjs` báo CAST khi sai tên, sai cảm xúc, đầu nhỏ hơn 180 px hay ra ngoài sân khấu.
 
 ## Nhịp (`src/lib/boardSchedule.ts`)
 
 - Beat k vẽ từ `at_k + 0,2 s` (beat đầu: + 0,7 s, chờ giấy hiện) tới `at_{k+1} − 0,35 s` (beat cuối: hết scene − 0,7 s).
   Các phần tử của beat vẽ **nối tiếp nhau**, một bàn tay; thời gian mặc định theo cỡ (chữ ~0,026 s/ký tự, icon 0,45,
-  peep 0,7, mũi tên theo chiều dài…). Không đủ thời gian thì mọi thứ co lại (tối thiểu 45 %); vẫn không đủ → lint
+  nhân vật 1,2, mũi tên theo chiều dài…). Không đủ thời gian thì mọi thứ co lại (tối thiểu 45 %); vẫn không đủ → lint
   FAIL "over by". Thường một beat 3–4 s chứa 2–4 phần tử; một câu đọc = một ý vẽ.
 - Beat nào không vẽ gì → WARN "nothing new": cho người xem thấy cái đang nghe (vox-director: khung hình đổi mỗi 3–5 s).
 - `start`/`dur` chỉ khi cần đồng bộ chính xác với một chữ trong câu; mặc định là đủ.
 
 - **Bàn tay** (đạo diễn 16/10): hết mỗi beat tay RỜI khung sang phải (0,22 s) và quay lại cho beat sau, nên lúc headline
   mới hiện thì bảng sạch tay; trong một beat tay lướt từ nét này sang nét kia, chỉ rời khung khi nghỉ quá 0,8 s.
-- **Đổi nét mặt**: vẽ lại CÙNG nhân vật ở CÙNG `x`/`y`/`h` với `mood` khác (cùng beat hay beat sau) — mặt mới quét đè
-  lên, mặt cũ biến mất khi mặt mới vẽ xong; không cần `until`, lint không tính là chồng.
+- **Đổi cảm xúc**: thêm CÙNG nhân vật ở CÙNG `cx`/`y`/`h` với `emo` khác (cùng beat hay beat sau) — tay tẩy đúng
+  những phần khác nhau (mắt, mày, mỏ, tay, ký hiệu…) rồi vẽ lại chúng; phần giống nhau giữ nguyên. Không cần `until`,
+  lint không tính là chồng.
 
 ## Thiết kế cho đúng kiểu RDPD whiteboard
 
 1. **Một bảng = một ý.** Heading ở trên (đúng chữ của eyebrow hoặc ý chính), rồi tối đa ~8 phần tử. Trống là tốt.
 2. **Trái/phải để so sánh** (có hệ thống / không; cá mập / đám đông; bán khi mạnh / bán khi yếu): hai cột, mỗi cột
-   một peep hoặc icon, nhãn xanh dương dưới, phán quyết bằng stamp đỏ/xanh lá.
+   một nhân vật hoặc icon, nhãn xanh dương dưới, phán quyết bằng stamp đỏ/xanh lá.
 3. **Sơ đồ giá vẽ tay** (`path` smooth, mực; MA50 `green`, MA200 `red`? KHÔNG — giữ quy ước FireAnt của kênh:
    MA50 màu xanh lá, MA200 màu cam → trên giấy dùng `green` cho MA50 và `red` cho MA200, ghi nhãn rõ) cho bốn giai
    đoạn, VCP, Wyckoff, nền giá/pivot, dừng lỗ. Vẽ hình dáng, không vẽ số liệu.
 4. **Số chỉ khi có trong fact pack** (`content/<tên>.facts.json` — verify `facts` soi mọi `text`/`caption`/mark):
    mốc luật (−0,5 %, 25 phiên, 3/4/5/6 phiên, 30 %, 25 %, RS ≥ 70, 5 %, −7 %, −10 %, lỗ 50 % → +100 %) và số đã
    đo của phần đó. Không bịa số; cần số mà không có → ghi chữ.
-5. **Nhân vật**: luôn là dàn nhân vật (`who` + `mood`), KHÔNG chọn bust lẻ cho một vai đã có người — xem mục
-   **Dàn nhân vật**. Tối đa 2 nhân vật một bảng; nhân vật cao 170–300 px, đặt ở mép bảng, mặt quay vào ý chính (`flip`).
+5. **Nhân vật**: luôn là dàn nhân vật (`who` + `emo`) — xem mục **Dàn nhân vật**. Tối đa 2 nhân vật một bảng; đầu
+   ≥ 180 px (h ≈ 305–330), đứng trên dải sân khấu ở mép bảng, tự quay vào giữa bảng (hai nhân vật thì quay vào nhau).
 6. **Icon** vẽ nét, cỡ 90–160 px, màu mực; đặt nhãn dưới icon bằng `text` 32–36 màu `blue`.
 7. **Stamp** cho kết luận của hệ thống (hành động), nghiêng −5…+6 độ, đặt chỗ trống, không đè chữ.
 8. **Ảnh dán** (`photo`) khi lời nhắc tới một chi tiết thật trên chart: crop vào đúng vùng, 1–3 mark. Rộng 420–600 px.

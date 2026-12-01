@@ -8,16 +8,16 @@
  *
  * Prints, per scene, the hand's schedule (beat windows, when each element draws) and the problems
  * scripts/wb/checks.mjs finds (off the board, overlapping, over the beat, placeholder) plus the shape checks verify
- * would raise (unknown kind, colour, icon, peep, photo). Exit 1 on a FAIL, 0 otherwise. verify runs the same grading.
+ * would raise (unknown kind, colour, icon, character, photo). Exit 1 on a FAIL, 0 otherwise. verify runs the same grading.
  */
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {boardLib, gradeScene} from './checks.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-/** The chain's cast (content/whiteboard/cast.json): the roles a peep's `who` may name, with their moods and poses. */
-const CAST = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'content/whiteboard/cast.json'), 'utf8')); } catch { return null; } })();
+/** The cast (src/vox/rig, 2026-11-17): the characters a char's `who` may name, with their emotions. */
+const {CAST} = await import(pathToFileURL(resolve(ROOT, 'src/vox/rig/index.ts')).href);
 const argv = process.argv.slice(2);
 const file = argv.find((a) => !a.startsWith('--'));
 const opt = (n) => argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
@@ -44,15 +44,10 @@ for (const s of reel.scenes) {
     if (e?.color !== undefined && !COLORS.has(e.color)) shape.push(`element ${j}: color "${e.color}" not in ${[...COLORS].join('|')}`);
     if (e?.at !== undefined && (!Number.isInteger(e.at) || e.at < 0 || e.at >= (s.beats ?? []).length)) shape.push(`element ${j}: at ${e.at} is not a beat of this scene (${(s.beats ?? []).length} beats)`);
     if (e?.kind === 'icon' && !ICONS[e.name]) shape.push(`element ${j}: icon "${e.name}" unknown — node scripts/wb/icons.mjs add ${e.name}`);
-    if (e?.kind === 'peep') {
-      // a cast member (who + mood [+ pose], content/whiteboard/cast.json) or a loose bust by name
-      const role = e.who ? CAST?.roles?.[e.who] : null;
-      const file = e.who ? `whiteboard/cast/${e.who}-${e.mood ?? 'calm'}${e.pose && e.pose !== 'stand' ? `-${e.pose}` : ''}.svg` : `whiteboard/peeps/${e.name}.svg`;
-      if (e.who && !role) shape.push(`element ${j}: who "${e.who}" is not a cast role (${Object.keys(CAST?.roles ?? {}).join('|')})`);
-      else if (role && !role.moods.includes(e.mood ?? 'calm')) shape.push(`element ${j}: ${e.who} has no mood "${e.mood}" (${role.moods.join('|')})`);
-      else if (role && e.pose && !(role.poses ?? ['stand']).includes(e.pose)) shape.push(`element ${j}: ${e.who} has no pose "${e.pose}" (${(role.poses ?? ['stand']).join('|')})`);
-      else if (!e.who && !e.name) shape.push(`element ${j}: a peep needs who (a cast role) or name (a bust)`);
-      else if (!existsSync(resolve(ROOT, 'public', file))) shape.push(`element ${j}: peep public/${file} missing${e.who ? ' — node scripts/wb/cast.mjs build' : ' — ls public/whiteboard/peeps'}`);
+    if (e?.kind === 'char') {
+      const ch = CAST[e.who];
+      if (!ch) shape.push(`element ${j}: who "${e.who}" is not in the cast (${Object.keys(CAST).join('|')})`);
+      else if (!ch.emotions[e.emo ?? 'calm']) shape.push(`element ${j}: ${e.who} has no emotion "${e.emo}" (${ch.order.join('|')})`);
     }
     if (e?.kind === 'photo' && (!e.src || !existsSync(resolve(ROOT, 'public', e.src)))) shape.push(`element ${j}: photo public/${e.src} missing`);
   });

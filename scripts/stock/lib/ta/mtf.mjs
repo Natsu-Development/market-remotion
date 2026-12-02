@@ -12,7 +12,8 @@
  */
 import {round, sma, pctChange} from './indicators.mjs';
 import {dmy, periodLabel, vi} from './price-action.mjs';
-import {SCHEMATIC_VI} from './wyckoff.mjs';
+import {CYCLE_VI, SCHEMATIC_VI} from './wyckoff.mjs';
+import {FAMILY_VI} from './enrich.mjs';
 
 const TF_VI = {M: 'khung tháng', W: 'khung tuần', D: 'khung ngày'};
 const TF_PRIORITY = {M: 3, W: 2, D: 1};
@@ -91,7 +92,9 @@ const levelWhy = (l) => {
  * extremes, merged within MERGE_PCT% — a higher timeframe's level wins and lists the lower ones in `alsoOn`. Sorted by
  * distance from the close; side re-read against the close (an old monthly high under the price is support now).
  */
-export const keyLevelsOf = ({tf, wyckoff, close, price}) => {
+export const keyLevelsOf = ({tf, wyckoff, close, price, atrD = null, atrPercentD = null}) => {
+  // stock-ta/2: the merge tolerance scales with the daily ATR% (≥ 1%, ≤ 2,5%).
+  const mergePct = Math.min(2.5, Math.max(MERGE_PCT, 0.5 * (atrPercentD ?? 0)));
   const cand = [];
   for (const k of ['M', 'W', 'D']) {
     const T = tf[k];
@@ -112,7 +115,7 @@ export const keyLevelsOf = ({tf, wyckoff, close, price}) => {
   const kept = [];
   for (const l of cand) {
     if (Math.abs(l.price / close - 1) * 100 < 0.3) continue;
-    const hit = kept.find((x) => Math.abs(x.price / l.price - 1) * 100 <= MERGE_PCT);
+    const hit = kept.find((x) => Math.abs(x.price / l.price - 1) * 100 <= mergePct);
     if (hit) {
       hit.alsoOn = [...new Set([...(hit.alsoOn ?? []), `${l.tf}:${l.kind === 'ma' || l.kind === 'wyckoff' || l.kind === '52w' ? l.label : vi(l.price)}`])];
       continue;
@@ -126,6 +129,7 @@ export const keyLevelsOf = ({tf, wyckoff, close, price}) => {
     source: l.kind,
     touches: l.touches ?? null,
     distancePercent: round((l.price / close - 1) * 100),
+    distanceAtr: atrD ? round((l.price - close) / atrD, 1) : null,
     why: levelWhy(l),
     ...(l.alsoOn ? {alsoOn: l.alsoOn} : {}),
   }));
@@ -135,6 +139,8 @@ export const keyLevelsOf = ({tf, wyckoff, close, price}) => {
 };
 
 export const mtfOf = ({tf, wyckoff, rs, close, price}) => {
+  const atrD = tf.D?.atr?.value ?? null;
+  const atrPercentD = tf.D?.atr?.percent ?? null;
   const dirs = {M: tf.M?.trend.direction ?? null, W: tf.W?.trend.direction ?? null, D: tf.D?.trend.direction ?? null};
   const all = Object.values(dirs).filter(Boolean);
   const alignment = all.every((d) => d === 'up') ? 'aligned-up' : all.every((d) => d === 'down') ? 'aligned-down' : all.every((d) => d === 'sideways') ? 'aligned-sideways' : 'mixed';
@@ -164,7 +170,7 @@ export const mtfOf = ({tf, wyckoff, rs, close, price}) => {
     if (w) votes.push(`RS 52W ${rs.rs52w} ${w > 0 ? '+1' : '−1'}`);
   }
   const bias = score >= 3 ? 'bullish' : score <= -3 ? 'bearish' : 'neutral';
-  const keyLevels = keyLevelsOf({tf, wyckoff, close, price});
+  const keyLevels = keyLevelsOf({tf, wyckoff, close, price, atrD, atrPercentD});
   const above = keyLevels.filter((l) => l.kind === 'resistance');
   const below = keyLevels.filter((l) => l.kind === 'support').reverse();
   const [R1, R2] = above;
@@ -201,11 +207,13 @@ export const mtfOf = ({tf, wyckoff, rs, close, price}) => {
       then: 'chưa có tín hiệu mới; cấu trúc hiện tại giữ nguyên cho tới khi một trong hai mốc bị phá', level: null, next: null,
     });
   }
+  for (const sc of scenarios) sc.distanceAtr = sc.level != null && atrD ? round((sc.level - close) / atrD, 1) : null;
   const invalidation = bias === 'bearish'
     ? (lh ? {price: lh.price, why: `Đóng cửa trên đỉnh dao động gần nhất của khung ngày ${vi(lh.price)} (${dmy(lh.t)}) — chuỗi đỉnh thấp dần bị phá, đọc giảm không còn đúng.`} : R1 ? {price: R1.price, why: `Đóng cửa trên ${vi(R1.price)}.`} : null)
     : bias === 'bullish'
       ? (hl ? {price: hl.price, why: `Đóng cửa dưới đáy dao động gần nhất của khung ngày ${vi(hl.price)} (${dmy(hl.t)}) — chuỗi đáy cao dần bị phá, đọc tăng không còn đúng.`} : S1 ? {price: S1.price, why: `Đóng cửa dưới ${vi(S1.price)}.`} : null)
       : (S1 && R1 ? {price: S1.price, why: `Chưa nghiêng hẳn về phía nào: đóng cửa dưới ${vi(S1.price)} nghiêng giảm, trên ${vi(R1.price)} nghiêng tăng.`} : null);
+  if (invalidation && atrD) invalidation.distanceAtr = round((invalidation.price - close) / atrD, 1);
   return {
     alignment,
     primary: dirs.M, intermediate: dirs.W, short: dirs.D,
@@ -222,22 +230,47 @@ const BIAS_VI = {bullish: 'nghiêng tăng', bearish: 'nghiêng giảm', neutral:
 export {ALIGN_VI, BIAS_VI, TF_VI, DIR_VI};
 
 /** The paragraph and bullets an agent reads first. Every number comes from `ta` at the precision printed. */
+const STRENGTH_VI = {'very-strong': 'rất mạnh', trending: 'có xu hướng', emerging: 'xu hướng mới hình thành', 'no-trend': 'không có xu hướng'};
+const REGIME_VI = {low: 'thấp', normal: 'bình thường', high: 'cao', extreme: 'rất cao'};
+const STATUS_VI = {forming: 'đang hình thành', confirmed: 'đã xác nhận', failed: 'thất bại'};
+export {STRENGTH_VI, REGIME_VI, STATUS_VI};
+const wyShort = (w) => {
+  if (!w) return '—';
+  if (w.phase === 'E' && w.range) return `${CYCLE_VI[w.cycleStage]}, pha E (đã rời vùng ${SCHEMATIC_VI[w.schematic]})`;
+  if (w.phase === 'E') return `${CYCLE_VI[w.cycleStage]}, pha E`;
+  return `${SCHEMATIC_VI[w.schematic]}${w.phase ? `, pha ${w.phase}` : ''}`;
+};
+const bn = (n) => (n == null ? '—' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${vi(Math.abs(n), 1)}`);
 export const summaryOf = (ta) => {
-  const {symbol, price: P, timeframes: T, wyckoff: W, relativeStrength: RS, mtf} = ta;
+  const {symbol, price: P, timeframes: T, wyckoff: W, wyckoffByTf: WB = {}, relativeStrength: RS, mtf, stage: ST, liquidity: LQ, flows, patterns, confluence} = ta;
   const s = [];
   const sg = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${vi(Math.abs(n))}%`;
   s.push(`${symbol} đóng cửa ${vi(P.close)} ngày ${dmy(P.date)} (${sg(P.changePercent)}), cách đỉnh 52 tuần ${vi(P.high52w)} ${sg(P.fromHigh52wPercent)} và cách đáy 52 tuần ${vi(P.low52w)} ${sg(P.fromLow52wPercent)}.`);
   s.push(`Xu hướng: khung tháng ${DIR_VI[T.M.trend.direction]}, khung tuần ${DIR_VI[T.W.trend.direction]}, khung ngày ${DIR_VI[T.D.trend.direction]} — ${ALIGN_VI[mtf.alignment]}, tổng thể ${BIAS_VI[mtf.bias]}.`);
-  if (W) s.push(`Wyckoff ${TF_VI[W.tf]}: ${SCHEMATIC_VI[W.schematic]}${W.phase ? `, pha ${W.phase}` : ''}${W.range ? ` (vùng ${vi(W.range.low)}–${vi(W.range.high)})` : ''}, độ tin cậy ${vi(W.confidence)}.`);
-  if (RS.rs52w != null) s.push(`Sức mạnh giá: RS 1M ${RS.rs1m}, RS 52W ${RS.rs52w}${RS.vsIndex.w26 != null ? `; so với VN-Index ${RS.vsIndex.w26 >= 0 ? 'mạnh hơn' : 'yếu hơn'} ${vi(Math.abs(RS.vsIndex.w26))}% trong 26 tuần` : ''}.`);
-  const sup = mtf.keyLevels.filter((l) => l.kind === 'support').at(-1);
-  const res = mtf.keyLevels.find((l) => l.kind === 'resistance');
-  if (sup || res) s.push(`Mốc gần nhất: ${sup ? `hỗ trợ ${vi(sup.price)} (${sup.why})` : ''}${sup && res ? '; ' : ''}${res ? `kháng cự ${vi(res.price)} (${res.why})` : ''}.`);
+  if (WB.M || WB.W || WB.D) s.push(`Wyckoff: khung tháng ${wyShort(WB.M)}; khung tuần ${wyShort(WB.W)}; khung ngày ${wyShort(WB.D)} — đọc chính ở ${TF_VI[W.tf]}.`);
+  if (W?.now?.text) s.push(W.now.text);
+  const live = ['M', 'W', 'D'].flatMap((k) => (patterns?.[k] ?? []).filter((p) => p.status !== 'failed').map((p) => ({...p, tf: k})));
+  if (live.length) s.push(`Mẫu hình: ${live.slice(0, 2).map((p) => `${p.label} ${TF_VI[p.tf]} ${STATUS_VI[p.status]} (mốc xác nhận ${vi(p.breakout.price)}, vô hiệu ${vi(p.invalidation.price)})`).join('; ')}.`);
+  if (ST?.weinstein) s.push(`Giai đoạn Weinstein ${ST.weinstein} từ ${dmy(ST.sinceT)}${ST.mansfield != null ? `, Mansfield RS ${vi(ST.mansfield)}` : ''}${RS.rs52w != null ? `; RS 1M ${RS.rs1m}, RS 52W ${RS.rs52w}` : ''}${RS.vsIndex?.w26 != null ? `; so với VN-Index ${RS.vsIndex.w26 >= 0 ? 'mạnh hơn' : 'yếu hơn'} ${vi(Math.abs(RS.vsIndex.w26))}% trong 26 tuần` : ''}.`);
+  const atr = T.D.atr;
+  if (atr?.value != null) s.push(`Biến động: ATR14 ngày ${vi(atr.value)} (${vi(atr.percent)}% giá, mức ${REGIME_VI[atr.regime] ?? '—'})${LQ ? `; thanh khoản trung bình 20 phiên ${vi(LQ.adtv20Billion, 1)} tỷ đồng` : ''}${flows?.foreign ? `; khối ngoại ròng 20 phiên ${bn(flows.foreign.net20Billion)} tỷ đồng` : ''}.`);
+  const zs = (confluence ?? []).filter((z) => z.families.length >= 3);
+  const zSup = zs.find((z) => z.kind === 'support');
+  const zRes = zs.find((z) => z.kind === 'resistance');
+  const zoneText = (z) => `${z.low === z.high ? vi(z.low) : `${vi(z.low)}–${vi(z.high)}`} (${z.families.length} phương pháp: ${z.families.map((f) => FAMILY_VI[f]).join(', ')})`;
+  if (zSup || zRes) s.push(`Vùng hội tụ gần nhất: ${zSup ? `hỗ trợ ${zoneText(zSup)}` : ''}${zSup && zRes ? '; ' : ''}${zRes ? `kháng cự ${zoneText(zRes)}` : ''}.`);
+  else {
+    const sup = mtf.keyLevels.filter((l) => l.kind === 'support').at(-1);
+    const res = mtf.keyLevels.find((l) => l.kind === 'resistance');
+    if (sup || res) s.push(`Mốc gần nhất: ${sup ? `hỗ trợ ${vi(sup.price)} (${sup.why})` : ''}${sup && res ? '; ' : ''}${res ? `kháng cự ${vi(res.price)} (${res.why})` : ''}.`);
+  }
   const bullets = [
     `Khung tháng: ${T.M.trend.why}`,
     `Khung tuần: ${T.W.trend.why}`,
     `Khung ngày: ${T.D.trend.why}`,
-    W ? `Wyckoff: ${W.why}` : null,
+    ...['M', 'W', 'D'].filter((k) => WB[k]?.now?.text).map((k) => `Wyckoff ${TF_VI[k]}: ${WB[k].now.text}${WB[k].now.next ? ` Tiếp theo: ${WB[k].now.next.text}` : ''}`),
+    ...['M', 'W', 'D'].filter((k) => ta.cycles?.time?.[k]?.text).map((k) => `Chu kỳ ${TF_VI[k]}: ${ta.cycles.time[k].text}`),
+    ...live.map((p) => `Mẫu hình ${p.label} (${TF_VI[p.tf]}, ${STATUS_VI[p.status]}): ${p.why}`),
     ...mtf.conflicts.map((c) => `Lệch khung: ${c}.`),
     ...mtf.scenarios.map((x) => `Nếu ${x.if.charAt(0).toLowerCase()}${x.if.slice(1)} thì ${x.then}.`),
     mtf.invalidation ? `Mốc vô hiệu: ${mtf.invalidation.why}` : null,

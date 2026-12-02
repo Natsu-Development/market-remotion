@@ -6,6 +6,9 @@ import {LineChart} from './LineChart';
 import {Movers} from './Movers';
 import {FilterBoard} from './FilterBoard';
 import {Scorecard} from './Scorecard';
+import {WyckoffCycle} from './WyckoffCycle';
+import {FootballField} from './FootballField';
+import {Waterfall} from './Waterfall';
 import {SeriesMap} from './SeriesMap';
 import {Whiteboard} from './Whiteboard';
 
@@ -29,6 +32,13 @@ export const renderVisual = (
       return <FilterBoard {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'scorecard':
       return <Scorecard {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
+    // stock-video's drawn panels (2026-12-02): the Wyckoff cycle overview, the valuation football field, the income/cash bridge.
+    case 'wyckoff':
+      return <WyckoffCycle {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
+    case 'football':
+      return <FootballField {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
+    case 'waterfall':
+      return <Waterfall {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'series':
       return <SeriesMap {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'whiteboard':

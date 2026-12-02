@@ -30,4 +30,6 @@ change". Done that day:
 - Large pushes fail with HTTP 400 unless run as `git -c http.postBuffer=1048576000 push`.
 - In this shell `grep` is ugrep: a pattern starting with "-" needs `-e`.
 
+Later on 1/12 the memory folder itself was committed into the repo as `.claude/memory/` (7a8b1a1, main via PR #7 de99229) on the user's word, relayed by remotion-market-11: "i want commited it with the repo, not need gitignore" — after being warned that the repo is PUBLIC and the notes carry email addresses (catl@firegroup.io and four @trueprofit.io addresses), the Page id and Chrome profile names. catl@ and tinnt@trueprofit.io were already public in content/review/artifacts.json. Redacting or rewriting history was offered; do it only if the user asks.
+
 Related: [[project-market-review]], [[project-vox-edition]], [[project-stock-skills]], [[project-cast-redesign]].

@@ -149,6 +149,11 @@ const VISUAL_REQUIRED = {
   board: ['columns', 'rows'],
   // stock-video's CANSLIM checklist (src/scenes/Scorecard.tsx, 2026-11-30): rows of {key, label, value, verdict}.
   scorecard: ['rows'],
+  // stock-video's drawn panels (2026-12-02): the Wyckoff cycle overview (src/scenes/WyckoffCycle.tsx), the valuation
+  // football field (FootballField.tsx) and the income/cash bridge (Waterfall.tsx) — every figure they print is a display string.
+  wyckoff: ['now'],
+  football: ['unit', 'min', 'max', 'price', 'rows'],
+  waterfall: ['unit', 'steps'],
   outro: ['brand', 'kicker', 'pill', 'line'],
   series: ['current', 'parts'],
   whiteboard: ['elements'],
@@ -375,6 +380,60 @@ function checkSchema(t, reel) {
           if (!/^\d{4}-\d{2}-\d{2}$/.test(e?.t ?? '')) errs.push(`${at} event ${j}: t must be YYYY-MM-DD`);
         }
       }
+      // stock-video's drawn panels (2026-12-02): the shapes the panels draw from; a figure is always the scaffold's string.
+      if (v.type === 'wyckoff') {
+        const SCHEMATICS = ['accumulation', 'distribution', 're-accumulation', 'redistribution', 'markup', 'markdown', 'none'];
+        const PARTS = ['accumulation', 'markup', 'distribution', 'markdown'];
+        if (!Array.isArray(v.now) || !v.now.length) errs.push(`${at}: wyckoff.now needs at least one timeframe`);
+        for (const [j, n] of (Array.isArray(v.now) ? v.now : []).entries()) {
+          const where = `${at} wyckoff.now ${j}`;
+          if (!['M', 'W', 'D'].includes(n?.tf)) errs.push(`${where}: tf "${n?.tf}" is not M|W|D`);
+          if (!SCHEMATICS.includes(n?.schematic)) errs.push(`${where}: schematic "${n?.schematic}" is not ${SCHEMATICS.join('|')}`);
+          if (!(n?.phase === null || ['A', 'B', 'C', 'D', 'E'].includes(n?.phase))) errs.push(`${where}: phase must be A–E or null`);
+          if (typeof n?.label !== 'string' || !n.label.trim() || typeof n?.tfLabel !== 'string' || !n.tfLabel.trim()) errs.push(`${where}: needs label and tfLabel`);
+          if (!Number.isInteger(n?.beat) || n.beat < 0) errs.push(`${where}: beat must be an integer ≥ 0`);
+        }
+        for (const [j, e] of (Array.isArray(v.emphasis) ? v.emphasis : []).entries()) {
+          if (!PARTS.includes(e?.part)) errs.push(`${at} wyckoff.emphasis ${j}: part "${e?.part}" is not ${PARTS.join('|')}`);
+          if (!Number.isInteger(e?.beat) || e.beat < 0 || (e.until !== undefined && !(Number.isInteger(e.until) && e.until >= e.beat))) errs.push(`${at} wyckoff.emphasis ${j}: beat must be an integer ≥ 0, until at or after it`);
+        }
+      }
+      if (v.type === 'football') {
+        const fin = (x) => typeof x === 'number' && Number.isFinite(x);
+        const str = (x) => typeof x === 'string' && x.trim() !== '';
+        const axis = fin(v.min) && fin(v.max) && v.max > v.min;
+        if (!axis) errs.push(`${at}: football needs min < max`);
+        if (!fin(v.price?.value) || !str(v.price?.text) || !str(v.price?.label)) errs.push(`${at}: football.price needs value, text and label`);
+        else if (axis && (v.price.value < v.min || v.price.value > v.max)) errs.push(`${at}: football price ${v.price.value} sits outside the axis ${v.min}–${v.max}`);
+        if (!Array.isArray(v.rows) || !v.rows.length) errs.push(`${at}: football.rows needs at least one row`);
+        else if (v.rows.length > 7) errs.push(`${at}: football has ${v.rows.length} rows; the panel fits seven`);
+        for (const [j, r] of (Array.isArray(v.rows) ? v.rows : []).entries()) {
+          const where = `${at} football row ${r?.key ?? j}`;
+          if (!str(r?.key) || !str(r?.label)) errs.push(`${where}: needs key and label`);
+          if (!['model', 'peer', 'history'].includes(r?.kind)) errs.push(`${where}: kind "${r?.kind}" is not model|peer|history`);
+          if (!fin(r?.lo) || !fin(r?.hi) || r.lo > r.hi) errs.push(`${where}: needs lo ≤ hi`);
+          else if (axis && (r.lo < v.min || r.hi > v.max)) errs.push(`${where}: ${r.lo}–${r.hi} runs past the axis ${v.min}–${v.max}`);
+          if (!str(r?.loText) || !str(r?.hiText)) errs.push(`${where}: needs loText and hiText`);
+          if (r?.base !== undefined && (!fin(r.base) || r.base < r.lo || r.base > r.hi || !str(r.baseText))) errs.push(`${where}: base must sit inside lo..hi and carry baseText`);
+          if (!Number.isInteger(r?.beat) || r.beat < 0) errs.push(`${where}: beat must be an integer ≥ 0`);
+        }
+        for (const t of Array.isArray(v.ticks) ? v.ticks : []) if (!fin(t?.value) || !str(t?.text)) { errs.push(`${at}: football ticks need value and text`); break; }
+        if (v.blend !== undefined) {
+          const b = v.blend;
+          if (!fin(b?.lo) || !fin(b?.hi) || b.lo > b.hi || !str(b?.loText) || !str(b?.hiText) || !str(b?.label) || !Number.isInteger(b?.beat) || b.beat < 0) errs.push(`${at}: football.blend needs lo ≤ hi, loText, hiText, label and a beat`);
+        }
+      }
+      if (v.type === 'waterfall') {
+        if (!Array.isArray(v.steps) || v.steps.length < 2) errs.push(`${at}: waterfall.steps needs at least two steps`);
+        else if (v.steps.length > 8) errs.push(`${at}: waterfall has ${v.steps.length} steps; the panel fits eight`);
+        for (const [j, st] of (Array.isArray(v.steps) ? v.steps : []).entries()) {
+          const where = `${at} waterfall step ${st?.key ?? j}`;
+          if (typeof st?.key !== 'string' || typeof st?.label !== 'string' || !st.label.trim() || typeof st?.text !== 'string' || !st.text.trim()) errs.push(`${where}: needs key, label and text`);
+          if (!Number.isFinite(st?.value)) errs.push(`${where}: value must be a number`);
+          if (!['total', 'add', 'sub'].includes(st?.kind)) errs.push(`${where}: kind "${st?.kind}" is not total|add|sub`);
+          if (!Number.isInteger(st?.beat) || st.beat < 0) errs.push(`${where}: beat must be an integer ≥ 0`);
+        }
+      }
       if (v.type === 'image' && v.shots !== undefined) {
         if (!Array.isArray(v.shots) || !v.shots.length) errs.push(`${at}: shots must be a non-empty array`);
         let prevBeat = -1;
@@ -468,6 +527,14 @@ function checkBeats(t, reel) {
       if ((sh.beat ?? 0) >= s.beats.length) {
         bad.push(`${s.id}: shot ${j} waits for beat ${sh.beat} but the scene has ${s.beats.length} beat(s) — the camera never gets there`);
       }
+    }
+    // stock-video's drawn panels (2026-12-02): a row, step, marker or emphasis waiting for a beat the scene lacks never shows.
+    const waits = v.type === 'football' ? [...(v.rows ?? []).map((r) => [`row ${r.key}`, r.beat]), ...(v.blend ? [['blend', v.blend.beat]] : [])]
+      : v.type === 'waterfall' ? (v.steps ?? []).map((st) => [`step ${st.key}`, st.beat])
+      : v.type === 'wyckoff' ? [...(v.now ?? []).map((n) => [`marker ${n.tf}`, n.beat]), ...(v.emphasis ?? []).map((e) => [`emphasis ${e.part}`, e.beat])]
+      : [];
+    for (const [what, b] of waits) {
+      if ((b ?? 0) >= s.beats.length) bad.push(`${s.id}: ${what} waits for beat ${b} but the scene has ${s.beats.length} beat(s) — it never shows`);
     }
     for (const [j, e] of (v.type === 'whiteboard' ? v.elements ?? [] : []).entries()) {
       if ((e.at ?? 0) >= s.beats.length) {
@@ -864,6 +931,19 @@ function checkFacts(t, reel) {
         [`visual.${side}.band`, sc.visual[side]?.band?.label ?? ''],
         [`visual.${side}.label`, sc.visual[side]?.label ?? ''],
       ]) : []),
+      // stock-video's drawn panels (2026-12-02): every string they print — a football row's name, range ends, base case and
+      // weight, the price and the blend; a waterfall step's name, figure and note; a Wyckoff marker's timeframe and phase.
+      // Their figures are Vietnamese (1.234,5): the thousands dot is dropped before the trace, or 92.312 would read as 92,312.
+      // The football's tick figures are axis furniture, like the lines' gridline labels, and are not read.
+      ...(['football', 'waterfall', 'wyckoff'].includes(sc.visual?.type) ? [
+        ...(sc.visual.type === 'football' ? [
+          ...(sc.visual.rows ?? []).map((r) => ['visual.rows', [r.label, r.loText, r.hiText, r.baseText ?? '', r.weight ?? ''].join(' ')]),
+          ['visual.price', `${sc.visual.price?.label ?? ''} ${sc.visual.price?.text ?? ''}`],
+          ...(sc.visual.blend ? [['visual.blend', `${sc.visual.blend.label} ${sc.visual.blend.loText} ${sc.visual.blend.hiText}`]] : []),
+        ] : []),
+        ...(sc.visual.type === 'waterfall' ? (sc.visual.steps ?? []).map((st) => ['visual.steps', `${st.label} ${st.text} ${st.note ?? ''}`]) : []),
+        ...(sc.visual.type === 'wyckoff' ? (sc.visual.now ?? []).map((n) => ['visual.now', `${n.tfLabel} ${n.label}`]) : []),
+      ].map(([where, text]) => [where, String(text).replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1')]) : []),
       // A whiteboard's words and the marks on its pinned photos are drawn text.
       ...(sc.visual?.type === 'whiteboard' ? (sc.visual.elements ?? []).flatMap((e) => [
         ['visual.elements', [e.text, e.caption].filter(Boolean).join(' ')],

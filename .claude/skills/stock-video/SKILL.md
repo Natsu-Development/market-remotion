@@ -1,5 +1,5 @@
 ---
-description: Làm reel dọc về MỘT mã cổ phiếu, ghép KỸ THUẬT (skill technical-analysis — price action và Wyckoff trên ba khung tháng/tuần/ngày) với CƠ BẢN (skill fundamental-analysis — lợi nhuận, CANSLIM, định giá P/B · P/E so với chính lịch sử 5 năm và nhóm ngành), kèm file PDF phân tích cơ bản của mã — kéo số, chụp ba ảnh FireAnt (M/W/D) trên Chrome thật, dựng khung scene có mark, MỘT người viết lời, chấm điểm, TRANG DUYỆT (artifact), rồi lồng tiếng, nghe từng câu và render. Dùng khi người dùng muốn video phân tích một mã ("làm video VCB kỹ thuật và cơ bản", "review mã FPT cả TA lẫn FA", "phân tích HPG thành video"), hoặc cần PDF cơ bản của một mã. KHÔNG dùng cho tổng kết phiên/tuần (market-review, weekly-review) hay reel theo chủ đề chỉ số (market-video).
+description: Làm reel dọc về MỘT mã cổ phiếu, ghép KỸ THUẬT (skill technical-analysis — price action và Wyckoff trên ba khung tháng/tuần/ngày) với CƠ BẢN (skill fundamental-analysis — báo cáo tài chính, chất lượng lợi nhuận, giá trị nội tại nhiều phương pháp FCFE/FCFF/RIM/P/B/P/E so với chính lịch sử 5 năm và nhóm ngành), kèm file PDF phân tích cơ bản của mã — kéo số, chụp ba ảnh FireAnt (M/W/D) trên Chrome thật, dựng khung scene có mark, MỘT người viết lời, chấm điểm, TRANG DUYỆT (artifact), rồi lồng tiếng, nghe từng câu và render. Dùng khi người dùng muốn video phân tích một mã ("làm video VCB kỹ thuật và cơ bản", "review mã FPT cả TA lẫn FA", "phân tích HPG thành video"), hoặc cần PDF cơ bản của một mã. KHÔNG dùng cho tổng kết phiên/tuần (market-review, weekly-review) hay reel theo chủ đề chỉ số (market-video).
 argument-hint: "<MÃ> [--date=YYYY-MM-DD] [--no-video] [--pdf-only]"
 allowed-tools: Read, Write, Edit, Artifact, Agent, Bash(node *), Bash(npm run *), Bash(npx remotion *), Bash(npx tsc *), Bash(../video-factory/.venv/bin/python *), Bash(ffmpeg *), Bash(ffprobe *), Bash(ps *), Bash(ls *), Bash(cat *), Bash(open *)
 ---
@@ -44,7 +44,7 @@ node scripts/stock/fa.mjs <MÃ> [--date=YYYY-MM-DD]          # -> content/stocks
 node scripts/stock/fa-report.mjs <MÃ> [--date=YYYY-MM-DD]   # -> out/stocks/<MÃ>/<MÃ>-FA-<ngày>.pdf (chỉ phân tích cơ bản)
 ```
 
-Phương pháp (CANSLIM, định giá, ngưỡng, giả định), nguồn VNDirect và schema: [../fundamental-analysis/SKILL.md](../fundamental-analysis/SKILL.md).
+Phương pháp (báo cáo tài chính, chất lượng, các mô hình định giá, ngưỡng, giả định), nguồn VNDirect và schema: [../fundamental-analysis/SKILL.md](../fundamental-analysis/SKILL.md).
 Người dùng chỉ cần PDF (`--pdf-only`) thì dừng ở đây.
 
 ## 3. Ảnh FireAnt — ba khung
@@ -65,11 +65,23 @@ node scripts/stock/scaffold.mjs <MÃ> [--date=YYYY-MM-DD] [--fresh]
 ```
 
 Ghi `content/stock-video.json` (composition `StockVideo`, đăng ký ở `src/Root.tsx`), `content/stock-video.facts.json`
-(mọi số được lên màn hình, làm tròn như khi hiện) và `content/stocks/<MÃ>/<ngày>/video.brief.md`. Chín scene, thứ tự trong
-`rules.json` (`arc.roles`): hook (ảnh tuần, mũi tên từ đỉnh 52 tuần) → month (ảnh tháng, MA50 tháng) → week (ảnh tuần,
-Wyckoff: biên, sự kiện, điều phủ định) → day (ảnh ngày, price action, MA50/MA200 FireAnt) → earnings (đường lợi nhuận quý +
-tăng trưởng so cùng kỳ) → canslim (bảng bảy tiêu chí, panel `scorecard`) → valuation (đường P/B, P/E 5 năm, trung bình,
-−1 độ lệch, dải vùng định giá thấp) → scenario (ảnh ngày: vùng định giá thấp + hai mốc nếu … thì + hai vai) → outro.
+(mọi số được lên màn hình, làm tròn như khi hiện) và `content/stocks/<MÃ>/<ngày>/video.brief.md`. `--out=<file>` dựng một mã thứ hai
+vào file nháp (fact pack cạnh nó) khi `StockVideo` đang giữ mã khác; `merge-narration.mjs --content=<file>` gộp lời vào đó.
+
+**stock-video/2 (2026-12-02)** — người dùng 1/12: "I want the TA must follow the wickoff, potential pattern, periodic, price action
+with each time-range and draw and describe about it on the chart like: SC, AR, .... all the word and phase relate and the chart must
+have overview about the wickoff all phase, in-present it on what phase … Build the video for TA & FA, pdf for FA only", và FA "not
+need follow the CANSLIM". Mười hai scene, thứ tự trong `rules.json` (`arc.roles`):
+hook (ảnh tuần, mũi tên từ đỉnh 52 tuần) → **wyckoff** (panel `wyckoff`: cả chu kỳ tích lũy → tăng → phân phối → giảm với pha A–E
+và tên mọi sự kiện, vị trí của mã sáng trên từng khung) → month (ảnh tháng: MA50 tháng, rồi vùng Wyckoff tháng, vạch "Pha X",
+sự kiện ghi tên viết tắt + giá, ô "Hiện tại") → week (ảnh tuần: vùng, creek/ice, vạch pha, mọi sự kiện, "SC?" khi cao trào chưa có
+AR, mốc phủ định) → day (ảnh ngày: price action, beat cuối là Wyckoff khung ngày) → **patterns** (mẫu hình đã qua kiểm định 3 năm
+trên ảnh của khung có mẫu: điểm, mốc xác nhận, mốc vô hiệu — không mục tiêu; vạch các đáy lớn và chu kỳ thời gian) → earnings
+(đường lợi nhuận quý + so cùng kỳ; doanh thu giảm mà lợi nhuận tăng thì beat riêng) → **bridge** (panel `waterfall`: doanh nghiệp
+lợi nhuận → FCFE chuẩn hóa; ngân hàng thu nhập hoạt động → lợi nhuận trước dự phòng → dự phòng → LNTT) → **quality** (panel
+`scorecard`: Piotroski/Altman/Beneish/dòng tiền/nợ ròng/ROE bền vững, hoặc CIR/dự phòng/chi phí tín dụng/nợ xấu/bao phủ/NIM/CAR)
+→ **valuation** (panel `football`: khoảng giá trị nội tại theo từng phương pháp, dải 5 năm của chính mã, vùng tổng hợp, giá) →
+scenario (ảnh ngày: hai mốc nếu … thì + hai vai) → outro.
 
 **Hai vai** ở scenario: mã đang nằm trong nhóm «Cổ phiếu cơ bản» của danh sách tuần gần nhất (pack bản phiên,
 `screener.weeklist`) dùng vai của nhóm đó (người dùng 22/11 — "gom dần từng phần khi giá đã về vùng định giá thấp"; vùng định
@@ -83,26 +95,29 @@ phía trên trong 70 giây, ngày vẽ "Kháng cự 53,10" còn kịch bản nó
 - nhãn nhánh không có "→ mốc kế" (mũi tên tới một giá đọc như giá mục tiêu, mốc kế không được vẽ hay nói): "Vượt 51,20 · mới là
   hồi", "Đảo chiều đầu tiên · 54,70", "Thủng 48,95 · giảm tiếp";
 - vai người chưa có hàng của nhóm cơ bản là chữ ĐỨNG RIÊNG (không nằm trên đường thủng — trên đó nó đọc như "mua ở 48,95");
-- Wyckoff trên chart in tên TIẾNG VIỆT (Đỉnh cao trào, Đáy vùng, Thủng đáy vùng, Hồi yếu…), headline nói nghĩa ("KL gấp 4,04 lần
-  TB 20 tuần", "Hồi yếu, rồi bị đè giá") — không "BC · SOW · LPSY · Pha E";
+- Wyckoff trên chart in TÊN VIẾT TẮT + giá (SC · 43,06, BC · 78,15) và vạch "Pha A…E" — người dùng 1/12 muốn thấy đúng các chữ đó
+  trên chart (bản 30/11 in tên tiếng Việt theo người xem lần đầu); LỜI nói nghĩa tiếng Việt của sự kiện, headline ngắn ("Hiện tại:
+  pha E", "Sai khi vượt 66,47");
 - lợi nhuận: nhãn "Quý 2/2026 · đột biến" trên quý làm lệch 4 quý (`valuation.pe.ttmSkew`), beat "Thu nhập hoạt động +40,9% /
   Chi phí dự phòng tăng mạnh" khi `assetQuality.qoq` của FA bật cờ (ngân hàng) hay doanh thu bỏ xa lợi nhuận (mã khác);
 - định giá: P/B hợp lý theo ROE là con số FA dùng cho kết luận (`verdict.vsRoe.pbJustifiedUsed` — bỏ quý đột biến khi có),
   không bao giờ in một "giá hợp lý" đơn lẻ trong headline;
-- CANSLIM: dòng 2 của beat đầu nói nó là gì ("Lọc cổ phiếu tăng trưởng"), chữ M nói thị trường bằng lời ("Thị trường: chưa
-  xác nhận"), không "4 phiên PP".
+- sức khỏe tài chính (thay CANSLIM): beat đầu "Sức khỏe: x/y chỉ tiêu tốt", rồi MỘT điểm tựa và MỘT điểm cần theo dõi; badge của
+  dòng 1–3 ký tự (F, Z, M, 3N, 4Q, NỢ, ROE · CIR, DP, TD, NX, BP, NIM, CAR);
+- giá trị nội tại: headline nói giá nằm trong/dưới/trên vùng tổng hợp và khoảng cách % tới điểm giữa — không in một mức giá hợp lý.
 Panel `lines` của reel này (trục 'year'/'quarter') lấy khung ảnh 1000×752, chữ cỡ điện thoại, vạch trục tròn (1,5 / 2 / 2,5),
 nhãn mức ở đầu phải tránh đường dữ liệu, chip giá trị cuối chỉ hiện khi đường đã vẽ xong; đường độ rộng của bản tuần ('day')
 giữ nguyên như người dùng đã duyệt.
 
 Panel `scorecard` và `lines` (với `refs`, `band`, `unit: 'ratio'`, `xAxis: 'year'|'quarter'`) là panel VẼ — người dùng bỏ các
-panel vẽ ngày 6/10 vì "đã có ảnh FireAnt"; P/B, P/E theo thời gian và bảng CANSLIM không có trang FireAnt nào, nên chúng
+panel vẽ ngày 6/10 vì "đã có ảnh FireAnt"; chu kỳ Wyckoff tổng quát, cầu nối thu nhập/dòng tiền, bảng sức khỏe và football field
+không có trang FireAnt nào (panel `wyckoff`, `waterfall`, `scorecard`, `football`), nên chúng
 được vẽ từ số của VNDirect (như đường độ rộng của bản tuần). Trang duyệt nói rõ scene nào vẽ.
 
 ## 5. MỘT người viết
 
 Một agent duy nhất viết lời cho cả reel theo [writer.md](writer.md) (giọng và luật cứng của market-review/writer.md, cộng
-luật riêng: Wyckoff nói nghĩa, CANSLIM nói nghĩa, vùng định giá là mô tả, kịch bản có "nếu", hai vai đúng chữ). Nó ghi
+luật riêng: Wyckoff nói nghĩa, mẫu hình không mục tiêu, sức khỏe tài chính nói bằng lời đời thường, giá trị nội tại là mô tả, kịch bản có "nếu", hai vai đúng chữ). Nó ghi
 `.stock-cache/writer/<mã>-<ngày>/narration.json`, rồi:
 
 ```bash
@@ -163,7 +178,7 @@ lại cùng link.
 
 Cửa nghe như market-review §8: không render khi còn câu chưa nghe đủ chữ; câu `UNRESOLVED` sau 18 lượt thì tách câu rồi
 `voiceover.mjs --reassemble --only=<id> --retime`. Không `--unheard` cho bản sẽ đăng. Thuật ngữ mới của reel này (P/B, P/E,
-ROE, CANSLIM, Wyckoff) nằm trong `voice.lexicon` của rules.json — đọc lệch thì sửa cách đọc ở đó, không sửa lời.
+ROE, Wyckoff, FCFE, FCFF, WACC, Piotroski, Altman, Beneish, CIR, CAR) nằm trong `voice.lexicon` của rules.json — đọc lệch thì sửa cách đọc ở đó, không sửa lời.
 Rồi đăng lại CÙNG artifact. Đưa lên Facebook là skill `publish-video` (`/publish-video StockVideo`).
 
 ## Trang tổng quan bộ skill
@@ -177,5 +192,5 @@ kết quả, vòng duyệt lại và mọi file đổi nằm ở MỘT artifact:
 ## Dữ liệu cho agent khác
 
 Mọi phân tích nằm ở `content/stocks/<MÃ>/latest.json` (đường dẫn tới `ta.json`/`fa.json` mới nhất + tóm tắt một dòng) và
-`content/stocks/index.json` (mọi mã đã phân tích). Schema `stock-ta/1` và `stock-fa/1` ở reference.md của hai skill kia.
+`content/stocks/index.json` (mọi mã đã phân tích). Schema `stock-ta/2` và `stock-fa/2` (từ 2026-12-02; bản /1 của 30/11 có CANSLIM) ở reference.md của hai skill kia.
 Đọc bằng `scripts/stock/lib/store.mjs` (`readOutput(mã, 'ta'|'fa', ngày?)`).

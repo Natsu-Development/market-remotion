@@ -8,8 +8,8 @@
  * size (TF_CONF). Moving averages are SMAs of SSI's adjusted closes — the same numbers as the terminal's sma_50/sma_200;
  * a video still labels FireAnt's own MA50/MA200 read off the photo (CLAUDE.md), not these.
  */
-import {candleOf, candleReads, levelsOf, structureOf, swingsOf, trendlinesOf} from '../../../review/lib/symbol-review.mjs';
-import {atr, closes, macd, pctChange, round, rsi, sma, volumeSma} from './indicators.mjs';
+import {candleOf, candleReads, swingsOf, trendlinesOf} from '../../../review/lib/symbol-review.mjs';
+import {atr, closes, macd, pctChange, pctRank, round, rsi, sma, volumeSma} from './indicators.mjs';
 
 /**
  * Per-timeframe settings. `window`: bars the structure, levels and trendlines are read on (D one year, W three years,
@@ -19,12 +19,46 @@ import {atr, closes, macd, pctChange, round, rsi, sma, volumeSma} from './indica
  * divergence's two swings may reach.
  */
 export const TF_CONF = {
-  D: {interval: '1D', window: 250, swingN: 3, eq: 0.005, ma: [20, 50, 200, 150], slope: 20, divergence: 60, unit: 'phiên', episodeGap: 5, levelReach: 25, windowName: '52 tuần'},
-  W: {interval: '1W', window: 156, swingN: 3, eq: 0.01, ma: [10, 40, 200, 50], slope: 10, divergence: 40, unit: 'tuần', episodeGap: 3, levelReach: 35, windowName: '3 năm'},
-  M: {interval: '1M', window: 120, swingN: 2, eq: 0.015, ma: [10, 20], slope: 6, divergence: 24, unit: 'tháng', episodeGap: 2, levelReach: 45, windowName: '10 năm'},
+  D: {interval: '1D', window: 250, swingN: 3, eq: 0.005, ma: [20, 50, 200, 150], slope: 20, divergence: 60, unit: 'phiên', episodeGap: 5, levelReach: 25, windowName: '52 tuần',
+    minSwingAtr: 1.5, minSwingPct: 3, divDelta: 5, divGap: 5, staleBars: 120, farAtr: 6, rankBars: 252, eqCap: 0.015, mergeCap: 0.03},
+  W: {interval: '1W', window: 156, swingN: 3, eq: 0.01, ma: [10, 40, 200, 50], slope: 10, divergence: 40, unit: 'tuần', episodeGap: 3, levelReach: 35, windowName: '3 năm',
+    minSwingAtr: 1.0, minSwingPct: 5, divDelta: 3, divGap: 3, staleBars: 52, farAtr: 4, rankBars: 104, eqCap: 0.025, mergeCap: 0.04},
+  M: {interval: '1M', window: 120, swingN: 2, eq: 0.015, ma: [10, 20], slope: 6, divergence: 24, unit: 'tháng', episodeGap: 2, levelReach: 45, windowName: '10 năm',
+    minSwingAtr: 1.0, minSwingPct: 8, divDelta: 3, divGap: 2, staleBars: 24, farAtr: 3, rankBars: 60, eqCap: 0.04, mergeCap: 0.05},
 };
 
-export const vi = (n, dp = 2) => (n == null ? '—' : `${n < 0 && Number(Math.abs(n).toFixed(dp)) !== 0 ? '−' : ''}${Math.abs(Number(n)).toFixed(dp).replace('.', ',')}`);
+/**
+ * stock-ta/2 tolerances scale with the stock's own volatility (ATR% of the timeframe), never below the fixed floors:
+ * equal swings within max(eq, ATR%/4), level clusters within max(1,5%, 0,4 × ATR%), a swing only when it moved
+ * ≥ max(minSwingAtr × ATR, minSwingPct%) from the previous opposite swing.
+ */
+export const tolerancesOf = (C, atrPercent) => ({
+  eq: Math.min(C.eqCap, Math.max(C.eq, (atrPercent ?? 0) / 400)),
+  levelMerge: Math.min(C.mergeCap, Math.max(0.015, (0.4 * (atrPercent ?? 0)) / 100)),
+});
+
+/** Drop swings smaller than `minMove(p, last)` (absolute price) from an alternating H/L sequence — keep the zigzag a trader draws. */
+export const filterSwings = (seq, minMove) => {
+  const out = [];
+  for (const p of seq) {
+    const last = out.at(-1);
+    if (!last) { out.push(p); continue; }
+    if (p.kind === last.kind) {
+      if ((p.kind === 'H' && p.price > last.price) || (p.kind === 'L' && p.price < last.price)) out[out.length - 1] = p;
+      continue;
+    }
+    if (Math.abs(p.price - last.price) >= minMove(p, last)) out.push(p);
+  }
+  return out;
+};
+
+/** Vietnamese number: decimal comma, a dot every three digits from 1.000 (1.652,64), a real minus sign. */
+export const vi = (n, dp = 2) => {
+  if (n == null) return '—';
+  const [int, frac] = Math.abs(Number(n)).toFixed(dp).split('.');
+  const grouped = int.length > 3 ? int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : int;
+  return `${n < 0 && Number(Math.abs(n).toFixed(dp)) !== 0 ? '−' : ''}${grouped}${frac != null ? `,${frac}` : ''}`;
+};
 const signedVi = (n, dp = 2) => (n == null ? '—' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${vi(Math.abs(n), dp)}`);
 /** 2026-11-30 -> "30/11/2026" */
 export const dmy = (t) => {
@@ -135,19 +169,78 @@ export const RSI_ZONE_VI = {overbought: 'quá mua', bullish: 'trên 55, động 
  * RSI divergence between the last two swing lows (highs) inside `reach` bars: price makes a lower low while RSI makes a
  * higher low (bullish), or a higher high with a lower RSI high (bearish). Hidden divergences are not read.
  */
-export const divergencesOf = (bars, seq, r, reach) => {
+export const divergencesOf = (bars, seq, r, reach, {minDelta = 0, minGap = 1, zone = true} = {}) => {
   const last = bars.length - 1;
   const out = [];
   const pick = (kind) => seq.filter((p) => p.kind === kind && last - p.i <= reach && r[p.i] != null).slice(-2);
+  // stock-ta/2: a divergence counts only when the first extreme is in or near the zone (RSI ≤ 40 for a bullish one, ≥ 60
+  // for a bearish one), the RSI moved at least minDelta points, the two pivots are minGap bars apart and the RSI did not
+  // cross 50 between them (a cross starts a new swing, not a divergence).
+  const crossed = (a, b) => {
+    let above = false;
+    let below = false;
+    for (let i = a; i <= b; i++) { if (r[i] == null) continue; if (r[i] > 50) above = true; else below = true; }
+    return above && below;
+  };
   const [l1, l2] = pick('L');
-  if (l1 && l2 && l2.price < l1.price && r[l2.i] > r[l1.i]) {
-    out.push({type: 'bullish', from: {t: l1.t, price: round(l1.price), rsi: round(r[l1.i], 1)}, to: {t: l2.t, price: round(l2.price), rsi: round(r[l2.i], 1)}});
+  if (l1 && l2 && l2.price < l1.price && r[l2.i] - r[l1.i] >= Math.max(minDelta, 1e-9) && l2.i - l1.i >= minGap && (!zone || (r[l1.i] <= 40 && !crossed(l1.i, l2.i)))) {
+    out.push({type: 'bullish', from: {t: l1.t, price: round(l1.price), rsi: round(r[l1.i], 1)}, to: {t: l2.t, price: round(l2.price), rsi: round(r[l2.i], 1)}, rsiDelta: round(r[l2.i] - r[l1.i], 1)});
   }
   const [h1, h2] = pick('H');
-  if (h1 && h2 && h2.price > h1.price && r[h2.i] < r[h1.i]) {
-    out.push({type: 'bearish', from: {t: h1.t, price: round(h1.price), rsi: round(r[h1.i], 1)}, to: {t: h2.t, price: round(h2.price), rsi: round(r[h2.i], 1)}});
+  if (h1 && h2 && h2.price > h1.price && r[h1.i] - r[h2.i] >= Math.max(minDelta, 1e-9) && h2.i - h1.i >= minGap && (!zone || (r[h1.i] >= 60 && !crossed(h1.i, h2.i)))) {
+    out.push({type: 'bearish', from: {t: h1.t, price: round(h1.price), rsi: round(r[h1.i], 1)}, to: {t: h2.t, price: round(h2.price), rsi: round(r[h2.i], 1)}, rsiDelta: round(r[h2.i] - r[h1.i], 1)});
   }
   return out;
+};
+
+/** Horizontal levels from swings clustered within `merge` (the fraction scales with ATR) — symbol-review's levelsOf with a tolerance. */
+export const levelsTol = (bars, swings, close, merge = 0.015, dead = 0.003) => {
+  const pts = [
+    ...swings.highs.map((p) => ({...p, side: 'high'})),
+    ...swings.lows.map((p) => ({...p, side: 'low'})),
+  ].sort((p, q) => p.price - q.price);
+  const clusters = [];
+  for (const p of pts) {
+    const c = clusters.at(-1);
+    if (c && p.price <= c.min * (1 + merge)) c.members.push(p);
+    else clusters.push({min: p.price, members: [p]});
+  }
+  const levels = clusters.map((c) => {
+    const recent = c.members.reduce((m, p) => (p.i > m.i ? p : m));
+    const touchDates = bars.filter((b) => Math.abs(b.h / recent.price - 1) <= merge || Math.abs(b.l / recent.price - 1) <= merge).map((b) => b.t);
+    return {
+      price: recent.price, t: recent.t, touches: touchDates.length, swingTouches: c.members.length, touchDates,
+      kind: c.members.every((p) => p.side === 'high') ? 'swing-high' : c.members.every((p) => p.side === 'low') ? 'swing-low' : 'swing-high-low',
+      dates: c.members.map((p) => p.t).sort(),
+    };
+  });
+  const above = levels.filter((l) => l.price > close * (1 + dead)).sort((p, q) => p.price - q.price);
+  const below = levels.filter((l) => l.price < close * (1 - dead)).sort((p, q) => q.price - p.price);
+  return {levels, above, below};
+};
+
+/** Swing structure from the last two highs and lows with an equality tolerance (symbol-review's structureOf, eq scaled). */
+export const structureEq = (bars, swings, eq) => {
+  const H = swings.highs.slice(-2);
+  const L = swings.lows.slice(-2);
+  const last = bars.at(-1);
+  const cmp = (b, a) => (b > a * (1 + eq) ? true : b < a * (1 - eq) ? false : 'equal');
+  const hh = H.length === 2 ? cmp(H[1].price, H[0].price) : null;
+  const hl = L.length === 2 ? cmp(L[1].price, L[0].price) : null;
+  const kind = hh === true && hl === true ? 'up' : hh === false && hl === false ? 'down' : 'range';
+  const lastHigh = swings.highs.at(-1) ?? null;
+  const lastLow = swings.lows.at(-1) ?? null;
+  const hText = hh === true ? 'đỉnh sau cao hơn đỉnh trước' : hh === false ? 'đỉnh sau thấp hơn đỉnh trước' : hh === 'equal' ? 'hai đỉnh ngang nhau' : null;
+  const lText = hl === true ? 'đáy sau cao hơn đáy trước' : hl === false ? 'đáy sau thấp hơn đáy trước' : hl === 'equal' ? 'hai đáy ngang nhau' : null;
+  const tail = kind === 'up' ? 'xu hướng tăng' : kind === 'down' ? 'xu hướng giảm' : hl === 'equal' ? 'đi ngang, hai đáy' : hh === 'equal' ? 'đi ngang, hai đỉnh' : 'đi ngang';
+  return {
+    kind, hh, hl,
+    highs: H.map(({t, price}) => ({t, price})), lows: L.map(({t, price}) => ({t, price})),
+    brokeLastHigh: lastHigh ? last.h > lastHigh.price : null,
+    closedAboveLastHigh: lastHigh ? last.c > lastHigh.price : null,
+    closedBelowLastLow: lastLow ? last.c < lastLow.price : null,
+    text: `${[hText, lText].filter(Boolean).join(', ') || 'chưa đủ đỉnh và đáy dao động'} — ${tail}`,
+  };
 };
 
 /**
@@ -251,15 +344,31 @@ export const analyzeTimeframe = (allBars, tf, {terminal = null} = {}) => {
     aboveZero: M.line[last] > 0,
   };
 
+  // ---- volatility: ATR14, its % of price and where that sits in the timeframe's own recent history
+  const A = atr(allBars, 14);
+  const atrNow = A[last];
+  const atrPercent = atrNow != null ? (atrNow / bar.c) * 100 : null;
+  const atrPctSeries = allBars.map((b, i) => (A[i] == null ? null : (A[i] / b.c) * 100)).slice(-C.rankBars);
+  const atrRank = pctRank(atrPctSeries, atrPercent);
+  const atrBlock = {
+    value: round(atrNow), percent: round(atrPercent), rank: round(atrRank, 0),
+    regime: atrRank == null ? null : atrRank >= 90 ? 'extreme' : atrRank >= 70 ? 'high' : atrRank <= 20 ? 'low' : 'normal',
+    rankBars: atrPctSeries.filter((x) => x != null).length,
+  };
+  const tol = tolerancesOf(C, atrPercent);
+
   // ---- the window: structure, levels, trendlines, candle
   const from = Number.isFinite(C.window) ? Math.max(0, allBars.length - C.window) : 0;
   const bars = allBars.slice(from);
   const rw = r.slice(from);
-  const fr = swingsOf(bars, C.swingN);
-  const seq = labelSwings(alternate(fr), C.eq);
-  const st = structureOf(bars, {highs: seq.filter((p) => p.kind === 'H'), lows: seq.filter((p) => p.kind === 'L')});
+  const fr0 = swingsOf(bars, C.swingN);
+  // stock-ta/2: fractal swings, then the minimum swing size (ATR-scaled) — a 1,6% wiggle two sessions apart is not structure.
+  const minMove = (p, ref) => Math.max(C.minSwingAtr * (A[from + p.i] ?? atrNow ?? 0), (C.minSwingPct / 100) * ref.price);
+  const seq = labelSwings(filterSwings(alternate(fr0), minMove), tol.eq);
+  const fr = {highs: seq.filter((p) => p.kind === 'H'), lows: seq.filter((p) => p.kind === 'L')};
+  const st = structureEq(bars, fr, tol.eq);
   const breaks = breaksOf(bars, seq, C.swingN);
-  const lv = levelsOf(bars, fr, bar.c);
+  const lv = levelsTol(bars, fr, bar.c, tol.levelMerge);
   // The window's own extremes are levels too (a fresh low is not a confirmed swing yet).
   const lowBar = bars.reduce((a, b) => (b.l < a.l ? b : a));
   const highBar = bars.reduce((a, b) => (b.h > a.h ? b : a));
@@ -268,10 +377,10 @@ export const analyzeTimeframe = (allBars, tf, {terminal = null} = {}) => {
   const reach = (arr) => arr.filter((l, i) => i === 0 || Math.abs(l.price / bar.c - 1) * 100 <= C.levelReach);
   const support = reach(lv.below).slice(0, 4).map((l) => levelOut(l, tf, idx, C.episodeGap));
   const resistance = reach(lv.above).slice(0, 4).map((l) => levelOut(l, tf, idx, C.episodeGap));
-  const near = (arr, p) => arr.some((x) => Math.abs(x.price / p - 1) <= 0.015);
+  const near = (arr, p) => arr.some((x) => Math.abs(x.price / p - 1) <= tol.levelMerge);
   const extreme = (b, side) => {
     const price = side === 'low' ? b.l : b.h;
-    const ix = bars.map((x, i) => (Math.abs((side === 'low' ? x.l : x.h) / price - 1) <= 0.015 ? i : null)).filter((x) => x != null);
+    const ix = bars.map((x, i) => (Math.abs((side === 'low' ? x.l : x.h) / price - 1) <= tol.levelMerge ? i : null)).filter((x) => x != null);
     let episodes = 0;
     for (let k = 0; k < ix.length; k++) if (k === 0 || ix[k] - ix[k - 1] > C.episodeGap) episodes++;
     return {price: round(price), touches: Math.max(1, episodes), touchBars: ix.length, swings: 0, from: bars[ix[0]].t, to: bars[ix.at(-1)].t, kind: side === 'low' ? 'window-low' : 'window-high', window: C.windowName, last: b.t, tf};
@@ -281,11 +390,22 @@ export const analyzeTimeframe = (allBars, tf, {terminal = null} = {}) => {
   support.sort((a, b) => b.price - a.price);
   resistance.sort((a, b) => a.price - b.price);
   const tl = trendlinesOf(bars, fr);
+  const lines = [];
+  if (tl.support.active) lines.push(trendOut(tl.support.active, 'support', bars));
+  if (tl.resistance.active) lines.push(trendOut(tl.resistance.active, 'resistance', bars));
+  if (tl.support.broken) lines.push(trendOut(tl.support.broken, 'support', bars, true));
+  if (tl.resistance.broken) lines.push(trendOut(tl.resistance.broken, 'resistance', bars, true));
+  // stock-ta/2: a line whose last touch is older than staleBars, or that sits more than farAtr ATRs from the close, is
+  // history — a 2018–2020 monthly line 112% under the price is not a line anyone trades (kept in trendlinesDropped).
   const trendlines = [];
-  if (tl.support.active) trendlines.push(trendOut(tl.support.active, 'support', bars));
-  if (tl.resistance.active) trendlines.push(trendOut(tl.resistance.active, 'resistance', bars));
-  if (tl.support.broken) trendlines.push(trendOut(tl.support.broken, 'support', bars, true));
-  if (tl.resistance.broken) trendlines.push(trendOut(tl.resistance.broken, 'resistance', bars, true));
+  const trendlinesDropped = [];
+  for (const l of lines) {
+    const lastTouch = l.touchDates?.at(-1) ?? l.to.t;
+    const age = bars.length - 1 - (idx.get(lastTouch) ?? 0);
+    const far = atrNow ? Math.abs(bar.c - l.valueNow) / atrNow : 0;
+    if (!l.broken && (age > C.staleBars || far > C.farAtr)) trendlinesDropped.push({kind: l.kind, from: l.from, to: l.to, valueNow: l.valueNow, reason: age > C.staleBars ? `lần chạm cuối cách ${age} ${C.unit}` : `cách giá ${vi(far, 1)} ATR`});
+    else trendlines.push({...l, distanceAtr: atrNow ? round((l.valueNow - bar.c) / atrNow, 1) : null});
+  }
   const k = candleOf(bars, bars.length - 1);
   const reads = candleReads(k);
   const pattern = patternOf(k);
@@ -343,11 +463,13 @@ export const analyzeTimeframe = (allBars, tf, {terminal = null} = {}) => {
       rsiPrev: round(r[last - 1], 1),
       rsiZone: rsiZone(r[last]),
       macd: macdNow,
-      divergences: divergencesOf(bars, seq, rw, C.divergence),
+      divergences: divergencesOf(bars, seq, rw, C.divergence, {minDelta: C.divDelta, minGap: C.divGap}),
       ...(terminal ? {terminal} : {}),
     },
     volume,
-    atr14: round(atr(allBars, 14)[last]),
+    atr14: round(atrNow),
+    atr: atrBlock,
+    tolerances: {equalSwingPercent: round(tol.eq * 100), levelMergePercent: round(tol.levelMerge * 100), minSwingAtr: C.minSwingAtr, minSwingPercent: C.minSwingPct},
     structure: {
       swings: seq.slice(-8).map((p) => ({t: p.t, price: round(p.price), kind: p.kind, label: p.label})),
       state: st.kind,
@@ -366,6 +488,7 @@ export const analyzeTimeframe = (allBars, tf, {terminal = null} = {}) => {
       windowHigh: {price: round(highBar.h), t: highBar.t, window: C.windowName},
     },
     trendlines,
+    trendlinesDropped,
     candle: {
       t: k.t, o: k.o, h: k.h, l: k.l, c: k.c,
       changePercent: round(k.changePercent),
@@ -382,3 +505,11 @@ export const analyzeTimeframe = (allBars, tf, {terminal = null} = {}) => {
 };
 
 export {signedVi};
+
+/** The filtered swing pivots (fractal + minimum swing size) of a whole bar series — what the pattern and cycle readers use. */
+export const pivotsOf = (allBars, tf) => {
+  const C = TF_CONF[tf];
+  const A = atr(allBars, 14);
+  const minMove = (p, ref) => Math.max(C.minSwingAtr * (A[p.i] ?? 0), (C.minSwingPct / 100) * ref.price);
+  return filterSwings(alternate(swingsOf(allBars, C.swingN)), minMove);
+};

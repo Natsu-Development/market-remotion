@@ -1,9 +1,9 @@
 {
-  "schema": "stock-ta/1",
-  "method": "technical-analysis/1",
+  "schema": "stock-ta/2",
+  "method": "technical-analysis/2",
   "symbol": "VCB",
   "asOf": "2026-11-30",
-  "generatedAt": "2026-11-30T16:57:28.724Z",
+  "generatedAt": "2026-12-01T17:20:06.984Z",
   "sources": [
     {
       "name": "SSI iBoard daily bars (adjusted)",
@@ -14,7 +14,7 @@
       "to": "2026-11-30"
     },
     {
-      "name": "SSI iBoard VNINDEX daily bars (relative strength)",
+      "name": "SSI iBoard VNINDEX daily bars (relative strength, Mansfield RS)",
       "url": "https://iboard-api.ssi.com.vn/statistics/charts/history?resolution=1D&symbol=VNINDEX&from=1199145600&to=1796143576",
       "fetchedAt": "2026-11-30T16:46:16.355Z",
       "bars": 4415,
@@ -26,8 +26,12 @@
       "fetchedAt": "2026-11-30T08:10:49.183Z"
     },
     {
-      "name": "VN Trading Terminal GET /api/analyze/VCB (content/review/analyze/2026-11-27/VCB.json — the latest pulled on or before 2026-11-30)",
-      "fetchedAt": "2026-11-29T08:40:50.505Z"
+      "name": "VNDirect finfo /v4/foreigns (khối ngoại, public GET)",
+      "url": "https://api-finfo.vndirect.com.vn/v4/foreigns?q=code:VCB~tradingDate:gte:2025-09-17~tradingDate:lte:2026-11-30&sort=tradingDate:desc&size=400",
+      "fetchedAt": "2026-12-01T17:20:07.491Z"
+    },
+    {
+      "name": "VNDirect finfo /v4/stocks (sàn HOSE)"
     }
   ],
   "price": {
@@ -93,21 +97,7 @@
           "crossT": null,
           "aboveZero": false
         },
-        "divergences": [
-          {
-            "type": "bullish",
-            "from": {
-              "t": "2026-03-02",
-              "price": 56.03,
-              "rsi": 48.5
-            },
-            "to": {
-              "t": "2026-07-01",
-              "price": 52.6,
-              "rsi": 49.9
-            }
-          }
-        ]
+        "divergences": []
       },
       "volume": {
         "last": 97388800,
@@ -115,13 +105,26 @@
         "ratio": 0.74
       },
       "atr14": 6.13,
+      "atr": {
+        "value": 6.13,
+        "percent": 12.33,
+        "rank": 98,
+        "regime": "extreme",
+        "rankBars": 60
+      },
+      "tolerances": {
+        "equalSwingPercent": 3.08,
+        "levelMergePercent": 4.93,
+        "minSwingAtr": 1,
+        "minSwingPercent": 8
+      },
       "structure": {
         "swings": [
           {
             "t": "2025-03-03",
             "price": 67.54,
             "kind": "H",
-            "label": "HH"
+            "label": "EH"
           },
           {
             "t": "2025-04-01",
@@ -133,7 +136,7 @@
             "t": "2025-08-01",
             "price": 69.51,
             "kind": "H",
-            "label": "HH"
+            "label": "EH"
           },
           {
             "t": "2025-12-01",
@@ -212,55 +215,55 @@
         "support": [
           {
             "price": 48.23,
-            "touches": 5,
-            "touchBars": 6,
-            "swings": 1,
-            "from": "2022-03-01",
+            "touches": 7,
+            "touchBars": 15,
+            "swings": 2,
+            "from": "2021-01-04",
             "to": "2026-11-02",
             "kind": "swing-high",
             "last": "2022-08-01",
             "tf": "M"
           },
           {
-            "price": 46.84,
-            "touches": 5,
-            "touchBars": 6,
-            "swings": 1,
-            "from": "2021-01-04",
-            "to": "2023-03-01",
-            "kind": "swing-high",
-            "last": "2021-01-04",
-            "tf": "M"
-          },
-          {
-            "price": 40.41,
-            "touches": 6,
-            "touchBars": 8,
-            "swings": 3,
-            "from": "2020-01-02",
-            "to": "2022-09-05",
+            "price": 40.36,
+            "touches": 4,
+            "touchBars": 24,
+            "swings": 2,
+            "from": "2019-11-01",
+            "to": "2022-11-01",
             "kind": "swing-high-low",
-            "last": "2021-10-01",
+            "last": "2021-07-01",
             "tf": "M"
           },
           {
             "price": 38.42,
-            "touches": 5,
-            "touchBars": 6,
-            "swings": 2,
-            "from": "2020-02-03",
+            "touches": 4,
+            "touchBars": 16,
+            "swings": 1,
+            "from": "2019-10-01",
             "to": "2022-11-01",
-            "kind": "swing-high-low",
+            "kind": "swing-low",
             "last": "2022-07-01",
             "tf": "M"
           },
           {
+            "price": 34.57,
+            "touches": 3,
+            "touchBars": 13,
+            "swings": 1,
+            "from": "2019-07-01",
+            "to": "2022-10-03",
+            "kind": "swing-low",
+            "last": "2022-10-03",
+            "tf": "M"
+          },
+          {
             "price": 13.95,
-            "touches": 1,
-            "touchBars": 1,
+            "touches": 2,
+            "touchBars": 4,
             "swings": 0,
             "from": "2016-12-01",
-            "to": "2016-12-01",
+            "to": "2017-05-03",
             "kind": "window-low",
             "window": "10 năm",
             "last": "2016-12-01",
@@ -269,47 +272,47 @@
         ],
         "resistance": [
           {
-            "price": 51.2,
-            "touches": 3,
-            "touchBars": 3,
-            "swings": 2,
-            "from": "2021-06-01",
-            "to": "2025-04-01",
-            "kind": "swing-high-low",
-            "last": "2025-04-01",
-            "tf": "M"
-          },
-          {
             "price": 52.6,
-            "touches": 5,
-            "touchBars": 5,
-            "swings": 2,
-            "from": "2022-02-07",
+            "touches": 6,
+            "touchBars": 17,
+            "swings": 4,
+            "from": "2021-06-01",
             "to": "2026-07-01",
-            "kind": "swing-low",
+            "kind": "swing-high-low",
             "last": "2026-07-01",
-            "tf": "M"
-          },
-          {
-            "price": 53.7,
-            "touches": 5,
-            "touchBars": 6,
-            "swings": 2,
-            "from": "2022-01-04",
-            "to": "2024-01-02",
-            "kind": "swing-high",
-            "last": "2023-02-01",
             "tf": "M"
           },
           {
             "price": 56.03,
             "touches": 5,
-            "touchBars": 14,
+            "touchBars": 33,
             "swings": 3,
-            "from": "2023-07-03",
+            "from": "2022-01-04",
             "to": "2026-11-02",
             "kind": "swing-low",
             "last": "2026-03-02",
+            "tf": "M"
+          },
+          {
+            "price": 61.71,
+            "touches": 1,
+            "touchBars": 34,
+            "swings": 1,
+            "from": "2023-06-01",
+            "to": "2026-09-03",
+            "kind": "swing-high",
+            "last": "2023-07-03",
+            "tf": "M"
+          },
+          {
+            "price": 65.65,
+            "touches": 4,
+            "touchBars": 16,
+            "swings": 3,
+            "from": "2024-02-01",
+            "to": "2026-07-01",
+            "kind": "swing-high",
+            "last": "2026-05-04",
             "tf": "M"
           },
           {
@@ -326,22 +329,22 @@
           }
         ],
         "nearestAbove": {
-          "price": 51.2,
-          "touches": 3,
-          "touchBars": 3,
-          "swings": 2,
+          "price": 52.6,
+          "touches": 6,
+          "touchBars": 17,
+          "swings": 4,
           "from": "2021-06-01",
-          "to": "2025-04-01",
+          "to": "2026-07-01",
           "kind": "swing-high-low",
-          "last": "2025-04-01",
+          "last": "2026-07-01",
           "tf": "M"
         },
         "nearestBelow": {
           "price": 48.23,
-          "touches": 5,
-          "touchBars": 6,
-          "swings": 1,
-          "from": "2022-03-01",
+          "touches": 7,
+          "touchBars": 15,
+          "swings": 2,
+          "from": "2021-01-04",
           "to": "2026-11-02",
           "kind": "swing-high",
           "last": "2022-08-01",
@@ -359,28 +362,6 @@
         }
       },
       "trendlines": [
-        {
-          "kind": "support",
-          "from": {
-            "t": "2018-05-02",
-            "price": 19.61
-          },
-          "to": {
-            "t": "2020-03-02",
-            "price": 24.24
-          },
-          "touches": 2,
-          "touchDates": [
-            "2018-05-02",
-            "2020-03-02"
-          ],
-          "valueNow": 41.08,
-          "slopePerBarPercent": 1.073,
-          "closeVsLinePercent": 20.99,
-          "broken": false,
-          "brokenAt": null,
-          "lastBar": "2026-11-02"
-        },
         {
           "kind": "resistance",
           "from": {
@@ -401,7 +382,23 @@
           "closeVsLinePercent": -12.36,
           "broken": false,
           "brokenAt": null,
-          "lastBar": "2026-11-02"
+          "lastBar": "2026-11-02",
+          "distanceAtr": 1.1
+        }
+      ],
+      "trendlinesDropped": [
+        {
+          "kind": "support",
+          "from": {
+            "t": "2018-05-02",
+            "price": 19.61
+          },
+          "to": {
+            "t": "2020-03-02",
+            "price": 24.24
+          },
+          "valueNow": 41.08,
+          "reason": "lần chạm cuối cách 80 tháng"
         }
       ],
       "candle": {
@@ -492,6 +489,19 @@
         "projectedRatio": 0.85
       },
       "atr14": 2.38,
+      "atr": {
+        "value": 2.38,
+        "percent": 4.79,
+        "rank": 61,
+        "regime": "normal",
+        "rankBars": 104
+      },
+      "tolerances": {
+        "equalSwingPercent": 1.2,
+        "levelMergePercent": 1.92,
+        "minSwingAtr": 1,
+        "minSwingPercent": 5
+      },
       "structure": {
         "swings": [
           {
@@ -615,10 +625,10 @@
           {
             "price": 52.6,
             "touches": 3,
-            "touchBars": 5,
+            "touchBars": 6,
             "swings": 2,
             "from": "2023-12-18",
-            "to": "2026-11-02",
+            "to": "2026-11-09",
             "kind": "swing-low",
             "last": "2026-07-20",
             "tf": "W"
@@ -626,18 +636,18 @@
           {
             "price": 55.54,
             "touches": 7,
-            "touchBars": 27,
+            "touchBars": 30,
             "swings": 2,
             "from": "2023-11-27",
-            "to": "2026-11-02",
+            "to": "2026-11-09",
             "kind": "swing-low",
             "last": "2025-12-15",
             "tf": "W"
           },
           {
             "price": 56.03,
-            "touches": 7,
-            "touchBars": 33,
+            "touches": 8,
+            "touchBars": 37,
             "swings": 2,
             "from": "2023-11-27",
             "to": "2026-11-02",
@@ -714,7 +724,8 @@
           "closeVsLinePercent": -11.14,
           "broken": false,
           "brokenAt": null,
-          "lastBar": "2026-11-30"
+          "lastBar": "2026-11-30",
+          "distanceAtr": 2.6
         },
         {
           "kind": "support",
@@ -737,9 +748,11 @@
           "closeVsLinePercent": -6.23,
           "broken": true,
           "brokenAt": "2026-11-16",
-          "lastBar": "2026-11-30"
+          "lastBar": "2026-11-30",
+          "distanceAtr": 1.4
         }
       ],
+      "trendlinesDropped": [],
       "candle": {
         "t": "2026-11-30",
         "o": 49.8,
@@ -819,86 +832,7 @@
           "crossT": null,
           "aboveZero": false
         },
-        "divergences": [],
-        "terminal": {
-          "source": "VN Trading Terminal GET /api/analyze/VCB (content/review/analyze/2026-11-27/VCB.json — the latest pulled on or before 2026-11-30)",
-          "fetchedAt": "2026-11-29T08:40:50.505Z",
-          "lastBar": {
-            "t": "2026-11-27",
-            "c": 49.2,
-            "rsi": 22.7
-          },
-          "divergences": [
-            {
-              "type": "bullish",
-              "points": [
-                {
-                  "t": "2026-03-09",
-                  "price": 56.82
-                },
-                {
-                  "t": "2026-03-23",
-                  "price": 57.12
-                }
-              ]
-            }
-          ],
-          "trendlines": [
-            {
-              "type": "downtrend_resistance",
-              "from": {
-                "t": "2026-07-02",
-                "price": 62.58
-              },
-              "to": {
-                "t": "2026-08-03",
-                "price": 61
-              }
-            },
-            {
-              "type": "downtrend_resistance",
-              "from": {
-                "t": "2026-08-27",
-                "price": 61.4
-              },
-              "to": {
-                "t": "2026-09-18",
-                "price": 61
-              }
-            },
-            {
-              "type": "downtrend_resistance",
-              "from": {
-                "t": "2026-09-18",
-                "price": 61
-              },
-              "to": {
-                "t": "2026-10-29",
-                "price": 58.4
-              }
-            }
-          ],
-          "signals": [
-            {
-              "type": "breakdown_confirmed",
-              "t": "2026-09-03",
-              "price": 58.7,
-              "line": 73.66
-            },
-            {
-              "type": "breakout_confirmed",
-              "t": "2026-08-03",
-              "price": 60.8,
-              "line": 52.12
-            },
-            {
-              "type": "breakout_confirmed",
-              "t": "2026-08-26",
-              "price": 60.3,
-              "line": 55.27
-            }
-          ]
-        }
+        "divergences": []
       },
       "volume": {
         "last": 3516700,
@@ -906,29 +840,42 @@
         "ratio": 0.72
       },
       "atr14": 0.98,
+      "atr": {
+        "value": 0.98,
+        "percent": 1.97,
+        "rank": 43,
+        "regime": "normal",
+        "rankBars": 252
+      },
+      "tolerances": {
+        "equalSwingPercent": 0.5,
+        "levelMergePercent": 1.5,
+        "minSwingAtr": 1.5,
+        "minSwingPercent": 3
+      },
       "structure": {
         "swings": [
           {
-            "t": "2026-09-28",
-            "price": 57.6,
+            "t": "2026-08-19",
+            "price": 57.2,
             "kind": "L",
             "label": "LL"
           },
           {
-            "t": "2026-09-30",
-            "price": 58.5,
+            "t": "2026-08-27",
+            "price": 61.4,
             "kind": "H",
-            "label": "LH"
+            "label": "HH"
           },
           {
-            "t": "2026-10-06",
-            "price": 56,
+            "t": "2026-09-08",
+            "price": 57.9,
             "kind": "L",
-            "label": "LL"
+            "label": "HL"
           },
           {
-            "t": "2026-10-16",
-            "price": 57.3,
+            "t": "2026-09-18",
+            "price": 61,
             "kind": "H",
             "label": "LH"
           },
@@ -942,7 +889,7 @@
             "t": "2026-10-29",
             "price": 58.4,
             "kind": "H",
-            "label": "HH"
+            "label": "LH"
           },
           {
             "t": "2026-11-03",
@@ -970,19 +917,19 @@
           {
             "type": "BOS",
             "direction": "down",
-            "t": "2026-10-20",
-            "price": 56,
-            "swingT": "2026-10-06"
+            "t": "2026-08-17",
+            "price": 58.5,
+            "swingT": "2026-08-06"
           },
           {
-            "type": "CHoCH",
-            "direction": "up",
-            "t": "2026-10-28",
-            "price": 57.3,
-            "swingT": "2026-10-16"
+            "type": "BOS",
+            "direction": "down",
+            "t": "2026-10-01",
+            "price": 57.9,
+            "swingT": "2026-09-08"
           },
           {
-            "type": "CHoCH",
+            "type": "BOS",
             "direction": "down",
             "t": "2026-11-02",
             "price": 55.5,
@@ -1038,25 +985,25 @@
             "tf": "D"
           },
           {
-            "price": 56,
+            "price": 56.03,
             "touches": 5,
             "touchBars": 44,
-            "swings": 7,
+            "swings": 2,
             "from": "2025-12-02",
             "to": "2026-11-05",
             "kind": "swing-low",
-            "last": "2026-10-27",
+            "last": "2026-03-23",
             "tf": "D"
           },
           {
-            "price": 57.3,
-            "touches": 7,
-            "touchBars": 82,
-            "swings": 5,
+            "price": 57.2,
+            "touches": 8,
+            "touchBars": 80,
+            "swings": 3,
             "from": "2025-11-26",
             "to": "2026-10-30",
-            "kind": "swing-high-low",
-            "last": "2026-10-16",
+            "kind": "swing-low",
+            "last": "2026-08-19",
             "tf": "D"
           },
           {
@@ -1106,7 +1053,8 @@
           "window": "52 tuần"
         }
       },
-      "trendlines": [
+      "trendlines": [],
+      "trendlinesDropped": [
         {
           "kind": "resistance",
           "from": {
@@ -1117,19 +1065,8 @@
             "t": "2026-09-18",
             "price": 61
           },
-          "touches": 4,
-          "touchDates": [
-            "2026-02-03",
-            "2026-08-27",
-            "2026-09-18",
-            "2026-10-29"
-          ],
           "valueNow": 57.15,
-          "slopePerBarPercent": -0.106,
-          "closeVsLinePercent": -13.04,
-          "broken": false,
-          "brokenAt": null,
-          "lastBar": "2026-11-30"
+          "reason": "cách giá 7,6 ATR"
         }
       ],
       "candle": {
@@ -1164,52 +1101,89 @@
       "widthPercent": 39.5,
       "creek": null,
       "ice": 56.03,
-      "bars": 45
+      "bars": 45,
+      "shakeout": {
+        "t": "2026-07-20",
+        "price": 52.6,
+        "note": "Giá thủng ice 56,03 xuống 52,60 rồi đóng cửa trở lại trong vùng — bằng chứng ngược với phân phối, làm giảm độ tin cậy."
+      }
     },
     "events": [
       {
         "type": "BC",
         "t": "2026-01-12",
         "price": 78.15,
+        "close": 72.39,
         "volumeRatio": 4.04,
-        "note": "đỉnh sau nhịp tăng 40,7%, cây nến cao trào 12/1/2026 KL ×4,04 trung bình 20 tuần",
-        "climaxT": "2026-01-12"
+        "detail": "đỉnh sau nhịp tăng 40,7%; nến cao trào 12/1/2026 KL ×4,04 trung bình 20 tuần",
+        "climaxT": "2026-01-12",
+        "climaxVolumeRatio": 4.04,
+        "phase": "A",
+        "note": "Cao trào mua: lực mua dồn dập với khối lượng lớn, phía cung lớn bắt đầu phân phối vào lực mua đó."
       },
       {
         "type": "AR",
         "t": "2026-03-23",
         "price": 56.03,
+        "close": 58.31,
         "volumeRatio": 0.9,
-        "note": "nhịp giảm tự động về 56,03 (−28,3% từ đỉnh BC) — đáy vùng giao dịch (ice)"
-      },
-      {
-        "type": "Spring",
-        "t": "2026-07-20",
-        "price": 52.6,
-        "volumeRatio": 0.93,
-        "note": "thủng đáy vùng 56,03 rồi đóng cửa lại trên đáy sau 1 tuần — rũ bỏ, vùng chưa vỡ"
+        "detail": "nhịp giảm về 56,03 (−28,3% từ đỉnh BC) — biên dưới (ice) của vùng",
+        "phase": "A",
+        "note": "Phản ứng tự động: cầu cạn sau cao trào nên giá rơi xuống, đáy của nhịp này là biên dưới (ice) của vùng."
       },
       {
         "type": "SOW",
         "t": "2026-11-02",
         "price": 53.6,
+        "close": 53.6,
         "volumeRatio": 1.86,
-        "note": "đóng cửa thủng đáy vùng 56,03 với KL ×1,86 — cung chiếm ưu thế"
+        "detail": "đóng cửa 53,60 thủng ice 56,03 với KL ×1,86",
+        "phase": "D",
+        "note": "Dấu hiệu suy yếu: giá đóng cửa thủng biên dưới (ice) của vùng, cung đã áp đảo cầu."
       },
       {
         "type": "LPSY",
         "t": "2026-11-09",
         "price": 54.7,
+        "close": 53.8,
         "volumeRatio": 0.74,
-        "note": "nhịp hồi sau SOW thất bại dưới 56,03 (ice) với KL thấp hơn"
+        "detail": "nhịp hồi sau SOW dừng ở 54,70, dưới ice 56,03, KL ×0,74",
+        "phase": "D",
+        "note": "Điểm cung cuối: nhịp hồi yếu với khối lượng thấp sau SOW, thất bại dưới ice."
       }
     ],
-    "confidence": 0.75,
+    "phases": [
+      {
+        "phase": "A",
+        "from": "2026-01-12",
+        "to": "2026-03-23",
+        "bars": 10
+      },
+      {
+        "phase": "B",
+        "from": "2026-03-30",
+        "to": "2026-10-26",
+        "bars": 31
+      },
+      {
+        "phase": "D",
+        "from": "2026-11-02",
+        "to": "2026-11-16",
+        "bars": 3
+      },
+      {
+        "phase": "E",
+        "from": "2026-11-23",
+        "to": "2026-11-30",
+        "bars": 2
+      }
+    ],
+    "confidence": 0.5,
     "inner": {
       "schematic": "distribution",
       "from": "2026-05-18",
       "high": 65.65,
-      "low": 52.6
+      "low": 60.3
     },
     "trend": {
       "kind": "none",
@@ -1218,39 +1192,51 @@
       "bars": 20
     },
     "tf": "W",
-    "why": "Khung tuần: vùng giao dịch 56,03–78,15 từ 12/1/2026, phân phối, pha E — giá đã rời vùng, đang markdown. Sự kiện: BC 12/1/2026 (78,15, KL ×4,04), AR 23/3/2026 (56,03, KL ×0,90), Spring 20/7/2026 (52,60, KL ×0,93), SOW 2/11/2026 (53,60, KL ×1,86), LPSY 9/11/2026 (54,70, KL ×0,74).",
+    "cycleStage": "markdown",
+    "why": "Khung tuần: vùng giao dịch 56,03–78,15 từ 12/1/2026, phân phối, pha E — giá đã rời vùng, đang giảm giá. Sự kiện: BC 12/1/2026 (78,15, KL ×4,04), AR 23/3/2026 (56,03, KL ×0,90), SOW 2/11/2026 (53,60, KL ×1,86), LPSY 9/11/2026 (54,70, KL ×0,74).",
     "invalidation": {
       "price": 56.03,
-      "why": "Đóng cửa trở lại trên 56,03 (đáy vùng cũ) — SOW thất bại, nhịp markdown bị vô hiệu."
+      "why": "Đóng cửa trở lại trên 56,03 (ice của vùng) — SOW thất bại, nhịp giảm giá bị vô hiệu."
+    },
+    "now": {
+      "schematic": "distribution",
+      "phase": "E",
+      "sinceT": "2026-11-23",
+      "text": "Khung tuần: vùng phân phối 56,03–78,15 từ 12/1/2026, giá đã rời vùng — pha E, đang giảm giá (markdown) từ 23/11/2026.",
+      "next": {
+        "event": "SC",
+        "level": null,
+        "text": "Chu kỳ tiếp theo là tích luỹ: cần cao trào bán (SC) với khối lượng lớn rồi nhịp phục hồi tự động (AR) mới mở vùng tích luỹ."
+      }
     },
     "ranges": [
       {
         "schematic": "redistribution",
-        "phase": "D",
-        "from": "2026-05-18",
+        "phase": "E",
+        "from": "2026-04-20",
         "to": "2026-11-16",
         "high": 65.65,
-        "low": 52.6,
+        "low": 60.3,
         "events": [
           "PSY 20/4/2026 62,97",
           "BC 18/5/2026 65,65",
-          "AR 20/7/2026 52,60",
-          "SOW 16/11/2026 50,20",
-          "LPSY 23/11/2026 50,90"
+          "AR 22/6/2026 60,30",
+          "SOW 13/7/2026 58,01",
+          "LPSY 24/8/2026 61,40"
         ]
       },
       {
         "schematic": "distribution",
-        "phase": "E",
-        "from": "2025-08-25",
+        "phase": "D",
+        "from": "2025-07-21",
         "to": "2026-11-16",
         "high": 69.51,
-        "low": 58.01,
+        "low": 60.85,
         "events": [
-          "PSY 12/5/2025 58,88",
+          "PSY 21/7/2025 62,52",
           "BC 25/8/2025 69,51",
-          "AR 20/10/2025 58,01",
-          "SOW 8/12/2025 56,33"
+          "AR 22/9/2025 60,85",
+          "SOW 20/10/2025 59,01"
         ],
         "invalidated": {
           "t": "2026-01-12",
@@ -1267,7 +1253,8 @@
         "events": [
           "SC 8/4/2025 51,20",
           "AR 14/4/2025 59,96",
-          "SOS 7/7/2025 61,73"
+          "SOS 7/7/2025 61,73",
+          "BU 28/7/2025 58,78"
         ],
         "invalidated": {
           "t": "2026-11-23",
@@ -1277,6 +1264,147 @@
     ]
   },
   "wyckoffByTf": {
+    "M": {
+      "schematic": "distribution",
+      "phase": "D",
+      "current": "breaking-down",
+      "range": {
+        "from": "2026-01-05",
+        "to": "2026-11-02",
+        "high": 78.15,
+        "low": 56.03,
+        "widthPercent": 39.5,
+        "creek": null,
+        "ice": 56.03,
+        "bars": 11
+      },
+      "events": [
+        {
+          "type": "BC",
+          "t": "2026-01-05",
+          "price": 78.15,
+          "close": 69.91,
+          "volumeRatio": 4.36,
+          "detail": "đỉnh sau nhịp tăng 52,6%; nến cao trào 5/1/2026 KL ×4,36 trung bình 20 tháng",
+          "climaxT": "2026-01-05",
+          "climaxVolumeRatio": 4.36,
+          "phase": "A",
+          "note": "Cao trào mua: lực mua dồn dập với khối lượng lớn, phía cung lớn bắt đầu phân phối vào lực mua đó."
+        },
+        {
+          "type": "AR",
+          "t": "2026-03-02",
+          "price": 56.03,
+          "close": 57.62,
+          "volumeRatio": 2.12,
+          "detail": "nhịp giảm về 56,03 (−28,3% từ đỉnh BC) — biên dưới (ice) của vùng",
+          "phase": "A",
+          "note": "Phản ứng tự động: cầu cạn sau cao trào nên giá rơi xuống, đáy của nhịp này là biên dưới (ice) của vùng."
+        },
+        {
+          "type": "SOW",
+          "t": "2026-11-02",
+          "price": 49.7,
+          "close": 49.7,
+          "volumeRatio": 0.75,
+          "detail": "đóng cửa 49,70 thủng ice 56,03 (KL ×0,75)",
+          "phase": "D",
+          "note": "Dấu hiệu suy yếu: giá đóng cửa thủng biên dưới (ice) của vùng, cung đã áp đảo cầu."
+        }
+      ],
+      "phases": [
+        {
+          "phase": "A",
+          "from": "2026-01-05",
+          "to": "2026-03-02",
+          "bars": 3
+        },
+        {
+          "phase": "B",
+          "from": "2026-04-01",
+          "to": "2026-10-01",
+          "bars": 7
+        },
+        {
+          "phase": "D",
+          "from": "2026-11-02",
+          "to": "2026-11-02",
+          "bars": 1
+        }
+      ],
+      "confidence": 0.45,
+      "trend": {
+        "kind": "none",
+        "movePercent": -12.7,
+        "from": "2025-11-03",
+        "bars": 12
+      },
+      "tf": "M",
+      "cycleStage": "distribution",
+      "why": "Khung tháng: vùng giao dịch 56,03–78,15 từ 1/2026, phân phối, pha D. Sự kiện: BC 1/2026 (78,15, KL ×4,36), AR 3/2026 (56,03, KL ×2,12), SOW 11/2026 (49,70, KL ×0,75).",
+      "invalidation": {
+        "price": 56.03,
+        "why": "Đóng cửa trở lại trên 56,03 (ice của vùng) — SOW thất bại, nhịp giảm giá bị vô hiệu."
+      },
+      "now": {
+        "schematic": "distribution",
+        "phase": "D",
+        "sinceT": "2026-11-02",
+        "text": "Khung tháng: vùng phân phối 56,03–78,15 từ 1/2026, đang ở pha D (cung chiếm ưu thế, giá tiến về biên dưới) từ 11/2026.",
+        "next": {
+          "event": "LPSY",
+          "level": 47.63,
+          "text": "Pha E khi giá rời hẳn vùng: đóng cửa dưới 47,63 sau nhịp hồi yếu dưới 56,03 (LPSY); đóng cửa lại trên 56,03 là quay về vùng."
+        }
+      },
+      "ranges": [
+        {
+          "schematic": "distribution",
+          "phase": "D",
+          "from": "2025-08-01",
+          "to": "2026-11-02",
+          "high": 69.51,
+          "low": 55.54,
+          "events": [
+            "BC 8/2025 69,51",
+            "AR 12/2025 55,54",
+            "UT 2/2026 72,69",
+            "SOW 11/2026 49,70"
+          ]
+        },
+        {
+          "schematic": "re-accumulation",
+          "phase": "E",
+          "from": "2021-06-01",
+          "to": "2023-07-03",
+          "high": 50.6,
+          "low": 40.36,
+          "events": [
+            "SOS 5/2023 52,42",
+            "BU 6/2023 51,97"
+          ],
+          "opening": [
+            "BC 6/2021 50,60",
+            "AR 7/2021 40,36",
+            "UT 1/2022 53,53",
+            "UTAD 2/2023 53,70"
+          ]
+        },
+        {
+          "schematic": "re-accumulation",
+          "phase": "E",
+          "from": "2018-05-02",
+          "to": "2019-06-03",
+          "high": 25.35,
+          "low": 19.61,
+          "events": [
+            "SC 5/2018 19,61",
+            "AR 6/2018 25,35",
+            "SOS 8/2018 26,19"
+          ]
+        }
+      ]
+    },
     "W": {
       "schematic": "distribution",
       "phase": "E",
@@ -1289,52 +1417,89 @@
         "widthPercent": 39.5,
         "creek": null,
         "ice": 56.03,
-        "bars": 45
+        "bars": 45,
+        "shakeout": {
+          "t": "2026-07-20",
+          "price": 52.6,
+          "note": "Giá thủng ice 56,03 xuống 52,60 rồi đóng cửa trở lại trong vùng — bằng chứng ngược với phân phối, làm giảm độ tin cậy."
+        }
       },
       "events": [
         {
           "type": "BC",
           "t": "2026-01-12",
           "price": 78.15,
+          "close": 72.39,
           "volumeRatio": 4.04,
-          "note": "đỉnh sau nhịp tăng 40,7%, cây nến cao trào 12/1/2026 KL ×4,04 trung bình 20 tuần",
-          "climaxT": "2026-01-12"
+          "detail": "đỉnh sau nhịp tăng 40,7%; nến cao trào 12/1/2026 KL ×4,04 trung bình 20 tuần",
+          "climaxT": "2026-01-12",
+          "climaxVolumeRatio": 4.04,
+          "phase": "A",
+          "note": "Cao trào mua: lực mua dồn dập với khối lượng lớn, phía cung lớn bắt đầu phân phối vào lực mua đó."
         },
         {
           "type": "AR",
           "t": "2026-03-23",
           "price": 56.03,
+          "close": 58.31,
           "volumeRatio": 0.9,
-          "note": "nhịp giảm tự động về 56,03 (−28,3% từ đỉnh BC) — đáy vùng giao dịch (ice)"
-        },
-        {
-          "type": "Spring",
-          "t": "2026-07-20",
-          "price": 52.6,
-          "volumeRatio": 0.93,
-          "note": "thủng đáy vùng 56,03 rồi đóng cửa lại trên đáy sau 1 tuần — rũ bỏ, vùng chưa vỡ"
+          "detail": "nhịp giảm về 56,03 (−28,3% từ đỉnh BC) — biên dưới (ice) của vùng",
+          "phase": "A",
+          "note": "Phản ứng tự động: cầu cạn sau cao trào nên giá rơi xuống, đáy của nhịp này là biên dưới (ice) của vùng."
         },
         {
           "type": "SOW",
           "t": "2026-11-02",
           "price": 53.6,
+          "close": 53.6,
           "volumeRatio": 1.86,
-          "note": "đóng cửa thủng đáy vùng 56,03 với KL ×1,86 — cung chiếm ưu thế"
+          "detail": "đóng cửa 53,60 thủng ice 56,03 với KL ×1,86",
+          "phase": "D",
+          "note": "Dấu hiệu suy yếu: giá đóng cửa thủng biên dưới (ice) của vùng, cung đã áp đảo cầu."
         },
         {
           "type": "LPSY",
           "t": "2026-11-09",
           "price": 54.7,
+          "close": 53.8,
           "volumeRatio": 0.74,
-          "note": "nhịp hồi sau SOW thất bại dưới 56,03 (ice) với KL thấp hơn"
+          "detail": "nhịp hồi sau SOW dừng ở 54,70, dưới ice 56,03, KL ×0,74",
+          "phase": "D",
+          "note": "Điểm cung cuối: nhịp hồi yếu với khối lượng thấp sau SOW, thất bại dưới ice."
         }
       ],
-      "confidence": 0.75,
+      "phases": [
+        {
+          "phase": "A",
+          "from": "2026-01-12",
+          "to": "2026-03-23",
+          "bars": 10
+        },
+        {
+          "phase": "B",
+          "from": "2026-03-30",
+          "to": "2026-10-26",
+          "bars": 31
+        },
+        {
+          "phase": "D",
+          "from": "2026-11-02",
+          "to": "2026-11-16",
+          "bars": 3
+        },
+        {
+          "phase": "E",
+          "from": "2026-11-23",
+          "to": "2026-11-30",
+          "bars": 2
+        }
+      ],
+      "confidence": 0.5,
       "inner": {
         "schematic": "distribution",
         "from": "2026-05-18",
         "high": 65.65,
-        "low": 52.6
+        "low": 60.3
       },
       "trend": {
         "kind": "none",
@@ -1343,39 +1508,51 @@
         "bars": 20
       },
       "tf": "W",
-      "why": "Khung tuần: vùng giao dịch 56,03–78,15 từ 12/1/2026, phân phối, pha E — giá đã rời vùng, đang markdown. Sự kiện: BC 12/1/2026 (78,15, KL ×4,04), AR 23/3/2026 (56,03, KL ×0,90), Spring 20/7/2026 (52,60, KL ×0,93), SOW 2/11/2026 (53,60, KL ×1,86), LPSY 9/11/2026 (54,70, KL ×0,74).",
+      "cycleStage": "markdown",
+      "why": "Khung tuần: vùng giao dịch 56,03–78,15 từ 12/1/2026, phân phối, pha E — giá đã rời vùng, đang giảm giá. Sự kiện: BC 12/1/2026 (78,15, KL ×4,04), AR 23/3/2026 (56,03, KL ×0,90), SOW 2/11/2026 (53,60, KL ×1,86), LPSY 9/11/2026 (54,70, KL ×0,74).",
       "invalidation": {
         "price": 56.03,
-        "why": "Đóng cửa trở lại trên 56,03 (đáy vùng cũ) — SOW thất bại, nhịp markdown bị vô hiệu."
+        "why": "Đóng cửa trở lại trên 56,03 (ice của vùng) — SOW thất bại, nhịp giảm giá bị vô hiệu."
+      },
+      "now": {
+        "schematic": "distribution",
+        "phase": "E",
+        "sinceT": "2026-11-23",
+        "text": "Khung tuần: vùng phân phối 56,03–78,15 từ 12/1/2026, giá đã rời vùng — pha E, đang giảm giá (markdown) từ 23/11/2026.",
+        "next": {
+          "event": "SC",
+          "level": null,
+          "text": "Chu kỳ tiếp theo là tích luỹ: cần cao trào bán (SC) với khối lượng lớn rồi nhịp phục hồi tự động (AR) mới mở vùng tích luỹ."
+        }
       },
       "ranges": [
         {
           "schematic": "redistribution",
-          "phase": "D",
-          "from": "2026-05-18",
+          "phase": "E",
+          "from": "2026-04-20",
           "to": "2026-11-16",
           "high": 65.65,
-          "low": 52.6,
+          "low": 60.3,
           "events": [
             "PSY 20/4/2026 62,97",
             "BC 18/5/2026 65,65",
-            "AR 20/7/2026 52,60",
-            "SOW 16/11/2026 50,20",
-            "LPSY 23/11/2026 50,90"
+            "AR 22/6/2026 60,30",
+            "SOW 13/7/2026 58,01",
+            "LPSY 24/8/2026 61,40"
           ]
         },
         {
           "schematic": "distribution",
-          "phase": "E",
-          "from": "2025-08-25",
+          "phase": "D",
+          "from": "2025-07-21",
           "to": "2026-11-16",
           "high": 69.51,
-          "low": 58.01,
+          "low": 60.85,
           "events": [
-            "PSY 12/5/2025 58,88",
+            "PSY 21/7/2025 62,52",
             "BC 25/8/2025 69,51",
-            "AR 20/10/2025 58,01",
-            "SOW 8/12/2025 56,33"
+            "AR 22/9/2025 60,85",
+            "SOW 20/10/2025 59,01"
           ],
           "invalidated": {
             "t": "2026-01-12",
@@ -1392,7 +1569,8 @@
           "events": [
             "SC 8/4/2025 51,20",
             "AR 14/4/2025 59,96",
-            "SOS 7/7/2025 61,73"
+            "SOS 7/7/2025 61,73",
+            "BU 28/7/2025 58,78"
           ],
           "invalidated": {
             "t": "2026-11-23",
@@ -1409,10 +1587,10 @@
         "from": "2026-09-18",
         "to": "2026-11-18",
         "high": 61,
-        "low": 55.5,
-        "widthPercent": 9.9,
+        "low": 56,
+        "widthPercent": 8.9,
         "creek": null,
-        "ice": 55.5,
+        "ice": 56,
         "bars": 44
       },
       "events": [
@@ -1420,30 +1598,69 @@
           "type": "BC",
           "t": "2026-09-18",
           "price": 61,
-          "volumeRatio": 2.11,
-          "note": "đỉnh sau nhịp tăng 16,0%, cây nến cao trào 15/9/2026 KL ×2,11 trung bình 20 phiên",
-          "climaxT": "2026-09-15"
+          "close": 59.9,
+          "volumeRatio": 2.16,
+          "detail": "đỉnh sau nhịp tăng 16,0%; nến cao trào 15/9/2026 KL ×2,11 trung bình 20 phiên",
+          "climaxT": "2026-09-15",
+          "climaxVolumeRatio": 2.11,
+          "phase": "A",
+          "note": "Cao trào mua: lực mua dồn dập với khối lượng lớn, phía cung lớn bắt đầu phân phối vào lực mua đó."
         },
         {
           "type": "AR",
-          "t": "2026-10-20",
-          "price": 55.5,
-          "volumeRatio": 1.24,
-          "note": "nhịp giảm tự động về 55,50 (−9,0% từ đỉnh BC) — đáy vùng giao dịch (ice)"
+          "t": "2026-10-06",
+          "price": 56,
+          "close": 57.3,
+          "volumeRatio": 1.03,
+          "detail": "nhịp giảm về 56,00 (−8,2% từ đỉnh BC) — biên dưới (ice) của vùng",
+          "phase": "A",
+          "note": "Phản ứng tự động: cầu cạn sau cao trào nên giá rơi xuống, đáy của nhịp này là biên dưới (ice) của vùng."
         },
         {
           "type": "SOW",
           "t": "2026-11-02",
           "price": 53.6,
+          "close": 53.6,
           "volumeRatio": 4.32,
-          "note": "đóng cửa thủng đáy vùng 55,50 với KL ×4,32 — cung chiếm ưu thế"
+          "detail": "đóng cửa 53,60 thủng ice 56,00 với KL ×4,32",
+          "phase": "D",
+          "note": "Dấu hiệu suy yếu: giá đóng cửa thủng biên dưới (ice) của vùng, cung đã áp đảo cầu."
         },
         {
           "type": "LPSY",
           "t": "2026-11-05",
           "price": 55.4,
+          "close": 54.2,
           "volumeRatio": 1.19,
-          "note": "nhịp hồi sau SOW thất bại dưới 55,50 (ice) với KL thấp hơn"
+          "detail": "nhịp hồi sau SOW dừng ở 55,40, dưới ice 56,00, KL ×1,19",
+          "phase": "D",
+          "note": "Điểm cung cuối: nhịp hồi yếu với khối lượng thấp sau SOW, thất bại dưới ice."
+        }
+      ],
+      "phases": [
+        {
+          "phase": "A",
+          "from": "2026-09-18",
+          "to": "2026-10-06",
+          "bars": 13
+        },
+        {
+          "phase": "B",
+          "from": "2026-10-07",
+          "to": "2026-10-30",
+          "bars": 18
+        },
+        {
+          "phase": "D",
+          "from": "2026-11-02",
+          "to": "2026-11-17",
+          "bars": 12
+        },
+        {
+          "phase": "E",
+          "from": "2026-11-18",
+          "to": "2026-11-30",
+          "bars": 8
         }
       ],
       "confidence": 0.5,
@@ -1454,10 +1671,22 @@
         "bars": 40
       },
       "tf": "D",
-      "why": "Khung ngày: vùng giao dịch 55,50–61,00 từ 18/9/2026, tái phân phối, pha E — giá đã rời vùng, đang markdown. Sự kiện: BC 18/9/2026 (61,00, KL ×2,11), AR 20/10/2026 (55,50, KL ×1,24), SOW 2/11/2026 (53,60, KL ×4,32), LPSY 5/11/2026 (55,40, KL ×1,19).",
+      "cycleStage": "markdown",
+      "why": "Khung ngày: vùng giao dịch 56,00–61,00 từ 18/9/2026, tái phân phối, pha E — giá đã rời vùng, đang giảm giá. Sự kiện: BC 18/9/2026 (61,00, KL ×2,16), AR 6/10/2026 (56,00, KL ×1,03), SOW 2/11/2026 (53,60, KL ×4,32), LPSY 5/11/2026 (55,40, KL ×1,19).",
       "invalidation": {
-        "price": 55.5,
-        "why": "Đóng cửa trở lại trên 55,50 (đáy vùng cũ) — SOW thất bại, nhịp markdown bị vô hiệu."
+        "price": 56,
+        "why": "Đóng cửa trở lại trên 56,00 (ice của vùng) — SOW thất bại, nhịp giảm giá bị vô hiệu."
+      },
+      "now": {
+        "schematic": "redistribution",
+        "phase": "E",
+        "sinceT": "2026-11-18",
+        "text": "Khung ngày: vùng tái phân phối 56,00–61,00 từ 18/9/2026, giá đã rời vùng — pha E, đang giảm giá (markdown) từ 18/11/2026.",
+        "next": {
+          "event": "SC",
+          "level": null,
+          "text": "Chu kỳ tiếp theo là tích luỹ: cần cao trào bán (SC) với khối lượng lớn rồi nhịp phục hồi tự động (AR) mới mở vùng tích luỹ."
+        }
       },
       "ranges": [
         {
@@ -1478,35 +1707,467 @@
           "schematic": "redistribution",
           "phase": "E",
           "from": "2026-05-21",
-          "to": "2026-07-22",
+          "to": "2026-07-20",
           "high": 65.65,
-          "low": 60.3,
+          "low": 61.58,
           "events": [
             "BC 21/5/2026 65,65",
-            "AR 25/6/2026 60,30",
-            "SOW 13/7/2026 58,41"
+            "AR 25/5/2026 61,58",
+            "ST 26/5/2026 63,87",
+            "SOW 24/6/2026 60,49"
           ],
           "echoOfOlderBreak": true
         },
         {
           "schematic": "re-accumulation",
-          "phase": "D",
+          "phase": "B",
           "from": "2026-04-23",
           "to": "2026-05-20",
           "high": 62.97,
-          "low": 58.71,
+          "low": 59.01,
           "events": [
-            "BC 23/4/2026 62,97",
-            "AR 13/5/2026 58,71",
-            "ST 15/5/2026 61,19",
             "SOS 20/5/2026 64,06"
           ],
+          "opening": [
+            "BC 23/4/2026 62,97",
+            "AR 29/4/2026 59,01",
+            "ST 8/5/2026 61,19"
+          ],
           "invalidated": {
-            "t": "2026-07-20",
-            "price": 56.23
+            "t": "2026-07-17",
+            "price": 58.01
           }
         }
       ]
+    }
+  },
+  "patterns": {
+    "M": [
+      {
+        "kind": "head-and-shoulders",
+        "label": "vai – đầu – vai",
+        "status": "confirmed",
+        "statusT": "2026-10-01",
+        "points": [
+          {
+            "t": "2025-08-01",
+            "price": 69.51,
+            "role": "vai trái"
+          },
+          {
+            "t": "2025-12-01",
+            "price": 55.54,
+            "role": "viền cổ"
+          },
+          {
+            "t": "2026-01-05",
+            "price": 78.15,
+            "role": "đầu"
+          },
+          {
+            "t": "2026-03-02",
+            "price": 56.03,
+            "role": "viền cổ"
+          },
+          {
+            "t": "2026-05-04",
+            "price": 65.65,
+            "role": "vai phải"
+          }
+        ],
+        "breakout": {
+          "price": 57.17,
+          "t": "2026-10-01"
+        },
+        "invalidation": {
+          "price": 65.65
+        },
+        "quality": 0.65,
+        "why": "Vai trái 69.51, đầu 78.15, vai phải 65.65; viền cổ qua 55.54 và 56.03, hôm nay ở 57.34; sau nhịp tăng 35.8%."
+      }
+    ],
+    "W": [
+      {
+        "kind": "double-bottom",
+        "label": "hai đáy",
+        "status": "failed",
+        "statusT": "2026-07-20",
+        "points": [
+          {
+            "t": "2025-12-15",
+            "price": 55.54,
+            "role": "đáy 1"
+          },
+          {
+            "t": "2026-01-12",
+            "price": 78.15,
+            "role": "đường viền cổ"
+          },
+          {
+            "t": "2026-03-23",
+            "price": 56.03,
+            "role": "đáy 2"
+          }
+        ],
+        "breakout": {
+          "price": 78.15
+        },
+        "invalidation": {
+          "price": 55.54
+        },
+        "quality": 0.65,
+        "why": "Hai đáy 55.54 và 56.03 cách nhau 13 nến, viền cổ 78.15 (+39.5%), sau nhịp giảm 25.2%."
+      }
+    ],
+    "D": []
+  },
+  "patternsBacktest": {
+    "asOf": "2026-11-30",
+    "symbols": 34,
+    "runs": {
+      "W": 157,
+      "D": 750
+    },
+    "horizon": {
+      "W": 8,
+      "D": 20
+    },
+    "kinds": {
+      "double-bottom": {
+        "W": {
+          "firesPer157w": 2.03,
+          "confirmed": 25,
+          "successRate": 0.6
+        },
+        "D": {
+          "firesPer250d": 1.07,
+          "confirmed": 45,
+          "successRate": 0.47
+        }
+      },
+      "double-top": {
+        "W": {
+          "firesPer157w": 2,
+          "confirmed": 24,
+          "successRate": 0.58
+        },
+        "D": {
+          "firesPer250d": 1.2,
+          "confirmed": 48,
+          "successRate": 0.58
+        }
+      },
+      "head-and-shoulders": {
+        "W": {
+          "firesPer157w": 0.5,
+          "confirmed": 8,
+          "successRate": 0.63
+        },
+        "D": {
+          "firesPer250d": 0.37,
+          "confirmed": 22,
+          "successRate": 0.59
+        }
+      },
+      "inverse-head-and-shoulders": {
+        "W": {
+          "firesPer157w": 0.35,
+          "confirmed": 10,
+          "successRate": 0.7
+        },
+        "D": {
+          "firesPer250d": 0.37,
+          "confirmed": 19,
+          "successRate": 0.63
+        }
+      },
+      "cup-with-handle": {
+        "W": {
+          "firesPer157w": 1.35,
+          "confirmed": 13,
+          "successRate": 0.38
+        }
+      },
+      "bull-flag": {
+        "D": {
+          "firesPer250d": 1.45,
+          "confirmed": 30,
+          "successRate": 0.57
+        }
+      },
+      "bear-flag": {
+        "D": {
+          "firesPer250d": 1.55,
+          "confirmed": 36,
+          "successRate": 0.56
+        }
+      }
+    },
+    "shipped": {
+      "M": [
+        "double-bottom",
+        "double-top",
+        "head-and-shoulders",
+        "inverse-head-and-shoulders"
+      ],
+      "W": [
+        "double-bottom",
+        "double-top",
+        "head-and-shoulders",
+        "inverse-head-and-shoulders"
+      ],
+      "D": [
+        "double-top",
+        "head-and-shoulders",
+        "inverse-head-and-shoulders",
+        "bull-flag",
+        "bear-flag"
+      ]
+    },
+    "notShipped": [
+      {
+        "kind": "double-bottom",
+        "tf": "D",
+        "firesPer250d": 1.07,
+        "confirmed": 45,
+        "successRate": 0.47
+      },
+      {
+        "kind": "cup-with-handle",
+        "tf": "W",
+        "firesPer157w": 1.35,
+        "confirmed": 13,
+        "successRate": 0.38
+      }
+    ],
+    "source": "scripts/stock/lib/ta/patterns-backtest.mjs"
+  },
+  "cycles": {
+    "stage": {
+      "M": "distribution",
+      "W": "markdown",
+      "D": "markdown"
+    },
+    "time": {
+      "M": {
+        "threshold": 25,
+        "pivots": [
+          {
+            "t": "2018-05-02",
+            "price": 19.61,
+            "kind": "low"
+          },
+          {
+            "t": "2020-01-02",
+            "price": 40.68,
+            "kind": "high"
+          },
+          {
+            "t": "2020-03-02",
+            "price": 24.24,
+            "kind": "low"
+          },
+          {
+            "t": "2022-01-04",
+            "price": 53.53,
+            "kind": "high"
+          },
+          {
+            "t": "2022-07-01",
+            "price": 38.42,
+            "kind": "low"
+          },
+          {
+            "t": "2022-08-01",
+            "price": 48.23,
+            "kind": "high"
+          },
+          {
+            "t": "2022-10-03",
+            "price": 34.57,
+            "kind": "low"
+          },
+          {
+            "t": "2026-01-05",
+            "price": 78.15,
+            "kind": "high"
+          }
+        ],
+        "medianLowGapBars": 13,
+        "medianHighGapBars": 19,
+        "lowGaps": [
+          9,
+          15,
+          33,
+          22,
+          28,
+          3
+        ],
+        "highGaps": [
+          16,
+          32,
+          22,
+          24,
+          7,
+          41
+        ],
+        "currentLeg": {
+          "from": "2026-01-05",
+          "fromPrice": 78.15,
+          "kind": "down",
+          "bars": 10,
+          "medianBars": 2,
+          "vsMedian": 5
+        },
+        "unit": "tháng",
+        "text": "Khung tháng: các đáy lớn cách nhau trung vị 13 tháng, các đỉnh lớn 19 tháng; nhịp giảm hiện tại từ đỉnh 78,15 (1/2026) đã kéo dài 10 tháng, bằng 5,00 lần độ dài trung vị của các nhịp giảm trước."
+      },
+      "W": {
+        "threshold": 15,
+        "pivots": [
+          {
+            "t": "2025-04-08",
+            "price": 51.2,
+            "kind": "low"
+          },
+          {
+            "t": "2025-08-25",
+            "price": 69.51,
+            "kind": "high"
+          },
+          {
+            "t": "2025-12-15",
+            "price": 55.54,
+            "kind": "low"
+          },
+          {
+            "t": "2026-01-12",
+            "price": 78.15,
+            "kind": "high"
+          },
+          {
+            "t": "2026-03-23",
+            "price": 56.03,
+            "kind": "low"
+          },
+          {
+            "t": "2026-05-18",
+            "price": 65.65,
+            "kind": "high"
+          },
+          {
+            "t": "2026-07-20",
+            "price": 52.6,
+            "kind": "low"
+          },
+          {
+            "t": "2026-08-24",
+            "price": 61.4,
+            "kind": "high"
+          }
+        ],
+        "medianLowGapBars": 29,
+        "medianHighGapBars": 24,
+        "lowGaps": [
+          14,
+          89,
+          40,
+          36,
+          13,
+          17
+        ],
+        "highGaps": [
+          78,
+          53,
+          24,
+          20,
+          17,
+          14
+        ],
+        "currentLeg": {
+          "from": "2026-08-24",
+          "fromPrice": 61.4,
+          "kind": "down",
+          "bars": 14,
+          "medianBars": 9,
+          "vsMedian": 1.56
+        },
+        "unit": "tuần",
+        "text": "Khung tuần: các đáy lớn cách nhau trung vị 29 tuần, các đỉnh lớn 24 tuần; nhịp giảm hiện tại từ đỉnh 61,40 (24/8/2026) đã kéo dài 14 tuần, bằng 1,56 lần độ dài trung vị của các nhịp giảm trước."
+      },
+      "D": {
+        "threshold": 8,
+        "pivots": [
+          {
+            "t": "2025-12-16",
+            "price": 55.54,
+            "kind": "low"
+          },
+          {
+            "t": "2026-01-14",
+            "price": 78.15,
+            "kind": "high"
+          },
+          {
+            "t": "2026-03-09",
+            "price": 56.82,
+            "kind": "low"
+          },
+          {
+            "t": "2026-03-18",
+            "price": 61.49,
+            "kind": "high"
+          },
+          {
+            "t": "2026-03-23",
+            "price": 56.03,
+            "kind": "low"
+          },
+          {
+            "t": "2026-05-21",
+            "price": 65.65,
+            "kind": "high"
+          },
+          {
+            "t": "2026-07-23",
+            "price": 52.6,
+            "kind": "low"
+          },
+          {
+            "t": "2026-08-27",
+            "price": 61.4,
+            "kind": "high"
+          }
+        ],
+        "medianLowGapBars": 68.5,
+        "medianHighGapBars": 56.5,
+        "lowGaps": [
+          90,
+          9,
+          165,
+          52,
+          10,
+          85
+        ],
+        "highGaps": [
+          23,
+          94,
+          95,
+          40,
+          43,
+          70
+        ],
+        "currentLeg": {
+          "from": "2026-08-27",
+          "fromPrice": 61.4,
+          "kind": "down",
+          "bars": 63,
+          "medianBars": 26,
+          "vsMedian": 2.42
+        },
+        "unit": "phiên",
+        "text": "Khung ngày: các đáy lớn cách nhau trung vị 69 phiên, các đỉnh lớn 57 phiên; nhịp giảm hiện tại từ đỉnh 61,40 (27/8/2026) đã kéo dài 63 phiên, bằng 2,42 lần độ dài trung vị của các nhịp giảm trước."
+      }
     }
   },
   "vsa": [
@@ -1686,6 +2347,619 @@
     ],
     "source": "SSI adjusted closes (SMA50/150/200) + terminal RS 52W"
   },
+  "stage": {
+    "weinstein": 4,
+    "sinceT": "2026-11-23",
+    "weeks": 2,
+    "sma30w": 57.82,
+    "slope": -2.33,
+    "slopeUnit": "% trong 5 tuần",
+    "closeVsSma30wPercent": -14.04,
+    "transitions": [
+      {
+        "t": "2025-09-29",
+        "stage": 3
+      },
+      {
+        "t": "2026-01-19",
+        "stage": 2
+      },
+      {
+        "t": "2026-03-16",
+        "stage": 3
+      },
+      {
+        "t": "2026-04-06",
+        "stage": 4
+      },
+      {
+        "t": "2026-05-18",
+        "stage": 1
+      },
+      {
+        "t": "2026-08-24",
+        "stage": 4
+      },
+      {
+        "t": "2026-10-19",
+        "stage": 1
+      },
+      {
+        "t": "2026-11-23",
+        "stage": 4
+      }
+    ],
+    "mansfield": -9.61,
+    "mansfieldPrev4w": -7.78,
+    "rsLineHigh": {
+      "at52wHigh": false,
+      "t": "2026-01-14",
+      "vsHighPercent": -24.41,
+      "newHighBeforePrice": false
+    }
+  },
+  "adx": {
+    "D": {
+      "adx": 34.7,
+      "plusDi": 14.6,
+      "minusDi": 39.1,
+      "adxPrev5": 26.2,
+      "strength": "trending",
+      "direction": "down",
+      "rising": true
+    },
+    "W": {
+      "adx": 17.6,
+      "plusDi": 15.2,
+      "minusDi": 35.2,
+      "adxPrev5": 11,
+      "strength": "no-trend",
+      "direction": "down",
+      "rising": true
+    }
+  },
+  "squeeze": {
+    "bandwidthPercent": 14.69,
+    "rank126": 80,
+    "min126": 2.23,
+    "on": false,
+    "percentB": 0.17,
+    "ttm": {
+      "on": false,
+      "bars": 0
+    }
+  },
+  "momentum": {
+    "roc1m": -13.11,
+    "roc3m": -17.3,
+    "roc6m": -19.42,
+    "roc12m": -15.06,
+    "ibdWeighted": -18.37,
+    "obv": {
+      "change20": -10.8,
+      "unit": "lần KL trung bình 50 phiên",
+      "atLows": {
+        "from": {
+          "t": "2026-09-08",
+          "price": 57.9
+        },
+        "to": {
+          "t": "2026-10-20",
+          "price": 55.5
+        },
+        "obvConfirms": false,
+        "adConfirms": true,
+        "divergence": null
+      },
+      "atHighs": {
+        "from": {
+          "t": "2026-09-18",
+          "price": 61
+        },
+        "to": {
+          "t": "2026-10-29",
+          "price": 58.4
+        },
+        "obvConfirms": true,
+        "adConfirms": true,
+        "divergence": null
+      },
+      "divergence": null
+    },
+    "cmf": -0.52
+  },
+  "liquidity": {
+    "adtv20Billion": 255.1,
+    "adtv60Billion": 233.7,
+    "medianValue20Billion": 209.6,
+    "adtv20Shares": 4869440,
+    "exchange": "HOSE",
+    "limitPercent": 7,
+    "limitSessions20": {
+      "ceiling": 0,
+      "floor": 0,
+      "lastCeiling": null,
+      "lastFloor": null
+    },
+    "limitSessions60": {
+      "ceiling": 0,
+      "floor": 0,
+      "lastCeiling": null,
+      "lastFloor": null
+    },
+    "lastCeilingEver": "2026-01-12",
+    "lastFloorEver": "2026-03-09",
+    "unit": "tỷ đồng",
+    "basis": "close × matched volume (SSI), excludes put-through"
+  },
+  "flows": {
+    "foreign": {
+      "last": "2026-11-30",
+      "sessions": 300,
+      "net1Billion": -44.6,
+      "net5Billion": -99.5,
+      "net20Billion": -1050.1,
+      "net60Billion": -1538.5,
+      "net250Billion": -9017.5,
+      "streakSessions": -4,
+      "grossShareOfValue20Percent": 17.3,
+      "roomUsedPercent": 65.5,
+      "unit": "tỷ đồng",
+      "source": "VNDirect finfo /v4/foreigns (public, GET)",
+      "url": "https://api-finfo.vndirect.com.vn/v4/foreigns?q=code:VCB~tradingDate:gte:2025-09-17~tradingDate:lte:2026-11-30&sort=tradingDate:desc&size=400",
+      "fetchedAt": "2026-12-01T17:20:07.491Z"
+    }
+  },
+  "volumeProfile": {
+    "window": 250,
+    "from": "2025-11-26",
+    "to": "2026-11-30",
+    "rows": 50,
+    "rowSize": 0.584,
+    "poc": 59.17,
+    "vah": 65.3,
+    "val": 55.96,
+    "valueAreaShare": 0.7,
+    "priceVsValueArea": "below",
+    "closeVsPocPercent": -16,
+    "hvn": [
+      59.17
+    ],
+    "lvn": [
+      49.83,
+      52.16,
+      55.08,
+      67.35,
+      77.27
+    ],
+    "informative": true
+  },
+  "volumeProfile6m": {
+    "window": 125,
+    "from": "2026-06-03",
+    "to": "2026-11-30",
+    "rows": 50,
+    "rowSize": 0.273,
+    "poc": 58.9,
+    "vah": 62.03,
+    "val": 56.31,
+    "valueAreaShare": 0.7,
+    "priceVsValueArea": "below",
+    "closeVsPocPercent": -15.62,
+    "hvn": [
+      56.45,
+      58.9,
+      59.72,
+      61.08
+    ],
+    "lvn": [
+      50.18,
+      52.08,
+      55.36
+    ],
+    "informative": true
+  },
+  "avwap": [
+    {
+      "anchor": "high52w",
+      "t": "2026-01-14",
+      "sessions": 217,
+      "value": 61.5,
+      "distancePercent": 23.75,
+      "distanceAtr": 12
+    },
+    {
+      "anchor": "low52w",
+      "t": "2026-11-26",
+      "sessions": 3,
+      "value": 49.4,
+      "distancePercent": -0.59,
+      "distanceAtr": -0.3
+    },
+    {
+      "anchor": "ytd",
+      "t": "2026-01-05",
+      "sessions": 224,
+      "value": 61.92,
+      "distancePercent": 24.58,
+      "distanceAtr": 12.5
+    },
+    {
+      "anchor": "swingHigh",
+      "t": "2026-08-27",
+      "sessions": 64,
+      "value": 56.16,
+      "distancePercent": 13.01,
+      "distanceAtr": 6.6
+    },
+    {
+      "anchor": "swingLow",
+      "t": "2026-07-23",
+      "sessions": 89,
+      "value": 56.86,
+      "distancePercent": 14.4,
+      "distanceAtr": 7.3
+    },
+    {
+      "anchor": "climax",
+      "label": "BC",
+      "t": "2026-09-18",
+      "sessions": 51,
+      "value": 55.25,
+      "distancePercent": 11.17,
+      "distanceAtr": 5.7
+    }
+  ],
+  "fibonacci": {
+    "major": {
+      "leg": "down",
+      "from": {
+        "t": "2026-01-14",
+        "price": 78.15
+      },
+      "to": {
+        "t": "2026-11-26",
+        "price": 48.95,
+        "provisional": true
+      },
+      "legPercent": -37.36,
+      "retracedRatio": 0.026,
+      "levels": [
+        {
+          "ratio": 0.236,
+          "price": 55.84
+        },
+        {
+          "ratio": 0.382,
+          "price": 60.1
+        },
+        {
+          "ratio": 0.5,
+          "price": 63.55
+        },
+        {
+          "ratio": 0.618,
+          "price": 67
+        },
+        {
+          "ratio": 0.786,
+          "price": 71.9
+        }
+      ]
+    },
+    "intermediate": {
+      "leg": "down",
+      "from": {
+        "t": "2026-08-27",
+        "price": 61.4
+      },
+      "to": {
+        "t": "2026-11-26",
+        "price": 48.95,
+        "provisional": true
+      },
+      "legPercent": -20.28,
+      "retracedRatio": 0.06,
+      "levels": [
+        {
+          "ratio": 0.236,
+          "price": 51.89
+        },
+        {
+          "ratio": 0.382,
+          "price": 53.71
+        },
+        {
+          "ratio": 0.5,
+          "price": 55.18
+        },
+        {
+          "ratio": 0.618,
+          "price": 56.64
+        },
+        {
+          "ratio": 0.786,
+          "price": 58.74
+        }
+      ]
+    },
+    "note": "retracements only — no extensions (extensions read as targets)"
+  },
+  "gaps": [
+    {
+      "t": "2026-02-06",
+      "dir": "down",
+      "low": 67.34,
+      "high": 67.83,
+      "sizePercent": -0.72,
+      "volumeRatio": 1.57
+    },
+    {
+      "t": "2026-11-02",
+      "dir": "down",
+      "low": 56.2,
+      "high": 56.3,
+      "sizePercent": -0.18,
+      "volumeRatio": 4.32
+    },
+    {
+      "t": "2026-11-18",
+      "dir": "down",
+      "low": 51.8,
+      "high": 52.1,
+      "sizePercent": -0.58,
+      "volumeRatio": 1.71
+    }
+  ],
+  "confluence": [
+    {
+      "low": 49.4,
+      "high": 50,
+      "kind": "support",
+      "families": [
+        "avwap",
+        "round"
+      ],
+      "count": 2,
+      "score": 2,
+      "distancePercent": 0,
+      "distanceAtr": 0,
+      "members": [
+        {
+          "family": "avwap",
+          "label": "VWAP neo đáy 52 tuần",
+          "price": 49.4
+        },
+        {
+          "family": "round",
+          "label": "số tròn 50",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "low": 51.2,
+      "high": 51.8,
+      "kind": "resistance",
+      "families": [
+        "sr",
+        "gap"
+      ],
+      "count": 2,
+      "score": 2.13,
+      "distancePercent": 3.62,
+      "distanceAtr": 1.8,
+      "members": [
+        {
+          "family": "sr",
+          "label": "tuần kháng cự 2 lần chạm",
+          "price": 51.2
+        },
+        {
+          "family": "gap",
+          "label": "khoảng trống 2026-11-18",
+          "price": 51.8
+        }
+      ]
+    },
+    {
+      "low": 52.1,
+      "high": 52.6,
+      "kind": "resistance",
+      "families": [
+        "gap",
+        "sr"
+      ],
+      "count": 2,
+      "score": 2.5,
+      "distancePercent": 5.33,
+      "distanceAtr": 2.7,
+      "members": [
+        {
+          "family": "gap",
+          "label": "khoảng trống 2026-11-18",
+          "price": 52.1
+        },
+        {
+          "family": "sr",
+          "label": "tháng kháng cự 6 lần chạm",
+          "price": 52.6
+        }
+      ]
+    },
+    {
+      "low": 54.7,
+      "high": 55.25,
+      "kind": "resistance",
+      "families": [
+        "sr",
+        "round",
+        "ma",
+        "fib",
+        "avwap"
+      ],
+      "count": 5,
+      "score": 5.25,
+      "distancePercent": 10.61,
+      "distanceAtr": 5.4,
+      "members": [
+        {
+          "family": "sr",
+          "label": "ngày kháng cự 3 lần chạm",
+          "price": 54.7
+        },
+        {
+          "family": "round",
+          "label": "số tròn 55",
+          "price": 55
+        },
+        {
+          "family": "ma",
+          "label": "SMA50",
+          "price": 55.16
+        },
+        {
+          "family": "fib",
+          "label": "Fibonacci 0,5 nhịp trung",
+          "price": 55.18
+        },
+        {
+          "family": "avwap",
+          "label": "VWAP neo BC",
+          "price": 55.25
+        }
+      ]
+    },
+    {
+      "low": 55.96,
+      "high": 56.64,
+      "kind": "resistance",
+      "families": [
+        "profile",
+        "wyckoff",
+        "sr",
+        "avwap",
+        "gap",
+        "fib"
+      ],
+      "count": 10,
+      "score": 7.5,
+      "distancePercent": 13.28,
+      "distanceAtr": 6.7,
+      "members": [
+        {
+          "family": "profile",
+          "label": "VAL 1 năm",
+          "price": 55.96
+        },
+        {
+          "family": "wyckoff",
+          "label": "biên dưới vùng Wyckoff ngày",
+          "price": 56
+        },
+        {
+          "family": "sr",
+          "label": "tháng kháng cự 5 lần chạm",
+          "price": 56.03
+        },
+        {
+          "family": "wyckoff",
+          "label": "biên dưới vùng Wyckoff tháng",
+          "price": 56.03
+        },
+        {
+          "family": "wyckoff",
+          "label": "biên dưới vùng Wyckoff tuần",
+          "price": 56.03
+        },
+        {
+          "family": "avwap",
+          "label": "VWAP neo đỉnh dao động",
+          "price": 56.16
+        },
+        {
+          "family": "gap",
+          "label": "khoảng trống 2026-11-02",
+          "price": 56.2
+        },
+        {
+          "family": "gap",
+          "label": "khoảng trống 2026-11-02",
+          "price": 56.3
+        },
+        {
+          "family": "profile",
+          "label": "VAL 6 tháng",
+          "price": 56.31
+        },
+        {
+          "family": "fib",
+          "label": "Fibonacci 0,618 nhịp trung",
+          "price": 56.64
+        }
+      ]
+    },
+    {
+      "low": 58.76,
+      "high": 59.17,
+      "kind": "resistance",
+      "families": [
+        "ma",
+        "profile"
+      ],
+      "count": 4,
+      "score": 2.63,
+      "distancePercent": 18.64,
+      "distanceAtr": 9.5,
+      "members": [
+        {
+          "family": "ma",
+          "label": "SMA200",
+          "price": 58.76
+        },
+        {
+          "family": "profile",
+          "label": "POC 6 tháng",
+          "price": 58.9
+        },
+        {
+          "family": "profile",
+          "label": "POC 1 năm",
+          "price": 59.17
+        },
+        {
+          "family": "profile",
+          "label": "HVN 1 năm",
+          "price": 59.17
+        }
+      ]
+    },
+    {
+      "low": 40,
+      "high": 40.36,
+      "kind": "support",
+      "families": [
+        "round",
+        "sr"
+      ],
+      "count": 2,
+      "score": 2.5,
+      "distancePercent": -19.15,
+      "distanceAtr": -9.7,
+      "members": [
+        {
+          "family": "round",
+          "label": "số tròn 40",
+          "price": 40
+        },
+        {
+          "family": "sr",
+          "label": "tháng hỗ trợ 4 lần chạm",
+          "price": 40.36
+        }
+      ]
+    }
+  ],
   "mtf": {
     "alignment": "aligned-down",
     "primary": "down",
@@ -1702,31 +2976,34 @@
     ],
     "keyLevels": [
       {
-        "price": 40.41,
+        "price": 38.42,
+        "tf": "M",
+        "kind": "support",
+        "source": "swing-low",
+        "touches": 4,
+        "distancePercent": -22.7,
+        "distanceAtr": -11.5,
+        "why": "đáy dao động 7/2022 · 4 lần chạm · khung tháng"
+      },
+      {
+        "price": 40.36,
         "tf": "M",
         "kind": "support",
         "source": "swing-high-low",
-        "touches": 6,
-        "distancePercent": -18.69,
-        "why": "vùng đỉnh/đáy cũ 10/2021 · 6 lần chạm · khung tháng"
-      },
-      {
-        "price": 46.84,
-        "tf": "M",
-        "kind": "support",
-        "source": "swing-high",
-        "touches": 5,
-        "distancePercent": -5.75,
-        "why": "đỉnh dao động 1/2021 · 5 lần chạm · khung tháng"
+        "touches": 4,
+        "distancePercent": -18.79,
+        "distanceAtr": -9.5,
+        "why": "vùng đỉnh/đáy cũ 7/2021 · 4 lần chạm · khung tháng"
       },
       {
         "price": 48.23,
         "tf": "M",
         "kind": "support",
         "source": "swing-high",
-        "touches": 5,
+        "touches": 7,
         "distancePercent": -2.96,
-        "why": "đỉnh dao động 8/2022 · 5 lần chạm · khung tháng"
+        "distanceAtr": -1.5,
+        "why": "đỉnh dao động 8/2022 · 7 lần chạm · khung tháng"
       },
       {
         "price": 48.95,
@@ -1735,6 +3012,7 @@
         "source": "window-low",
         "touches": 1,
         "distancePercent": -1.51,
+        "distanceAtr": -0.8,
         "why": "đáy thấp nhất 3 năm 23/11/2026 · khung tuần",
         "alsoOn": [
           "D:48,95",
@@ -1743,37 +3021,27 @@
       },
       {
         "price": 51.2,
-        "tf": "M",
+        "tf": "W",
         "kind": "resistance",
-        "source": "swing-high-low",
-        "touches": 3,
+        "source": "swing-low",
+        "touches": 2,
         "distancePercent": 3.02,
-        "why": "vùng đỉnh/đáy cũ 4/2025 · 3 lần chạm · khung tháng",
-        "alsoOn": [
-          "W:51,20"
-        ]
+        "distanceAtr": 1.5,
+        "why": "đáy dao động 8/4/2025 · 2 lần chạm · khung tuần"
       },
       {
         "price": 52.6,
         "tf": "M",
         "kind": "resistance",
-        "source": "swing-low",
-        "touches": 5,
+        "source": "swing-high-low",
+        "touches": 6,
         "distancePercent": 5.84,
-        "why": "đáy dao động 7/2026 · 5 lần chạm · khung tháng",
+        "distanceAtr": 3,
+        "why": "vùng đỉnh/đáy cũ 7/2026 · 6 lần chạm · khung tháng",
         "alsoOn": [
           "W:52,60",
           "D:53,10"
         ]
-      },
-      {
-        "price": 53.7,
-        "tf": "M",
-        "kind": "resistance",
-        "source": "swing-high",
-        "touches": 5,
-        "distancePercent": 8.05,
-        "why": "đỉnh dao động 2/2023 · 5 lần chạm · khung tháng"
       },
       {
         "price": 54.7,
@@ -1782,54 +3050,103 @@
         "source": "swing-high-low",
         "touches": 3,
         "distancePercent": 10.06,
-        "why": "vùng đỉnh/đáy cũ 11/11/2026 · 3 lần chạm · khung ngày"
+        "distanceAtr": 5.1,
+        "why": "vùng đỉnh/đáy cũ 11/11/2026 · 3 lần chạm · khung ngày",
+        "alsoOn": [
+          "D:SMA50"
+        ]
+      },
+      {
+        "price": 56.03,
+        "tf": "M",
+        "kind": "resistance",
+        "source": "swing-low",
+        "touches": 5,
+        "distancePercent": 12.74,
+        "distanceAtr": 6.5,
+        "why": "đáy dao động 3/2026 · 5 lần chạm · khung tháng",
+        "alsoOn": [
+          "W:55,54",
+          "W:đáy vùng Wyckoff 12/1/2026",
+          "D:56,03"
+        ]
       }
     ],
     "scenarios": [
       {
         "side": "up",
-        "if": "Giá đóng cửa trên 51,20 (vùng đỉnh/đáy cũ 4/2025 · 3 lần chạm · khung tháng)",
-        "then": "giá lấy lại mốc 51,20 nhưng chuỗi đỉnh thấp dần của khung ngày chỉ bị phá khi vượt đỉnh dao động 54,70 (11/11/2026); kháng cự kế tiếp 52,60 (đáy dao động 7/2026 · 5 lần chạm · khung tháng)",
+        "if": "Giá đóng cửa trên 51,20 (đáy dao động 8/4/2025 · 2 lần chạm · khung tuần) — vùng hội tụ 2 phương pháp",
+        "then": "giá lấy lại mốc 51,20 nhưng chuỗi đỉnh thấp dần của khung ngày chỉ bị phá khi vượt đỉnh dao động 54,70 (11/11/2026); kháng cự kế tiếp 52,60 (vùng đỉnh/đáy cũ 7/2026 · 6 lần chạm · khung tháng)",
         "level": 51.2,
-        "next": 52.6
+        "next": 52.6,
+        "distanceAtr": 1.5,
+        "zone": {
+          "low": 51.2,
+          "high": 51.8,
+          "families": [
+            "sr",
+            "gap"
+          ]
+        }
       },
       {
         "side": "up-structure",
-        "if": "Giá đóng cửa trên đỉnh dao động 54,70 của khung ngày (11/11/2026)",
-        "then": "chuỗi đỉnh thấp dần bị phá — tín hiệu đảo chiều đầu tiên của khung ngày",
+        "if": "Giá đóng cửa trên đỉnh dao động 54,70 của khung ngày (11/11/2026) — vùng hội tụ 5 phương pháp",
+        "then": "chuỗi đỉnh thấp dần bị phá — tín hiệu đảo chiều đầu tiên của khung ngày; kháng cự kế tiếp 56,03 (đáy dao động 3/2026 · 5 lần chạm · khung tháng)",
         "level": 54.7,
-        "next": null
+        "next": 56.03,
+        "distanceAtr": 5.1,
+        "zone": {
+          "low": 54.7,
+          "high": 55.25,
+          "families": [
+            "sr",
+            "round",
+            "ma",
+            "fib",
+            "avwap"
+          ]
+        }
       },
       {
         "side": "down",
         "if": "Giá đóng cửa dưới 48,95 (đáy thấp nhất 3 năm 23/11/2026 · khung tuần)",
-        "then": "xu hướng giảm nối dài, giá lập đáy mới; hỗ trợ kế tiếp 48,23 (đỉnh dao động 8/2022 · 5 lần chạm · khung tháng)",
+        "then": "xu hướng giảm nối dài, giá lập đáy mới; hỗ trợ kế tiếp 48,23 (đỉnh dao động 8/2022 · 7 lần chạm · khung tháng)",
         "level": 48.95,
-        "next": 48.23
+        "next": 48.23,
+        "distanceAtr": -0.8
       },
       {
         "side": "range",
         "if": "Giá dao động giữa 48,95 và 51,20",
         "then": "chưa có tín hiệu mới; cấu trúc hiện tại giữ nguyên cho tới khi một trong hai mốc bị phá",
         "level": null,
-        "next": null
+        "next": null,
+        "distanceAtr": null
       }
     ],
     "invalidation": {
       "price": 54.7,
-      "why": "Đóng cửa trên đỉnh dao động gần nhất của khung ngày 54,70 (11/11/2026) — chuỗi đỉnh thấp dần bị phá, đọc giảm không còn đúng."
+      "why": "Đóng cửa trên đỉnh dao động gần nhất của khung ngày 54,70 (11/11/2026) — chuỗi đỉnh thấp dần bị phá, đọc giảm không còn đúng.",
+      "distanceAtr": 5.1
     }
   },
   "summary": {
-    "text": "VCB đóng cửa 49,70 ngày 30/11/2026 (+1,02%), cách đỉnh 52 tuần 78,15 −36,40% và cách đáy 52 tuần 48,95 +1,53%. Xu hướng: khung tháng giảm, khung tuần giảm, khung ngày giảm — ba khung cùng giảm, tổng thể nghiêng giảm. Wyckoff khung tuần: phân phối, pha E (vùng 56,03–78,15), độ tin cậy 0,75. Sức mạnh giá: RS 1M 21, RS 52W 53; so với VN-Index yếu hơn 11,28% trong 26 tuần. Mốc gần nhất: hỗ trợ 48,95 (đáy thấp nhất 3 năm 23/11/2026 · khung tuần); kháng cự 51,20 (vùng đỉnh/đáy cũ 4/2025 · 3 lần chạm · khung tháng).",
+    "text": "VCB đóng cửa 49,70 ngày 30/11/2026 (+1,02%), cách đỉnh 52 tuần 78,15 −36,40% và cách đáy 52 tuần 48,95 +1,53%. Xu hướng: khung tháng giảm, khung tuần giảm, khung ngày giảm — ba khung cùng giảm, tổng thể nghiêng giảm. Wyckoff: khung tháng phân phối, pha D; khung tuần giảm giá (markdown), pha E (đã rời vùng phân phối); khung ngày giảm giá (markdown), pha E (đã rời vùng tái phân phối) — đọc chính ở khung tuần. Khung tuần: vùng phân phối 56,03–78,15 từ 12/1/2026, giá đã rời vùng — pha E, đang giảm giá (markdown) từ 23/11/2026. Mẫu hình: vai – đầu – vai khung tháng đã xác nhận (mốc xác nhận 57,17, vô hiệu 65,65). Giai đoạn Weinstein 4 từ 23/11/2026, Mansfield RS −9,61; RS 1M 21, RS 52W 53; so với VN-Index yếu hơn 11,28% trong 26 tuần. Biến động: ATR14 ngày 0,98 (1,97% giá, mức bình thường); thanh khoản trung bình 20 phiên 255,1 tỷ đồng; khối ngoại ròng 20 phiên −1050,1 tỷ đồng. Vùng hội tụ gần nhất: kháng cự 54,70–55,25 (5 phương pháp: hỗ trợ/kháng cự, số tròn, trung bình động, Fibonacci, VWAP neo).",
     "bullets": [
       "Khung tháng: Giá 49,70 dưới SMA10 58,78, dưới SMA20 59,34, SMA20 đi xuống 1,94% trong 6 tháng; đỉnh sau thấp hơn đỉnh trước, đáy sau thấp hơn đáy trước — xu hướng giảm.",
       "Khung tuần: Giá 49,70 dưới SMA10 54,03, dưới SMA40 58,13, dưới SMA200 58,55, SMA200 đi lên 0,75% trong 10 tuần; đỉnh sau thấp hơn đỉnh trước, đáy sau thấp hơn đáy trước — xu hướng giảm.",
       "Khung ngày: Giá 49,70 dưới SMA20 52,21, dưới SMA50 55,16, dưới SMA200 58,76, SMA200 đi xuống 3,06% trong 20 phiên; đỉnh sau thấp hơn đỉnh trước, đáy sau thấp hơn đáy trước — xu hướng giảm.",
-      "Wyckoff: Khung tuần: vùng giao dịch 56,03–78,15 từ 12/1/2026, phân phối, pha E — giá đã rời vùng, đang markdown. Sự kiện: BC 12/1/2026 (78,15, KL ×4,04), AR 23/3/2026 (56,03, KL ×0,90), Spring 20/7/2026 (52,60, KL ×0,93), SOW 2/11/2026 (53,60, KL ×1,86), LPSY 9/11/2026 (54,70, KL ×0,74).",
-      "Nếu giá đóng cửa trên 51,20 (vùng đỉnh/đáy cũ 4/2025 · 3 lần chạm · khung tháng) thì giá lấy lại mốc 51,20 nhưng chuỗi đỉnh thấp dần của khung ngày chỉ bị phá khi vượt đỉnh dao động 54,70 (11/11/2026); kháng cự kế tiếp 52,60 (đáy dao động 7/2026 · 5 lần chạm · khung tháng).",
-      "Nếu giá đóng cửa trên đỉnh dao động 54,70 của khung ngày (11/11/2026) thì chuỗi đỉnh thấp dần bị phá — tín hiệu đảo chiều đầu tiên của khung ngày.",
-      "Nếu giá đóng cửa dưới 48,95 (đáy thấp nhất 3 năm 23/11/2026 · khung tuần) thì xu hướng giảm nối dài, giá lập đáy mới; hỗ trợ kế tiếp 48,23 (đỉnh dao động 8/2022 · 5 lần chạm · khung tháng).",
+      "Wyckoff khung tháng: Khung tháng: vùng phân phối 56,03–78,15 từ 1/2026, đang ở pha D (cung chiếm ưu thế, giá tiến về biên dưới) từ 11/2026. Tiếp theo: Pha E khi giá rời hẳn vùng: đóng cửa dưới 47,63 sau nhịp hồi yếu dưới 56,03 (LPSY); đóng cửa lại trên 56,03 là quay về vùng.",
+      "Wyckoff khung tuần: Khung tuần: vùng phân phối 56,03–78,15 từ 12/1/2026, giá đã rời vùng — pha E, đang giảm giá (markdown) từ 23/11/2026. Tiếp theo: Chu kỳ tiếp theo là tích luỹ: cần cao trào bán (SC) với khối lượng lớn rồi nhịp phục hồi tự động (AR) mới mở vùng tích luỹ.",
+      "Wyckoff khung ngày: Khung ngày: vùng tái phân phối 56,00–61,00 từ 18/9/2026, giá đã rời vùng — pha E, đang giảm giá (markdown) từ 18/11/2026. Tiếp theo: Chu kỳ tiếp theo là tích luỹ: cần cao trào bán (SC) với khối lượng lớn rồi nhịp phục hồi tự động (AR) mới mở vùng tích luỹ.",
+      "Chu kỳ khung tháng: Khung tháng: các đáy lớn cách nhau trung vị 13 tháng, các đỉnh lớn 19 tháng; nhịp giảm hiện tại từ đỉnh 78,15 (1/2026) đã kéo dài 10 tháng, bằng 5,00 lần độ dài trung vị của các nhịp giảm trước.",
+      "Chu kỳ khung tuần: Khung tuần: các đáy lớn cách nhau trung vị 29 tuần, các đỉnh lớn 24 tuần; nhịp giảm hiện tại từ đỉnh 61,40 (24/8/2026) đã kéo dài 14 tuần, bằng 1,56 lần độ dài trung vị của các nhịp giảm trước.",
+      "Chu kỳ khung ngày: Khung ngày: các đáy lớn cách nhau trung vị 69 phiên, các đỉnh lớn 57 phiên; nhịp giảm hiện tại từ đỉnh 61,40 (27/8/2026) đã kéo dài 63 phiên, bằng 2,42 lần độ dài trung vị của các nhịp giảm trước.",
+      "Mẫu hình vai – đầu – vai (khung tháng, đã xác nhận): Vai trái 69.51, đầu 78.15, vai phải 65.65; viền cổ qua 55.54 và 56.03, hôm nay ở 57.34; sau nhịp tăng 35.8%.",
+      "Nếu giá đóng cửa trên 51,20 (đáy dao động 8/4/2025 · 2 lần chạm · khung tuần) — vùng hội tụ 2 phương pháp thì giá lấy lại mốc 51,20 nhưng chuỗi đỉnh thấp dần của khung ngày chỉ bị phá khi vượt đỉnh dao động 54,70 (11/11/2026); kháng cự kế tiếp 52,60 (vùng đỉnh/đáy cũ 7/2026 · 6 lần chạm · khung tháng).",
+      "Nếu giá đóng cửa trên đỉnh dao động 54,70 của khung ngày (11/11/2026) — vùng hội tụ 5 phương pháp thì chuỗi đỉnh thấp dần bị phá — tín hiệu đảo chiều đầu tiên của khung ngày; kháng cự kế tiếp 56,03 (đáy dao động 3/2026 · 5 lần chạm · khung tháng).",
+      "Nếu giá đóng cửa dưới 48,95 (đáy thấp nhất 3 năm 23/11/2026 · khung tuần) thì xu hướng giảm nối dài, giá lập đáy mới; hỗ trợ kế tiếp 48,23 (đỉnh dao động 8/2022 · 7 lần chạm · khung tháng).",
       "Nếu giá dao động giữa 48,95 và 51,20 thì chưa có tín hiệu mới; cấu trúc hiện tại giữ nguyên cho tới khi một trong hai mốc bị phá.",
       "Mốc vô hiệu: Đóng cửa trên đỉnh dao động gần nhất của khung ngày 54,70 (11/11/2026) — chuỗi đỉnh thấp dần bị phá, đọc giảm không còn đúng."
     ]

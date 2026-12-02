@@ -3,7 +3,7 @@
  * which combines them. Any agent can find the latest analysis of a symbol here without knowing who ran it
  * (user 2026-11-30: "make the data access for the agent reading and working").
  *
- *   content/stocks/<SYM>/<DATE>/ta.json + ta.md   technical analysis, schema "stock-ta/1"
+ *   content/stocks/<SYM>/<DATE>/ta.json + ta.md   technical analysis, schema "stock-ta/2"
  *   content/stocks/<SYM>/<DATE>/fa.json + fa.md   fundamental analysis, schema "stock-fa/1"
  *   content/stocks/<SYM>/latest.json              {symbol, ta: {date, json, md, generatedAt, summary}, fa: {…}}
  *   content/stocks/index.json                     {updatedAt, symbols: {<SYM>: {ta: <date>, fa: <date>}}}
@@ -23,7 +23,7 @@ export const STOCKS_DIR = 'content/stocks';
 export const CACHE_DIR = '.stock-cache';
 export const OUT_DIR = 'out/stocks';
 export const KINDS = ['ta', 'fa'];
-export const SCHEMAS = {ta: 'stock-ta/1', fa: 'stock-fa/1'};
+export const SCHEMAS = {ta: 'stock-ta/2', fa: 'stock-fa/1'};
 
 export const abs = (rel) => resolve(ROOT, rel);
 const readJson = (rel) => JSON.parse(readFileSync(abs(rel), 'utf8'));

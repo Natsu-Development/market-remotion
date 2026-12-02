@@ -122,7 +122,9 @@ const BUILTIN_EXEMPT = [
 const exemptPatterns = () => {
   const rules = tryJson('.claude/skills/market-review/rules.json');
   const fromRules = (rules?.claims?.factsExemptions ?? []).map((e) => e.pattern);
-  const method = ['\\bTB\\s?20\\b', '\\b52\\s?tuần\\b', '\\b20\\s?phiên\\b'];
+  // "nhịp 2" is the method's own words (rolesOf case downtrend-break, user 2026-10-22: "đợi cổ phiếu tạo nền ở nhịp 2"), not a
+  // measured figure: before 2026-12-02 it only passed when some number happened to round to 2 (a break 2 sessions old).
+  const method = ['\\bTB\\s?20\\b', '\\b52\\s?tuần\\b', '\\b20\\s?phiên\\b', '\\bnhịp\\s?\\d\\b'];
   return [...new Set([...(fromRules.length ? fromRules : BUILTIN_EXEMPT), ...method])].map((p) => new RegExp(p, 'giu'));
 };
 const decimals = (s) => (/[.,]/.test(s) ? s.split(/[.,]/)[1].length : 0);

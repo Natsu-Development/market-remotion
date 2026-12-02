@@ -233,6 +233,19 @@ const panelText = (vis) => {
       for (const e of vis.events ?? []) p.push(`mốc ${esc(e.t)}: ${esc(e.label ?? '')}`);
       break;
     }
+    // stock-video's drawn panels (2026-12-02): what each beat lights, every printed string as the panel prints it.
+    case 'wyckoff':
+      for (const m of vis.now ?? []) p.push(`beat ${m.beat + 1} · ${esc(m.tfLabel)}: ${esc(m.label)}`);
+      for (const e of vis.emphasis ?? []) p.push(`beat ${e.beat + 1}: sáng ${esc(e.part)}${e.until != null ? ` tới beat ${e.until + 1}` : ''}`);
+      break;
+    case 'football':
+      p.push(`${esc(vis.price?.label)} · ${esc(vis.price?.text)} · ${esc(vis.unit)}`);
+      for (const r of vis.rows ?? []) p.push(`beat ${r.beat + 1} · ${esc(r.label)}${r.weight ? ` (${esc(r.weight)})` : ''}: ${r.loText === r.hiText ? esc(r.loText) : `${esc(r.loText)}–${esc(r.hiText)}`}${r.baseText ? ` · cơ sở ${esc(r.baseText)}` : ''}`);
+      if (vis.blend) p.push(`beat ${vis.blend.beat + 1} · ${esc(vis.blend.label)}: ${esc(vis.blend.loText)}–${esc(vis.blend.hiText)}`);
+      break;
+    case 'waterfall':
+      p.push(`${(vis.steps ?? []).map((st) => `${esc(st.label)} ${esc(st.text)}${st.note ? ` (${esc(st.note)})` : ''}`).join(' → ')} · ${esc(vis.unit)}`);
+      break;
     default: break;
   }
   return p;

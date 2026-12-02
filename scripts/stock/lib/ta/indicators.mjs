@@ -127,3 +127,93 @@ export const lastValue = (series) => {
 };
 
 export const round = (n, dp = 2) => (n == null || !Number.isFinite(n) ? null : Math.round(n * 10 ** dp) / 10 ** dp);
+
+// ------------------------------------------------------------------ stock-ta/2 additions
+
+/** Population standard deviation of the last n values (aligned, null before n). */
+export const stdev = (values, n) => {
+  const m = sma(values, n);
+  return values.map((_, i) => {
+    if (m[i] == null) return null;
+    let s = 0;
+    for (let k = i - n + 1; k <= i; k++) s += (values[k] - m[i]) ** 2;
+    return Math.sqrt(s / n);
+  });
+};
+
+/**
+ * Wilder's ADX / +DI / −DI (14). ADX's first value is the mean of the first n DX values, then Wilder smoothing — the
+ * StockCharts / TradingView form. Aligned series.
+ */
+export const adx = (bars, n = 14) => {
+  const N = bars.length;
+  const tr = trueRange(bars);
+  const pDM = new Array(N).fill(0);
+  const mDM = new Array(N).fill(0);
+  for (let i = 1; i < N; i++) {
+    const up = bars[i].h - bars[i - 1].h;
+    const dn = bars[i - 1].l - bars[i].l;
+    pDM[i] = up > dn && up > 0 ? up : 0;
+    mDM[i] = dn > up && dn > 0 ? dn : 0;
+  }
+  const plusDi = new Array(N).fill(null);
+  const minusDi = new Array(N).fill(null);
+  const dx = new Array(N).fill(null);
+  const out = new Array(N).fill(null);
+  if (N <= 2 * n) return {adx: out, plusDi, minusDi};
+  let sTR = 0, sP = 0, sM = 0;
+  for (let i = 1; i <= n; i++) { sTR += tr[i]; sP += pDM[i]; sM += mDM[i]; }
+  for (let i = n; i < N; i++) {
+    if (i > n) { sTR = sTR - sTR / n + tr[i]; sP = sP - sP / n + pDM[i]; sM = sM - sM / n + mDM[i]; }
+    plusDi[i] = sTR ? (100 * sP) / sTR : 0;
+    minusDi[i] = sTR ? (100 * sM) / sTR : 0;
+    const s = plusDi[i] + minusDi[i];
+    dx[i] = s ? (100 * Math.abs(plusDi[i] - minusDi[i])) / s : 0;
+  }
+  let a = 0;
+  for (let i = n; i < 2 * n; i++) a += dx[i];
+  a /= n;
+  out[2 * n - 1] = a;
+  for (let i = 2 * n; i < N; i++) { a = (a * (n - 1) + dx[i]) / n; out[i] = a; }
+  return {adx: out, plusDi, minusDi};
+};
+
+/** On-balance volume (Granville): cumulative volume signed by the close-to-close change. */
+export const obv = (bars) => {
+  const out = [0];
+  for (let i = 1; i < bars.length; i++) out.push(out[i - 1] + Math.sign(bars[i].c - bars[i - 1].c) * (bars[i].v ?? 0));
+  return out;
+};
+
+/** Close location value × volume per bar (Chaikin's money flow volume). */
+export const moneyFlowVolume = (bars) => bars.map((b) => (b.h === b.l ? 0 : (((b.c - b.l) - (b.h - b.c)) / (b.h - b.l)) * (b.v ?? 0)));
+
+/** Chaikin's accumulation/distribution line. */
+export const adLine = (bars) => {
+  const mfv = moneyFlowVolume(bars);
+  const out = [];
+  for (let i = 0; i < bars.length; i++) out.push((out[i - 1] ?? 0) + mfv[i]);
+  return out;
+};
+
+/** Chaikin Money Flow over n bars, at bar i (default the last). */
+export const cmf = (bars, n = 20, i = bars.length - 1) => {
+  if (i - n + 1 < 0) return null;
+  const mfv = moneyFlowVolume(bars.slice(i - n + 1, i + 1));
+  const vol = bars.slice(i - n + 1, i + 1).reduce((s, b) => s + (b.v ?? 0), 0);
+  return vol ? mfv.reduce((s, x) => s + x, 0) / vol : null;
+};
+
+/** Percentile rank (0..100) of x among the non-null values of xs (share at or below x). */
+export const pctRank = (xs, x) => {
+  const v = xs.filter((y) => y != null && Number.isFinite(y));
+  if (!v.length || x == null) return null;
+  return (v.filter((y) => y <= x).length / v.length) * 100;
+};
+
+export const median = (xs) => {
+  const v = xs.filter((y) => y != null && Number.isFinite(y)).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+};

@@ -1,11 +1,12 @@
 {
-  "$comment": "Contract of the fundamental-analysis skill (CANSLIM scorecard + valuation of one stock). Read by scripts/stock/fa.mjs, scripts/stock/fa-report.mjs and scripts/stock/lib/fa/*. Every threshold and assumption that decides a verdict lives here, so a changed number is a visible decision, not a code edit. Changing a number here changes what the JSON, the PDF and the stock video say: that is the user's decision.",
-  "method": "fundamental-analysis/1",
+  "$comment": "Contract of the fundamental-analysis skill (fundamental-analysis/2, 2026-12-02: analyst's valuation on the full financial statements — FCFE, FCFF, residual income, justified P/B and P/E, peers, own history — plus earnings/cash quality and bank income lines; CANSLIM removed at the user's request 2026-12-01). Read by scripts/stock/fa.mjs, scripts/stock/fa-report.mjs and scripts/stock/lib/fa/*. Every threshold and assumption that decides a verdict lives here, so a changed number is a visible decision, not a code edit. Changing a number here changes what the JSON, the PDF and the stock video say: that is the user's decision.",
+  "method": "fundamental-analysis/2",
   "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
   "source": {
     "name": "VNDirect finfo",
     "base": "https://api-finfo.vndirect.com.vn/v4",
-    "_why": "Public, GET, no auth (probed 2026-11-30). Ratios by quarter end since ~2017, daily P/E and P/B since 2017-12-15. SSI fiin is behind a block page, KBS returns no route, TCBS is behind Cloudflare (CLAUDE.md). The user's terminal (zionle.io.vn) carries prices, RS and signals but no fundamentals — it is read only for RS (CANSLIM L), from the cached universe of the session."
+    "_why": "Public, GET, no auth (probed 2026-11-30). Ratios by quarter end since ~2017, daily P/E and P/B since 2017-12-15. SSI fiin is behind a block page, KBS returns no route, TCBS is behind Cloudflare (CLAUDE.md). The user's terminal (zionle.io.vn) carries prices, RS and signals but no fundamentals — it is read only for RS (CANSLIM L), from the cached universe of the session.",
+    "_statements": "Full statements (balance sheet, income, cash flow) since 2008 come from the same public API: /v4/financial_statements?q=code:<SYM>~reportType:QUARTER|ANNUAL~modelType:<m> (consolidated; checked 2026-12-01: FPT Q3/2026 parent profit 2.723,1 tỷ = NET_PROFIT_QR). Model types per template in scripts/stock/lib/fa/statements.mjs (company 1/2/3, bank 101/102/103, broker 89/90/91, insurer 411/412/413); the AGM plan is reportType ESTIMATION, model 33; CAR is the yearly ratio BANK_CAR_AQ."
   },
   "history": {
     "quarters": 16,
@@ -155,73 +156,6 @@
     ],
     "_bankRevenue": "A bank's NET_SALES is its net interest income (VCB 9M/2026: NET_SALES_YD 57.179 tỷ = OPERATING_INCOME_YD 72.983 tỷ × INTEREST_INCOME_RATIO_YD 0,783). Its revenue line is total operating income, rebuilt per quarter from OPERATING_INCOME_YD (Q1 = YTD, later quarters = YTD minus the previous quarter end of the same year)."
   },
-  "canslim": {
-    "_why": "O'Neil's seven letters, measured with what VNDirect and the user's terminal expose. Verdicts: pass / warn / fail / na (no data). The thresholds are O'Neil's where the data matches his (25 % quarterly and annual growth, ROE 17 %, RS 80, within 15 % of the high); the warn band is a VN-market cushion. A = net profit, not EPS: Vietnamese issuers pay stock dividends almost every year and VNDirect's EPS history is not restated, so a 3-year EPS growth understates the business (VCB 30/9/2026: EPS 3y −3,5 %/yr vs net profit +7,7 %/yr on +50 % more shares). The quarterly C compares the same year's share base, so VNDirect's quarterly EPS growth equals profit growth there.",
-    "C": {
-      "name": "Lợi nhuận quý gần nhất",
-      "passPct": 25,
-      "warnPct": 15,
-      "salesPassPct": 20,
-      "_sales": "Sales growth is evidence, not a gate: a bank's 'net sales' is total operating income."
-    },
-    "A": {
-      "name": "Tăng trưởng lợi nhuận năm",
-      "growthPassPct": 25,
-      "growthWarnPct": 15,
-      "roePassPct": 17,
-      "roeWarnPct": 12,
-      "years": 3
-    },
-    "N": {
-      "name": "Giá so với đỉnh 52 tuần",
-      "passWithinPct": 15,
-      "warnWithinPct": 25,
-      "_note": "New products, new management and other news cannot be read from ratios: the criterion carries a 'cần người đọc' note."
-    },
-    "S": {
-      "name": "Cung cầu cổ phiếu",
-      "udPass": 1.2,
-      "udWarn": 0.9,
-      "sessions": 50,
-      "esopWarnPct": 2,
-      "issueWarnPct": 10,
-      "_why": "O'Neil's supply and demand read on the tape: total volume of up sessions over total volume of down sessions in the last 50 sessions (SSI bars). Share issues (SHARES_ISSUE_PCT, ESOP_PCT) are evidence: a stock dividend adds shares without diluting value, a cash issue or ESOP above the cap does."
-    },
-    "L": {
-      "name": "Dẫn dắt hay tụt hậu",
-      "passRs": 80,
-      "warnRs": 70,
-      "field": "rs_52w",
-      "_why": "The terminal's RS rating over 52 weeks (the user's own screener), read from .review-cache/<DATE>-universe.json; RS 3M and 1M ride along as evidence."
-    },
-    "I": {
-      "name": "Tổ chức và khối ngoại",
-      "passChangePp": 0.5,
-      "failChangePp": -0.5,
-      "quarters": 4,
-      "_why": "Fund holdings are not exposed; foreign ownership is the institutional money VNDirect reports per quarter. Its change over 4 quarters, in percentage points; state ownership is context, not a signal."
-    },
-    "M": {
-      "name": "Xu hướng thị trường",
-      "pass": [
-        "CONFIRMED_UPTREND"
-      ],
-      "warn": [
-        "UNDER_PRESSURE"
-      ],
-      "fail": [
-        "RALLY_ATTEMPT",
-        "CORRECTION"
-      ],
-      "dangerAt": 5,
-      "_why": "The market-review state machine of the same session (content/review-daily.facts.json, or the weekly pack): O'Neil buys only in a confirmed uptrend. A confirmed uptrend with 5+ distribution days (the user's danger level) is a warn."
-    },
-    "overall": {
-      "strong": 6,
-      "partial": 4,
-      "_why": "Seven letters: 6+ pass with M passing = đạt CANSLIM; 4–5 = đạt một phần; fewer = chưa đạt."
-    }
-  },
   "valuation": {
     "windowsYears": [
       1,
@@ -253,7 +187,8 @@
         "equityPremiumPct": 10,
         "_why": "The r of the note on the justified-P/B page is printed from these two numbers (review 2026-12-01: no hard-coded 3% in the PDF). Keep costOfEquityPct = bondYieldPct + equityPremiumPct."
       },
-      "_roeAxis": "Review 2026-12-01: ROE is the shakiest input, so justifiedPb.roeAxis prices the P/B at three ROE readings at the base r and g: normalised (the exceptional quarter of pe.ttmSkew swapped for the mean of the other three — ROE × normalizedTtm / ttm), the average of the last 12 quarterly ROE readings, and the trailing four quarters. When a quarter skews the TTM, justifiedPb.normalized holds the normalised value and verdict.vsRoe reads its zone on it (basis \"normalized\"); both readings stay in the json."
+      "_roeAxis": "Review 2026-12-01: ROE is the shakiest input, so justifiedPb.roeAxis prices the P/B at three ROE readings at the base r and g: normalised (the exceptional quarter of pe.ttmSkew swapped for the mean of the other three — ROE × normalizedTtm / ttm), the average of the last 12 quarterly ROE readings, and the trailing four quarters. When a quarter skews the TTM, justifiedPb.normalized holds the normalised value and verdict.vsRoe reads its zone on it (basis \"normalized\"); both readings stay in the json.",
+      "_legacy": "Until fundamental-analysis/2 the justified P/B used costOfEquityPct 13 / growthPct 6 for every stock. Since 2026-12-02 valuation.justifiedPb is computed at the stock's own cost of equity (costOfCapital) and terminal growth; these two numbers are kept only so an old fa.json can be read."
     },
     "zoneWords": {
       "low": "thấp",
@@ -367,5 +302,77 @@
       "toiProfitGapPts": 20
     },
     "_why": "Review 2026-12-01 (VCB Q3/2026: thu nhập hoạt động +40,9% but profit +0,1%, credit cost 0,28% → 0,58% in one quarter, NPL 0,61% → 0,71%, coverage 279% → 243%): a bank's asset quality is read quarter on quarter too. Flags (fa.assetQuality.qoq): credit cost (VNDirect DOUBTFUL_EXPENSES_TO_LOANS_TR_AVG5Q, trailing 4 quarters) at least 1,5× the previous quarter, NPL up 0,1 point or more, coverage down 20 points or more; and when operating income YoY beats profit YoY by more than 20 points, one sentence points at costs and provisions. A flagged NPL or coverage is not listed as a strength."
+  },
+  "costOfCapital": {
+    "rfPct": 4.5,
+    "rfAsOf": "2026-11-13",
+    "rfSource": "Lợi suất trái phiếu Chính phủ Việt Nam 10 năm 4,46–4,61% giữa tháng 11/2026 (ADB AsianBondsOnline; HNX qua Stockbiz)",
+    "erpPct": 8.13,
+    "erpAsOf": "2026-01-05",
+    "erpSource": "Damodaran, Country Risk Premiums (cập nhật 5/1/2026): Việt Nam Ba2, phần bù rủi ro quốc gia 3,90%, tổng phần bù cổ phiếu 8,13%",
+    "beta": {
+      "weight": 0.67,
+      "floor": 0.6,
+      "cap": 1.6,
+      "fallback": 1,
+      "_why": "VNDirect's BETA, Blume-adjusted toward 1 (0,67·β + 0,33) and kept within 0,6–1,6: a raw beta of a thinly traded or state-held stock understates its risk."
+    },
+    "taxPct": 20,
+    "terminalGrowthPct": 4,
+    "terminalRoeSpreadPts": 2,
+    "stage1Years": 5,
+    "stage1GrowthCapPct": 20,
+    "fadeYears": 10,
+    "_why": "Cost of equity per stock by CAPM (r = rf + β_adj × ERP), replacing the 13% every stock got (built on a 3% bond yield). Terminal growth 4% stays below rf; in the terminal stage a business reinvests g / ROE_T with ROE_T = r + 2 points (a lasting but modest edge), and residual income fades to that ROE over 10 years — the same terminal economics in FCFE, FCFF and RIM, so the methods disagree only where their inputs do. Refresh rf and ERP when they move (their dates are printed)."
+  },
+  "models": {
+    "weights": {
+      "corporate": {
+        "fcfe": 30,
+        "fcff": 25,
+        "rim": 20,
+        "valueDriverPe": 15,
+        "peers": 10,
+        "gordonPb": 0,
+        "history": 0
+      },
+      "bank": {
+        "rim": 45,
+        "gordonPb": 35,
+        "peers": 20,
+        "valueDriverPe": 0,
+        "history": 0
+      },
+      "securities": {
+        "rim": 50,
+        "gordonPb": 25,
+        "peers": 25,
+        "valueDriverPe": 0,
+        "history": 0
+      },
+      "insurance": {
+        "rim": 50,
+        "gordonPb": 25,
+        "peers": 25,
+        "valueDriverPe": 0,
+        "history": 0
+      }
+    },
+    "peerFitMinR2": 0.3,
+    "nearPct": 10,
+    "_why": "Approved plan 2026-12-01 (https://claude.ai/artifact/JHGtNuZ8AcjRbpUv4dFFwY): each method gives a range from its own sensitivity grid; the blend ('vùng giá trị nội tại tổng hợp') is the weighted low / base / high of the methods that apply, weights renormalised over them. FCFE and FCFF do not apply to financials (their cash flows are their raw material); the stock's own 5-year band and the justified P/B of a company are shown as context with weight 0. A method that does not apply (loss, negative free cash flow, a peer fit with R² under 0,3) drops out with its reason in valuation.models[].why."
+  },
+  "quality": {
+    "piotroskiStrong": 7,
+    "piotroskiWeak": 3,
+    "altman": {
+      "safe": 5.85,
+      "distress": 4.35
+    },
+    "beneishFlag": -1.78,
+    "divergence": {
+      "revenueDownPct": 10
+    },
+    "_why": "Company quality (lib/fa/quality.mjs): Piotroski F (Piotroski 2000), Altman Z'' with the emerging-market constant (Altman 2005: > 5,85 safe, < 4,35 distress), Beneish M (Beneish 1999: > −1,78 the profile of firms that overstated earnings — a screen, never a conclusion), CFO/profit and accruals, working-capital days. A revenue fall of 10% or more while profit rises is flagged to read the notes (FPT 2026: quarterly revenue −25 to −27% YoY, profit up)."
   }
 }

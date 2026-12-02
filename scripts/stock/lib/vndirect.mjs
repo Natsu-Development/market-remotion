@@ -86,6 +86,14 @@ export const peersOn = (sym, name, symbols, date, itemCodes, opt) =>
 export const peersOnByRatio = (sym, name, symbols, date, ratioCodes, opt) =>
   cached(sym, name, `/ratios?q=code:${list(symbols)}~reportDate:${date}~ratioCode:${list(ratioCodes)}&size=${symbols.length * ratioCodes.length + 20}`, opt);
 
+/**
+ * Financial statements of one model type and report type (QUARTER | ANNUAL | ESTIMATION = the AGM plan), fiscal dates
+ * from `since` on, newest first: rows {code, itemCode, reportType, modelType, numericValue (đồng), fiscalDate}. Model
+ * types per template: scripts/stock/lib/fa/statements.mjs MODELS. `name` keys the cache (include the session date).
+ */
+export const statements = (sym, name, modelType, reportType, {since = null, ...opt} = {}) =>
+  cached(sym, name, `/financial_statements?q=code:${encodeURIComponent(sym)}~reportType:${reportType}~modelType:${modelType}${since ? `~fiscalDate:gte:${since}` : ''}&sort=fiscalDate:desc&size=9000`, opt);
+
 /** Rows → {reportDate → {ratioCode → value}}. */
 export const byDate = (rows) => {
   const out = {};
@@ -103,3 +111,11 @@ export const seriesOf = (rows, ratioCode) => (rows ?? [])
   .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 
 export const isQuarterEnd = (d) => /-(03-31|06-30|09-30|12-31)$/.test(String(d ?? ''));
+
+/**
+ * Daily foreign trading of `sym` (technical-analysis, stock-ta/2): rows {code, type, tradingDate, floor, buyVal, sellVal,
+ * netVal (đồng), buyVol, sellVol, netVol (shares), totalRoom, currentRoom (shares)} from `from` to `to`, newest first.
+ * Public GET `/v4/foreigns` (probed 2026-12-01: VCB holds ~2060 sessions). Cached per session date `to`.
+ */
+export const foreignsOf = (sym, from, to, opt) =>
+  cached(sym, `foreigns-${to}`, `/foreigns?q=code:${encodeURIComponent(sym)}~tradingDate:gte:${from}~tradingDate:lte:${to}&sort=tradingDate:desc&size=400`, opt);

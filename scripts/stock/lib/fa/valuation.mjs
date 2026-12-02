@@ -220,7 +220,7 @@ const statOut = (s) => (s ? {n: s.n, mean: r2(s.mean), sd: r2(s.sd), min: r2(s.m
  *   close                 the session close, thousand VND
  *   epsTtm / bvps         VND
  */
-export const valuationOf = ({asOf, close, epsTtm, bvps, peSeries, pbSeries, template, roePct, peers = null, vndirect = {}, quarters = [], R = rules()}) => {
+export const valuationOf = ({asOf, close, epsTtm, bvps, peSeries, pbSeries, template, roePct, peers = null, vndirect = {}, quarters = [], coc = null, R = rules()}) => {
   const V = R.valuation;
   const primary = R.templates.primaryMultiple[template] ?? 'pe';
   const peNow = isNum(close) && isNum(epsTtm) && epsTtm > 0 ? (close * 1000) / epsTtm : null;
@@ -272,7 +272,12 @@ export const valuationOf = ({asOf, close, epsTtm, bvps, peSeries, pbSeries, temp
   const zones = zonesOf(band, primary, prim.current).map((z) => Object.fromEntries(Object.entries(z).map(([k, v]) => [k, typeof v === 'number' ? r2(v) : v])));
   const here = zones.find((z) => z.current) ?? null;
   const st = prim.stats[`y${V.primaryWindowYears}`];
-  const JP = V.justifiedPb;
+  // fundamental-analysis/2: the stock's own cost of equity (CAPM, rules.costOfCapital) and the terminal growth of every
+  // model, ±1 point around each; the fixed 13% / 6% of /1 stays only as the fallback when no `coc` is given.
+  const JP = coc ? {
+    costOfEquityPct: coc.costOfEquityPct, growthPct: coc.terminalGrowthPct,
+    sensitivity: {costOfEquityPct: [-1, 0, 1].map((d) => round(coc.costOfEquityPct + d, 2)), growthPct: [-1, 0, 1].map((d) => coc.terminalGrowthPct + d)},
+  } : V.justifiedPb;
   const jpAt = (roe, sensitivity = null) => justifiedPb({roePct: roe, bvps, currentPb: pbNow, costOfEquityPct: JP.costOfEquityPct, growthPct: JP.growthPct, sensitivity});
   const jp = jpAt(roePct, JP.sensitivity);
   // The same ROE without the exceptional quarter (pe.ttmSkew): justified P/B on it, and an ROE axis beside the r×g

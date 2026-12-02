@@ -1,102 +1,112 @@
 ---
-description: Phân tích CƠ BẢN một mã cổ phiếu — CANSLIM (bảy chữ của O'Neil, đo bằng số liệu thật) và ĐỊNH GIÁ theo P/E, P/B so với chính lịch sử 1/3/5 năm của mã (dải trung bình ± 1 độ lệch chuẩn → vùng định giá thấp / hợp lý / cao kèm giá tương ứng), P/B hợp lý theo ROE, so sánh nhóm ngành, cùng ROE, ROA, tăng trưởng lợi nhuận quý/năm, chất lượng tài sản (ngân hàng: NIM, nợ xấu, bao phủ nợ xấu, chi phí tín dụng), cổ tức. Ghi content/stocks/<MÃ>/<ngày>/fa.json (schema stock-fa/1, cho agent khác đọc) + fa.md, và xuất PDF phân tích cơ bản (A4, tiếng Việt). Dùng khi người dùng muốn phân tích cơ bản, định giá, CANSLIM, P/E P/B ROE ROA của một mã, báo cáo PDF về một mã, hoặc khi skill stock-video cần phần cơ bản. KHÔNG làm video (đó là stock-video), KHÔNG phân tích kỹ thuật (technical-analysis) và KHÔNG gọi giá mua bán hay giá mục tiêu.
-argument-hint: "<MÃ> [--date=YYYY-MM-DD] [--refresh] [--print] [--pdf]"
+description: Phân tích CƠ BẢN một mã cổ phiếu như một chuyên viên phân tích — đọc TRỌN báo cáo tài chính (cân đối, kết quả kinh doanh, lưu chuyển tiền tệ từ 2008, hợp nhất, VNDirect công khai), rồi định giá bằng NHIỀU PHƯƠNG PHÁP: FCFE hai giai đoạn, FCFF theo WACC, thu nhập thặng dư (RIM), P/B hợp lý theo ROE, P/E theo ROE và tăng trưởng, trung vị nhóm, dải P/E–P/B 1/3/5 năm của chính mã — mỗi phương pháp một KHOẢNG giá trị nội tại theo mô hình, gộp thành vùng tổng hợp có trọng số theo loại doanh nghiệp, kèm "giá đang hàm ý gì" (reverse DCF / ROE hàm ý); chi phí vốn theo CAPM từng mã (lợi suất trái phiếu 10 năm + beta × phần bù rủi ro Damodaran); chất lượng lợi nhuận và bảng cân đối (DuPont 5 bước, Piotroski F, Altman Z'', Beneish M, dòng tiền so với lợi nhuận, vốn lưu động, nợ ròng/EBITDA); ngân hàng: cầu nối thu nhập (thu nhập hoạt động → chi phí → lợi nhuận trước dự phòng → dự phòng → lợi nhuận trước thuế), CIR, chi phí tín dụng, lợi suất tài sản, chi phí vốn, NIM, CAR; tiến độ kế hoạch năm. Ghi content/stocks/<MÃ>/<ngày>/fa.json (schema stock-fa/2) + fa.md, và xuất PDF phân tích cơ bản (A4, tiếng Việt). Dùng khi người dùng muốn phân tích cơ bản, định giá, P/E P/B ROE FCFE, chất lượng lợi nhuận, báo cáo PDF về một mã, hoặc khi stock-video cần phần cơ bản. KHÔNG làm video (stock-video), KHÔNG phân tích kỹ thuật (technical-analysis) và KHÔNG gọi giá mua bán hay giá mục tiêu. CANSLIM đã bỏ (người dùng 2026-12-01).
+argument-hint: "<MÃ> [--date=YYYY-MM-DD] [--refresh] [--print]"
 allowed-tools: Read, Write, Edit, Bash(node *), Bash(ls *), Bash(cat *), Bash(../video-factory/.venv/bin/python *)
 ---
 
 Phân tích cơ bản mã: `$1`
 
-Người dùng 2026-11-30: "Build for me the skill to analyze the stock basa on the CANSLIM, valuation the stock price base on the
-p/b, p/e, ROA, ROE, ..... (Fundamental Analysis)", "make the PDF file about the VCB stock (only FA)" và "i can use this pipeline
-on the future to make a video or make the data access for the agent reading and working". Skill này là phần CƠ BẢN; phần kỹ thuật
-là `technical-analysis`, video ghép hai phần là `/stock-video`. Đầu ra là DỮ LIỆU trước (`fa.json` cho agent đọc), bản đọc sau
-(`fa.md`, PDF cho người).
+Người dùng 2026-11-30 tạo skill ("analyze the stock … valuation the stock price base on the p/b, p/e, ROA, ROE"); 2026-12-01
+nâng cấp: "Enrich the 2 skill TA and FA, make it more detail as the expert finance follow the eval the price: P/E, ROE, FCFE,
+P/B, ..... (not need follow the CANSLIM)". Kế hoạch đã duyệt: https://claude.ai/artifact/JHGtNuZ8AcjRbpUv4dFFwY (bỏ CANSLIM ở mọi
+nơi; giá trị mỗi cổ phiếu in bằng nghìn đồng, gọi là "giá trị nội tại theo mô hình"). Phần kỹ thuật là `technical-analysis`, video
+ghép hai phần là `/stock-video`. Đầu ra là DỮ LIỆU trước (`fa.json` cho agent đọc), bản đọc sau (`fa.md`, PDF cho người).
 
-Luật, ngưỡng và giả định nằm ở [rules.json](rules.json); schema, nguồn và công thức ở [reference.md](reference.md). Đổi một con
-số trong rules.json là đổi điều JSON, PDF và video nói — đó là quyết định của người dùng.
+Luật, ngưỡng và giả định (kèm nguồn và ngày) ở [rules.json](rules.json); schema, nguồn, công thức ở [reference.md](reference.md).
+Đổi một con số trong rules.json là đổi điều JSON, PDF và video nói — đó là quyết định của người dùng.
 
 ## 1. Chạy
 
 ```bash
 node scripts/stock/fa.mjs VCB                       # phiên đã đóng gần nhất → content/stocks/VCB/<ngày>/fa.json + fa.md
-node scripts/stock/fa.mjs VCB --date=2026-11-30     # một phiên cụ thể
+node scripts/stock/fa.mjs VCB --date=2026-12-01     # một phiên cụ thể
 node scripts/stock/fa.mjs VCB --refresh             # bỏ cache, kéo lại mọi số
 node scripts/stock/fa.mjs VCB --print               # in luôn fa.md
-node scripts/stock/fa-report.mjs VCB                # PDF từ fa.json mới nhất → out/stocks/VCB/VCB-FA-<ngày>.pdf (+ .html)
-node --test 'scripts/stock/lib/fa/*.test.mjs'       # 18 test của phần thuần (mẫu báo cáo, bảng quý/năm, CAGR kép, quý đột biến, định giá, ROE chuẩn hóa, so với nhóm, chất lượng tài sản theo quý, CANSLIM, lint)
+node scripts/stock/fa-report.mjs VCB [--pages]      # PDF từ fa.json mới nhất → out/stocks/VCB/VCB-FA-<ngày>.pdf (+ PNG từng trang)
+ls scripts/stock/lib/fa/*.test.mjs | xargs node --test   # 30 test: bảng quý/năm, định giá lịch sử, báo cáo tài chính,
+                                                    # chất lượng, ngân hàng, từng mô hình định giá so với phép tính tay, lint
 ```
 
-Một mã chạy ~3 giây (≈ 12 GET tới VNDirect + 1 tới SSI), PDF ~1,5 giây. Chạy lại trong ngày dùng cache
-`.stock-cache/vndirect/<MÃ>/` (gitignore); `--refresh` khi nguồn vừa cập nhật (VNDirect thường cập nhật bội số ngày trễ 1–2 phiên,
-báo cáo quý vào cuối tháng sau quý).
+Một mã ~5 giây (≈ 20 GET tới VNDirect + 1 tới SSI), PDF ~2 giây. Chạy lại trong ngày dùng cache `.stock-cache/vndirect/<MÃ>/`
+(gitignore); `--refresh` khi nguồn vừa cập nhật.
 
-Sau khi chạy, ĐỌC `fa.md` (và PDF nếu có) trước khi dùng số: soi cột ±% có hợp lý không, ROE/NIM có nhảy bất thường không, vùng định
-giá có đúng phía không. Số lạ thì mở cache thô ở `.stock-cache/vndirect/<MÃ>/` đối chiếu — skill không tự sửa số của nguồn.
+Sau khi chạy, ĐỌC `fa.md`: tổng 4 quý của báo cáo phải bằng số của bộ chỉ số (fa.mjs in `!` khi lệch), các phương pháp lệch nhau
+nhiều thì đọc `valuation.models[].assumptions` xem vì sao, một quý đột biến (`pe.ttmSkew`) hay một ngành chu kỳ (`valuation.roe.basis
+= median5y`) đổi gì. Số lạ thì mở cache thô — skill không tự sửa số của nguồn.
 
 ## 2. Agent khác đọc thế nào
 
-- `content/stocks/<MÃ>/latest.json` → đường dẫn `fa.json`/`ta.json` mới nhất + một dòng tóm tắt; `content/stocks/index.json` liệt kê
-  mọi mã đã phân tích. Trong code: `readOutput(sym, 'fa')` của `scripts/stock/lib/store.mjs`.
-- Đọc `summary.text` trước (2–3 câu, mọi số trong đó là trường của json), rồi `canslim.criteria[]`, `valuation.verdict`,
-  `valuation.zones[]`, `profitability`, `quarters[0]`. Mỗi số có đơn vị trong tên khoá: `…Bn` tỷ đồng, `…Pct` phần trăm (17.61 =
-  17,61%), giá và biên vùng theo NGHÌN đồng (49.7 = 49.700đ, cùng đơn vị với terminal và TA), EPS/BVPS theo đồng.
-- `sources[]` ghi URL + giờ kéo của từng số; `valuation.pe.vndirect` / `pb.vndirect` là số VNDirect công bố cạnh số tính lại ở giá
-  đóng cửa của phiên.
+- `content/stocks/<MÃ>/latest.json` → `fa.json` mới nhất + tóm tắt; `content/stocks/index.json` liệt kê mọi mã. Trong code:
+  `readOutput(sym, 'fa')` của `scripts/stock/lib/store.mjs`.
+- Đọc `summary.text` trước, rồi `valuation.range` + `valuation.verdict.vsIntrinsic` (giá so với vùng tổng hợp), `valuation.reverse`
+  (giá đang hàm ý gì), `valuation.models[]` (từng phương pháp), `quality` (doanh nghiệp) hoặc `bank` (ngân hàng), `risks`.
+- Đơn vị nằm trong tên khoá: `…Bn` tỷ đồng, `…Pct` phần trăm (17.61 = 17,61%), giá và giá trị nội tại theo NGHÌN đồng (45.6 =
+  45.600đ), EPS/BVPS theo đồng; khối `statements` theo tỷ đồng (`statements.unit`).
 
 ## 3. Phương pháp — gọn
 
-**Mẫu báo cáo** (`profile.template`): ngân hàng / chứng khoán / bảo hiểm / doanh nghiệp, nhận theo bộ chỉ số VNDirect trả về
-(rules.templates). Bội số chính: P/B cho nhóm tài chính, P/E cho phần còn lại; cả hai luôn được tính và in.
+**Báo cáo tài chính** (`statements`): VNDirect `/v4/financial_statements`, hợp nhất, mô hình theo mẫu (doanh nghiệp 1/2/3, ngân
+hàng 101/102/103, chứng khoán 89/90/91, bảo hiểm 411/412/413), quý từ 6 năm trước, năm từ 2014; 4 quý gần nhất (TTM) = cộng dòng
+tiền/kết quả, số dư của quý gần nhất. Kế hoạch năm của đại hội cổ đông: reportType ESTIMATION, mô hình 33.
 
-**CANSLIM** (rules.canslim — mức "đạt" là của O'Neil, mức "cân nhắc" là vùng đệm cho Việt Nam):
+**Chi phí vốn** (`valuation.costOfCapital`, rules.costOfCapital): r = lợi suất TPCP 10 năm (4,5%, giữa 11/2026) + beta điều chỉnh
+(0,67·β + 0,33, kẹp 0,6–1,6) × phần bù cổ phiếu Việt Nam 8,13% (Damodaran 1/2026). Nợ: chi phí lãi vay / nợ vay, sau thuế. WACC
+theo vốn hóa và nợ vay sổ sách. Tăng trưởng dài hạn 4%; giai đoạn 1 năm năm, tăng trưởng = thấp nhất của ROE × tỷ lệ tái đầu tư,
+tăng trưởng lợi nhuận 3 năm và 20%.
 
-| Chữ | Đo bằng | Đạt |
-|---|---|---|
-| C | lợi nhuận ròng quý gần nhất so với cùng kỳ (= EPS quý, cùng nền cổ phiếu trong năm), kèm tăng tốc và doanh thu | ≥ 25% |
-| A | lợi nhuận ròng 4 quý, tăng trưởng KÉP 3 năm tự tính (KHÔNG dùng EPS năm: cổ tức bằng cổ phiếu làm EPS lịch sử lệch; KHÔNG dùng số "GR3YR" của VNDirect — trung bình cộng) + ROE | ≥ 25%/năm, ROE ≥ 17% |
-| N | giá so với đỉnh 52 tuần (nến SSI) — sản phẩm/lãnh đạo mới thì "cần người đọc" | cách đỉnh ≤ 15% |
-| S | khối lượng phiên tăng / phiên giảm trong 50 phiên; phát hành, ESOP là bằng chứng | ≥ 1,2 lần |
-| L | RS 52 tuần trên terminal của kênh (cache universe của phiên) | ≥ 80 |
-| I | thay đổi sở hữu khối ngoại trong 4 quý (nguồn không có dữ liệu quỹ trong nước) | ≥ +0,5 điểm % |
-| M | trạng thái thị trường của market-review cùng phiên (phiên phân phối / FTD) | Xu hướng tăng xác nhận |
+**ROE dùng để định giá** (`valuation.roe`): thấp hơn giữa ROE hiện tại (bỏ quý đột biến nếu có) và trung vị ROE 5 năm — ngành
+chu kỳ ở đỉnh (HPG 2026: 19,9% so với trung vị 11,1%) không được định giá như thể đỉnh kéo dài; EPS dùng cùng nền đó.
 
-6/7 trở lên VÀ M đạt = "đạt CANSLIM"; 4–5 = "đạt một phần"; ít hơn = "chưa đạt".
+**Các phương pháp** (`valuation.models[]`, mỗi cái một khoảng từ lưới độ nhạy của chính nó):
 
-**Định giá** (rules.valuation): P/E và P/B hằng ngày của VNDirect từ 12/2017; thống kê 1/3/5 năm (trung bình, độ lệch chuẩn, trung vị,
-thấp/cao nhất kèm ngày, phân vị của hiện tại). Dải 5 năm = trung bình ± 1 độ lệch chuẩn — khi phân phối lệch (trung bình cách trung vị
-> 25%, ví dụ HPG có giai đoạn lợi nhuận sụp làm P/E lên 50–250) dải là phân vị 20–80 quanh trung vị (`band.method`). Ba vùng thấp /
-hợp lý / cao đổi ra giá bằng BVPS (P/B) hoặc EPS 4 quý (P/E) hiện tại. P/B hợp lý theo ROE = (ROE − g)/(r − g), r 13%, g 6%, kèm
-bảng 3×3 và ROE mà P/B hiện tại hàm ý; `verdict.vsRoe` đặt P/B hiện tại cạnh P/B hợp lý đó (±10% = "gần hợp lý") vì dải 5 năm có thể
-trải qua giai đoạn ROE giảm — kết luận luôn nói cả "so với lịch sử" lẫn "so với mức sinh lời". Một quý lợi nhuận đột biến trong 4 quý
-tính P/E (> 1,5 × trung bình ba quý kia) sinh `pe.ttmSkew` (P/E bỏ quý đó) và một dòng cảnh báo; khi đó P/B hợp lý cũng được tính
-trên ROE bỏ quý đó (`justifiedPb.normalized`) và `vsRoe` đọc vùng trên số này (vòng duyệt 2026-12-01: VCB "gần hợp lý" với ROE 4 quý
-nhưng "cao" +23% khi bỏ quý 2/2026). `verdict.vsPeers` đặt P/B cạnh trung vị nhóm cùng ngày (±15% = "ngang nhóm") — rẻ so với lịch sử
-chưa phải rẻ so với nhóm. Ngân hàng: `assetQuality.qoq` soi chi phí tín dụng, nợ xấu, bao phủ so với quý trước và thu nhập hoạt động
-tăng mà lợi nhuận không theo (rules.assetQuality). Nhóm so sánh: danh sách cố định cho ngân hàng/chứng khoán/bảo hiểm, nhóm ICB (từ
-content/review/industries.json) lấy 12 mã vốn hóa lớn nhất cho doanh nghiệp; trung vị không tính chính mã.
+| Phương pháp | Công thức | Doanh nghiệp | Ngân hàng | CK / BH |
+|---|---|---|---|---|
+| FCFE hai giai đoạn | FCFE chuẩn hóa = LN − (capex ròng − khấu hao + vốn lưu động tăng); giai đoạn cuối tái đầu tư g/ROE_T, ROE_T = r + 2 | 30% | — | — |
+| FCFF theo WACC | EBIT lõi × (1 − t) − tái đầu tư; vốn chủ = EV − nợ ròng − lợi ích thiểu số | 25% | — | — |
+| Thu nhập thặng dư | sổ sách + PV((ROE − r) × sổ sách), ROE giảm dần về r + 2 trong 10 năm | 20% | 45% | 50% |
+| P/B theo ROE | (ROE − g)/(r − g) | 0% | 35% | 25% |
+| P/E theo ROE và tăng trưởng | (1 − g/ROE)(1 + g)/(r − g) × EPS | 15% | 0% | 0% |
+| Trung vị nhóm | trung vị (khoảng tứ phân vị) bội số chính × EPS hoặc BVPS; P/B–ROE hồi quy khi R² ≥ 0,3 | 10% | 20% | 25% |
+| Dải 5 năm của chính mã | trung bình ± 1 độ lệch chuẩn (lệch thì phân vị 20–80) | bối cảnh | bối cảnh | bối cảnh |
 
-**Lời**: mọi chuỗi tiếng Việt trong json, md và PDF qua lint (FORBIDDEN + ROLE_FORBIDDEN của symbol-reviewer, trừ từ vựng cơ bản ở
-rules.text.allow như "cho vay khách hàng"). Không "giá mục tiêu", không "nên mua/bán": vùng định giá đặt mã cạnh lịch sử của chính
-nó, không phải lời gọi giá. Lint trúng thì fa.mjs thoát mã 1 (file vẫn ghi để soi), fa-report.mjs không xuất PDF.
+Phương pháp không áp dụng (thua lỗ, FCFE/FCFF âm vì chu kỳ đầu tư — HPG 2026, ROE không vượt g) rơi khỏi vùng tổng hợp và ghi lý do
+ở `why`; trọng số chuẩn hóa lại trên những cái còn lại. `valuation.reverse`: doanh nghiệp — tăng trưởng FCFE 5 năm mà giá hiện tại
+hàm ý (FPT 1/12: +0,1%/năm); tài chính — ROE dài hạn mà P/B hàm ý.
+
+**Chất lượng (doanh nghiệp)** (`quality`): DuPont 5 bước, Piotroski F (9 phép thử, năm gần nhất so năm trước), Altman Z'' bản thị
+trường mới nổi (> 5,85 an toàn, < 4,35 rủi ro), Beneish M (> −1,78 là cờ sàng lọc, không phải kết luận), dòng tiền kinh doanh / lợi
+nhuận 3 năm và 4 quý, accruals, capex/khấu hao, số ngày phải thu/tồn kho/phải trả, nợ ròng/EBITDA, EBIT/lãi vay, doanh thu so với lợi
+nhuận (doanh thu giảm ≥ 10% mà lợi nhuận tăng → cờ "đọc thuyết minh").
+
+**Ngân hàng** (`bank`): cầu nối thu nhập 4 quý (TOI → chi phí → lợi nhuận trước dự phòng → dự phòng → LNTT → thuế → LN ròng, mỗi
+bước kèm ±% cùng kỳ), CIR, dự phòng / lợi nhuận trước dự phòng (và năm trước), chi phí tín dụng, lợi suất tài sản sinh lãi, chi phí
+vốn, NIM tự tính, cho vay/tiền gửi, tăng trưởng tín dụng và tiền gửi, vốn chủ/tài sản, cây ROA, 8 quý TOI/PPOP/dự phòng/LN, CAR
+năm. Cờ quý-so-quý của chất lượng tài sản (`assetQuality.qoq`) giữ nguyên.
+
+**Lời**: mọi chuỗi tiếng Việt qua lint (FORBIDDEN + ROLE_FORBIDDEN của symbol-reviewer + rules.text.extraForbidden, trừ từ vựng cơ bản
+ở rules.text.allow). Giá trị nội tại luôn đi kèm "theo mô hình và giả định, không phải dự báo giá"; không "giá mục tiêu", không "nên
+mua/bán". Lint trúng thì fa.mjs thoát 1 (file vẫn ghi để soi), fa-report.mjs không xuất PDF.
 
 ## 4. PDF (chỉ phân tích cơ bản)
 
-`fa-report.mjs` đọc `fa.json` (không kéo số), dựng HTML A4 tiếng Việt và in bằng chrome-headless-shell của Remotion qua DevTools
-(`scripts/stock/lib/fa/pdf.mjs` — repo không có Playwright). 7–8 trang: bìa (giá, vốn hóa, P/E, P/B, ROE, NIM/biên gộp, cổ tức, hai
-kết luận, đường bội số 5 năm, tóm tắt, điểm tựa / cần theo dõi) → kết quả kinh doanh (cột lợi nhuận và thu nhập theo quý, bảng năm) →
-hiệu quả và chất lượng tài sản → CANSLIM → định giá (dải P/B, P/E, bảng vùng giá, bảng bội số) → P/B hợp lý theo ROE (độ nhạy theo r×g
-và theo ROE, quý đột biến) + cổ tức → so sánh nhóm (trang riêng: câu so với nhóm, biểu đồ P/B theo ROE, bảng) rồi cần theo
-dõi, phương pháp, nguồn, câu miễn trừ chảy tiếp. Logo và tên kênh Chứng Vịt ở bìa và chân trang.
+`fa-report.mjs` đọc `fa.json`, dựng HTML A4 tiếng Việt, in bằng chrome-headless-shell của Remotion qua DevTools. Tối đa 9 trang: bìa
+(chỉ số chính, hai kết luận — so với lịch sử và so với vùng giá trị nội tại tổng hợp — football field nhỏ, tóm tắt, điểm tựa / cần
+theo dõi) → kết quả kinh doanh (cột quý, kế hoạch năm, cổ tức) → báo cáo tài chính và dòng tiền (8 năm + 4 quý; ngân hàng: cầu nối
+thu nhập, bảng 8 quý, KPI, cây ROA) → chất lượng (DuPont, Piotroski, Altman, Beneish, vốn lưu động, đòn bẩy; ngân hàng: chất lượng tài
+sản) → giá trị nội tại theo phương pháp (football field, bảng, độ nhạy FCFE và RIM, câu "giá đang hàm ý") → giả định và nguồn → dải
+bội số 5 năm → nhóm so sánh, cần theo dõi, phương pháp, nguồn, miễn trừ. Code trang ở `scripts/stock/lib/fa/report-*.mjs`, biểu đồ ở
+`svg.mjs`.
 
-Soát PDF bằng mắt sau mỗi thay đổi giao diện: `../video-factory/.venv/bin/python <script Quartz>` đổi từng trang ra PNG
-(CGPDFDocument → CGBitmapContext, xem reference.md mục 5) rồi Read. KHÔNG dùng `swift`: máy không có Xcode CLT, lệnh đó bật hộp thoại
-cài đặt lên màn hình (đã xảy ra 2026-11-30 — tắt bằng `osascript -e 'tell application "Install Command Line Developer Tools" to quit'`).
+Soát PDF bằng mắt sau mỗi thay đổi: `node scripts/stock/fa-report.mjs <MÃ> --pages` → Read từng PNG. KHÔNG gọi `swift` hay
+`xcode-select` (máy không có Xcode CLT; lệnh bật hộp thoại cài đặt lên màn hình).
 
 ## 5. Giới hạn
 
-- Một nguồn: VNDirect finfo (công khai). SSI fiin chặn, KBS không có route, TCBS sau Cloudflare. VNDirect không có CASA, CAR, CIR
-  của ngân hàng; LDR của nguồn là cho vay / tiền gửi khách hàng (khác LDR theo quy định NHNN).
-- Thu nhập hoạt động của ngân hàng theo quý chỉ dựng được từ 2024 (OPERATING_INCOME_YD); thu nhập lãi thuần có từ 2017.
-- EPS từng năm không được điều chỉnh theo cổ tức bằng cổ phiếu — vì vậy chữ A dùng lợi nhuận ròng.
-- Mã mới niêm yết (< 5 năm) có dải ngắn hơn; mã thua lỗ có P/E âm bị loại khỏi thống kê (P/B vẫn dùng được).
-- RS (chữ L) chỉ có khi phiên đó đã có cache universe của market-review (`.review-cache/<ngày>-universe.json`); không có thì `na`.
+- Một nguồn: VNDirect finfo (công khai). Không có CASA, nợ nhóm 2, xóa nợ (phần thuyết minh của API trả rỗng); CAR chỉ theo năm và
+  trễ (VCB mới tới 2024).
+- Kế hoạch năm có thể là của CÔNG TY MẸ trong khi số thực hiện là hợp nhất (BVH 2026: 201% sau ba quý) → `growth.plan.comparable:
+  false`, không nói.
+- FCFE/FCFF là mô hình chuẩn hóa trên ba năm gần nhất; doanh nghiệp đang trong chu kỳ đầu tư lớn (tái đầu tư > lợi nhuận) không có
+  hai phương pháp này. Ngân hàng, chứng khoán, bảo hiểm không dùng FCFE/FCFF (dòng tiền là nguyên liệu kinh doanh của họ).
+- Chi phí vốn và tăng trưởng dài hạn là GIẢ ĐỊNH: mọi giá trị nội tại đi kèm lưới độ nhạy, và rf/ERP có ngày để làm mới.
+- EPS từng năm của nguồn không điều chỉnh theo cổ tức bằng cổ phiếu — tăng trưởng dùng lợi nhuận ròng.

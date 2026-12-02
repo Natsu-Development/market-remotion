@@ -1,6 +1,6 @@
 ---
 name: project-stock-skills
-description: "Stock TA/FA/video pipeline built 30/11–1/12/2026: technical-analysis (Wyckoff + price action on M/W/D), fundamental-analysis (CANSLIM + P/E·P/B valuation, VNDirect, PDF), stock-video (combined reel StockVideo); data store content/stocks/; first edition VCB 30/11"
+description: "Stock TA/FA/video pipeline: built 30/11–1/12 (VCB edition), UPGRADED 1–2/12 to TA stock-ta/2 (Wyckoff M/W/D with every event+phase drawn, backtested patterns, cycles, 10 enrichments) and FA stock-fa/2 (full statements, FCFE/FCFF/RIM/justified multiples/peers blend, CAPM r, quality scores, bank waterfall; CANSLIM removed); stock-video/2 = 12 scenes; FPT + VCB 1/12 videos in progress"
 metadata:
   node_type: memory
   type: project
@@ -26,3 +26,35 @@ Decisions made on the user's behalf (flag in the report, revert on their word): 
 
 **Why:** the user wants a reusable pipeline for future stock videos and for agents reading the data.
 **How to apply:** `/stock-video <MÃ>` runs TA → FA (+PDF) → shots (announce Chrome busy/free) → scaffold → ONE writer (stock-video/writer.md) → merge-narration → verify/frame-audit → review page (--attach the PDF) → voice through gpulock → tts_takes → render. Related: [[project-market-review]], [[feedback-basic-group-roles]], [[feedback-photos-over-drawn-charts]].
+
+
+## Upgrade 1–2/12/2026 (session remotion-market-11)
+User 1/12 evening: "Enrich the 2 skill TA and FA, make it more detail as the expert finance follow the eval the price: P/E, ROE, FCFE,
+P/B, ..... (not need follow the CANSLIM) and the TA for me. Research and enrich it for me." then "I want the TA must follow the wickoff,
+potential pattern, periodic, price action with each time-range and draw and describe about it on the chart like: SC, AR, .... all the
+word and phase relate and the chart must have overview about the wickoff all phase, in-present it on what phase … Build the video for
+TA & FA, pdf for FA only." Plan page (approved via AskUserQuestion): https://claude.ai/artifact/JHGtNuZ8AcjRbpUv4dFFwY — decisions:
+CANSLIM removed everywhere; intrinsic values per share shown in nghìn đồng ("giá trị nội tại theo mô hình", never "giá mục tiêu");
+TWO videos (FPT and VCB, session 1/12); "periodic" = Wyckoff cycle stage per TF + time cycles.
+- FA /2 (director): VNDirect /v4/financial_statements (consolidated, models 1/2/3 · 101/102/103 · 89/90/91 · 411/412/413; plan = model 33
+  ESTIMATION; CAR = ratio BANK_CAR_AQ yearly) → lib/fa/{statements,quality,bank,models}.mjs; r = 4,5% VGB10Y + adj β × 8,13% Damodaran
+  (rules.costOfCapital with dates); ROE used = min(today, 5-year median) (cyclicals: HPG 19,9→11,1); FCFE/FCFF n/a in heavy capex
+  phases; weights per template in rules.models; 30 tests. 1/12 blends: FPT 43,2–63,7 (price 45,6; reverse DCF +0,1%/yr), VCB 35,3–50,5
+  (50,3; implied ROE 16,2%), HPG 16,4–25,3 (20,3). BVH AGM plan is parent-only → plan.comparable false.
+- TA /2 (agent): wyckoffByTf M/W/D (events with own-bar volume, phases spans, now/next, cycleStage; distribution never says Spring →
+  shakeout), patterns backtested on 34 stocks/3y (ship list in reference.md), cycles, ATR/liquidity/volume profile/AVWAP/confluence/
+  Weinstein/ADX/squeeze/ROC-OBV-CMF/foreign flow (VNDirect /v4/foreigns); 31 tests; docs rewritten. Terminal ngrok was OFFLINE 1–2/12 →
+  no channelMethod roles (FPT has none; VCB uses basic-group roles from the 1/12 weekly list).
+- Panels (agent): src/scenes/{WyckoffCycle,FootballField,Waterfall}.tsx + src/lib/textWidth.ts; verify/review-page additive; tsc clean,
+  DailyReview/WeeklyReview/Channel verify byte-identical.
+- PDF (agent): fa-report.mjs + lib/fa/report-{statements,valuation}.mjs; ≤ 9 pages for all templates.
+- stock-video/2: scaffold scenes hook → wyckoff → month → week → day → patterns → earnings → bridge → quality → valuation → scenario →
+  outro; `scaffold --out` + `merge-narration --content` let a second stock wait while StockVideo holds the first.
+- FireAnt M/W/D shots of FPT and VCB for 1/12 taken 00:13–00:19 2/12 (clean).
+- Voice 2/12: both reels scripted, verified (0 errors) and frame-audited clean (scenario far up level now until 0 — label jump fix in
+  scaffold). FPT voiced 03:05–03:12 (152 s); its takes round 1 heard 43/44 sentences (left: wyckoff scene sentence 1, "Wyckoff" not
+  heard); the chain was KILLED 03:42 by Claude Code's low-memory reaper of background shells (OmniVoice + Whisper on 16 GB) — the
+  harness says restart only on the user's word; resume = same commands (heard takes are cached in .tts-cache/_heard.json). VCB not
+  voiced (content/stock-video-vcb.json). The user can disable the reaper with CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 at launch.
+Open: VCB ending roles (basic «gom dần» lines vs method) still the user's call; pipeline review page Ugiw2xZmneboAgTfrDXV8Z to be updated
+(v2 top drafted in the session scratchpad, not published); no render yet for 1/12.

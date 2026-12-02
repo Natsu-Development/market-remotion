@@ -1,28 +1,30 @@
 #!/usr/bin/env node
 /**
- * Fundamental analysis of one stock: CANSLIM scorecard + valuation (P/E, P/B, ROE, ROA … against the stock's own
- * history and its peers) → content/stocks/<SYM>/<DATE>/fa.json (schema "stock-fa/1") + fa.md.
+ * Fundamental analysis of one stock (fundamental-analysis/2, 2026-12-02): the full financial statements, earnings and
+ * cash quality (company) or the income bridge and risk costs (bank), and intrinsic value by method — FCFE, FCFF,
+ * residual income, justified P/B and P/E, peers, the stock's own history — blended into one range, plus what the price
+ * assumes. → content/stocks/<SYM>/<DATE>/fa.json (schema "stock-fa/2") + fa.md. CANSLIM was removed (user 2026-12-01).
  *
  *   node scripts/stock/fa.mjs VCB                 last finished session
- *   node scripts/stock/fa.mjs VCB --date=2026-11-30
+ *   node scripts/stock/fa.mjs VCB --date=2026-12-01
  *   node scripts/stock/fa.mjs VCB --refresh       refetch every VNDirect/SSI response over the cache
  *   node scripts/stock/fa.mjs VCB --print         also print fa.md
  *
- * Data: VNDirect finfo (fundamentals, daily P/E and P/B since 2017-12; scripts/stock/lib/vndirect.mjs), SSI iBoard daily
- * bars (the session close, 52-week high/low, up/down volume — the same bars the terminal's averages use), the terminal's
- * RS from the session's cached universe (.review-cache/<DATE>-universe.json, read only) and the market-review state
- * (content/review-daily.facts.json / review-weekly.facts.json, read only). Never POSTs anywhere.
+ * Data: VNDirect finfo (ratios, daily P/E–P/B since 2017-12, full statements since 2008, the AGM plan; public GET —
+ * scripts/stock/lib/vndirect.mjs) and SSI iBoard daily bars (the session close, 52-week high/low). Never POSTs.
  * Rules and assumptions: .claude/skills/fundamental-analysis/rules.json.
  */
-import {existsSync, readdirSync} from 'node:fs';
 import {cli, finishedBars, ssiDaily, tryJson} from '../review/lib/common.mjs';
-import {abs, readCache, symbolOf, writeCache, writeOutput} from './lib/store.mjs';
-import {byDate, peersOn, ratioHistory, ratiosOn, seriesOf, stockInfo} from './lib/vndirect.mjs';
+import {readCache, symbolOf, writeCache, writeOutput} from './lib/store.mjs';
+import {byDate, peersOn, ratioHistory, ratiosOn, seriesOf, statements, stockInfo} from './lib/vndirect.mjs';
 import {dmy, isNum, lint, round, rules} from './lib/fa/format.mjs';
 import {buildQuarters, buildYears, codesFor, detectTemplate, ytdOf} from './lib/fa/series.mjs';
-import {canslimOf} from './lib/fa/canslim.mjs';
 import {peersOf, valuationOf} from './lib/fa/valuation.mjs';
-import {assetQualityOf, markdownOf, risksOf, strengthsOf, summaryOf, vsPeersText, vsRoeText} from './lib/fa/summary.mjs';
+import {MODELS, PLAN, periodsOf, planOf, tableOf, ttmOf} from './lib/fa/statements.mjs';
+import {altmanOf, beneishOf, cashOf, dupontOf, growthCheckOf, leverageOf, piotroskiOf, planProgressOf, wcDaysOf} from './lib/fa/quality.mjs';
+import {bankKpisOf, bankQuartersOf, roaTreeOf, waterfallOf} from './lib/fa/bank.mjs';
+import {blendOf, costOfCapitalOf, fcfeModel, fcffModel, gordonPbModel, historyModel, peersModel, reverseOf, rimModel, stage1GrowthOf, valueDriverPeModel} from './lib/fa/models.mjs';
+import {assetQualityOf, markdownOf, risksOf, strengthsOf, summaryOf, vsIntrinsicText, vsPeersText, vsRoeText} from './lib/fa/summary.mjs';
 
 const args = cli();
 const SYM = symbolOf(args.positional[0] ?? '');
@@ -64,15 +66,8 @@ const price = {
   fromHighPct: r1((last.c / hiBar.h - 1) * 100), fromLowPct: r1((last.c / loBar.l - 1) * 100),
   _units: 'thousand VND (SSI iBoard, adjusted like the terminal)',
 };
-const udN = R.canslim.S.sessions;
-let upVol = 0, downVol = 0;
-for (let i = Math.max(1, bars.length - udN); i < bars.length; i++) {
-  if (bars[i].c > bars[i - 1].c) upVol += bars[i].v;
-  else if (bars[i].c < bars[i - 1].c) downVol += bars[i].v;
-}
-const volume = {sessions: udN, upVolume: upVol, downVolume: downVol, udRatio: downVol > 0 ? upVol / downVol : null};
 
-// ------------------------------------------------------------------ fundamentals (VNDirect)
+// ------------------------------------------------------------------ ratios (VNDirect)
 
 const info = note('VNDirect · hồ sơ', await stockInfo(SYM, {refresh: REFRESH}));
 const probe = note('VNDirect · quý gần nhất', await ratioHistory(SYM, `probe-${DATE}`, ['NET_PROFIT_QR'], {size: 8, refresh: REFRESH}));
@@ -94,12 +89,34 @@ const quarters = allQ.slice(0, R.history.quarters);
 const years = buildYears(allQ, {limit: R.history.years});
 const q0 = quarters[0];
 
-// ------------------------------------------------------------------ industry + peers
+// ------------------------------------------------------------------ statements (VNDirect)
+
+const M = MODELS[template];
+const qSince = `${Number(DATE.slice(0, 4)) - 6}-01-01`;
+const fetchSt = async (kind, mt, rt, since) => note(`VNDirect · BCTC ${kind} (${rt === 'QUARTER' ? 'quý' : rt === 'ANNUAL' ? 'năm' : 'kế hoạch'})`,
+  await statements(SYM, `fs-${mt}-${rt}-${DATE}`, mt, rt, {since, refresh: REFRESH}));
+const st = {q: {}, a: {}};
+for (const [kind, label] of [['is', 'kết quả kinh doanh'], ['bs', 'cân đối kế toán'], ['cf', 'lưu chuyển tiền tệ']]) {
+  st.q[kind] = tableOf((await fetchSt(label, M[kind], 'QUARTER', qSince)).data);
+  st.a[kind] = tableOf((await fetchSt(label, M[kind], 'ANNUAL', '2014-01-01')).data);
+}
+const planRaw = await fetchSt('kế hoạch năm', PLAN.model, 'ESTIMATION', `${DATE.slice(0, 4)}-01-01`);
+const stQ = periodsOf(st.q, template, {asOf: DATE, limit: 24});
+const stY = periodsOf(st.a, template, {asOf: DATE, limit: 9, annual: true});
+const ttm = ttmOf(stQ, template, 0);
+const ttmPrev = ttmOf(stQ, template, 4);
+const plan = planOf(tableOf(planRaw.data), Number(DATE.slice(0, 4)));
+// The statement TTM must equal the ratio feed's (they are the same filings): a mismatch is printed, never patched.
+if (isNum(ttm?.np) && isNum(q0?.netProfitTtmBn) && Math.abs(ttm.np - q0.netProfitTtmBn) > Math.max(1, Math.abs(q0.netProfitTtmBn) * 0.005)) {
+  console.error(`! ${SYM}: statement TTM profit ${ttm.np.toFixed(1)} tỷ ≠ ratio TTM ${q0.netProfitTtmBn.toFixed(1)} tỷ — check .stock-cache/vndirect/${SYM}/fs-*`);
+}
+
+// ------------------------------------------------------------------ industry + peers (unchanged from /1)
 
 const industries = tryJson(R.peers.industriesFile);
 const group = industries?.groups?.find((g) => g.symbols?.includes(SYM)) ?? null;
 let peerSyms = R.peers[template] && template !== 'corporate' ? [...R.peers[template]] : null;
-let peerGroup = peerSyms ? R.templates.labels[template] : (group?.name ?? null);
+const peerGroup = peerSyms ? R.templates.labels[template] : (group?.name ?? null);
 if (!peerSyms && group?.symbols?.length && latestDaily) {
   const mc = note('VNDirect · vốn hóa nhóm ngành', await peersOn(SYM, `peers-mc-${DATE}`, group.symbols.slice(0, 60), latestDaily, ['51003'], {refresh: REFRESH}));
   peerSyms = mc.data.filter((r) => isNum(r.value)).sort((a, b) => b.value - a.value).slice(0, R.peers.icbMax).map((r) => r.code);
@@ -118,44 +135,102 @@ if (peerSyms?.length && latestDaily) {
   peers = {group: peerGroup, date: latestDaily, roeQuarter: latestQ, ...peersOf(members, SYM)};
 }
 
-// ------------------------------------------------------------------ RS (terminal) + market (market-review)
+// ------------------------------------------------------------------ bank extras: CAR (yearly ratio)
 
-const universeFile = (() => {
-  const want = `.review-cache/${DATE}-universe.json`;
-  if (existsSync(abs(want))) return want;
-  const dir = abs('.review-cache');
-  if (!existsSync(dir)) return null;
-  const hits = readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}-universe\.json$/.test(f) && f.slice(0, 10) <= DATE).sort();
-  return hits.length ? `.review-cache/${hits.at(-1)}` : null;
-})();
-const uni = universeFile ? tryJson(universeFile) : null;
-const rsRow = uni?.stocks?.find((s) => s.symbol === SYM) ?? null;
-const rs = rsRow ? {rs_1m: rsRow.rs_1m, rs_3m: rsRow.rs_3m, rs_6m: rsRow.rs_6m, rs_9m: rsRow.rs_9m, rs_52w: rsRow.rs_52w, _source: universeFile, close: rsRow.current_price} : null;
-if (rs) sources.push({name: 'VN Trading Terminal · RS (cache của phiên)', url: null, fetchedAt: uni.cachedAt ?? null, file: universeFile});
+let car = null;
+if (template === 'bank') {
+  const c = note('VNDirect · CAR (năm)', await ratioHistory(SYM, `car-${DATE}`, ['BANK_CAR_AQ'], {size: 12, refresh: REFRESH}));
+  const row = c.data.filter((r) => r.reportDate <= DATE && isNum(r.value)).sort((a, b) => (a.reportDate < b.reportDate ? 1 : -1))[0];
+  if (row) car = {pct: r2(row.value * 100), date: row.reportDate, _note: 'Hệ số an toàn vốn theo năm, nguồn cập nhật trễ (ngày ghi cạnh số).'};
+}
 
-const market = (() => {
-  const packs = [R.market.dailyFacts, R.market.weeklyFacts].map((f) => ({f, j: tryJson(f)})).filter((x) => x.j?.state?.status && x.j.asOf && x.j.asOf <= DATE);
-  packs.sort((a, b) => (a.j.asOf < b.j.asOf ? 1 : a.j.asOf > b.j.asOf ? -1 : 0));
-  const hit = packs[0];
-  if (!hit) return null;
-  const s = hit.j.state;
-  return {status: s.status, label: s.label, since: s.since ?? null, sinceDm: s.sinceDm ?? null, rallyDay: s.rallyDay ?? null,
-    ddCount: hit.j.distribution?.count ?? null, asOf: hit.j.asOf, source: hit.f};
+// ------------------------------------------------------------------ cost of capital, quality, models
+
+const shares = q0?.shares ?? null;
+const marketCapBn = isNum(shares) ? (shares * price.close * 1000) / 1e9 : null;
+const beta = isNum(day.BETA) ? day.BETA : null;
+const coc = costOfCapitalOf({betaRaw: beta, ttm, q0: stQ[0], marketCapBn, template, C: R.costOfCapital});
+
+const valuation = valuationOf({
+  asOf: DATE, close: price.close, epsTtm: q0?.epsTtm, bvps: q0?.bvps, peSeries, pbSeries, template, roePct: q0?.roePct, peers, quarters, coc,
+  vndirect: (() => {
+    const avg = (code) => (isNum(day[code]) ? r2(day[code]) : null);
+    return {
+      date: latestDaily ?? null,
+      pe: {m1: avg('PRICE_TO_EARNINGS_AVG_CR_1M'), y1: avg('PRICE_TO_EARNINGS_AVG_CR_1Y'), y3: avg('PRICE_TO_EARNINGS_AVG_CR_3Y'), y5: avg('PRICE_TO_EARNINGS_AVG_CR_5Y')},
+      pb: {m1: avg('PRICE_TO_BOOK_AVG_CR_1M'), y1: avg('PRICE_TO_BOOK_AVG_CR_1Y'), y3: avg('PRICE_TO_BOOK_AVG_CR_3Y'), y5: avg('PRICE_TO_BOOK_AVG_CR_5Y')},
+    };
+  })(),
+});
+
+const skew = valuation.pe.ttmSkew ?? null;
+const npTtmBn = q0?.netProfitTtmBn ?? ttm?.np ?? null;
+const npNormBn = skew ? skew.normalizedTtmBn : npTtmBn;
+// ROE the models run on: the LOWER of today's (normalised) ROE and the median of the last five fiscal years' ROE (≥ 3
+// years) — a cyclical at the top of its cycle (HPG 2026: ROE 19,9% vs a 5-year median near 11%) must not be valued as if
+// the peak lasted; a franchise whose ROE fell (VCB) keeps today's lower figure.
+const roeNow = valuation.justifiedPb?.normalized?.roePct ?? q0?.roePct ?? null;
+const roeYears = [...years].sort((a, b) => b.year - a.year).slice(0, 5).filter((y) => isNum(y.roePct));
+const roeMedian5y = roeYears.length >= 3 ? (() => { const s = roeYears.map((y) => y.roePct).sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; })() : null;
+const roeUsed = isNum(roeNow) && isNum(roeMedian5y) ? Math.min(roeNow, roeMedian5y) : roeNow;
+const roeBasis = isNum(roeMedian5y) && isNum(roeNow) && roeMedian5y < roeNow - 0.05 ? 'median5y' : valuation.justifiedPb?.normalized ? 'normalized' : 'ttm';
+// EPS consistent with that ROE: on the sustainable basis, ROE × book (a cyclical's peak EPS would undo the point).
+const epsNow = skew?.normalizedEpsTtm ?? q0?.epsTtm ?? null;
+const epsUsed = roeBasis === 'median5y' && isNum(q0?.bvps) && isNum(epsNow) ? Math.min(epsNow, (roeUsed / 100) * q0.bvps) : epsNow;
+
+
+const quality = template === 'corporate' ? {
+  dupont: dupontOf(ttm, stQ), piotroski: piotroskiOf(stY), altman: altmanOf(stQ[0], ttm), beneish: beneishOf(stY),
+  cash: cashOf(stY, ttm, stQ), workingCapital: wcDaysOf(ttm, stQ), leverage: leverageOf(ttm, stQ[0]), growth: growthCheckOf(stQ, ttm, ttmPrev),
+} : null;
+const bank = template === 'bank' ? {waterfall: waterfallOf(ttm, ttmPrev), kpis: bankKpisOf(ttm, ttmPrev, stQ), roaTree: roaTreeOf(ttm, stQ), quarters: bankQuartersOf(stQ), car} : null;
+const planProgress = planProgressOf(plan, stQ);
+
+const reinvestPct = quality?.cash?.reinvestmentRate3yPct ?? null;
+const g = stage1GrowthOf({roePct: roeUsed, reinvestRatePct: reinvestPct, cagr3yPct: q0?.netProfit3yCagrPct ?? null, capPct: R.costOfCapital.stage1GrowthCapPct});
+const nopatRate = (() => {
+  const ys = stY.slice(0, 3).filter((y) => isNum(y.ebitCore) && isNum(y.reinvestment));
+  const nopat = ys.reduce((s, y) => s + y.ebitCore * (1 - (y.taxRate ?? 0.2)), 0);
+  return ys.length === 3 && nopat > 0 ? (ys.reduce((s, y) => s + y.reinvestment, 0) / nopat) * 100 : null;
 })();
-if (market) sources.push({name: 'Trạng thái thị trường của kênh (phiên phân phối, FTD)', url: null, fetchedAt: null, file: market.source, asOf: market.asOf});
+const primary = R.templates.primaryMultiple[template] ?? 'pe';
+const models = [];
+if (template === 'corporate') {
+  models.push(fcfeModel({npNormBn, reinvestRatePct: reinvestPct, g1Pct: g.g1Pct, coc, shares}));
+  models.push(fcffModel({nopatBn: isNum(ttm?.ebitCore) ? ttm.ebitCore * (1 - (ttm.taxRate ?? 0.2)) * (isNum(npNormBn) && isNum(npTtmBn) && npTtmBn > 0 ? npNormBn / npTtmBn : 1) : null,
+    reinvestRatePct: nopatRate, g1Pct: g.g1Pct, coc, netDebtBn: stQ[0]?.netDebt, nciBn: stQ[0]?.nci, shares}));
+}
+models.push(rimModel({bvps: q0?.bvps, roePct: roeUsed, payoutPct: q0?.payoutTtmPct, coc}));
+models.push(gordonPbModel({bvps: q0?.bvps, roePct: roeUsed, coc}));
+models.push(valueDriverPeModel({eps: epsUsed, roePct: roeUsed, coc}));
+models.push(peersModel({peers, self: SYM, primary, eps: epsUsed, bvps: q0?.bvps, roePct: roeUsed, minR2: R.models.peerFitMinR2}));
+models.push(historyModel({valuation, primary}));
+const W = R.models.weights[template] ?? R.models.weights.corporate;
+for (const m of models) m.weightPct = W[m.key] ?? 0;
+const range = blendOf(models, W, price.close);
+const fcfeArgs = template === 'corporate' && npNormBn > 0 && isNum(reinvestPct) && reinvestPct < 100
+  ? {e0: npNormBn, payout: 1 - Math.min(Math.max(reinvestPct, 0), 100) / 100, n: coc.stage1Years, r: coc.costOfEquityPct, gT: coc.terminalGrowthPct, roeT: coc.costOfEquityPct + coc.terminalRoeSpreadPts, shares}
+  : null;
+valuation.costOfCapital = coc;
+valuation.roe = {ttmPct: r2(q0?.roePct), normalizedPct: r2(valuation.justifiedPb?.normalized?.roePct ?? null), median5yPct: r2(roeMedian5y),
+  years: roeYears.map((y) => ({year: y.year, roePct: r2(y.roePct)})), usedPct: r2(roeUsed), basis: roeBasis,
+  _note: 'ROE dùng cho định giá = thấp hơn giữa ROE hiện tại (bỏ quý đột biến nếu có) và trung vị ROE 5 năm gần nhất.'};
+// When the sustainable ROE is lower than today's, the "vs ROE" reading is taken on it (the conservative reading).
+if (roeBasis === 'median5y' && valuation.verdict?.vsRoe) {
+  const jpS = models.find((m) => m.key === 'gordonPb');
+  const pbNow = valuation.pb.current;
+  if (jpS?.applicable && isNum(jpS.multiple) && jpS.multiple > 0 && isNum(pbNow)) {
+    const diff = (pbNow / jpS.multiple - 1) * 100, W = R.valuation.vsRoe;
+    Object.assign(valuation.verdict.vsRoe, {zone: Math.abs(diff) <= W.nearPct ? W.words.near : diff < 0 ? W.words.low : W.words.high, diffPct: r2(diff),
+      basis: 'sustainable', pbJustifiedUsed: r2(jpS.multiple), roeSustainablePct: r2(roeUsed), roeMedian5yPct: r2(roeMedian5y)});
+  }
+}
+valuation.growth = g;
+valuation.models = models;
+valuation.range = range;
+valuation.reverse = reverseOf({template, price: price.close, fcfeArgs, bvps: q0?.bvps, coc});
 
 // ------------------------------------------------------------------ assemble
-
-const canslim = canslimOf({quarters, price, volume, rs, market, revenueLabel: template === 'bank' ? 'Thu nhập hoạt động' : 'Doanh thu'});
-const avg = (code) => (isNum(day[code]) ? r2(day[code]) : null);
-const valuation = valuationOf({
-  asOf: DATE, close: price.close, epsTtm: q0?.epsTtm, bvps: q0?.bvps, peSeries, pbSeries, template, roePct: q0?.roePct, peers, quarters,
-  vndirect: {
-    date: latestDaily ?? null,
-    pe: {m1: avg('PRICE_TO_EARNINGS_AVG_CR_1M'), y1: avg('PRICE_TO_EARNINGS_AVG_CR_1Y'), y3: avg('PRICE_TO_EARNINGS_AVG_CR_3Y'), y5: avg('PRICE_TO_EARNINGS_AVG_CR_5Y')},
-    pb: {m1: avg('PRICE_TO_BOOK_AVG_CR_1M'), y1: avg('PRICE_TO_BOOK_AVG_CR_1Y'), y3: avg('PRICE_TO_BOOK_AVG_CR_3Y'), y5: avg('PRICE_TO_BOOK_AVG_CR_5Y')},
-  },
-});
 
 const pick = (q, keys) => Object.fromEntries(keys.map((k) => [k, typeof q?.[k] === 'number' ? r2(q[k]) : q?.[k] ?? null]));
 const bankKeys = ['nimPct', 'nplPct', 'coveragePct', 'creditCostPct', 'overduePct', 'ldrPct', 'loanGrowthYoYPct', 'nonInterestIncomePct', 'feeIncomePct', 'depositToAssetPct'];
@@ -168,8 +243,19 @@ const roeHist = quarters.slice(0, 12).map((q) => q.roePct).filter(isNum);
 const roundDeep = (v) => (typeof v === 'number' ? (Number.isInteger(v) ? v : r2(v)) : Array.isArray(v) ? v.map(roundDeep)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, roundDeep(x)])) : v);
 
+// The statements kept in the json: the lines the analysis read, per template (tỷ đồng).
+const ST_KEYS = {
+  corporate: ['revenue', 'grossProfit', 'selling', 'admin', 'ebitCore', 'ebit', 'ebitda', 'interestExpense', 'pbt', 'taxRate', 'np', 'da', 'cfo', 'capex', 'netCapex', 'dWC',
+    'reinvestment', 'netBorrow', 'fcfe', 'fcfeNormalized', 'fcff', 'fcffNormalized', 'dividendsPaid', 'cash', 'stInvest', 'debt', 'netDebt', 'receivables', 'inventory',
+    'payables', 'totalAssets', 'equityParent', 'nci'],
+  bank: ['toi', 'nii', 'interestIncome', 'interestExpense', 'netFee', 'fx', 'tradingSecurities', 'opex', 'ppop', 'provisions', 'pbt', 'np', 'loans', 'deposits', 'papers', 'totalAssets', 'equityParent'],
+  securities: ['brokerage', 'lendingIncome', 'fvtplGain', 'fvtplLoss', 'pbt', 'np', 'marginLoans', 'totalAssets', 'equityParent'],
+  insurance: ['premium', 'netPremium', 'claims', 'finIncome', 'pbt', 'np', 'stInvest', 'ltInvest', 'totalAssets', 'equityParent'],
+}[template];
+const stRow = (p) => (p ? {period: p.period, fiscalDate: p.fiscalDate, ...(p.quarters ? {quarters: p.quarters} : {}), ...Object.fromEntries(ST_KEYS.map((k) => [k, r2(p[k])]))} : null);
+
 const fa = {
-  schema: 'stock-fa/1',
+  schema: 'stock-fa/2',
   method: R.method,
   symbol: SYM,
   asOf: DATE,
@@ -178,32 +264,38 @@ const fa = {
   profile: {
     name: info.row?.companyName?.trim() ?? SYM,
     shortName: info.row?.shortName?.trim() ?? null,
-    exchange: info.row?.floor ?? rsRow?.exchange ?? null,
+    exchange: info.row?.floor ?? null,
     index: info.row?.indexCode ?? null,
     listedDate: info.row?.listedDate ?? null,
     industry: group?.name ?? R.templates.labels[template],
     icbCode: group?.code ?? null,
     template,
     templateLabel: R.templates.labels[template],
-    sharesOutstanding: q0?.shares ?? null,
-    marketCapBn: isNum(q0?.shares) ? round((q0.shares * price.close * 1000) / 1e9, 0) : null,
+    sharesOutstanding: shares,
+    marketCapBn: round(marketCapBn, 0),
     marketCapVndirectBn: isNum(day.MARKETCAP) ? round(day.MARKETCAP / 1e9, 0) : null,
     freeFloatPct: r2(q0?.freeFloatPct),
     stateOwnershipPct: r2(q0?.statePct),
     foreignOwnershipPct: r2(q0?.foreignPct),
-    beta: avg('BETA'),
+    beta: r2(beta),
   },
   price,
   latestQuarter: q0?.period ?? null,
   latestQuarterDate: q0?.fiscalDate ?? null,
   quarters: roundDeep(quarters),
   years: roundDeep(years),
+  statements: {
+    unit: 'tỷ đồng', template, models: M,
+    ttm: stRow(ttm), ttmPrev: stRow(ttmPrev),
+    quarters: stQ.slice(0, 8).map(stRow),
+    years: stY.slice(0, 8).map(stRow),
+  },
   profitability: {
     roePct: r2(q0?.roePct), roaPct: r2(q0?.roaPct), netMarginTtmPct: r2(q0?.netMarginTtmPct),
     roe3yAvgPct: roeHist.length ? r2(roeHist.reduce((a, b) => a + b, 0) / roeHist.length) : null,
     leverage: r2(q0?.leverage), equityToAssetPct: r2(q0?.equityToAssetPct),
     ...pick(q0, tplKeys),
-    ...(template === 'bank' ? {cirPct: null, _cirPct: 'Not exposed by VNDirect ratios; CASA and CAR neither.'} : {}),
+    ...(template === 'bank' ? {cirPct: bank?.kpis?.cirPct ?? null, carPct: car?.pct ?? null, carDate: car?.date ?? null} : {}),
   },
   growth: {
     revenueYoYPct: r2(q0?.revenueYoYPct), revenueTtmYoYPct: r2(q0?.revenueTtmYoYPct),
@@ -212,15 +304,14 @@ const fa = {
     netProfit3yAvgGrowthVndirectPct: r2(q0?.netProfit3yAvgGrowthVndirectPct), epsTtmAdj: round(q0?.epsTtmAdj, 0),
     ...(template === 'bank' ? {loanGrowthYoYPct: r2(q0?.loanGrowthYoYPct), operatingIncomeTtmYoYPct: r2(q0?.operatingIncomeTtmYoYPct)} : {}),
     ytd: roundDeep(ytdOf(allQ, byDate(qHist.data))),
+    plan: planProgress ? roundDeep(planProgress) : null,
   },
-  canslim: roundDeep(canslim),
+  quality: quality ? roundDeep(quality) : null,
+  bank: bank ? roundDeep(bank) : null,
   valuation: roundDeep(valuation),
-  // Yield at the SESSION close (cash paid in 4 quarters / market cap at the close), like every other multiple of the
-  // report; VNDirect's own figure is of its last daily row (review 2026-12-01: 1,83% of 27/11 beside the 30/11 cap).
   dividends: (() => {
-    const mc = isNum(q0?.shares) ? (q0.shares * price.close * 1000) / 1e9 : null;
     const paid = q0?.dividendPaidTtmBn;
-    const own = isNum(paid) && paid > 0 && mc > 0 ? (paid / mc) * 100 : null;
+    const own = isNum(paid) && paid > 0 && marketCapBn > 0 ? (paid / marketCapBn) * 100 : null;
     const vnd = isNum(day.DIVIDEND_YIELD) ? day.DIVIDEND_YIELD * 100 : null;
     return {
       yieldPct: r2(own ?? vnd), yieldDate: own != null ? DATE : latestDaily ?? null, yieldBasis: own != null ? 'session-close' : 'vndirect',
@@ -236,6 +327,11 @@ const fa = {
 // The verdict sentences ride along in the json, so a reader (the stock-video scaffold, another agent) quotes the same words.
 if (fa.valuation.verdict?.vsRoe) fa.valuation.verdict.vsRoe.text = vsRoeText(fa.valuation);
 if (fa.valuation.verdict?.vsPeers) fa.valuation.verdict.vsPeers.text = vsPeersText(fa.valuation);
+if (fa.valuation.range) {
+  fa.valuation.verdict = fa.valuation.verdict ?? {};
+  fa.valuation.verdict.vsIntrinsic = {zone: fa.valuation.range.zone, gapPct: fa.valuation.range.gapPct, base: fa.valuation.range.base,
+    lo: fa.valuation.range.lo, hi: fa.valuation.range.hi, text: vsIntrinsicText(fa)};
+}
 const aq = assetQualityOf(fa);
 if (aq) fa.assetQuality = aq;
 fa.strengths = strengthsOf(fa);
@@ -252,6 +348,7 @@ const md = markdownOf(fa);
 const mdHits = lint({md: md.replace(R.disclaimer, '')});
 if (mdHits.length) {
   console.error(`✗ lint: ${mdHits.length} forbidden phrase(s) in fa.md`);
+  for (const h of mdHits) console.error(`  "${h.word}" in "${h.text}"`);
   process.exitCode = 1;
 }
 const out = writeOutput(SYM, DATE, 'fa', fa, md);

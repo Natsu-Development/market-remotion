@@ -2,7 +2,7 @@
 /**
  * Puts the ONE writer's narration into the stock-video reel (stock-video skill, step 5).
  *
- *   node scripts/stock/merge-narration.mjs <SYM> [--date=YYYY-MM-DD] [--from=<narration.json>]
+ *   node scripts/stock/merge-narration.mjs <SYM> [--date=YYYY-MM-DD] [--from=<narration.json>] [--content=<reel.json>]
  *
  * Reads .stock-cache/writer/<sym>-<date>/narration.json — {"<sceneId>": {"narration": "...", "atSentence": [0, 2, …]}} —
  * and writes each scene's `narration` and its beats' `atSentence` into content/stock-video.json. The visual, the beats'
@@ -18,7 +18,8 @@ import {ROOT} from '../review/lib/common.mjs';
 
 const {opt, positional} = cli();
 const SYM = symbolOf(positional[0] ?? die('usage: node scripts/stock/merge-narration.mjs <SYM> [--date=YYYY-MM-DD] [--from=<file>]'));
-const CONTENT = 'content/stock-video.json';
+// --content=<reel.json>: merge into a reel scaffolded with --out (a second stock waiting for the registered StockVideo).
+const CONTENT = opt('content') ?? 'content/stock-video.json';
 const reel = readJson(CONTENT);
 if (reel.symbol !== SYM) die(`${CONTENT} holds ${reel.symbol} (${reel.edition}), not ${SYM} — run node scripts/stock/scaffold.mjs ${SYM} first`);
 const DATE = opt('date') ?? reel.edition;

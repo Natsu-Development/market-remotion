@@ -1,377 +1,409 @@
 {
- "$comment": "Contract of the stock-video skill (one stock, technical + fundamental, user 2026-11-30: \"combine it together to make the video with the stock\"). Separate from src/shared/content-rules.json (market-video) and .claude/skills/market-review/rules.json: the narration budgets, claims, style and voice blocks were COPIED from market-review on 2026-11-30 so a stock reel sounds like the channel (tickers spelled, MA200 read as the trader says it, numbers in words); edit them here, not there. Engine constants (layout, audio, series, voice clip) come from content-rules via scripts/lib/rules.mjs. Read by scripts/stock/scaffold.mjs, verify / review-page / voiceover for every reel whose `rules` field points here, and .claude/skills/stock-video/SKILL.md.",
- "footer": "Chứng Vịt",
- "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
- "brand": "Chứng Vịt",
- "logo": "logo/chung-vit.png",
- "narration": {
-  "language": "vi",
-  "wordCountRule": "whitespace-separated tokens. Vietnamese is monosyllabic per token, so a token is a syllable.",
-  "minWordsPerScene": 18,
-  "maxWordsPerScene": 58,
-  "warnWordsPerScene": [
-   20,
-   50
-  ],
-  "minSentencesPerScene": 2,
-  "maxSentencesPerScene": 5,
-  "wordsPerSecond": 4.81,
-  "_wordsPerSecond": "the same voice as market-video, measured 2026-09-22 (content-rules.json narration._measuredFrom).",
-  "syllableRateWarn": [
-   4.5,
-   6
-  ],
-  "syllableRateFail": [
-   3.5,
-   6.5
-  ],
-  "digitsInNarration": false,
-  "_digitsWhy": "Vietnamese TTS reads bare digits unpredictably. Spell them: 'một phẩy tám sáu phần trăm'. On-screen labels keep digits."
- },
- "claims": {
-  "superlatives": [
-   "cao nhất",
-   "thấp nhất",
-   "mạnh nhất",
-   "yếu nhất",
-   "lớn nhất",
-   "kỷ lục",
-   "duy nhất",
-   "chưa từng"
-  ],
-  "recencyMarkers": [
-   "hiện tại",
-   "vừa",
-   "đang",
-   "bây giờ",
-   "hôm nay",
-   "mới nhất"
-  ],
-  "tolerancePercent": 1,
-  "factsExemptions": [
-   {
-    "pattern": "\\b\\d{1,2}/\\d{1,2}(?:/\\d{4})?\\b",
-    "why": "ngày trong lịch (11/9, 3/8/2026), không phải số đo"
-   },
-   {
-    "pattern": "tháng\\s*\\d{1,2}",
-    "why": "tên tháng trong lịch"
-   },
-   {
-    "pattern": "\\bRS\\s*\\d{1,2}\\s*[MW]\\b",
-    "why": "khung tính RS của terminal (1M, 52W) là tham số"
-   },
-   {
-    "pattern": "\\b(?:EMA|SMA|MA)\\s*\\d{1,3}\\b",
-    "why": "tham số đường trung bình"
-   },
-   {
-    "pattern": "#\\s?\\d{1,2}(?:[–-]\\d{1,2})?\\b",
-    "why": "số thứ tự đếm ngược của các mã dẫn dắt (#3 → #1) và dải dòng trên bảng (#1–5, #6–10)"
-   },
-   {
-    "pattern": "\\b52\\s?T\\b",
-    "why": "đỉnh 52 tuần — khung thời gian của mức, không phải số đo"
-   },
-   {
-    "pattern": "\\b52\\s?tuần\\b",
-    "why": "đỉnh/đáy 52 tuần — khung thời gian của mức, không phải số đo (như 52T của market-review)"
-   },
-   {
-    "pattern": "\\b[1-9]\\s?năm\\b",
-    "why": "khung thống kê 1/3/5 năm (trung bình P/B 5 năm, tăng trưởng 3 năm) — tham số của phép đo"
-   },
-   {
-    "pattern": "Quý\\s?[1-4]\\/\\d{4}",
-    "why": "tên quý trong lịch (Quý 3/2026)"
-   },
-   {
-    "pattern": "\\b(?:19|20)\\d{2}\\s?[–-]\\s?(?:19|20)\\d{2}\\b",
-    "why": "dải năm của một chú thích (2021–2026)"
-   }
-  ],
-  "_exemptWhy": "A number matching one of these is not a claim about the data, so verify's facts check skips it. Adding a pattern widens the gate: the user's call."
- },
- "style": {
-  "_comment": "The voice heuristics the user kept from market-video on 2026-09-29 (voice and compliance only), all WARN.",
-  "maxSpokenNumbersPerSentence": 1,
-  "maxSpokenNumbersPerScene": 2,
-  "spokenNumberWords": [
-   "nghìn",
-   "trăm",
-   "mươi",
-   "phẩy",
-   "phần trăm",
-   "mốt",
-   "lăm",
-   "linh",
-   "lẻ"
-  ],
-  "minSceneWordSpread": 8,
-  "reportWords": {
-   "chỉ số": 1,
-   "ghi nhận": 0,
-   "đạt mức": 0,
-   "theo dữ liệu": 0,
-   "có thể thấy": 0,
-   "các bạn": 0,
-   "nhà đầu tư": 0,
-   "bậc thang": 0,
-   "tiền mỏng": 0,
-   "cái biên": 0,
-   "kiểu dở": 0,
-   "xích lại": 0,
-   "lưng chừng": 0,
-   "chuyện lạ": 0,
-   "năm hai mươi": 0,
-   "khuyến nghị": 0
-  },
-  "_reportWords": "max occurrences per scene; 0 means never. 'khuyến nghị' is here because the disclaimer lives only under the outro card.",
-  "addressWords": [
-   "bạn",
-   "mình"
-  ],
-  "maxAddressPerScene": 3,
-  "headlineBothLinesNumeric": "warn",
-  "openingNumberWarn": true,
-  "tradeWords": [
-   "kháng cự",
-   "hỗ trợ",
-   "tích luỹ",
-   "tích lũy",
-   "phân phối",
-   "phá vỡ",
-   "breakout",
-   "điều chỉnh",
-   "thanh khoản",
-   "khối lượng",
-   "động lượng",
-   "xu hướng",
-   "xác nhận",
-   "hồi phục",
-   "nhịp hồi",
-   "đột biến",
-   "dẫn dắt",
-   "sức mạnh giá",
-   "đường trung bình",
-   "ma200",
-   "ema50",
-   "rs mạnh",
-   "rs strong",
-   "uptrend",
-   "vùng giá",
-   "đỉnh cũ",
-   "đáy",
-   "nến",
-   "phiên"
-  ],
-  "minTradeWordScenesPercent": 60,
-  "sentenceContrastWords": 5
- },
- "voice": {
-  "lexicon": {
-   "MACD": "em ây xê đê",
-   "FTD": "ép tê đi",
-   "MA200": "em ây hai trăm",
-   "MA50": "em ây năm mươi",
-   "SMA200": "ét em ây hai trăm",
-   "EMA50": "e em ây năm mươi",
-   "RS": "rờ ét",
-   "phẩy": "chấm",
-   "Strong": "xờ trong",
-   "Uptrend": "áp tren",
-   "một nghìn": "một ngàn,",
-   "nghìn": "ngàn",
-   "trăm linh": "trăm lẻ",
-   "bảy trăm bảy mươi": "bảy trăm, bảy mươi",
-   "_bay_tram_bay_muoi_2026_10_22": "Measured on the 22/10 daily watch line (tts_takes.py, 18 + 18 takes): 'một ngàn, bảy trăm bảy mươi hai' came back 'một nghìn, bảy bảy mươi hai' in every take — the voice swallows 'trăm' between two 'bảy'. A breath after 'trăm' (TTS only; narration and headlines keep the plain number), as 'một nghìn' got its comma on 2026-10-03.",
-   "bảy trăm sáu mươi": "bảy trăm, sáu mươi",
-   "_bay_tram_sau_muoi_2026_10_28": "Measured on the 28/10 daily hook close (tts_takes.py, 18 takes, the hook voiced at requests `pace` ×1,15): 'một ngàn, bảy trăm sáu mươi sáu chấm sáu mươi lăm' came back 'một ngàn bảy sáu sáu …' in 16 of 18 takes and 'bảy trăm sáu sáu' / 'bảy sáu mươi sáu' in the rest — 'trăm' and 'mươi' swallowed. The same breath after 'trăm' as 'bảy trăm bảy mươi' (22/10); TTS only.",
-   "Momentum": "mô men tum",
-   "breakout": "brếch ao",
-   "breakdown": "brếch đao",
-   "review": "ri viu",
-   "gap": "gáp",
-   "pullback": "pullback",
-   "fomo": "phô mô",
-   "_fomo_2026_10_25": "Was 'fomo' (spelled as written, 23/10). On the weekly of 23/10 OmniVoice said it 'phô mô' in all 18 takes of the user's sentence ('… không nên mua đuổi và fomo vào các cổ phiếu …') and Whisper wrote 'phô mô' every time, so the listener (tts_takes.py, word items = the lexicon's spoken form) never heard 'fomo' — the spoken form is now the one the voice already says and a Vietnamese trader says.",
-   "bull trap": "bull trap",
-   "fail": "fail",
-   "_fail_2026_10_27": "The user's sentence on the 27/10 daily market scene keeps the English trader word: '… các phiên breakout của cổ phiếu đang bị fail khá nhiều …'. Entered AS WRITTEN like 'pullback' and 'bull trap' (23/10), so scripts/tts_takes.py requires Whisper to hear it in every take it keeps; not measured before that edition.",
-   "test": "test",
-   "_test_2026_10_28": "The user's ORS not-holder line on the 28/10 daily ('Hành động giá hiện tại ổn, đang test lại hỗ trợ, có thể thăm dò khi re-test lại hỗ trợ quanh vùng 14.6 - 15') keeps the English trader word 'test' (and 're-test'). Entered AS WRITTEN like 'fail', 'pullback' and 'bull trap', so scripts/tts_takes.py requires Whisper to hear 'test' in every take it keeps; not measured before that edition.",
-   "_bulltrap_2026_10_23": "The user's notes on the 23/10 daily keep three English trader words in the role sentences: 'có thể thăm dò & mua khi giá pullback 15, tuyệt đối không fomo …' (ORS) and '… nếu không sẽ là nhịp bull trap' (STB, ACB). Entered AS WRITTEN — the voice reads the English word, nothing is respelled — so that scripts/tts_takes.py requires Whisper to hear each of them in every run, the render's own listening pass included: with no entry (or only --terms on one run) the render pass re-picked the widest-pitch takes, which were heard 'boot trap'. Measured 23/10: 'pullback' and 'FOMO' heard on the first take; 'bull trap' heard on STB take 13 and ACB take 3, 'boot trap' on the takes before.",
-   "_gap_watchlist_2026_10_22": "The user's own sentences on the 22/10 daily keep two trader words: 'thanh khoản cao nhưng hiện tại đang có gap khoảng giá' (market) and 'Cứ theo dõi theo watchlist, chờ phiên FTD và thị trường xác nhận' (shortlist). Read as Vietnamese syllables like 'review' → 'ri viu'. Measured on the 22/10 daily (tts_takes.py, 18 takes each): 'gáp' heard; 'oát lít' heard as 'AdLit' / 'oadlist' in every take, so 'watchlist' has NO entry — OmniVoice reads the English word, and tts_takes.py --terms=watchlist requires Whisper to write it.",
-   "_review_2026_10_18": "The user's own sentence for the watchlist's last line keeps 'review' ('Cùng mình review những mã đáng chú ý cho tuần sau nhé.', 18/10); until then the narration said 'điểm lại' / 'xem kỹ' instead because the voice reads English words unpredictably. 'ri viu' is how the word is said in Vietnamese — not measured yet: tts_takes.py listens for it.",
-   "_momentum_2026_10_09": "Measured 2026-10-09 (scripts/voice-checks/weekly_words.py + tts_takes.py on the 6/10 weekly, lane 11:14–12:11): the 6/10 guesses 'bờ rếch ao' / 'bờ rếch đao' were heard as 'bờ rách ao/đao' in 9/9 strict takes (breakout heard 3/20, breakdown 1/12 — the gate reached take 11 of 18), while 'mô men tum' / 'brếch ao' / 'brếch đao' were heard 15/15 (no entry at all: 13/15, but then the gate cannot require the word). 'Momentum' was heard 6/6 under both spellings. Group names: the voice reads a written '&' as 'y' (4/4) — the narration spells sector names out in full ('Xây dựng và vật liệu'); MA50/MA200 'tuần', SMA200 and W 'vê kép' were heard whole and stay.",
-   "P/B": "pê bê",
-   "P/E": "pê e",
-   "ROE": "rô e",
-   "ROA": "rô a",
-   "NIM": "nim",
-   "EPS": "e pê ét",
-   "CANSLIM": "can xờ lim",
-   "Wyckoff": "uy cốp",
-   "_stock_video_2026_11_30": "Added for stock-video (TTS only; narration and headlines keep the written form): the valuation multiples and ratios as Vietnamese traders say them, CANSLIM and Wyckoff in Vietnamese syllables. All-caps keys are heard as letters by tts_takes.py (LETTER_ITEMS), so the listening pass checks them like tickers. Not measured yet on OmniVoice — the first listening pass of the VCB reel is the measurement."
-  },
-  "_lexicon": "How the voice SAYS a written term (scripts/voiceover.mjs respells whole words right before synthesis). MACD is the user's own choice from 2026-09-28. Add FTD, RS or a ticker only after measuring it with OmniVoice + Whisper as market-video SKILL.md section 3 does; until then writer.md keeps them off the narration (phiên xác nhận, sức mạnh giá, the company's name). FTD → 'ép tê đi' added 2026-09-30 when the user asked the market scene to say 'phiên FTD' — the letter pattern of their MACD choice (Vietnamese letter names, D said 'đi'); NOT yet measured with Whisper: check the first take and change the reading here if it is misheard. 2026-09-30 evening: commas added between the letters of both terms after the Channel measurement (content-rules.json `_lexicon`): OmniVoice glues space-separated letters into one short word ('a' held 0.06–0.10 s), while 'em, a, cê, đi' held 'a' 0.06–0.18 s and 'em, a, xê, đê' 0.12–0.18 s, with no audible gap between the letters — the user's letters are kept here, only the commas are new. FTD's comma form is by analogy, still unmeasured. Whisper writing 'MACD' back proves nothing (it infers the acronym); after voicing, run scripts/tts_takes.py, which listens letter by letter and keeps the clearest take. 2026-10-01: tickers are no longer kept off the narration — the user wants the ticker said, not the company name; `letters` below spells every three-capital token the lexicon did not catch (scripts/lib/rules.mjs spellerOf), unmeasured until the first take. 2026-10-01: 'phẩy' → 'chấm' for the same reason as content-rules.json (OmniVoice drops 'phẩy' after a number word in ~90% of takes; 'chấm' survives 6/6). 2026-10-01 evening, user: 'Not change the verb or the indicator of trading pattern, hai trăm phiên => MA200' — the narration now writes the indicator as the trader says it (MA200, EMA50, RS; the written form keeps its digits and verify's digit rule runs on the spoken form), and these entries read them: letter names as the user's MACD entry says them (A = 'ây', the Channel's choice; M 'em', E 'e', S 'ét'), then the number in words. Written WITHOUT commas, as the user chose for MACD in content-rules.json on 2026-10-01 afternoon (commas held each letter twice as long; they wanted the quicker read) — and the same evening the user asked for MACD here to drop its commas too and follow the Channel's lexicon ('refer lexicon of channel video'): MACD is now 'em ây xê đê', byte-identical to src/shared/content-rules.json, and FTD 'ép tê đi' for the same pace reason (its comma form was only by analogy). Ticker spelling (`letters` + `letterJoin` below) dropped its commas the same evening too (user: \"solid and clearly not separate\"). SMA200 is here only so a stray written SMA200 is still read; the narration says MA200. None of the four is measured yet: after voicing, scripts/tts_takes.py listens for each spoken form and keeps the clearest take. 2026-10-01 night, user: 'keep the RS strong verb not change it since it's trading verb' — the two filters are said by their terminal names ('bộ lọc RS Strong', 'bộ lọc Uptrend', no longer 'RS mạnh' / 'xu hướng tăng'). 'Strong' → 'xờ trong' and 'Uptrend' → 'áp tren' are first guesses (alternatives: 'sờ trông' / 'ắp tren', or no entry so OmniVoice reads the English word), UNMEASURED: after voicing run scripts/tts_takes.py --only=<the rs and uptrend ids> and keep the reading whose takes are heard whole. 2026-10-03: MA50 → 'em ây năm mươi' for FireAnt's MA50 in the leader scenes (the user: 'The FireAnt also have the MA50 and MA200 … refer it'), the pattern of MA200, unmeasured. 2026-10-03: \"một nghìn\" → \"một nghìn,\" (TTS only): OmniVoice slurred every VN-Index price — 2/10 hook \"một nghìn bảy trăm ba mươi tám\" spoken in 0,42 s and watch \"một nghìn sáu trăm năm mươi mốt\" in 0,74 s (plain Whisper word timings), strict transcripts \"một bảy ba tám\" / \"mốt sáu năm mươi mốt\" in 7 of 7 takes. The comma gives the voice a breath after \"nghìn\" so the hundreds and tens are said; measured with tts_takes.py on the same two sentences before keeping it. 2026-10-05 (user: 'Some voice relate to the number and symbol not correctly'): the reference voice (ThanhBinh) is southern and slurs the northern number words — flow's 'năm nghìn tám trăm linh hai tỷ' came back 'năm tám không hai tỷ' with 'nghìn' gone in 3 of 3 takes, the hook's 'một nghìn, bảy trăm năm mươi ba' as 'một nghìn, bảy năm ba' in every readable take; spoken 'ngàn' and 'lẻ' gave 5.802 / 3.982 tỷ heard whole 3 of 3 and 'một ngàn, bảy trăm năm mươi ba' 2 of 3 strict (scripts/voice-checks/num_test.py). So the voice says 'ngàn' for 'nghìn' and 'trăm lẻ' for 'trăm linh' (TTS only; the narration and headlines keep 'nghìn', 'linh'); 'một nghìn' keeps its comma and comes first so the generic entry does not pre-empt it. 2026-10-06 (the weekly's Momentum boards, user: 'eval the filter: Momentum breakout, Momentum breakdown'): the two filters are said by their terminal names like RS Strong / Uptrend — 'Momentum' → 'mô men tầm', 'breakout' → 'bờ rếch ao', 'breakdown' → 'bờ rếch đao' (Vietnamese syllables for the trader's English; 'br' is no Vietnamese onset, so not 'brếch'). First guesses, UNMEASURED: after voicing run scripts/tts_takes.py --only=<the breakout and breakdown ids> and keep the reading whose takes are heard whole (alternative: no entry, OmniVoice reads the English word).",
-  "letters": {
-   "A": "a",
-   "B": "bê",
-   "C": "xê",
-   "D": "đê",
-   "E": "e",
-   "F": "ép",
-   "G": "gờ",
-   "H": "hát",
-   "I": "y",
-   "J": "gi",
-   "K": "ca",
-   "L": "lờ",
-   "M": "em",
-   "N": "en",
-   "O": "o",
-   "P": "pê",
-   "Q": "quy",
-   "R": "rờ",
-   "S": "ét",
-   "T": "tê",
-   "U": "u",
-   "V": "vê",
-   "W": "vê kép",
-   "X": "ích",
-   "Y": "i dài",
-   "Z": "dét"
-  },
-  "letterJoin": " ",
-  "_letters": "How the voice spells a TICKER (user 2026-10-01: the filter scenes and the countdown say the ticker, never the company name). scripts/lib/rules.mjs spellerOf joins the letter names with `letterJoin` for every three-capital token the lexicon did not already respell, so FTD keeps its own entry. Vietnamese letter names as traders read a ticker (bê ét rờ for BSR). 2026-10-01 evening, user: 'Pronounce of symbol must be solid and clearly not separate' — `letterJoin` is a single space, so MSR is said 'em ét rờ' as one unit, the move the user made for MACD ('em ây xê đê'); the earlier comma form ('em, ét, rờ', from the Channel measurement that commas hold each letter longer) made the voice stop on every letter and is gone. A rules file with `letters` but no `letterJoin` keeps the comma form. Unmeasured until the first take: scripts/tts_takes.py treats every spelled ticker as a required term — each letter heard, the shortest letter held as long as possible, no long gap inside the ticker — and keeps the clearest take. In the narration two tickers must still be separated by WORDS ('GEE và POW', 'AAS và HID, rồi tới DRI'): without commas two spelled tickers in a row would run into one string of six letters; and a count must not touch the first letter ('Số ba là BSR', not 'Số ba, BSR'). D is 'đê' here and in MACD, 'đi' in FTD — settle on one once a take is measured. 2026-10-05 (user: 'Some voice relate to the number and symbol not correctly'): I is written 'y' — the same /i/ sound, but OmniVoice says a bare 'i' so that Whisper heard VIC as 'V1C'/'VMC' and DRI as 'DZ1'/'DR1' in 3 of 3 takes each, while 'vê y xê' came back 'VIC' 3 of 3 and 'đê rờ y' 'DZI'/'DGI' (the R is the voice's southern 'rờ'), measured with scripts/voice-checks/letter_i.py. 2026-10-14 (user: 'Re-pronounce the word g on HSG or NKG to \"gờ\" not \"gê\"'): G is 'gờ', the sound traders say in HSG / NKG / GMD, not the alphabet name 'giê' (heard as 'gê'); scripts/tts_takes.py LETTER_KEY stays collision-free ('gờ' → 'go'), unmeasured until the first take."
- },
- "arc": {
-  "minScenes": 7,
-  "maxScenes": 12,
-  "totalSecondsWarn": [
-   90,
-   200
-  ],
-  "roles": {
-   "hook": {
-    "job": "Mã, giá đóng cửa của phiên và MỘT điều lạ của mã mà khung đầu đang hiện (cách đỉnh 52 tuần bao nhiêu, P/B thấp tới đâu so với lịch sử…), rồi MỘT câu hỏi mà cuối video trả lời (rẻ thì đã tới lúc chưa, xu hướng đã đổi chưa). Không dùng chữ của hệ thống (Wyckoff, CANSLIM, phiên phân phối) ở đây — các scene sau mới gọi tên phương pháp.",
-    "act": "blue",
-    "pace": "short",
-    "shots": [
-     "pull_out",
-     "push_in"
-    ]
-   },
-   "month": {
-    "job": "KHUNG THÁNG — bức tranh nhiều năm trên ảnh FireAnt khung tháng: xu hướng chính (đỉnh/đáy tháng, MA50/MA200 tháng của FireAnt), giá đang ở đâu trong xu hướng đó, mốc tháng quan trọng nhất (kháng cự/hỗ trợ tháng). Chỉ gọi số có trên mark.",
-    "act": "blue",
-    "pace": "mid",
-    "shots": [
-     "pull_out",
-     "push_in"
-    ]
-   },
-   "week": {
-    "job": "KHUNG TUẦN — WYCKOFF: vùng giá (trading range) mà mã đi ngang, các sự kiện Wyckoff đã đánh dấu trên ảnh (nhãn tiếng Anh viết tắt trên chart: SC, AR, ST, UTAD, SOW, LPSY…; lời nói NGHĨA tiếng Việt của sự kiện — ‘cú rũ bỏ’, ‘lực bán áp đảo’, ‘nhịp hồi yếu’ — chỉ chữ Wyckoff được đọc nguyên), pha hiện tại và điều gì sẽ phủ định cách đọc đó. Mô tả, không gọi giá.",
-    "act": "maroon",
-    "pace": "mid",
-    "shots": [
-     "pull_out",
-     "push_in",
-     "pan"
-    ]
-   },
-   "day": {
-    "job": "KHUNG NGÀY — PRICE ACTION: cấu trúc đỉnh/đáy gần nhất, kháng cự/hỗ trợ gần nhất có giá, trendline đang hiệu lực, cây nến cuối và MA50/MA200 của FireAnt. Một thế giá, một chi tiết.",
-    "act": "maroon",
-    "pace": "mid",
-    "shots": [
-     "push_in",
-     "pull_out"
-    ]
-   },
-   "earnings": {
-    "job": "LỢI NHUẬN — chữ C và A của CANSLIM bằng số: lợi nhuận quý gần nhất so cùng kỳ, xu hướng các quý, tăng trưởng nhiều năm và ROE. Số đọc ra lời là số trên màn hình.",
-    "act": "amber",
-    "pace": "mid",
-    "shots": []
-   },
-   "canslim": {
-    "job": "CANSLIM — bảng bảy tiêu chí của O'Neil: mấy tiêu chí đạt, tiêu chí nào trượt và vì sao (mỗi chữ cái một ý ngắn, không đọc hết bảy dòng), chữ M (thị trường chung) nói trạng thái thị trường theo hệ thống của kênh.",
-    "act": "amber",
-    "pace": "mid",
-    "shots": []
-   },
-   "valuation": {
-    "job": "ĐỊNH GIÁ — P/B và P/E hiện tại so với chính lịch sử 5 năm của mã (trung bình, ±1 độ lệch chuẩn, phân vị) và so với nhóm ngành; vùng định giá thấp / hợp lý / cao quy ra giá. Nói vùng giá như mô tả, KHÔNG gọi là giá mục tiêu, không hứa lãi.",
-    "act": "amber",
-    "pace": "mid",
-    "shots": []
-   },
-   "scenario": {
-    "job": "KỊCH BẢN — PAYOFF: ghép kỹ thuật và cơ bản: nhánh nếu … thì ở các mốc giá của price action/Wyckoff, rồi HAI VAI (người đang giữ, người chưa có hàng) đúng `roles` của fact pack (nhóm cơ bản: vai của người dùng 22/11; còn lại rolesOf của symbol-reviewer). Không giá mục tiêu, không lời gọi mua bán ngoài hai vai.",
-    "act": "amber",
-    "pace": "mid",
-    "shots": [
-     "tilt",
-     "static"
+  "$comment": "Contract of the stock-video skill (one stock, technical + fundamental, user 2026-11-30: \"combine it together to make the video with the stock\"). Separate from src/shared/content-rules.json (market-video) and .claude/skills/market-review/rules.json: the narration budgets, claims, style and voice blocks were COPIED from market-review on 2026-11-30 so a stock reel sounds like the channel (tickers spelled, MA200 read as the trader says it, numbers in words); edit them here, not there. Engine constants (layout, audio, series, voice clip) come from content-rules via scripts/lib/rules.mjs. Read by scripts/stock/scaffold.mjs, verify / review-page / voiceover for every reel whose `rules` field points here, and .claude/skills/stock-video/SKILL.md.",
+  "footer": "Chứng Vịt",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "brand": "Chứng Vịt",
+  "logo": "logo/chung-vit.png",
+  "narration": {
+    "language": "vi",
+    "wordCountRule": "whitespace-separated tokens. Vietnamese is monosyllabic per token, so a token is a syllable.",
+    "minWordsPerScene": 18,
+    "maxWordsPerScene": 58,
+    "warnWordsPerScene": [
+      20,
+      50
     ],
-    "mustSay": [
-     "nếu"
-    ]
-   },
-   "outro": {
-    "job": "Người làm kênh chào người xem: thả tim · chia sẻ · theo dõi, một câu hứa cập nhật; không số, không thuật ngữ.",
-    "act": "navy",
-    "pace": "short"
-   }
-  },
-  "firstRole": "hook",
-  "lastRole": "outro",
-  "severity": {
-   "sceneCount": "warn",
-   "actOrder": "warn",
-   "outroPanel": "warn",
-   "totalSeconds": "warn",
-   "roleOrder": "fail",
-   "mustSay": "fail",
-   "minRun": "warn",
-   "shots": "warn"
-  },
-  "sceneIdPattern": "^sv-[a-z0-9]+-\\d{6}-[a-z]+(-\\d{1,2})?$",
-  "_sceneIdPattern": "sv-<mã viết thường>-<yymmdd của phiên>-<vai>: id là tên file giọng (scripts/voiceover.mjs), nên hai mã hoặc hai phiên không bao giờ dùng chung track.",
-  "acts": [
-   "blue",
-   "maroon",
-   "amber",
-   "navy"
-  ],
-  "_acts": "Acts follow arc.acts in story order (blue → maroon → amber → navy, verify arc WARNs a step back): the hook and the monthly picture calm, the weekly/daily breakdown tense, the fundamentals and the scenario warm, the outro navy."
- },
- "formats": {
-  "stock": {
-   "totalSeconds": [
-    90,
-    200
-   ],
-   "scenario": {
-    "maxWords": 90,
-    "warnWords": [
-     20,
-     86
+    "minSentencesPerScene": 2,
+    "maxSentencesPerScene": 5,
+    "wordsPerSecond": 4.81,
+    "_wordsPerSecond": "the same voice as market-video, measured 2026-09-22 (content-rules.json narration._measuredFrom).",
+    "syllableRateWarn": [
+      4.5,
+      6
     ],
-    "maxSentences": 6,
-    "_budget": "The payoff scene says both branches AND the two role sentences word for word: the basic group's roles alone are 48 words (user 22/11), so the reel-wide 58 leaves ~10 words for the branches. Same budget as market-review formats.weekly.pick, which also ends on two roles (90 / [20, 86] / 6). Set 2026-12-01 by the director for the first VCB edition."
-   }
+    "syllableRateFail": [
+      3.5,
+      6.5
+    ],
+    "digitsInNarration": false,
+    "_digitsWhy": "Vietnamese TTS reads bare digits unpredictably. Spell them: 'một phẩy tám sáu phần trăm'. On-screen labels keep digits."
+  },
+  "claims": {
+    "superlatives": [
+      "cao nhất",
+      "thấp nhất",
+      "mạnh nhất",
+      "yếu nhất",
+      "lớn nhất",
+      "kỷ lục",
+      "duy nhất",
+      "chưa từng"
+    ],
+    "recencyMarkers": [
+      "hiện tại",
+      "vừa",
+      "đang",
+      "bây giờ",
+      "hôm nay",
+      "mới nhất"
+    ],
+    "tolerancePercent": 1,
+    "factsExemptions": [
+      {
+        "pattern": "\\b\\d{1,2}/\\d{1,2}(?:/\\d{4})?\\b",
+        "why": "ngày trong lịch (11/9, 3/8/2026), không phải số đo"
+      },
+      {
+        "pattern": "tháng\\s*\\d{1,2}",
+        "why": "tên tháng trong lịch"
+      },
+      {
+        "pattern": "\\bRS\\s*\\d{1,2}\\s*[MW]\\b",
+        "why": "khung tính RS của terminal (1M, 52W) là tham số"
+      },
+      {
+        "pattern": "\\b(?:EMA|SMA|MA)\\s*\\d{1,3}\\b",
+        "why": "tham số đường trung bình"
+      },
+      {
+        "pattern": "#\\s?\\d{1,2}(?:[–-]\\d{1,2})?\\b",
+        "why": "số thứ tự đếm ngược của các mã dẫn dắt (#3 → #1) và dải dòng trên bảng (#1–5, #6–10)"
+      },
+      {
+        "pattern": "\\b52\\s?T\\b",
+        "why": "đỉnh 52 tuần — khung thời gian của mức, không phải số đo"
+      },
+      {
+        "pattern": "\\b52\\s?tuần\\b",
+        "why": "đỉnh/đáy 52 tuần — khung thời gian của mức, không phải số đo (như 52T của market-review)"
+      },
+      {
+        "pattern": "\\b[1-9]\\s?năm\\b",
+        "why": "khung thống kê 1/3/5 năm (trung bình P/B 5 năm, tăng trưởng 3 năm) — tham số của phép đo"
+      },
+      {
+        "pattern": "Quý\\s?[1-4]\\/\\d{4}",
+        "why": "tên quý trong lịch (Quý 3/2026)"
+      },
+      {
+        "pattern": "\\b(?:19|20)\\d{2}\\s?[–-]\\s?(?:19|20)\\d{2}\\b",
+        "why": "dải năm của một chú thích (2021–2026)"
+      }
+    ],
+    "_exemptWhy": "A number matching one of these is not a claim about the data, so verify's facts check skips it. Adding a pattern widens the gate: the user's call."
+  },
+  "style": {
+    "_comment": "The voice heuristics the user kept from market-video on 2026-09-29 (voice and compliance only), all WARN.",
+    "maxSpokenNumbersPerSentence": 1,
+    "maxSpokenNumbersPerScene": 2,
+    "spokenNumberWords": [
+      "nghìn",
+      "trăm",
+      "mươi",
+      "phẩy",
+      "phần trăm",
+      "mốt",
+      "lăm",
+      "linh",
+      "lẻ"
+    ],
+    "minSceneWordSpread": 8,
+    "reportWords": {
+      "chỉ số": 1,
+      "ghi nhận": 0,
+      "đạt mức": 0,
+      "theo dữ liệu": 0,
+      "có thể thấy": 0,
+      "các bạn": 0,
+      "nhà đầu tư": 0,
+      "bậc thang": 0,
+      "tiền mỏng": 0,
+      "cái biên": 0,
+      "kiểu dở": 0,
+      "xích lại": 0,
+      "lưng chừng": 0,
+      "chuyện lạ": 0,
+      "năm hai mươi": 0,
+      "khuyến nghị": 0
+    },
+    "_reportWords": "max occurrences per scene; 0 means never. 'khuyến nghị' is here because the disclaimer lives only under the outro card.",
+    "addressWords": [
+      "bạn",
+      "mình"
+    ],
+    "maxAddressPerScene": 3,
+    "headlineBothLinesNumeric": "warn",
+    "openingNumberWarn": true,
+    "tradeWords": [
+      "kháng cự",
+      "hỗ trợ",
+      "tích luỹ",
+      "tích lũy",
+      "phân phối",
+      "phá vỡ",
+      "breakout",
+      "điều chỉnh",
+      "thanh khoản",
+      "khối lượng",
+      "động lượng",
+      "xu hướng",
+      "xác nhận",
+      "hồi phục",
+      "nhịp hồi",
+      "đột biến",
+      "dẫn dắt",
+      "sức mạnh giá",
+      "đường trung bình",
+      "ma200",
+      "ema50",
+      "rs mạnh",
+      "rs strong",
+      "uptrend",
+      "vùng giá",
+      "đỉnh cũ",
+      "đáy",
+      "nến",
+      "phiên"
+    ],
+    "minTradeWordScenesPercent": 60,
+    "sentenceContrastWords": 5
+  },
+  "voice": {
+    "lexicon": {
+      "MACD": "em ây xê đê",
+      "FTD": "ép tê đi",
+      "MA200": "em ây hai trăm",
+      "MA50": "em ây năm mươi",
+      "SMA200": "ét em ây hai trăm",
+      "EMA50": "e em ây năm mươi",
+      "RS": "rờ ét",
+      "phẩy": "chấm",
+      "Strong": "xờ trong",
+      "Uptrend": "áp tren",
+      "một nghìn": "một ngàn,",
+      "nghìn": "ngàn",
+      "trăm linh": "trăm lẻ",
+      "bảy trăm bảy mươi": "bảy trăm, bảy mươi",
+      "_bay_tram_bay_muoi_2026_10_22": "Measured on the 22/10 daily watch line (tts_takes.py, 18 + 18 takes): 'một ngàn, bảy trăm bảy mươi hai' came back 'một nghìn, bảy bảy mươi hai' in every take — the voice swallows 'trăm' between two 'bảy'. A breath after 'trăm' (TTS only; narration and headlines keep the plain number), as 'một nghìn' got its comma on 2026-10-03.",
+      "bảy trăm sáu mươi": "bảy trăm, sáu mươi",
+      "_bay_tram_sau_muoi_2026_10_28": "Measured on the 28/10 daily hook close (tts_takes.py, 18 takes, the hook voiced at requests `pace` ×1,15): 'một ngàn, bảy trăm sáu mươi sáu chấm sáu mươi lăm' came back 'một ngàn bảy sáu sáu …' in 16 of 18 takes and 'bảy trăm sáu sáu' / 'bảy sáu mươi sáu' in the rest — 'trăm' and 'mươi' swallowed. The same breath after 'trăm' as 'bảy trăm bảy mươi' (22/10); TTS only.",
+      "Momentum": "mô men tum",
+      "breakout": "brếch ao",
+      "breakdown": "brếch đao",
+      "review": "ri viu",
+      "gap": "gáp",
+      "pullback": "pullback",
+      "fomo": "phô mô",
+      "_fomo_2026_10_25": "Was 'fomo' (spelled as written, 23/10). On the weekly of 23/10 OmniVoice said it 'phô mô' in all 18 takes of the user's sentence ('… không nên mua đuổi và fomo vào các cổ phiếu …') and Whisper wrote 'phô mô' every time, so the listener (tts_takes.py, word items = the lexicon's spoken form) never heard 'fomo' — the spoken form is now the one the voice already says and a Vietnamese trader says.",
+      "bull trap": "bull trap",
+      "fail": "fail",
+      "_fail_2026_10_27": "The user's sentence on the 27/10 daily market scene keeps the English trader word: '… các phiên breakout của cổ phiếu đang bị fail khá nhiều …'. Entered AS WRITTEN like 'pullback' and 'bull trap' (23/10), so scripts/tts_takes.py requires Whisper to hear it in every take it keeps; not measured before that edition.",
+      "test": "test",
+      "_test_2026_10_28": "The user's ORS not-holder line on the 28/10 daily ('Hành động giá hiện tại ổn, đang test lại hỗ trợ, có thể thăm dò khi re-test lại hỗ trợ quanh vùng 14.6 - 15') keeps the English trader word 'test' (and 're-test'). Entered AS WRITTEN like 'fail', 'pullback' and 'bull trap', so scripts/tts_takes.py requires Whisper to hear 'test' in every take it keeps; not measured before that edition.",
+      "_bulltrap_2026_10_23": "The user's notes on the 23/10 daily keep three English trader words in the role sentences: 'có thể thăm dò & mua khi giá pullback 15, tuyệt đối không fomo …' (ORS) and '… nếu không sẽ là nhịp bull trap' (STB, ACB). Entered AS WRITTEN — the voice reads the English word, nothing is respelled — so that scripts/tts_takes.py requires Whisper to hear each of them in every run, the render's own listening pass included: with no entry (or only --terms on one run) the render pass re-picked the widest-pitch takes, which were heard 'boot trap'. Measured 23/10: 'pullback' and 'FOMO' heard on the first take; 'bull trap' heard on STB take 13 and ACB take 3, 'boot trap' on the takes before.",
+      "_gap_watchlist_2026_10_22": "The user's own sentences on the 22/10 daily keep two trader words: 'thanh khoản cao nhưng hiện tại đang có gap khoảng giá' (market) and 'Cứ theo dõi theo watchlist, chờ phiên FTD và thị trường xác nhận' (shortlist). Read as Vietnamese syllables like 'review' → 'ri viu'. Measured on the 22/10 daily (tts_takes.py, 18 takes each): 'gáp' heard; 'oát lít' heard as 'AdLit' / 'oadlist' in every take, so 'watchlist' has NO entry — OmniVoice reads the English word, and tts_takes.py --terms=watchlist requires Whisper to write it.",
+      "_review_2026_10_18": "The user's own sentence for the watchlist's last line keeps 'review' ('Cùng mình review những mã đáng chú ý cho tuần sau nhé.', 18/10); until then the narration said 'điểm lại' / 'xem kỹ' instead because the voice reads English words unpredictably. 'ri viu' is how the word is said in Vietnamese — not measured yet: tts_takes.py listens for it.",
+      "_momentum_2026_10_09": "Measured 2026-10-09 (scripts/voice-checks/weekly_words.py + tts_takes.py on the 6/10 weekly, lane 11:14–12:11): the 6/10 guesses 'bờ rếch ao' / 'bờ rếch đao' were heard as 'bờ rách ao/đao' in 9/9 strict takes (breakout heard 3/20, breakdown 1/12 — the gate reached take 11 of 18), while 'mô men tum' / 'brếch ao' / 'brếch đao' were heard 15/15 (no entry at all: 13/15, but then the gate cannot require the word). 'Momentum' was heard 6/6 under both spellings. Group names: the voice reads a written '&' as 'y' (4/4) — the narration spells sector names out in full ('Xây dựng và vật liệu'); MA50/MA200 'tuần', SMA200 and W 'vê kép' were heard whole and stay.",
+      "P/B": "pê bê",
+      "P/E": "pê e",
+      "ROE": "rô e",
+      "ROA": "rô a",
+      "NIM": "nim",
+      "EPS": "e pê ét",
+      "CANSLIM": "can xờ lim",
+      "Wyckoff": "uy cốp",
+      "_stock_video_2026_11_30": "Added for stock-video (TTS only; narration and headlines keep the written form): the valuation multiples and ratios as Vietnamese traders say them, CANSLIM and Wyckoff in Vietnamese syllables. All-caps keys are heard as letters by tts_takes.py (LETTER_ITEMS), so the listening pass checks them like tickers. Not measured yet on OmniVoice — the first listening pass of the VCB reel is the measurement.",
+      "FCFE": "ép xê ép e",
+      "FCFF": "ép xê ép ép",
+      "WACC": "oắc",
+      "Piotroski": "pi ốt rốt xki",
+      "Altman": "an tơ man",
+      "Beneish": "bê nít",
+      "CIR": "xê i rờ",
+      "PPOP": "pê pê ô pê",
+      "CAR": "xê a rờ",
+      "_stock_video_2_2026_12_02": "Terms of stock-video/2 (FCFE, FCFF, WACC, the quality scores, bank ratios) as the Southern reference voice reads them — unmeasured until tts_takes.py hears them; the writer prefers the Vietnamese words (dòng tiền tự do cho cổ đông, chi phí trên thu nhập) and names an acronym at most once."
+    },
+    "_lexicon": "How the voice SAYS a written term (scripts/voiceover.mjs respells whole words right before synthesis). MACD is the user's own choice from 2026-09-28. Add FTD, RS or a ticker only after measuring it with OmniVoice + Whisper as market-video SKILL.md section 3 does; until then writer.md keeps them off the narration (phiên xác nhận, sức mạnh giá, the company's name). FTD → 'ép tê đi' added 2026-09-30 when the user asked the market scene to say 'phiên FTD' — the letter pattern of their MACD choice (Vietnamese letter names, D said 'đi'); NOT yet measured with Whisper: check the first take and change the reading here if it is misheard. 2026-09-30 evening: commas added between the letters of both terms after the Channel measurement (content-rules.json `_lexicon`): OmniVoice glues space-separated letters into one short word ('a' held 0.06–0.10 s), while 'em, a, cê, đi' held 'a' 0.06–0.18 s and 'em, a, xê, đê' 0.12–0.18 s, with no audible gap between the letters — the user's letters are kept here, only the commas are new. FTD's comma form is by analogy, still unmeasured. Whisper writing 'MACD' back proves nothing (it infers the acronym); after voicing, run scripts/tts_takes.py, which listens letter by letter and keeps the clearest take. 2026-10-01: tickers are no longer kept off the narration — the user wants the ticker said, not the company name; `letters` below spells every three-capital token the lexicon did not catch (scripts/lib/rules.mjs spellerOf), unmeasured until the first take. 2026-10-01: 'phẩy' → 'chấm' for the same reason as content-rules.json (OmniVoice drops 'phẩy' after a number word in ~90% of takes; 'chấm' survives 6/6). 2026-10-01 evening, user: 'Not change the verb or the indicator of trading pattern, hai trăm phiên => MA200' — the narration now writes the indicator as the trader says it (MA200, EMA50, RS; the written form keeps its digits and verify's digit rule runs on the spoken form), and these entries read them: letter names as the user's MACD entry says them (A = 'ây', the Channel's choice; M 'em', E 'e', S 'ét'), then the number in words. Written WITHOUT commas, as the user chose for MACD in content-rules.json on 2026-10-01 afternoon (commas held each letter twice as long; they wanted the quicker read) — and the same evening the user asked for MACD here to drop its commas too and follow the Channel's lexicon ('refer lexicon of channel video'): MACD is now 'em ây xê đê', byte-identical to src/shared/content-rules.json, and FTD 'ép tê đi' for the same pace reason (its comma form was only by analogy). Ticker spelling (`letters` + `letterJoin` below) dropped its commas the same evening too (user: \"solid and clearly not separate\"). SMA200 is here only so a stray written SMA200 is still read; the narration says MA200. None of the four is measured yet: after voicing, scripts/tts_takes.py listens for each spoken form and keeps the clearest take. 2026-10-01 night, user: 'keep the RS strong verb not change it since it's trading verb' — the two filters are said by their terminal names ('bộ lọc RS Strong', 'bộ lọc Uptrend', no longer 'RS mạnh' / 'xu hướng tăng'). 'Strong' → 'xờ trong' and 'Uptrend' → 'áp tren' are first guesses (alternatives: 'sờ trông' / 'ắp tren', or no entry so OmniVoice reads the English word), UNMEASURED: after voicing run scripts/tts_takes.py --only=<the rs and uptrend ids> and keep the reading whose takes are heard whole. 2026-10-03: MA50 → 'em ây năm mươi' for FireAnt's MA50 in the leader scenes (the user: 'The FireAnt also have the MA50 and MA200 … refer it'), the pattern of MA200, unmeasured. 2026-10-03: \"một nghìn\" → \"một nghìn,\" (TTS only): OmniVoice slurred every VN-Index price — 2/10 hook \"một nghìn bảy trăm ba mươi tám\" spoken in 0,42 s and watch \"một nghìn sáu trăm năm mươi mốt\" in 0,74 s (plain Whisper word timings), strict transcripts \"một bảy ba tám\" / \"mốt sáu năm mươi mốt\" in 7 of 7 takes. The comma gives the voice a breath after \"nghìn\" so the hundreds and tens are said; measured with tts_takes.py on the same two sentences before keeping it. 2026-10-05 (user: 'Some voice relate to the number and symbol not correctly'): the reference voice (ThanhBinh) is southern and slurs the northern number words — flow's 'năm nghìn tám trăm linh hai tỷ' came back 'năm tám không hai tỷ' with 'nghìn' gone in 3 of 3 takes, the hook's 'một nghìn, bảy trăm năm mươi ba' as 'một nghìn, bảy năm ba' in every readable take; spoken 'ngàn' and 'lẻ' gave 5.802 / 3.982 tỷ heard whole 3 of 3 and 'một ngàn, bảy trăm năm mươi ba' 2 of 3 strict (scripts/voice-checks/num_test.py). So the voice says 'ngàn' for 'nghìn' and 'trăm lẻ' for 'trăm linh' (TTS only; the narration and headlines keep 'nghìn', 'linh'); 'một nghìn' keeps its comma and comes first so the generic entry does not pre-empt it. 2026-10-06 (the weekly's Momentum boards, user: 'eval the filter: Momentum breakout, Momentum breakdown'): the two filters are said by their terminal names like RS Strong / Uptrend — 'Momentum' → 'mô men tầm', 'breakout' → 'bờ rếch ao', 'breakdown' → 'bờ rếch đao' (Vietnamese syllables for the trader's English; 'br' is no Vietnamese onset, so not 'brếch'). First guesses, UNMEASURED: after voicing run scripts/tts_takes.py --only=<the breakout and breakdown ids> and keep the reading whose takes are heard whole (alternative: no entry, OmniVoice reads the English word).",
+    "letters": {
+      "A": "a",
+      "B": "bê",
+      "C": "xê",
+      "D": "đê",
+      "E": "e",
+      "F": "ép",
+      "G": "gờ",
+      "H": "hát",
+      "I": "y",
+      "J": "gi",
+      "K": "ca",
+      "L": "lờ",
+      "M": "em",
+      "N": "en",
+      "O": "o",
+      "P": "pê",
+      "Q": "quy",
+      "R": "rờ",
+      "S": "ét",
+      "T": "tê",
+      "U": "u",
+      "V": "vê",
+      "W": "vê kép",
+      "X": "ích",
+      "Y": "i dài",
+      "Z": "dét"
+    },
+    "letterJoin": " ",
+    "_letters": "How the voice spells a TICKER (user 2026-10-01: the filter scenes and the countdown say the ticker, never the company name). scripts/lib/rules.mjs spellerOf joins the letter names with `letterJoin` for every three-capital token the lexicon did not already respell, so FTD keeps its own entry. Vietnamese letter names as traders read a ticker (bê ét rờ for BSR). 2026-10-01 evening, user: 'Pronounce of symbol must be solid and clearly not separate' — `letterJoin` is a single space, so MSR is said 'em ét rờ' as one unit, the move the user made for MACD ('em ây xê đê'); the earlier comma form ('em, ét, rờ', from the Channel measurement that commas hold each letter longer) made the voice stop on every letter and is gone. A rules file with `letters` but no `letterJoin` keeps the comma form. Unmeasured until the first take: scripts/tts_takes.py treats every spelled ticker as a required term — each letter heard, the shortest letter held as long as possible, no long gap inside the ticker — and keeps the clearest take. In the narration two tickers must still be separated by WORDS ('GEE và POW', 'AAS và HID, rồi tới DRI'): without commas two spelled tickers in a row would run into one string of six letters; and a count must not touch the first letter ('Số ba là BSR', not 'Số ba, BSR'). D is 'đê' here and in MACD, 'đi' in FTD — settle on one once a take is measured. 2026-10-05 (user: 'Some voice relate to the number and symbol not correctly'): I is written 'y' — the same /i/ sound, but OmniVoice says a bare 'i' so that Whisper heard VIC as 'V1C'/'VMC' and DRI as 'DZ1'/'DR1' in 3 of 3 takes each, while 'vê y xê' came back 'VIC' 3 of 3 and 'đê rờ y' 'DZI'/'DGI' (the R is the voice's southern 'rờ'), measured with scripts/voice-checks/letter_i.py. 2026-10-14 (user: 'Re-pronounce the word g on HSG or NKG to \"gờ\" not \"gê\"'): G is 'gờ', the sound traders say in HSG / NKG / GMD, not the alphabet name 'giê' (heard as 'gê'); scripts/tts_takes.py LETTER_KEY stays collision-free ('gờ' → 'go'), unmeasured until the first take."
+  },
+  "arc": {
+    "minScenes": 7,
+    "maxScenes": 13,
+    "totalSecondsWarn": [
+      120,
+      260
+    ],
+    "roles": {
+      "hook": {
+        "job": "Mã, giá đóng cửa của phiên và MỘT điều lạ của mã mà khung đầu đang hiện (cách đỉnh 52 tuần bao nhiêu, P/B thấp tới đâu so với lịch sử…), rồi MỘT câu hỏi mà cuối video trả lời (rẻ thì đã tới lúc chưa, xu hướng đã đổi chưa). Không dùng chữ của hệ thống (Wyckoff, CANSLIM, phiên phân phối) ở đây — các scene sau mới gọi tên phương pháp.",
+        "act": "blue",
+        "pace": "short",
+        "shots": [
+          "pull_out",
+          "push_in"
+        ]
+      },
+      "wyckoff": {
+        "job": "TỔNG QUAN WYCKOFF — panel vẽ cả chu kỳ (tích lũy → tăng giá → phân phối → giảm giá, mỗi vùng pha A–E và tên các sự kiện SC, AR, ST, Spring, SOS, LPS / BC, UTAD, SOW, LPSY), rồi sáng vị trí của mã trên từng khung (tháng, tuần, ngày). Lời: chu kỳ Wyckoff là gì trong MỘT câu của trader (dòng tiền lớn gom → đẩy → phân phối → bỏ), rồi mã đang ở pha nào trên từng khung. Nói nghĩa tiếng Việt; không đọc chữ viết tắt.",
+        "act": "blue",
+        "pace": "mid",
+        "shots": []
+      },
+      "month": {
+        "job": "KHUNG THÁNG — bức tranh nhiều năm trên ảnh FireAnt khung tháng: xu hướng chính và MA50 tháng của FireAnt, rồi Wyckoff của khung tháng vẽ trên chart (vùng giao dịch, vạch Pha A–E, các sự kiện ghi tên viết tắt + giá, ô 'Hiện tại'): vùng gì, pha nào, điều gì mở chu kỳ mới. Lời nói NGHĨA tiếng Việt của sự kiện; chỉ gọi số có trên mark.",
+        "act": "blue",
+        "pace": "mid",
+        "shots": [
+          "pull_out",
+          "push_in"
+        ]
+      },
+      "week": {
+        "job": "KHUNG TUẦN — WYCKOFF: vùng giá (trading range) với creek/ice, vạch Pha A–E, mọi sự kiện Wyckoff đã đánh dấu trên ảnh (tên viết tắt + giá: SC, AR, ST, Spring, SOS, LPS / BC, UT, UTAD, SOW, LPSY; cao trào chưa có AR ghi 'SC?'), pha hiện tại và điều gì sẽ phủ định cách đọc đó. Lời nói NGHĨA tiếng Việt ('đỉnh cao trào mua', 'dấu hiệu suy yếu', 'điểm cung cuối'); chỉ chữ Wyckoff được đọc nguyên. Mô tả, không gọi giá.",
+        "act": "maroon",
+        "pace": "mid",
+        "shots": [
+          "pull_out",
+          "push_in",
+          "pan"
+        ]
+      },
+      "day": {
+        "job": "KHUNG NGÀY — PRICE ACTION rồi WYCKOFF: cấu trúc đỉnh/đáy gần nhất, kháng cự/hỗ trợ gần nhất có giá, trendline, cây nến cuối, MA50/MA200 FireAnt; beat cuối là Wyckoff của khung ngày (vùng, sự kiện, pha hiện tại). Chỉ gọi số có trên mark.",
+        "act": "maroon",
+        "pace": "mid",
+        "shots": [
+          "push_in",
+          "pull_out"
+        ]
+      },
+      "patterns": {
+        "job": "MẪU HÌNH & CHU KỲ — mẫu hình giá tiềm năng đã qua kiểm định 3 năm (hai đỉnh/hai đáy, vai đầu vai, cờ…) vẽ trên ảnh FireAnt của khung có mẫu: đang hình thành / đã xác nhận / đã thất bại, mốc xác nhận và mốc vô hiệu — KHÔNG mục tiêu đo theo mẫu hình; rồi chu kỳ thời gian của khung đó (khoảng cách thường gặp giữa các đáy lớn, nhịp hiện tại đã dài bao nhiêu) — nói 'thường', không hứa ngày đảo chiều. Không có mẫu hình đủ chuẩn thì nói thẳng là chưa có.",
+        "act": "maroon",
+        "pace": "mid",
+        "shots": [
+          "pull_out",
+          "push_in"
+        ]
+      },
+      "earnings": {
+        "job": "LỢI NHUẬN — lợi nhuận quý gần nhất so cùng kỳ, xu hướng các quý, ROE; doanh thu giảm mà lợi nhuận tăng (hoặc thu nhập tăng mà lợi nhuận không theo) thì nói một câu cần đọc thuyết minh, không đoán nguyên nhân. Số đọc ra lời là số trên màn hình.",
+        "act": "amber",
+        "pace": "mid",
+        "shots": []
+      },
+      "bridge": {
+        "job": "LỢI NHUẬN ĐI ĐÂU — panel thác nước 4 quý: doanh nghiệp là cầu nối từ lợi nhuận tới dòng tiền tự do cho cổ đông (FCFE chuẩn hóa = lợi nhuận + khấu hao − đầu tư tài sản ròng − vốn lưu động tăng); ngân hàng là cầu nối thu nhập (tổng thu nhập hoạt động → chi phí → lợi nhuận trước dự phòng → dự phòng → lợi nhuận trước thuế). Số đọc ra lời là số trên màn hình.",
+        "act": "amber",
+        "pace": "mid",
+        "shots": []
+      },
+      "quality": {
+        "job": "SỨC KHỎE TÀI CHÍNH — bảng chấm thay cho CANSLIM: doanh nghiệp (Piotroski F, Altman Z'', Beneish M, dòng tiền so với lợi nhuận 3 năm và 4 quý, tiền ròng hay nợ ròng, ROE bền vững); ngân hàng (CIR, dự phòng so với lợi nhuận trước dự phòng, chi phí tín dụng, nợ xấu, bao phủ, NIM, CAR). Nói bảng đo gì bằng lời đời thường, rồi MỘT điểm tựa và MỘT điểm cần theo dõi; không đọc hết các dòng.",
+        "act": "amber",
+        "pace": "mid",
+        "shots": []
+      },
+      "valuation": {
+        "job": "GIÁ TRỊ NỘI TẠI — panel football field: mỗi phương pháp một khoảng giá trị theo mô hình (FCFE, FCFF, thu nhập thặng dư, P/E hoặc P/B theo ROE, trung vị nhóm) cạnh dải bội số 5 năm của chính mã, vùng tổng hợp và giá hiện tại; nói các phương pháp dựa vào gì, vì sao lịch sử và dòng tiền nói khác nhau, giá nằm đâu so với vùng tổng hợp và giá đang hàm ý điều gì (tăng trưởng hoặc ROE). Gọi là 'giá trị nội tại theo mô hình'; KHÔNG 'giá mục tiêu', không hứa lãi, headline không in một mức giá hợp lý.",
+        "act": "amber",
+        "pace": "mid",
+        "shots": []
+      },
+      "scenario": {
+        "job": "KỊCH BẢN — PAYOFF: ghép kỹ thuật và cơ bản: nhánh nếu … thì ở các mốc giá của price action/Wyckoff, rồi HAI VAI (người đang giữ, người chưa có hàng) đúng `roles` của fact pack (nhóm cơ bản: vai của người dùng 22/11; còn lại rolesOf của symbol-reviewer). Không giá mục tiêu, không lời gọi mua bán ngoài hai vai.",
+        "act": "amber",
+        "pace": "mid",
+        "shots": [
+          "tilt",
+          "static"
+        ],
+        "mustSay": [
+          "nếu"
+        ]
+      },
+      "outro": {
+        "job": "Người làm kênh chào người xem: thả tim · chia sẻ · theo dõi, một câu hứa cập nhật; không số, không thuật ngữ.",
+        "act": "navy",
+        "pace": "short"
+      }
+    },
+    "firstRole": "hook",
+    "lastRole": "outro",
+    "severity": {
+      "sceneCount": "warn",
+      "actOrder": "warn",
+      "outroPanel": "warn",
+      "totalSeconds": "warn",
+      "roleOrder": "fail",
+      "mustSay": "fail",
+      "minRun": "warn",
+      "shots": "warn"
+    },
+    "sceneIdPattern": "^sv-[a-z0-9]+-\\d{6}-[a-z]+(-\\d{1,2})?$",
+    "_sceneIdPattern": "sv-<mã viết thường>-<yymmdd của phiên>-<vai>: id là tên file giọng (scripts/voiceover.mjs), nên hai mã hoặc hai phiên không bao giờ dùng chung track.",
+    "acts": [
+      "blue",
+      "maroon",
+      "amber",
+      "navy"
+    ],
+    "_acts": "Acts follow arc.acts in story order (blue → maroon → amber → navy, verify arc WARNs a step back): the hook and the monthly picture calm, the weekly/daily breakdown tense, the fundamentals and the scenario warm, the outro navy.",
+    "_v2": "stock-video/2 (2026-12-02, user 2026-12-01: 'I want the TA must follow the wickoff, potential pattern, periodic, price action with each time-range and draw and describe about it on the chart like: SC, AR … the chart must have overview about the wickoff all phase, in-present it on what phase' and 'not need follow the CANSLIM'): twelve scenes — hook, wyckoff (overview), month, week, day, patterns, earnings, bridge, quality, valuation, scenario, outro."
+  },
+  "formats": {
+    "stock": {
+      "totalSeconds": [
+        90,
+        200
+      ],
+      "scenario": {
+        "maxWords": 90,
+        "warnWords": [
+          20,
+          86
+        ],
+        "maxSentences": 6,
+        "_budget": "The payoff scene says both branches AND the two role sentences word for word: the basic group's roles alone are 48 words (user 22/11), so the reel-wide 58 leaves ~10 words for the branches. Same budget as market-review formats.weekly.pick, which also ends on two roles (90 / [20, 86] / 6). Set 2026-12-01 by the director for the first VCB edition."
+      }
+    }
+  },
+  "shots": {
+    "intervals": [
+      "m",
+      "w",
+      "d"
+    ],
+    "recipe": "market-review rules.shots.fireantStock (VNINDEX tab, MA 50/200), scripts/stock/shots.mjs"
   }
- },
- "shots": {
-  "intervals": [
-   "m",
-   "w",
-   "d"
-  ],
-  "recipe": "market-review rules.shots.fireantStock (VNINDEX tab, MA 50/200), scripts/stock/shots.mjs"
- }
 }

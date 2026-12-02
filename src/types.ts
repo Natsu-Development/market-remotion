@@ -60,6 +60,23 @@ export type ImageShot = {
 /** One row of a `scorecard` panel: a criterion (CANSLIM letter), what it measures, the formatted value, the verdict. */
 export type ScoreRow = {key: string; label: string; value: string; verdict: 'pass' | 'warn' | 'fail' | 'na'};
 
+/**
+ * stock-video TA (2026-12-02): where the stock sits on the Wyckoff cycle on one timeframe — a `wyckoff` panel lights one
+ * marker per entry on its beat. `label` / `tfLabel` are display strings from the scaffold ("Phân phối · pha E").
+ */
+export type WyckoffSchematic = 'accumulation' | 'distribution' | 're-accumulation' | 'redistribution' | 'markup' | 'markdown' | 'none';
+export type WyckoffPart = 'accumulation' | 'markup' | 'distribution' | 'markdown';
+export type WyckoffNow = {tf: 'M' | 'W' | 'D'; tfLabel: string; schematic: WyckoffSchematic; phase: 'A' | 'B' | 'C' | 'D' | 'E' | null; label: string; beat: number};
+
+/** One valuation method on a `football` panel (stock-video FA, 2026-12-02). Numbers place the bar; the texts are printed. */
+export type FootballRow = {
+  key: string; label: string; kind: 'model' | 'peer' | 'history'; lo: number; hi: number; base?: number;
+  loText: string; hiText: string; baseText?: string; weight?: string; beat: number;
+};
+
+/** One step of a `waterfall` panel: a total is a bar from zero, an add rises from the running total, a sub falls from it. */
+export type WaterfallStep = {key: string; label: string; value: number; text: string; kind: 'total' | 'add' | 'sub'; beat: number; note?: string};
+
 /** One series of a `lines` panel: dated points, drawn on its own pane. */
 export type LinePane = {
   label: string;
@@ -262,6 +279,20 @@ export type Visual =
    * value and a verdict chip. `emphasis` lights its `keys` on its beat (the filter boards' focus language).
    */
   | {type: 'scorecard'; caption?: string; title?: string; total?: string; rows: ScoreRow[]; emphasis?: {beat: number; keys: string[]; until?: number}[]}
+  /**
+   * stock-video's Wyckoff cycle overview (src/scenes/WyckoffCycle.tsx, 2026-12-02): the whole cycle drawn — accumulation
+   * A–E, markup, distribution A–E, markdown — every phase and event named; beat 0 draws it, `now` lights the stock's
+   * position per timeframe on its beat, `emphasis` dims the other parts. No prices.
+   */
+  | {type: 'wyckoff'; caption?: string; title?: string; now: WyckoffNow[]; emphasis?: {beat: number; part: WyckoffPart; until?: number}[]}
+  /** Valuation by method on one axis (src/scenes/FootballField.tsx, 2026-12-02): every printed figure is a display string. */
+  | {
+      type: 'football'; caption?: string; title?: string; unit: string; min: number; max: number; ticks?: {value: number; text: string}[];
+      price: {value: number; text: string; label: string}; rows: FootballRow[];
+      blend?: {lo: number; hi: number; loText: string; hiText: string; label: string; beat: number};
+    }
+  /** A bank's income bridge or a company's cash bridge (src/scenes/Waterfall.tsx, 2026-12-02). */
+  | {type: 'waterfall'; caption?: string; title?: string; unit: string; steps: WaterfallStep[]}
   /**
    * Two ranked columns (market-review's Volume spike board). `emphasis` (user 2026-10-06: "With the volumn spike also have
    * the animation with this scene for me highlight the symbol must noted") lights the `focus` rows on its beat, as the

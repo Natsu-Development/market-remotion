@@ -1,14 +1,13 @@
 /**
  * node --test scripts/stock/lib/fa/
- * The fundamental-analysis skill's pure parts: template detection, the quarterly/annual tables, valuation math,
- * CANSLIM verdicts and the lint. Fixtures are small hand-made ratio rows, so no network.
+ * The fundamental-analysis skill's pure parts: template detection, the quarterly/annual tables, valuation math and
+ * the lint (CANSLIM removed 2026-12-01; the statements, quality and models of /2 are in models.test.mjs). No network.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {detectTemplate, buildQuarters, buildYears, periodOf, cagr, ttmCagr} from './series.mjs';
 import {statsOf, weekly, bandsOf, zonesOf, justifiedPb, peersOf, windowValues, shiftYears, skewed, ttmSkewOf, vsRoeOf, normalizedRoeOf, vsPeersOf, valuationOf} from './valuation.mjs';
 import {assetQualityOf, assetQualityRisks, strengthsOf} from './summary.mjs';
-import {letterC, letterA, letterN, letterS, letterL, letterI, letterM, canslimOf} from './canslim.mjs';
 import {lint, vn, pct, spct, rules} from './format.mjs';
 
 const R = rules();
@@ -109,51 +108,6 @@ test('peers: medians leave the stock itself out, ranks include it', () => {
   assert.equal(p.members[0].self, true);
 });
 
-test('CANSLIM letters on fixtures', () => {
-  const q = (o) => ({period: '2026-Q3', fiscalDate: '2026-09-30', ...o});
-  assert.equal(letterC([q({netProfitYoYPct: 30}), {period: '2026-Q2', fiscalDate: '2026-06-30', netProfitYoYPct: 20}]).verdict, 'pass');
-  assert.equal(letterC([q({netProfitYoYPct: 18})]).verdict, 'warn');
-  const c = letterC([q({netProfitYoYPct: 0.14, revenueYoYPct: 40.9}), {period: '2026-Q2', fiscalDate: '2026-06-30', netProfitYoYPct: 64.7}]);
-  assert.equal(c.verdict, 'fail');
-  assert.equal(c.evidence.accelerating, false);
-  assert.match(c.note, /đi ngang \+0,1%/);
-  assert.equal(letterA([q({netProfit3yCagrPct: 30, roePct: 20})]).verdict, 'pass');
-  assert.equal(letterA([q({netProfit3yCagrPct: 30, roePct: 8})]).verdict, 'warn'); // ROE fail downgrades one step
-  assert.equal(letterA([q({netProfit3yCagrPct: 7.7, roePct: 17.6})]).verdict, 'fail');
-  assert.equal(letterN({close: 70, high52: 75, fromHighPct: -6.7}).verdict, 'pass');
-  assert.equal(letterN({close: 60, high52: 75, fromHighPct: -20}).verdict, 'warn');
-  assert.equal(letterN({close: 49.7, high52: 78.15, fromHighPct: -36.4}).verdict, 'fail');
-  assert.equal(letterN(null).verdict, 'na');
-  assert.equal(letterS({sessions: 50, udRatio: 1.4}, [q({esopPct: 0})]).verdict, 'pass');
-  assert.equal(letterS({sessions: 50, udRatio: 1.4}, [q({esopPct: 3})]).verdict, 'warn');
-  assert.equal(letterS({sessions: 50, udRatio: 0.44}, [q({})]).verdict, 'fail');
-  assert.equal(letterL({rs_52w: 85, rs_3m: 90}).verdict, 'pass');
-  assert.equal(letterL({rs_52w: 53}).verdict, 'fail');
-  assert.equal(letterL(null).verdict, 'na');
-  const iq = [q({foreignPct: 19.95, statePct: 50}), ...[2, 1].map((m) => ({period: `2026-Q${m}`, fiscalDate: `2026-0${m * 3}-30`})), {period: '2025-Q3', fiscalDate: '2025-09-30', foreignPct: 21.59}];
-  const i = letterI(iq);
-  assert.equal(i.verdict, 'fail');
-  assert.equal(i.value, -1.64);
-  assert.equal(letterM({status: 'CONFIRMED_UPTREND', label: 'Xu hướng tăng xác nhận', ddCount: 2}).verdict, 'pass');
-  assert.equal(letterM({status: 'CONFIRMED_UPTREND', label: 'Xu hướng tăng xác nhận', ddCount: 5}).verdict, 'warn');
-  assert.equal(letterM({status: 'UNDER_PRESSURE', label: 'Xu hướng tăng chịu áp lực'}).verdict, 'warn');
-  assert.equal(letterM({status: 'RALLY_ATTEMPT', label: 'Nỗ lực hồi phục', rallyDay: 2, sinceDm: '27/11', ddCount: 4}).verdict, 'fail');
-  assert.equal(letterM(null).verdict, 'na');
-});
-
-test('CANSLIM tally and overall read', () => {
-  const q = [{period: '2026-Q3', fiscalDate: '2026-09-30', netProfitYoYPct: 40, netProfit3yCagrPct: 30, roePct: 25, foreignPct: 30},
-    {period: '2025-Q3', fiscalDate: '2025-09-30', foreignPct: 28}];
-  const all = canslimOf({quarters: q, price: {close: 70, high52: 72, fromHighPct: -2.8}, volume: {sessions: 50, udRatio: 1.5},
-    rs: {rs_52w: 92}, market: {status: 'CONFIRMED_UPTREND', label: 'Xu hướng tăng xác nhận', ddCount: 1}});
-  assert.equal(all.score.pass, 7);
-  assert.equal(all.verdictKey, 'strong');
-  const noM = canslimOf({quarters: q, price: {close: 70, high52: 72, fromHighPct: -2.8}, volume: {sessions: 50, udRatio: 1.5},
-    rs: {rs_52w: 92}, market: {status: 'CORRECTION', label: 'Thị trường điều chỉnh'}});
-  assert.equal(noM.score.pass, 6);
-  assert.equal(noM.verdictKey, 'partial'); // 6 letters but M fails: not a CANSLIM buy setup
-});
-
 test('lint: call words and targets are caught, fundamentals vocabulary is not', () => {
   assert.deepEqual(lint({a: 'Tăng trưởng cho vay khách hàng 11,4%', b: 'Cho vay ký quỹ trên vốn chủ 80%'}), []);
   const hits = lint({a: 'vùng giá mục tiêu 60', b: 'nên mua quanh 49', c: 'chắc chắn tăng'});
@@ -173,7 +127,9 @@ test('Vietnamese number formatting', () => {
 });
 
 test('rules.json carries every threshold the code reads', () => {
-  for (const k of ['C', 'A', 'N', 'S', 'L', 'I', 'M', 'overall']) assert.ok(R.canslim[k], `canslim.${k}`);
+  assert.equal(R.canslim, undefined, 'CANSLIM removed (user 2026-12-01)');
+  assert.ok(R.costOfCapital.rfPct > 0 && R.costOfCapital.erpPct > 0 && R.costOfCapital.terminalGrowthPct < R.costOfCapital.rfPct);
+  for (const t of ['bank', 'securities', 'insurance', 'corporate']) assert.ok(Object.values(R.models.weights[t]).reduce((x, y) => x + y, 0) === 100, `weights of ${t} sum to 100`);
   assert.equal(R.valuation.primaryWindowYears, 5);
   assert.ok(R.valuation.justifiedPb.costOfEquityPct > R.valuation.justifiedPb.growthPct);
   for (const t of ['bank', 'securities', 'insurance', 'corporate']) assert.ok(R.templates.primaryMultiple[t]);
@@ -193,7 +149,6 @@ test('3-year growth is COMPOUND on TTM net profit, VNDirect\'s simple average ke
   assert.equal(q[0].eps3yCagrPct, undefined); // the unadjusted EPS average is never a growth field
   assert.equal(Math.round(q[0].eps3yAvgGrowthVndirectUnadjPct * 100) / 100, -3.5);
   assert.equal(Math.round(q[1].epsTtmAdj), Math.round(33606.45e9 / 8355675094)); // restated at today's share count
-  assert.equal(letterA(q).evidence.netProfit3yCagrPct, 7.45);
 });
 
 test('TTM skew: one quarter above 1,5× the mean of the other three is flagged and normalized', () => {

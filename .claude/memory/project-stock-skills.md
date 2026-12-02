@@ -56,5 +56,8 @@ TWO videos (FPT and VCB, session 1/12); "periodic" = Wyckoff cycle stage per TF 
   heard); the chain was KILLED 03:42 by Claude Code's low-memory reaper of background shells (OmniVoice + Whisper on 16 GB) — the
   harness says restart only on the user's word; resume = same commands (heard takes are cached in .tts-cache/_heard.json). VCB not
   voiced (content/stock-video-vcb.json). The user can disable the reaper with CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 at launch.
-Open: VCB ending roles (basic «gom dần» lines vs method) still the user's call; pipeline review page Ugiw2xZmneboAgTfrDXV8Z to be updated
-(v2 top drafted in the session scratchpad, not published); no render yet for 1/12.
+- 2/12 ~04:00: pushed 4ae25e8 + 6c35c2e (valuation headline gold when price inside the range above its midpoint) on
+  market-review-rally-attempt, PR #8 (open, not merged); pipeline page Ugiw2xZmneboAgTfrDXV8Z v2 = status table, results, frames
+  (out/audit frame-audit sheets → img/*-scenes-v2.jpg), five 1/12 PDFs under files/; the session scratchpad was wiped mid-run.
+Open: restart the voice chain (user's word); VCB ending roles (basic «gom dần» lines vs method) still the user's call; no render yet
+for 1/12; after render: review pages per stock + director/viewer re-eval (stock-video SKILL §8).

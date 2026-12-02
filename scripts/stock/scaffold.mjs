@@ -784,7 +784,7 @@ const wyBrief = (tf) => {
     beats: [
       beat(0, `${nModels} phương pháp định giá`, fa.profile?.template === 'bank' ? 'Theo ROE và sổ sách' : 'Theo dòng tiền và ROE', 'gold'),
       beat(1, histZone ? `So với lịch sử: vùng ${histZone}` : 'So với lịch sử', peersZone ? `So với nhóm: ${peersZone}` : '', histZone === 'thấp' ? 'green' : histZone === 'cao' ? 'red' : 'gold'),
-      ...(G ? [beat(3, `Giá ${G.zone === 'below' ? 'dưới' : G.zone === 'above' ? 'trên' : 'trong'} vùng tổng hợp`, gap != null ? `Điểm giữa ${gap >= 0 ? 'cao hơn' : 'thấp hơn'} ${vi(keep('val.gapAbs', Math.abs(gap), 1), 1)}%` : '', G.zone === 'above' ? 'red' : 'green')] : []),
+      ...(G ? [beat(3, `Giá ${G.zone === 'below' ? 'dưới' : G.zone === 'above' ? 'trên' : 'trong'} vùng tổng hợp`, gap != null ? `Điểm giữa ${gap >= 0 ? 'cao hơn' : 'thấp hơn'} ${vi(keep('val.gapAbs', Math.abs(gap), 1), 1)}%` : '', G.zone === 'above' ? 'red' : G.zone === 'inside' && gap != null && gap < 0 ? 'gold' : 'green')] : []),
     ],
     visual: {type: 'football', title: `Giá trị nội tại theo mô hình · ${SYM}`, unit: 'nghìn đồng/cp', min, max, ticks,
       price: {value: close, text: vi(close), label: `Giá ${dm(DATE)}`}, rows,

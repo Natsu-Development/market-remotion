@@ -1,0 +1,827 @@
+{
+  "symbol": "GEL",
+  "date": "2026-12-02",
+  "method": "symbol-reviewer/3",
+  "exchange": "HOSE",
+  "inputs": {
+    "facts": "content/review-daily.facts.json#screener.requested[0]",
+    "analyze": "content/review/analyze/2026-12-02/GEL.json",
+    "photo": "public/shots/review/2026-12-02/gel-fireant.png",
+    "ma": "public/shots/review/2026-12-02/gel-fireant.ma.json"
+  },
+  "window": {
+    "source": "public/shots/review/2026-12-02/gel-fireant.calib.json",
+    "bars": 141,
+    "from": "2026-05-14",
+    "to": "2026-12-02",
+    "low": 21.95,
+    "high": 34.5
+  },
+  "numbers": [
+    {
+      "key": "price",
+      "value": 24.4,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].price"
+    },
+    {
+      "key": "changePercent",
+      "value": 4.95,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].changePercent"
+    },
+    {
+      "key": "volumeVsSma20Percent",
+      "value": 50,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].volumeVsSma20Percent"
+    },
+    {
+      "key": "rs1m",
+      "value": 26,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].rs1m"
+    },
+    {
+      "key": "rs52w",
+      "value": 0,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].rs52w"
+    },
+    {
+      "key": "high52w",
+      "value": 42.6,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].high52w"
+    },
+    {
+      "key": "fromHigh52wPercent",
+      "value": -42.7,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].fromHigh52wPercent"
+    },
+    {
+      "key": "sma200Terminal",
+      "value": 30.44,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#screener.requested[0].sma200",
+      "note": "terminal SMA200, context only"
+    },
+    {
+      "key": "indexClose",
+      "value": 1669.74,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#session.close"
+    },
+    {
+      "key": "indexChangePercent",
+      "value": -0.38,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#session.changePercent"
+    },
+    {
+      "key": "distributionCount",
+      "value": 4,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#distribution.count"
+    },
+    {
+      "key": "dangerAt",
+      "value": 5,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#distribution.dangerAt"
+    },
+    {
+      "key": "toDanger",
+      "value": 1,
+      "source": "facts",
+      "path": "content/review-daily.facts.json#distribution.toDanger"
+    },
+    {
+      "key": "low52w",
+      "value": 21.95,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:min(l) of the last 250 bars",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "pivot",
+      "value": 28.45,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:max(h) of the 20 sessions before 2026-12-02",
+      "date": "2026-11-05"
+    },
+    {
+      "key": "pullbackLow",
+      "value": 21.95,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:min(l) after 2026-11-05",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "pullbackDepthPercent",
+      "value": -22.85,
+      "source": "derived",
+      "path": "pullbackLow / pivot − 1",
+      "formula": "pullbackLow / pivot − 1"
+    },
+    {
+      "key": "pullbackVolumeVsPivotPercent",
+      "value": -50.41,
+      "source": "derived",
+      "path": "mean(v after pivot) / v(pivot) − 1",
+      "formula": "mean(v after pivot) / v(pivot) − 1"
+    },
+    {
+      "key": "swingLow",
+      "value": 21.95,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:5-bar pivot low on 2026-11-26",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "range20High",
+      "value": 28.45,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:max(h) of the 20 sessions before 2026-12-02"
+    },
+    {
+      "key": "range20Low",
+      "value": 21.95,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:min(l) of the 20 sessions before 2026-12-02"
+    },
+    {
+      "key": "range20DepthPercent",
+      "value": -22.85,
+      "source": "derived",
+      "path": "range20Low / range20High − 1",
+      "formula": "range20Low / range20High − 1"
+    },
+    {
+      "key": "todayHigh",
+      "value": 24.45,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:h on 2026-12-02",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "todayLow",
+      "value": 23.3,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:l on 2026-12-02",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "closeRangePercent",
+      "value": 95.65,
+      "source": "derived",
+      "path": "(c − l) / (h − l) of the session",
+      "formula": "(c − l) / (h − l)"
+    },
+    {
+      "key": "aboveLow52wPercent",
+      "value": 11.16,
+      "source": "derived",
+      "path": "price / low52w − 1",
+      "formula": "price / low52w − 1"
+    },
+    {
+      "key": "closeVsPivotPercent",
+      "value": -14.24,
+      "source": "derived",
+      "path": "price / pivot − 1",
+      "formula": "price / pivot − 1"
+    },
+    {
+      "key": "run15Percent",
+      "value": 11.16,
+      "source": "derived",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:close / min(l) of the last 15 sessions − 1",
+      "formula": "price / min(l of the last 15 sessions) − 1"
+    },
+    {
+      "key": "ma50",
+      "value": 26.82,
+      "source": "fireant",
+      "path": "public/shots/review/2026-12-02/gel-fireant.ma.json#ma.ma50.value"
+    },
+    {
+      "key": "ma200",
+      "value": 30.44,
+      "source": "fireant",
+      "path": "public/shots/review/2026-12-02/gel-fireant.ma.json#ma.ma200.value"
+    },
+    {
+      "key": "aboveMa50Percent",
+      "value": -9.02,
+      "source": "derived",
+      "path": "price / ma50 (FireAnt) − 1",
+      "formula": "price / ma50 − 1"
+    },
+    {
+      "key": "aboveMa200Percent",
+      "value": -19.84,
+      "source": "derived",
+      "path": "price / ma200 (FireAnt) − 1",
+      "formula": "price / ma200 − 1"
+    },
+    {
+      "key": "low2Sessions",
+      "value": 23.15,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:min(l) of the last two sessions (2026-12-01, 2026-12-02)",
+      "date": "2026-12-01"
+    },
+    {
+      "key": "swingHigh1",
+      "value": 28.45,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): 3-bar fractal high on 2026-11-05",
+      "date": "2026-11-05"
+    },
+    {
+      "key": "swingHigh2",
+      "value": 29.75,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): 3-bar fractal high on 2026-10-26",
+      "date": "2026-10-26"
+    },
+    {
+      "key": "swingLow1",
+      "value": 21.95,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): 3-bar fractal low on 2026-11-26",
+      "date": "2026-11-26"
+    },
+    {
+      "key": "swingLow2",
+      "value": 23.8,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): 3-bar fractal low on 2026-11-18",
+      "date": "2026-11-18"
+    },
+    {
+      "key": "resistance1",
+      "value": 25.7,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): swing-low level from 2026-09-14, 2026-11-02, 2026-11-09 (swings within 1.5%)",
+      "date": "2026-11-09",
+      "touches": 15,
+      "kind": "swing-low"
+    },
+    {
+      "key": "resistance1Touches",
+      "value": 15,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 25.7: 2026-07-16, 2026-07-21, 2026-07-30, 2026-07-31, 2026-09-14, 2026-09-15, 2026-11-02, 2026-11-03, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17"
+    },
+    {
+      "key": "resistance2",
+      "value": 26.3,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): swing-low level from 2026-10-14 (swings within 1.5%)",
+      "date": "2026-10-14",
+      "touches": 10,
+      "kind": "swing-low"
+    },
+    {
+      "key": "resistance2Touches",
+      "value": 10,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 26.3: 2026-07-17, 2026-07-31, 2026-10-14, 2026-11-04, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-12, 2026-11-13, 2026-11-16"
+    },
+    {
+      "key": "support1",
+      "value": 23.8,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): swing-low level from 2026-11-18 (swings within 1.5%)",
+      "date": "2026-11-18",
+      "touches": 13,
+      "kind": "swing-low"
+    },
+    {
+      "key": "support1Touches",
+      "value": 13,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 23.8: 2026-07-21, 2026-07-24, 2026-07-28, 2026-07-29, 2026-07-30, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-23, 2026-11-25, 2026-11-26, 2026-11-30, 2026-12-01"
+    },
+    {
+      "key": "support2",
+      "value": 21.95,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): swing-low level from 2026-07-28, 2026-11-26 (swings within 1.5%)",
+      "date": "2026-11-26",
+      "touches": 3,
+      "kind": "swing-low"
+    },
+    {
+      "key": "support2Touches",
+      "value": 3,
+      "source": "derived",
+      "path": "sessions whose high or low came within 1.5% of 21.95: 2026-07-28, 2026-11-26, 2026-11-27"
+    },
+    {
+      "key": "trendlineResistance",
+      "value": 28.55,
+      "source": "derived",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): hull line over the highs from 2026-08-12 (32.05) touching 2026-10-26 (29.75), at 2026-12-02",
+      "formula": "a + (b − a)·(i − iA)/(iB − iA)",
+      "anchors": [
+        {
+          "date": "2026-08-12",
+          "price": 32.05
+        },
+        {
+          "date": "2026-10-26",
+          "price": 29.75
+        }
+      ]
+    },
+    {
+      "key": "trendlineResistanceTouches",
+      "value": 3,
+      "source": "derived",
+      "path": "sessions whose high came within 1% of the line: 2026-08-12, 2026-09-25, 2026-10-26"
+    },
+    {
+      "key": "trendlineResistanceSlopePercent",
+      "value": -0.14,
+      "source": "derived",
+      "path": "line rise per session / anchor A − 1"
+    },
+    {
+      "key": "closeVsResistanceTrendlinePercent",
+      "value": -14.55,
+      "source": "derived",
+      "path": "close / line at the last bar − 1"
+    },
+    {
+      "key": "trendlineResistanceWorstPiercePercent",
+      "value": 0,
+      "source": "derived",
+      "path": "deepest high over the line from its first anchor on (≤ 0.5%)"
+    },
+    {
+      "key": "trendlineResistanceBroken",
+      "value": 22.91,
+      "source": "derived",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history (window 2026-05-14 → 2026-12-02): line through 2026-11-05 (28.45) and 2026-11-25 (24.45), closed through on 2026-12-02; value at 2026-12-02",
+      "anchors": [
+        {
+          "date": "2026-11-05",
+          "price": 28.45
+        },
+        {
+          "date": "2026-11-25",
+          "price": 24.45
+        }
+      ],
+      "brokenAt": "2026-12-02"
+    },
+    {
+      "key": "downtrendBrokenSessionsAgo",
+      "value": 0,
+      "source": "derived",
+      "path": "sessions from 2026-12-02 (the close through the descending trendline) to 2026-12-02",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "d2Open",
+      "value": 22.65,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:o on 2026-11-30",
+      "date": "2026-11-30"
+    },
+    {
+      "key": "d2High",
+      "value": 23.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:h on 2026-11-30",
+      "date": "2026-11-30"
+    },
+    {
+      "key": "d2Low",
+      "value": 22.55,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:l on 2026-11-30",
+      "date": "2026-11-30"
+    },
+    {
+      "key": "d2Close",
+      "value": 23.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:c on 2026-11-30",
+      "date": "2026-11-30"
+    },
+    {
+      "key": "d1Open",
+      "value": 23.45,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:o on 2026-12-01",
+      "date": "2026-12-01"
+    },
+    {
+      "key": "d1High",
+      "value": 23.8,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:h on 2026-12-01",
+      "date": "2026-12-01"
+    },
+    {
+      "key": "d1Low",
+      "value": 23.15,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:l on 2026-12-01",
+      "date": "2026-12-01"
+    },
+    {
+      "key": "d1Close",
+      "value": 23.25,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:c on 2026-12-01",
+      "date": "2026-12-01"
+    },
+    {
+      "key": "d0Open",
+      "value": 23.5,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:o on 2026-12-02",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "d0High",
+      "value": 24.45,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:h on 2026-12-02",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "d0Low",
+      "value": 23.3,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:l on 2026-12-02",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "d0Close",
+      "value": 24.4,
+      "source": "analyze",
+      "path": "content/review/analyze/2026-12-02/GEL.json#price_history:c on 2026-12-02",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "upperWickPercent",
+      "value": 4.35,
+      "source": "derived",
+      "path": "(h − max(o, c)) / (h − l) of the session",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "lowerWickPercent",
+      "value": 17.39,
+      "source": "derived",
+      "path": "(min(o, c) − l) / (h − l) of the session",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "bodyPercent",
+      "value": 78.26,
+      "source": "derived",
+      "path": "|c − o| / (h − l) of the session",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "rangeVsAvg20",
+      "value": 1.4,
+      "source": "derived",
+      "path": "(h − l) / mean(h − l) of the 20 sessions before",
+      "date": "2026-12-02"
+    },
+    {
+      "key": "gapPercent",
+      "value": 1.08,
+      "source": "derived",
+      "path": "open / previous close − 1",
+      "date": "2026-12-02"
+    }
+  ],
+  "checks": [
+    {
+      "id": "price-ma50",
+      "label": "Giá trên MA50",
+      "pass": false,
+      "keys": [
+        "price",
+        "ma50"
+      ]
+    },
+    {
+      "id": "price-ma200",
+      "label": "Giá trên MA200",
+      "pass": false,
+      "keys": [
+        "price",
+        "ma200"
+      ]
+    },
+    {
+      "id": "ma50-ma200",
+      "label": "MA50 trên MA200",
+      "pass": false,
+      "keys": [
+        "ma50",
+        "ma200"
+      ]
+    },
+    {
+      "id": "near-high",
+      "label": "Trong vòng 25% dưới đỉnh 52 tuần",
+      "pass": false,
+      "keys": [
+        "fromHigh52wPercent"
+      ]
+    },
+    {
+      "id": "above-low",
+      "label": "Trên đáy 52 tuần ít nhất 30%",
+      "pass": false,
+      "keys": [
+        "aboveLow52wPercent"
+      ]
+    },
+    {
+      "id": "rs",
+      "label": "RS 1M và RS 52W từ 70",
+      "pass": false,
+      "keys": [
+        "rs1m",
+        "rs52w"
+      ]
+    },
+    {
+      "id": "extension",
+      "label": "Không kéo xa MA50 quá 25%",
+      "pass": true,
+      "keys": [
+        "aboveMa50Percent"
+      ]
+    },
+    {
+      "id": "volume-up",
+      "label": "Phiên tăng có khối lượng từ +40% TB20",
+      "pass": true,
+      "keys": [
+        "volumeVsSma20Percent",
+        "changePercent"
+      ]
+    },
+    {
+      "id": "volume-down",
+      "label": "Phiên giảm không kèm khối lượng từ +40% TB20",
+      "pass": "n/a",
+      "keys": [
+        "volumeVsSma20Percent",
+        "changePercent"
+      ]
+    },
+    {
+      "id": "pivot",
+      "label": "Đóng cửa trên đỉnh 20 phiên trước",
+      "pass": false,
+      "keys": [
+        "closeVsPivotPercent",
+        "pivot"
+      ]
+    },
+    {
+      "id": "day",
+      "label": "Giữ giá khi chỉ số giảm (giảm chưa tới một nửa chỉ số)",
+      "pass": true,
+      "keys": [
+        "changePercent",
+        "indexChangePercent"
+      ]
+    },
+    {
+      "id": "structure",
+      "label": "Đỉnh sau cao hơn, đáy sau cao hơn (HH/HL)",
+      "pass": false,
+      "keys": [
+        "swingHigh1",
+        "swingHigh2",
+        "swingLow1",
+        "swingLow2"
+      ]
+    },
+    {
+      "id": "trendline",
+      "label": "Đóng cửa trên trendline hỗ trợ",
+      "pass": "n/a",
+      "keys": []
+    },
+    {
+      "id": "close-range",
+      "label": "Đóng cửa ở nửa trên biên độ phiên",
+      "pass": true,
+      "keys": [
+        "closeRangePercent"
+      ]
+    }
+  ],
+  "setup": "far-from-high",
+  "priceAction": {
+    "structure": "down",
+    "read": "Đỉnh 5/11 28,45 thấp hơn đỉnh 26/10 29,75, đáy 26/11 21,95 thấp hơn đáy 18/11 23,80 — xu hướng giảm; phiên 2/12 phá trendline giảm nối đỉnh 5/11 với đỉnh 25/11 (22,91 ở nến cuối), vượt 23,80 — mức phiên 1/12 bị bán từ đó — và đóng cửa 24,40 sát đỉnh phiên 24,45, còn dưới kháng cự 25,70 và MA50 26,82.",
+    "keys": [
+      "swingHigh1",
+      "swingHigh2",
+      "swingLow1",
+      "swingLow2",
+      "trendlineResistanceBroken",
+      "downtrendBrokenSessionsAgo",
+      "d1High",
+      "support1",
+      "price",
+      "todayHigh",
+      "closeRangePercent",
+      "resistance1",
+      "ma50"
+    ]
+  },
+  "verdict": "GEL tăng 4,95% lên 24,40 với KL +50% so TB20 trong phiên VN-Index giảm 0,38% (ngày thứ tư của nỗ lực phục hồi): giá phá trendline giảm từ đỉnh 5/11 và đóng cửa trên 23,80, mức phiên 1/12 bị bán từ đó, nhưng còn dưới MA50 26,82 9,02% và dưới MA200 30,44 19,84%, cách đỉnh 52 tuần 42,60 tới 42,7%, RS 1M 26 — nhịp một của một lần hồi từ đáy 21,95, trong xu hướng giảm.",
+  "detail": {
+    "kind": "far-from-high",
+    "text": "Phiên 2/12 GEL phá trendline giảm nối đỉnh 5/11 với đỉnh 25/11 (22,91 ở nến cuối), tăng 4,95% lên 24,40 với KL +50% so TB20 và đóng cửa sát đỉnh phiên 24,45 — nhưng vẫn cách đỉnh 52 tuần 42,60 tới 42,7%.",
+    "keys": [
+      "trendlineResistanceBroken",
+      "downtrendBrokenSessionsAgo",
+      "changePercent",
+      "price",
+      "volumeVsSma20Percent",
+      "todayHigh",
+      "high52w",
+      "fromHigh52wPercent"
+    ]
+  },
+  "marks": [
+    {
+      "kind": "ma",
+      "ref": "ma50",
+      "label": "MA50 · 26,82",
+      "accent": "green",
+      "beat": 0
+    },
+    {
+      "kind": "ma",
+      "ref": "ma200",
+      "label": "MA200 · 30,44",
+      "accent": "gold",
+      "beat": 0
+    },
+    {
+      "kind": "trendline",
+      "role": "resistance",
+      "anchors": [
+        {
+          "date": "2026-11-05",
+          "price": 28.45
+        },
+        {
+          "date": "2026-11-25",
+          "price": 24.45
+        }
+      ],
+      "price": 22.91,
+      "label": "Trendline giảm bị phá · 22,91",
+      "accent": "green",
+      "beat": 0
+    },
+    {
+      "kind": "level",
+      "role": "resistance",
+      "ref": "resistance1",
+      "price": 25.7,
+      "label": "Kháng cự · đáy 9/11 25,70",
+      "accent": "gold",
+      "beat": 0
+    },
+    {
+      "kind": "level",
+      "role": "support",
+      "ref": "support1",
+      "price": 23.8,
+      "label": "Hỗ trợ · đáy 18/11 23,80",
+      "accent": "green",
+      "beat": 0
+    },
+    {
+      "kind": "candle",
+      "date": "last",
+      "read": "close-near-high",
+      "price": 24.4,
+      "label": "Đóng cửa 24,40 sát đỉnh 24,45",
+      "accent": "green",
+      "beat": 1
+    },
+    {
+      "kind": "level",
+      "role": "support",
+      "ref": "support2",
+      "price": 21.95,
+      "label": "Hỗ trợ · đáy 26/11 21,95",
+      "accent": "red",
+      "beat": 1
+    }
+  ],
+  "camera": [
+    {
+      "beat": 0,
+      "focus": "all"
+    },
+    {
+      "beat": 1,
+      "focus": "last",
+      "zoom": 1.8
+    }
+  ],
+  "branches": [
+    {
+      "if": "Nếu đóng cửa vượt 25,70",
+      "then": "giá trở lại trên đáy 9/11, mức bị thủng ngày 17/11 mở đầu nhịp rơi xuống 21,95; vẫn dưới MA50 26,82 và MA200 30,44, nên đó là nhịp một của một lần hồi, chưa phải xu hướng tăng."
+    },
+    {
+      "if": "Nếu đóng cửa lại dưới 23,80",
+      "then": "giá mất lại đáy 18/11 vừa lấy lại, phiên 2/12 thành một nhịp hồi bị bán và giá lùi về trendline giảm vừa bị phá."
+    },
+    {
+      "if": "Nếu đóng cửa lại dưới trendline giảm vừa bị phá (22,91 ở nến cuối)",
+      "then": "cú phá thất bại, giá trở lại nhịp giảm từ đỉnh 5/11 và đáy 26/11 21,95 là mức kế phía dưới."
+    }
+  ],
+  "roles": {
+    "holder": {
+      "case": "exit-downtrend",
+      "if": "Đã đóng cửa dưới MA50 và MA200",
+      "priceKey": null,
+      "price": null,
+      "then": "cắt lỗ, không chờ hồi",
+      "plate": "Đang giữ: cắt lỗ",
+      "headline": "Đang giữ: cắt lỗ",
+      "say": "Đang giữ thì cắt lỗ, giá đã dưới MA200.",
+      "keys": [
+        "aboveMa50Percent",
+        "aboveMa200Percent"
+      ]
+    },
+    "notHolder": {
+      "case": "downtrend-break",
+      "if": "Khi trendline giảm vừa bị phá",
+      "priceKey": null,
+      "price": null,
+      "then": "chưa mua vội, theo dõi và đợi cổ phiếu tạo nền ở nhịp 2",
+      "plate": "Chưa mua: đợi tạo nền",
+      "headline": "Chưa mua: đợi tạo nền",
+      "say": "Chưa có hàng thì chưa mua vội, theo dõi và đợi cổ phiếu tạo nền ở nhịp hai.",
+      "keys": [
+        "trendlineResistanceBroken",
+        "downtrendBrokenSessionsAgo",
+        "price",
+        "ma50",
+        "ma200"
+      ]
+    }
+  },
+  "context": {
+    "format": "daily",
+    "market": "Nỗ lực phục hồi",
+    "status": "RALLY_ATTEMPT",
+    "since": "2026-11-27",
+    "rallyDay": 4,
+    "rallyLow": 1629.68,
+    "index": "VN-Index 1669,74, −0,38% (−6,33 điểm); ngày thứ tư của nỗ lực phục hồi bắt đầu 27/11 (đáy 1629,68 ngày 26/11), chưa có FTD",
+    "distributionCount": 4,
+    "dangerAt": 5,
+    "toDanger": 1,
+    "danger": false,
+    "tight": true,
+    "day": "✓ — chỉ số giảm 0,38%, GEL tăng 4,95% với KL +50% so TB20",
+    "filters": [
+      "Volume spike"
+    ],
+    "requested": true,
+    "rank": "mã người dùng chọn (screener.requested[0]), scene soi mã đầu tiên của reel; thứ năm theo RS 1M trong sáu mã soi (HVN 91 → ACB 72 → MBB 53 → MSR 41 → GEL 26 → BSR 22). Mã xếp trên giữ breakout-failed, trendline-test, base, ma50-test; classes[0] far-from-high chưa ai giữ."
+  },
+  "unsupported": [
+    "Validator còn ĐÚNG MỘT lỗi, không sửa được trong bản soi: roles.notHolder.then của measure (rolesOf, case downtrend-break) là \"… tạo nền ở nhịp 2\"; số thứ tự \"2\" không phải số liệu, và chỉ qua cửa khi numbers[] tình cờ có một số làm tròn thành 2 (PVD/GVR 1/12 có downtrendBrokenSessionsAgo 2, FPT 30/11 có số trong 1,5–2,5). GEL phá ngay hôm nay (downtrendBrokenSessionsAgo 0), không số nào làm tròn thành 2. Chữ vai phải khớp measure từng chữ, numbers[] không được thêm số — nên để nguyên và báo đạo diễn: sửa ở script (rolesOf viết \"nhịp hai\" như say, hoặc thêm mẫu miễn \"nhịp \\\\d\" vào exemptions của validator) là quyết định ngoài bản soi.",
+    "MA trên ảnh là số FireAnt trên legend MA Cross 50 200 (gel-fireant.ma.json: MA50 26,82, MA200 30,44); SMA200 30,44 của terminal trùng MA200. GEL chỉ có 202 phiên trên terminal (từ 6/2/2026), nên FireAnt chỉ vẽ MA200 thành một đoạn ngắn ở mép phải (thẻ cam 30,44) — nhãn MA200 đặt trên đúng đoạn đó. EMA50 của terminal không có (null). Khối lượng 1,819M trên legend là số đọc từ ảnh, không dùng; khối lượng nói bằng KL +50% so TB20 của fact pack. Tín hiệu breakdown_confirmed 26,60 ngày 2/11 và trendline của terminal không lên màn hình.",
+    "Trend template trượt gần hết: price-ma50 ✗ (−9,02%), price-ma200 ✗ (−19,84%), ma50-ma200 ✗ (26,82 dưới 30,44), near-high ✗ (−42,7% dưới đỉnh 52 tuần 42,60 ngày 25/2 — gần như đỉnh từ khi có dữ liệu), above-low ✗ (+11,16% trên đáy 52 tuần 21,95 ngày 26/11), rs ✗ (RS 1M 26, RS 52W 0 — 202 phiên, chưa đủ một năm), pivot ✗ (−14,24% dưới đỉnh 20 phiên 28,45 ngày 5/11), structure ✗. Qua: extension, volume-up (+4,95% với KL +50%), day (chỉ số −0,38%, GEL +4,95%), close-range (95,65%). n/a: volume-down, trendline (không có trendline hỗ trợ). Không ô nào pending.",
+    "Thế giá: measure liệt kê far-from-high, trend; mã xếp trên (HVN, ACB, MBB, MSR) giữ breakout-failed, trendline-test, base, ma50-test → lấy classes[0]. Theo §6c dòng 0 chi tiết của scene là cú phá trendline giảm, kèm khoảng cách tới đỉnh 52 tuần của thế far-from-high.",
+    "Nến cuối: read measure đo trên nến 2/12 là close-near-high (đóng cửa 24,40 ở 95,65% biên độ, thân 78,26%, râu dưới 17,39%, râu trên 4,35%, biên 1,4 lần trung bình 20 phiên, mở cửa 23,50 cao hơn đóng cửa 1/12 1,08% nhưng dưới đỉnh 1/12 nên không phải khoảng trống giá). Đỉnh phiên 24,45 bằng đỉnh 25/11 (điểm neo thứ hai của trendline giảm). Nến 1/12 (upper-wick, bị bán từ 23,80) là lý do 23,80 được gọi là mức phiên 1/12 bị bán từ đó.",
+    "Trendline: đường giảm vừa bị phá 5/11 28,45 → 25/11 24,45 (chạm 5/11, 13/11, 25/11, 30/11, dốc khoảng −1,08% mỗi phiên), 22,91 ở nến cuối, bị phá hôm nay (2/12), giá trên nó 6,5%. Đường giảm dài 12/8 32,05 → 26/10 29,75 (chạm 12/8, 25/9, 26/10) còn hiệu lực, 28,55 ở nến cuối, giá dưới nó 14,55% — không vẽ: toàn cảnh đã đủ 5 mark và không nhánh nào gọi tên nó. Không có trendline hỗ trợ.",
+    "Mức không vẽ: kháng cự 26,30 (đáy 14/10, resistance2), đỉnh 20 phiên 28,45 (5/11, điểm neo của trendline giảm), đỉnh 26/10 29,75; đỉnh 19/11 25,05 không có trong numbers[]. Đỉnh 52 tuần 42,60 ngoài khung ảnh (21,95 – 34,50), chỉ nói bằng chữ. 21,95 vừa là đáy 26/11, vừa là đáy 52 tuần, cùng mức với đáy 28/7 (support2, hai đáy) — vẽ ở beat 1 vì nhánh dưới cùng gọi tên nó.",
+    "Hai vai chép nguyên từ measure. Thị trường: ngày thứ tư của nỗ lực phục hồi (market.tight); cả hai case giữ chữ như cũ khi siết. Đọc lại trên ảnh: người đang giữ — exit-downtrend, \"cắt lỗ, không chờ hồi\": hợp, giá dưới MA50 9,02% và dưới MA200 19,84% (qua ngưỡng −10%), MA50 dưới MA200 và đang dốc xuống; một phiên tăng 4,95% không đổi điều đó. Người chưa có hàng — downtrend-break, \"đợi tạo nền\": hợp, cú phá mới đúng phiên này, giá dưới MA200, nhịp một còn dưới 25,70 và MA50 26,82, nền ở nhịp hai chưa có. Bậc kế: quá 5 phiên sau cú phá (từ phiên 10/12), hoặc giá đóng cửa lại dưới trendline giảm, thì vai này về below-ma — \"Khi giá còn dưới MA50 ở 26,82\" → đứng ngoài.",
+    "Không nói GEL có ở bảng Volume spike (đầu cột tăng), không giải thích vì sao GEL tăng ngược chỉ số (không có tin trong pack). Bốn phiên phân phối trong 25 phiên (toDanger 1) chỉ ghi ở context: ở trạng thái nỗ lực phục hồi lời không đọc đồng hồ phân phối. Khối lượng chỉ số của phiên không dùng (SSI cùng ngày là số tạm).",
+    "Bố cục: ở toàn cảnh, hỗ trợ 23,80 nằm ngay trên đầu các cột khối lượng, trendline giảm đi xuống tới 22,91 ở nến cuối và 21,95 nằm trong vùng cột khối lượng; thẻ giá 24,40 của FireAnt ở trục phải, sát nhãn nến cuối. Kháng cự 25,70 nằm giữa nến cuối và MA50 26,82 — soát nhãn cả hai beat."
+  ]
+}

@@ -47,3 +47,4 @@
 - [Stock TA/FA/video skills](project-stock-skills.md) — built 30/11–1/12 (VCB 30/11); upgraded 1–2/12: TA stock-ta/2 (Wyckoff M/W/D drawn, patterns, cycles), FA stock-fa/2 (statements, FCFE/FCFF/RIM blend, CAPM, quality, bank waterfall; CANSLIM removed), stock-video/2 12 scenes; plan JHGtNuZ8AcjRbpUv4dFFwY; FPT+VCB 1/12 videos; pipeline page Ugiw2xZmneboAgTfrDXV8Z (update on change)
 - [No Xcode CLT](project-no-xcode-clt.md) — strings/swift/otool pop the CLT install dialog on the user screen; use python3 -I; close it with osascript quit app (kill is ignored)
 - [Git state 1/12](project-git-state.md) — every branch committed, pushed and merged into main (PR #6, cdbace6); repo is PUBLIC; announce a git lane to peers; big pushes need http.postBuffer
+- [Display is portrait](project-display-portrait.md) — since 2/12 the main display is 1080×1920; FireAnt/fb.py windows still fit at x=0, older screen coordinates are stale

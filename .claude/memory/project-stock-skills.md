@@ -59,5 +59,13 @@ TWO videos (FPT and VCB, session 1/12); "periodic" = Wyckoff cycle stage per TF 
 - 2/12 ~04:00: pushed 4ae25e8 + 6c35c2e (valuation headline gold when price inside the range above its midpoint) on
   market-review-rally-attempt, PR #8 (open, not merged); pipeline page Ugiw2xZmneboAgTfrDXV8Z v2 = status table, results, frames
   (out/audit frame-audit sheets → img/*-scenes-v2.jpg), five 1/12 PDFs under files/; the session scratchpad was wiped mid-run.
-Open: restart the voice chain (user's word); VCB ending roles (basic «gom dần» lines vs method) still the user's call; no render yet
-for 1/12; after render: review pages per stock + director/viewer re-eval (stock-video SKILL §8).
+- 2/12 12:20–12:45: voice restarted on the user's word (FPT 44/44, VCB 45/45 — "Theo Wyckoff" failed 18 takes → "Theo chu kỳ
+  Wyckoff"); RENDERED FPT 152,3 s (out/stocks/FPT/fpt-2026-12-01.mp4) + VCB 156,1 s; review pages FPT 5PCz93j4cW3twZA4r3t62M,
+  VCB JSumC7xjXjTLTbdd5RP1Jc (setVideo round 1); pipeline page v3 has both previews. content/stock-video.json now holds VCB; each
+  reel archived at content/stocks/<SYM>/2026-12-01/stock-video.json. Re-eval reports (director + viewer, both stocks) in
+  out/stocks/<SYM>/review-2026-12-01/reeval/ — fix round NOT done (weekly usage limit hit 2/12, resets 6/12). Top must-fixes:
+  FPT consolidation-scope change hides falling PBT/core EBIT; bridge FCFE 0,53× vs CFO 0,49× contradiction (build from CFO);
+  peer set/verdict on a different multiple; VCB ROE normalisation drops the wrong quarter; VCB "double bottom" is a top; patterns
+  headline compares unlike cycle numbers; one "next phase" answer across scenes; RSI headline over a MACD pane.
+Open: VCB ending roles (basic «gom dần» lines vs method) still the user's call — both viewers read the basic lines as a buy call;
+fix round + re-render + republish the same links.

@@ -11,6 +11,7 @@ content/stocks/
                                            fa?: {…cùng dạng}, video?: {<ngày>: {artifact, mp4, pdf, updatedAt}}}
   <MÃ>/<ngày>/ta.json + ta.md     schema stock-ta/2 (từ 2026-12-02; /1 trước đó) — .claude/skills/technical-analysis/reference.md
   <MÃ>/<ngày>/fa.json + fa.md     schema stock-fa/2 (từ 2026-12-02; /1 có CANSLIM) — .claude/skills/fundamental-analysis/reference.md
+  <MÃ>/<ngày>/<MÃ>-FA-<ngày>.pdf  bản PDF phân tích cơ bản đã phát hành, chép từ out/stocks/<MÃ>/ (người dùng 2026-12-02: push the result pdf)
   <MÃ>/<ngày>/video.brief.md      đề bài người viết lời của stock-video (chỉ khi đã làm video)
 ```
 

@@ -37,6 +37,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  */
 const BASE = loadRules(ROOT);
 let R = BASE;
+/** The Tabler icons a whiteboard may draw (scripts/wb/icons.mjs). */
+const ICONS = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'src/shared/tabler-icons.json'), 'utf8')); } catch { return {}; } })();
+/** The cast (2026-11-17): the duck, the shark, the sheep — vector rigs with their emotions (src/vox/rig). */
+const CAST = (await import(pathToFileURL(resolve(ROOT, 'src/vox/rig/index.ts')).href).catch(() => null))?.CAST ?? null;
 
 const SEV = {pass: 'PASS', warn: 'WARN', fail: 'FAIL', skip: 'SKIP'};
 
@@ -151,7 +155,12 @@ const VISUAL_REQUIRED = {
   football: ['unit', 'min', 'max', 'price', 'rows'],
   waterfall: ['unit', 'steps'],
   outro: ['brand', 'kicker', 'pill', 'line'],
+  series: ['current', 'parts'],
+  whiteboard: ['elements'],
 };
+/** The whiteboard panel's element kinds and marker colours (src/lib/boardSchedule.ts, src/paper.ts). */
+const WB_KINDS = new Set(['heading', 'text', 'icon', 'char', 'stamp', 'box', 'arrow', 'path', 'bubble', 'photo']);
+const WB_COLORS = new Set(['ink', 'red', 'blue', 'green', 'grey', 'yellow']);
 /** Drawn panels removed 2026-10-06 (user: "remove the drawn scene since already have the picture and indicator of fireant"). */
 const REMOVED_VISUALS = new Set(['candles', 'macd', 'rsi', 'pictogram', 'bars', 'list', 'cards', 'zigzag', 'riskReward']);
 const ACCENTS = new Set(['gold', 'red', 'green', 'white']);
@@ -441,6 +450,26 @@ function checkSchema(t, reel) {
         }
       }
     }
+      if (v.type === 'whiteboard') {
+        // geometry, overlap and the hand's schedule are graded by scripts/wb/checks.mjs (rules.extraChecks); here only the shape
+        if (!Array.isArray(v.elements) || !v.elements.length) errs.push(`${at}: whiteboard.elements needs at least one element`);
+        for (const [j, e] of (Array.isArray(v.elements) ? v.elements : []).entries()) {
+          const where = `${at} element ${j}`;
+          if (e?.kind === 'peep') { errs.push(`${where}: {kind: 'peep'} (the Open Peeps / Draw Things cast) was retired 2026-11-17 — {kind: 'char', who, emo, cx, y, h}`); continue; }
+          if (!e || !WB_KINDS.has(e.kind)) { errs.push(`${where}: kind "${e?.kind}" not in ${[...WB_KINDS].join('|')}`); continue; }
+          if (e.at !== undefined && !(Number.isInteger(e.at) && e.at >= 0)) errs.push(`${where}: at must be a beat index`);
+          if (e.until !== undefined && !(Number.isInteger(e.until) && e.until >= (e.at ?? 0))) errs.push(`${where}: until must be a beat index at or after its beat (${e.at ?? 0})`);
+          if (e.color !== undefined && !WB_COLORS.has(e.color)) errs.push(`${where}: color "${e.color}" not in ${[...WB_COLORS].join('|')}`);
+          if (e.kind === 'char') {
+            // a character of the cast with one of its emotions, placed by its centre (cx), top (y) and height (h)
+            const ch = CAST?.[e.who];
+            if (!ch) errs.push(`${where}: who "${e.who}" is not in the cast (${Object.keys(CAST ?? {}).join('|')})`);
+            else if (!ch.emotions[e.emo ?? 'calm']) errs.push(`${where}: ${e.who} has no emotion "${e.emo}" (${ch.order.join('|')})`);
+            for (const k of ['cx', 'y', 'h']) if (typeof e[k] !== 'number') errs.push(`${where}: ${k} must be a number`);
+            if (e.face !== undefined && e.face !== 'left' && e.face !== 'right') errs.push(`${where}: face must be left or right`);
+          }
+        }
+      }
     for (const [k, b] of (s.beats ?? []).entries()) {
       if (typeof b.at !== 'number') errs.push(`${at} beat ${k}: at must be a number`);
       if (!b.line1) errs.push(`${at} beat ${k}: line1 is required`);
@@ -506,6 +535,11 @@ function checkBeats(t, reel) {
       : [];
     for (const [what, b] of waits) {
       if ((b ?? 0) >= s.beats.length) bad.push(`${s.id}: ${what} waits for beat ${b} but the scene has ${s.beats.length} beat(s) — it never shows`);
+    }
+    for (const [j, e] of (v.type === 'whiteboard' ? v.elements ?? [] : []).entries()) {
+      if ((e.at ?? 0) >= s.beats.length) {
+        bad.push(`${s.id}: element ${j} (${e.kind}) waits for beat ${e.at} but the scene has ${s.beats.length} beat(s) — it never draws`);
+      }
     }
   }
   if (bad.length) add(t, 'beats', SEV.fail, `${bad.length} beat problem(s)`, bad.join('; '));
@@ -576,7 +610,8 @@ function checkStyle(t, reel) {
   if (!S) { add(t, 'style', SEV.skip, 'no style block in content-rules.json'); return; }
   const warn = [];
   const STRONG = new Set(S.spokenNumberWords.filter((w) => !w.includes(' ')));
-  const BASIC = new Set(['một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười']);
+  // 'tư' is four after mươi (ba mươi tư): without it one figure counted as two (2026-10-07)
+  const BASIC = new Set(['một', 'hai', 'ba', 'bốn', 'tư', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười']);
   // A spoken number is a RUN of number words that either holds a strong word (nghìn, mươi, phẩy,
   // phần trăm…) or is two or more digit words long. A lone "năm" is a year, a lone "một" an
   // article, "hai năm" two years — people say those; they are not figures being read out.
@@ -726,7 +761,10 @@ function checkRoles(t, reel) {
     if (!roles[i]) note('roleOrder', `${s.id}: no role — set "role" to one of ${roleNames(R).join('|')}`);
   }
   const first = roles[0], last = roles[roles.length - 1];
-  if (first && first !== R.arc.firstRole) note('roleOrder', `the reel opens on ${first}, not ${R.arc.firstRole} — the promise has to land in the first seconds`);
+  // firstRole may list several roles that land the promise in the first seconds: the trading-system parts open on
+  // their `intro` (part and topic in the first sentence), the series' opener M0Intro on its hook (content/system/rules.json).
+  const firsts = [].concat(R.arc.firstRole);
+  if (first && !firsts.includes(first)) note('roleOrder', `the reel opens on ${first}, not ${firsts.join(' or ')} — the promise has to land in the first seconds`);
   if (last && last !== R.arc.lastRole) note('roleOrder', `the reel ends on ${last}, not ${R.arc.lastRole}`);
   for (const role of roleNames(R)) {
     const need = roleSpec(R, role).minRun;
@@ -906,6 +944,11 @@ function checkFacts(t, reel) {
         ...(sc.visual.type === 'waterfall' ? (sc.visual.steps ?? []).map((st) => ['visual.steps', `${st.label} ${st.text} ${st.note ?? ''}`]) : []),
         ...(sc.visual.type === 'wyckoff' ? (sc.visual.now ?? []).map((n) => ['visual.now', `${n.tfLabel} ${n.label}`]) : []),
       ].map(([where, text]) => [where, String(text).replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1')]) : []),
+      // A whiteboard's words and the marks on its pinned photos are drawn text.
+      ...(sc.visual?.type === 'whiteboard' ? (sc.visual.elements ?? []).flatMap((e) => [
+        ['visual.elements', [e.text, e.caption].filter(Boolean).join(' ')],
+        ...((e.annotations ?? []).map((a) => ['visual.elements.annotations', a.label ?? a.text ?? ''])),
+      ]) : []),
       // A movers board prints each row's change, volume (% of its 20-session average when the row has
       // volumeVsSma20Percent, Movers.tsx — else the ratio) and RS 1M from its numbers.
       // A filter board prints each row at the precision FilterBoard.tsx shows: price and change 2dp, RS whole,
@@ -956,14 +999,17 @@ function checkFacts(t, reel) {
     }
   }
   // An overridden ticker prints its own close and change on every scene (Ticker.tsx:
-  // integer points — a session's close (asOf a day) at 2dp since 2026-11-03 —, change at 2dp).
-  // The series-derived default needs no pack.
-  const tk = reel.ticker;
-  if (tk && typeof tk.last === 'number') {
-    const shown = [['ticker.last', tk.last, String(tk.asOf ?? '').split('-').length === 3 ? 2 : 0]];
+  // integer points — a session's close (asOf a day) at 2dp since 2026-11-03 —, change at 2dp). The series-derived default
+  // needs no pack. A scene's own `ticker` (a reel telling several stocks) is held to the same pack.
+  const tickers = [['reel', reel.ticker], ...reel.scenes.filter((s) => s.ticker).map((s) => [s.id, s.ticker])];
+  for (const [owner, tk] of tickers) {
+    if (!tk || typeof tk.last !== 'number') continue;
+    // Ticker.tsx prints an index in whole points (a session's close at 2dp) and a stock's quote (thousands of VND) at two decimals.
+    const index = /INDEX|^VN\d+$|^HNX/.test(String(tk.symbol ?? '').toUpperCase().replace(/-/g, ''));
+    const shown = [['ticker.last', tk.last, !index || String(tk.asOf ?? '').split('-').length === 3 ? 2 : 0]];
     if (typeof tk.prev === 'number') shown.push(['ticker change', Math.abs(((tk.last - tk.prev) / tk.prev) * 100), 2]);
     for (const [where, n, dp] of shown) {
-      if (!traced(Number(n.toFixed(dp)), dp)) bad.push(`reel ${where}: shows ${n.toFixed(dp)}, which is not in ${reel.facts}`);
+      if (!traced(Number(n.toFixed(dp)), dp)) bad.push(`${owner} ${where}: shows ${n.toFixed(dp)}, which is not in ${reel.facts}`);
     }
   }
   if (bad.length) add(t, 'facts', SEV.fail, `${bad.length} untraceable figure(s)`,
@@ -1026,6 +1072,16 @@ function checkVoiceAssets(t, reel) {
       }
     }
   }
+  for (const s of reel.scenes) {
+    if (s.visual?.type !== 'whiteboard') continue;
+    for (const [j, e] of (s.visual.elements ?? []).entries()) {
+      if (e.kind === 'photo') {
+        if (!e.src || !existsSync(resolve(ROOT, 'public', e.src))) bad.push(`${s.id} element ${j}: photo public/${e.src} missing`);
+        else if (!existsSync(resolve(ROOT, 'public', String(e.src).replace(/\.png$/, '') + '.json'))) bad.push(`${s.id} element ${j}: public/${e.src} has no .json sidecar — it was not taken by scripts/shoot.mjs`);
+      }
+      if (e.kind === 'icon' && !ICONS[e.name]) bad.push(`${s.id} element ${j}: icon "${e.name}" is not in src/shared/tabler-icons.json — node scripts/wb/icons.mjs add ${e.name}`);
+    }
+  }
   if (reel.music && !existsSync(resolve(ROOT, 'public', reel.music))) bad.push(`music public/${reel.music} missing`);
   if (bad.length) add(t, 'assets', SEV.fail, `${bad.length} asset problem(s)`, bad.join('; '));
   else add(t, 'assets', SEV.pass, 'voice reference and static assets present');
@@ -1051,7 +1107,10 @@ function checkAudio(t, reel, id) {
     if (dur > frames + 0.02) {
       bad.push(`${s.id}: ${dur.toFixed(2)}s of voice in a ${frames.toFixed(2)}s scene — the last word is cut off`);
     }
-    const speech = dur - R.audio.leadIn - R.audio.tail;
+    // a held tail (voiceover.mjs `holdTail`, part 1's hook reveal) is picture, not speech; a reel's own `sceneJoin`
+    // (voiceover.mjs) replaces the engine's lead-in and tail
+    const join = {...R.audio, ...reel.sceneJoin};
+    const speech = dur - join.leadIn - join.tail - (s.holdTail ?? 0);
     if (speech > 0 && s.narration) {
       // Count what the voice SAYS: a lexicon term like MACD is one token on paper, four syllables aloud.
       const rate = words(sayAs(s.narration)).length / speech;

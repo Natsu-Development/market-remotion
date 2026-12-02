@@ -2,6 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Panel} from '../layout/Panel';
 import {FONTS} from '../fonts';
+import {PAPER, usePaper, usePinned} from '../paper';
 import {accentColor, COLORS, LAYOUT} from '../theme';
 import {pop, ramp} from '../lib/anim';
 import {
@@ -60,10 +61,12 @@ const Mark: React.FC<{a: ImageAnnotation; g: Geo; view: View; s: number; ui: num
   switch (a.kind) {
     case 'box': {
       const bw = a.w * rect.w, bh = a.h * rect.h;
+      // `weight` thickens the outline (part 1's volume-bar boxes, user 12/10: "highlight the volumn to easy visual")
+      const bk = typeof a.weight === 'number' ? a.weight : 1;
       return (
         <g>
           <rect x={X(a.x)} y={Y(a.y)} width={bw} height={bh} rx={6} fill={c} fillOpacity={0.08 * s} stroke="none" />
-          <rect x={X(a.x)} y={Y(a.y)} width={bw} height={bh} rx={6} fill="none" stroke={c} strokeWidth={sw(2)} {...drawn(2 * (bw + bh))} />
+          <rect x={X(a.x)} y={Y(a.y)} width={bw} height={bh} rx={6} fill="none" stroke={c} strokeWidth={sw(2 * bk)} {...drawn(2 * (bw + bh))} />
         </g>
       );
     }
@@ -136,7 +139,15 @@ const Mark: React.FC<{a: ImageAnnotation; g: Geo; view: View; s: number; ui: num
       // line draws itself. The dash pattern stays in layer units: scaled by the per-frame `ui` it would
       // slide along the line during every camera move.
       const dash = a.dashed ? {strokeDasharray: '8 6', opacity: s} : drawn(len);
-      return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={sw(2)} strokeLinecap="round" {...dash} />;
+      // `weight` thickens it and `halo` lifts it off the candles with a dark rim, like the block arrows (part 3's pattern
+      // geometry over FireAnt candles of the same colour, 2026-10-15) — both opt-in, every other line draws as before
+      const wt = typeof a.weight === 'number' ? a.weight : 1;
+      return (
+        <g>
+          {a.halo ? <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(4, 6, 10, 0.78)" strokeWidth={sw(2 * wt + 3)} strokeLinecap="round" {...dash} /> : null}
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={sw(2 * wt)} strokeLinecap="round" {...dash} />
+        </g>
+      );
     }
     case 'label':
       return null;
@@ -162,9 +173,12 @@ export const ImagePanel: React.FC<Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const paper = usePaper();
   const [nat, setNat] = useState<[number, number] | null>(null);
   const imageH = caption ? H - CAPTION_BAR : H;
-  const reveal = ramp(frame, 4, 4 + REVEAL);
+  // pinned on the vox wall (src/paper.ts): the photo and its caption are there from the first frame
+  const pinned = usePinned();
+  const reveal = pinned ? 1 : ramp(frame, 4, 4 + REVEAL);
   const push = zoom === false ? 1 : 1 + 0.045 * ramp(frame, 0, 480, (t) => t);
   const g = photoGeometry(nat, crop, W, imageH, fit, focus);
   const {full, shown} = g;
@@ -269,14 +283,14 @@ export const ImagePanel: React.FC<Props> = ({
             })(),
             padding: '5px 12px',
             borderRadius: 6,
-            backgroundColor: 'rgba(4, 6, 10, 0.72)',
-            border: `1px solid ${COLORS.panelStroke}`,
+            backgroundColor: paper ? PAPER.card : 'rgba(4, 6, 10, 0.72)',
+            border: `1px solid ${paper ? PAPER.faint : COLORS.panelStroke}`,
             fontFamily: FONTS.mono,
             fontSize: 15,
             letterSpacing: 1.4,
-            color: COLORS.inkMuted,
+            color: paper ? PAPER.grey : COLORS.inkMuted,
             whiteSpace: 'nowrap',
-            opacity: ramp(frame, 20, 40),
+            opacity: pinned ? 1 : ramp(frame, 20, 40),
           }}
         >
           {`ẢNH · ${source}`.toUpperCase()}
@@ -291,16 +305,17 @@ export const ImagePanel: React.FC<Props> = ({
             top: imageH,
             width: W,
             height: CAPTION_BAR,
-            borderTop: `1px solid ${COLORS.panelStroke}`,
+            backgroundColor: paper ? PAPER.card : undefined,
+            borderTop: `1px solid ${paper ? PAPER.faint : COLORS.panelStroke}`,
             display: 'flex',
             alignItems: 'center',
             paddingLeft: PAD,
             fontFamily: FONTS.mono,
             fontSize: 17,
             letterSpacing: 1.6,
-            color: COLORS.inkMuted,
+            color: paper ? PAPER.ink : COLORS.inkMuted,
             whiteSpace: 'nowrap',
-            opacity: ramp(frame, 30, 52),
+            opacity: pinned ? 1 : ramp(frame, 30, 52),
           }}
         >
           {caption}

@@ -1,6 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Background} from './Background';
+import {Paper} from './Paper';
+import {usePaper} from '../paper';
 import {Eyebrow} from './Eyebrow';
 import {Headline} from './Headline';
 import {Ticker, fmtMonth, type Market} from './Ticker';
@@ -55,19 +57,47 @@ export const SceneShell: React.FC<{
   children: React.ReactNode;
 }> = ({scene, reel, durationInFrames, children}) => {
   const frame = useCurrentFrame();
+  const paper = usePaper();
   const opacity = sceneFade(frame, durationInFrames);
-  const market = marketOf(reel);
+  // a scene that names its own stock shows that stock's quote (scene.ticker, part 2 of the trading-system series)
+  const market = marketOf(scene.ticker !== undefined ? {ticker: scene.ticker} : reel);
   // The outro carries the full disclaimer under its headline; no footer there.
   const footer = scene.visual.type === 'outro' ? null : footerOf(reel);
 
+  // On paper the sheet, the ticker and the footer are one constant layer under every scene (Reel.tsx PaperChrome), so a
+  // cut only fades the board, the eyebrow and the headline — the dark reels fade the whole frame to black.
   return (
     <AbsoluteFill style={{opacity}}>
-      <Background act={scene.act} />
-      {market ? <Ticker market={market} /> : null}
+      {paper ? null : <Background act={scene.act} />}
+      {market && !paper ? <Ticker market={market} /> : null}
       {scene.eyebrow ? <Eyebrow label={scene.eyebrow} /> : null}
       {children}
       <Headline beats={scene.beats} override={scene.headline} />
-      {footer ? <Footer text={footer} logo={reel.logo} /> : null}
+      {footer && !paper ? <Footer text={footer} logo={reel.logo} /> : null}
     </AbsoluteFill>
+  );
+};
+
+/**
+ * The paper edition's constant layer: the sheet, the ticker and the footer of whichever scene is on, never fading, so
+ * the cream never blinks to black between boards (the whiteboard Introduction keeps its paper; measured 16/10: every
+ * boundary of the first renders went fully black for ~0.9 s). The ticker follows the scene (a part-2 board names its
+ * own stock) with a plain cut.
+ */
+export const PaperChrome: React.FC<{
+  reel: Pick<Reel, 'ticker' | 'footer' | 'logo'>;
+  timeline: {scene: Scene; from: number; duration: number}[];
+}> = ({reel, timeline}) => {
+  const frame = useCurrentFrame();
+  const cur = timeline.find((t) => frame >= t.from && frame < t.from + t.duration) ?? timeline[timeline.length - 1];
+  if (!cur) return <Paper />;
+  const market = marketOf(cur.scene.ticker !== undefined ? {ticker: cur.scene.ticker} : reel);
+  const footer = cur.scene.visual.type === 'outro' ? null : footerOf(reel);
+  return (
+    <>
+      <Paper />
+      {market ? <Ticker market={market} /> : null}
+      {footer ? <Footer text={footer} logo={reel.logo} /> : null}
+    </>
   );
 };

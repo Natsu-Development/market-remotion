@@ -9,6 +9,8 @@ import {Scorecard} from './Scorecard';
 import {WyckoffCycle} from './WyckoffCycle';
 import {FootballField} from './FootballField';
 import {Waterfall} from './Waterfall';
+import {SeriesMap} from './SeriesMap';
+import {Whiteboard} from './Whiteboard';
 
 /**
  * Content picks a visual by name. Adding a new panel type means adding a
@@ -37,6 +39,10 @@ export const renderVisual = (
       return <FootballField {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'waterfall':
       return <Waterfall {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
+    case 'series':
+      return <SeriesMap {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
+    case 'whiteboard':
+      return <Whiteboard {...visual} beatIndex={beatIndex} beatFrame={extras.beatFrame ?? 0} beatStarts={extras.beatStarts ?? [0]} />;
     case 'outro':
       return (
         <Outro

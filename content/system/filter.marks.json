@@ -1,0 +1,854 @@
+{
+  "$comment": "Part 2 · Bộ lọc cổ phiếu, rebuilt 2026-10-15 (user: \"Revamp all the scene of part 2, don't follow 3 parts … make it focus to the rule of filter the power stock and with a hook attractive, get 2 example on the end of the video (not the start)\") — marks and camera in dates and prices (scripts/system/place.mjs) on the photos in public/shots/system/filter/. The hook frames VN-Index's drop at once; SHB's chart carries the rules (the four stages, then the three groups of conditions, each ending on what it leaves of the 126 liquid stocks — content/filter.system.json `funnel`); the board scene (filter-leaders) has no marks; PET and MSB, the two examples, come last, their marks reused from the 14/10 specs (leaders-evidence-3/4, template-concept/evidence-3/evidence-4/principle). Camera: no move twice in a row, also across a cut on the same photo; static only on a scene's last shot.",
+  "scenes": {
+    "filter-hook": {
+      "photo": "vnindex-daily",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "arrow",
+          "from": [
+            "2026-05-19",
+            1933.11
+          ],
+          "to": [
+            "2026-07-28",
+            1651.2
+          ],
+          "accent": "red",
+          "beat": 0,
+          "until": 1,
+          "label": "1933,11 → 1651,2: −14,58%"
+        },
+        {
+          "kind": "circle",
+          "date": "2026-05-19",
+          "price": 1933.11,
+          "r": 0.012,
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-07-28",
+          "price": 1651.2,
+          "r": 0.016,
+          "accent": "red",
+          "beat": 0
+        },
+        {
+          "kind": "box",
+          "from": "2026-05-19",
+          "to": "2026-07-28",
+          "low": 1651.2,
+          "high": 1933.11,
+          "accent": "white",
+          "beat": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-06-03",
+          "price": 1700,
+          "text": "20/126 mã vẫn tăng giá",
+          "anchor": "middle",
+          "accent": "green",
+          "beat": 1
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2026-04-10",
+          "to": "2026-08-31",
+          "low": 1630,
+          "high": 1950,
+          "move": "push_in",
+          "pad": 0.2
+        },
+        {
+          "beat": 1,
+          "from": "2026-04-20",
+          "to": "2026-08-31",
+          "low": 1630,
+          "high": 1975,
+          "move": "pan",
+          "pad": 0.15
+        },
+        {
+          "beat": 2,
+          "wide": true,
+          "move": "pull_out"
+        }
+      ]
+    },
+    "filter-stages": {
+      "photo": "shb-daily",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "box",
+          "from": "2024-10-03",
+          "to": "2025-02-12",
+          "low": 7.61,
+          "high": 8.56,
+          "accent": "white",
+          "beat": 0,
+          "label": "Giai đoạn 1 · tích luỹ"
+        },
+        {
+          "kind": "box",
+          "from": "2025-02-13",
+          "to": "2025-08-18",
+          "low": 8.03,
+          "high": 19.17,
+          "accent": "green",
+          "beat": 0,
+          "label": "Giai đoạn 2 · xu hướng tăng"
+        },
+        {
+          "kind": "box",
+          "from": "2025-08-18",
+          "to": "2026-03-24",
+          "low": 13.95,
+          "high": 19.17,
+          "accent": "gold",
+          "beat": 0,
+          "label": "Giai đoạn 3 · tạo đỉnh"
+        },
+        {
+          "kind": "box",
+          "from": "2026-03-25",
+          "to": "2026-10-07",
+          "low": 10.65,
+          "high": 15.55,
+          "accent": "red",
+          "beat": 0,
+          "label": "Giai đoạn 4 · xu hướng giảm"
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2024-10-15",
+            12
+          ],
+          "to": [
+            "2025-04-01",
+            12
+          ],
+          "accent": "green",
+          "beat": 1,
+          "label": "Chỉ mua ở giai đoạn 2"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2024-09-01",
+          "to": "2026-10-07",
+          "low": 7.5,
+          "high": 19.6,
+          "pad": 0.08,
+          "move": "pull_out"
+        },
+        {
+          "beat": 1,
+          "from": "2024-11-15",
+          "to": "2025-09-30",
+          "low": 7.4,
+          "high": 19.8,
+          "move": "push_in",
+          "pad": 0.1
+        }
+      ]
+    },
+    "filter-trend": {
+      "photo": "shb-daily",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "label",
+          "date": "2025-06-02",
+          "price": 7.9,
+          "text": "Giá > MA50 > MA200",
+          "accent": "green",
+          "beat": 0,
+          "until": 0
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2025-06-16",
+            8.85
+          ],
+          "to": [
+            "2025-10-15",
+            11.98
+          ],
+          "accent": "gold",
+          "beat": 0,
+          "until": 0
+        },
+        {
+          "kind": "label",
+          "date": "2025-10-15",
+          "price": 11.98,
+          "text": "MA200 đi lên",
+          "accent": "gold",
+          "beat": 1,
+          "until": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-08-17",
+          "price": 14.69,
+          "text": "MA200 đi xuống",
+          "accent": "gold",
+          "beat": 1,
+          "until": 1
+        },
+        {
+          "kind": "label",
+          "date": "2025-06-02",
+          "price": 7.9,
+          "text": "Giá > MA50 > MA200",
+          "accent": "green",
+          "beat": 1,
+          "until": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-06-15",
+          "price": 10,
+          "text": "Giá < MA50 < MA200",
+          "accent": "red",
+          "beat": 1,
+          "until": 1
+        },
+        {
+          "kind": "label",
+          "date": "2024-12-16",
+          "price": 18.4,
+          "text": "126 mã → 19 mã qua 4 điều kiện",
+          "anchor": "start",
+          "accent": "gold",
+          "beat": 2
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2025-01-15",
+          "to": "2025-11-30",
+          "low": 7.6,
+          "high": 19.6,
+          "move": "pan",
+          "pad": 0.08
+        },
+        {
+          "beat": 1,
+          "from": "2024-09-01",
+          "to": "2026-10-07",
+          "low": 7.5,
+          "high": 19.6,
+          "pad": 0.08,
+          "move": "pull_out"
+        },
+        {
+          "beat": 2,
+          "from": "2024-09-01",
+          "to": "2026-10-07",
+          "low": 7.5,
+          "high": 19.6,
+          "pad": 0.08,
+          "move": "static"
+        }
+      ]
+    },
+    "filter-range": {
+      "photo": "shb-daily",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "hline",
+          "price": 18.18,
+          "label": "Đỉnh 52 tuần 18,18",
+          "labelSide": "left",
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "hline",
+          "price": 10.65,
+          "label": "Đáy 52 tuần 10,65",
+          "labelSide": "left",
+          "accent": "white",
+          "beat": 0
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2025-10-09",
+            18.18
+          ],
+          "to": [
+            "2026-10-07",
+            10.8
+          ],
+          "accent": "red",
+          "beat": 1,
+          "label": "Cách đỉnh 40,59% · cần ≤ 25%"
+        },
+        {
+          "kind": "circle",
+          "date": "2026-10-07",
+          "price": 10.8,
+          "r": 0.012,
+          "accent": "red",
+          "beat": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-08-20",
+          "price": 9.7,
+          "text": "Trên đáy 1,41% · cần ≥ 30%",
+          "anchor": "end",
+          "accent": "red",
+          "beat": 1
+        },
+        {
+          "kind": "label",
+          "date": "2025-11-03",
+          "price": 12.2,
+          "text": "19 mã → 15 mã qua 6 điều kiện",
+          "anchor": "start",
+          "accent": "gold",
+          "beat": 2
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2025-09-01",
+          "to": "2026-10-07",
+          "low": 9.2,
+          "high": 19,
+          "pad": 0.1,
+          "move": "push_in"
+        },
+        {
+          "beat": 1,
+          "from": "2025-09-01",
+          "to": "2026-10-07",
+          "low": 9.2,
+          "high": 19,
+          "pad": 0.1,
+          "move": "pan"
+        },
+        {
+          "beat": 2,
+          "from": "2025-09-01",
+          "to": "2026-10-07",
+          "low": 9.2,
+          "high": 19,
+          "pad": 0.1,
+          "move": "static"
+        }
+      ]
+    },
+    "filter-rs": {
+      "photo": "shb-daily",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "label",
+          "date": "2024-12-16",
+          "price": 18.4,
+          "text": "Trend Template: RS từ 70",
+          "anchor": "start",
+          "accent": "white",
+          "beat": 0
+        },
+        {
+          "kind": "label",
+          "date": "2024-12-16",
+          "price": 17.2,
+          "text": "Mã dẫn dắt: RS 80–90+",
+          "anchor": "start",
+          "accent": "green",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-10-07",
+          "price": 10.8,
+          "r": 0.012,
+          "accent": "red",
+          "beat": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-06-15",
+          "price": 9.4,
+          "text": "RS 52W 25 · cần ≥ 70",
+          "anchor": "middle",
+          "accent": "red",
+          "beat": 1
+        },
+        {
+          "kind": "label",
+          "date": "2024-12-16",
+          "price": 15.9,
+          "text": "15 mã còn lại · RS 88–99",
+          "anchor": "start",
+          "accent": "gold",
+          "beat": 2
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2024-09-01",
+          "to": "2026-10-07",
+          "low": 7.5,
+          "high": 19.6,
+          "pad": 0.08,
+          "move": "pull_out"
+        },
+        {
+          "beat": 1,
+          "from": "2025-09-01",
+          "to": "2026-10-07",
+          "low": 9.2,
+          "high": 19,
+          "pad": 0.1,
+          "move": "push_in"
+        },
+        {
+          "beat": 2,
+          "from": "2024-09-01",
+          "to": "2026-10-07",
+          "low": 7.5,
+          "high": 19.6,
+          "pad": 0.08,
+          "move": "static"
+        }
+      ]
+    },
+    "filter-pet": {
+      "photo": "pet-daily",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "label",
+          "date": "2026-03-20",
+          "price": 55,
+          "text": "7/7 điều kiện · RS 52W 99",
+          "anchor": "start",
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "box",
+          "from": "2026-05-19",
+          "to": "2026-07-28",
+          "low": 31.45,
+          "high": 40.35,
+          "accent": "green",
+          "beat": 1
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2026-05-19",
+            32.07
+          ],
+          "to": [
+            "2026-07-28",
+            35.5
+          ],
+          "accent": "green",
+          "beat": 1,
+          "until": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-06-22",
+          "price": 43.2,
+          "text": "19/5 → 28/7: 32,07 → 35,50 (+10,7%)",
+          "anchor": "middle",
+          "accent": "green",
+          "beat": 1
+        },
+        {
+          "kind": "line",
+          "from": [
+            "2026-05-20",
+            31.45
+          ],
+          "to": [
+            "2026-07-22",
+            33
+          ],
+          "accent": "green",
+          "beat": 2
+        },
+        {
+          "kind": "circle",
+          "date": "2026-05-20",
+          "price": 31.45,
+          "r": 0.012,
+          "accent": "white",
+          "beat": 2
+        },
+        {
+          "kind": "label",
+          "date": "2026-05-20",
+          "price": 30.3,
+          "text": "Đáy 20/5 · 31,45",
+          "anchor": "start",
+          "accent": "white",
+          "beat": 2
+        },
+        {
+          "kind": "circle",
+          "date": "2026-07-22",
+          "price": 33,
+          "r": 0.012,
+          "accent": "green",
+          "beat": 2
+        },
+        {
+          "kind": "label",
+          "date": "2026-07-22",
+          "price": 31.8,
+          "text": "Đáy 22/7 · 33,00",
+          "anchor": "middle",
+          "accent": "green",
+          "beat": 2
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "x": 0.5,
+          "y": 0.46,
+          "zoom": 1.1,
+          "move": "push_in"
+        },
+        {
+          "beat": 1,
+          "from": "2026-05-06",
+          "to": "2026-08-12",
+          "low": 30,
+          "high": 44,
+          "move": "pull_out",
+          "pad": 0.15
+        },
+        {
+          "beat": 2,
+          "from": "2026-05-12",
+          "to": "2026-08-05",
+          "low": 29.5,
+          "high": 41,
+          "move": "push_in",
+          "pad": 0.15
+        }
+      ]
+    },
+    "filter-pet-high": {
+      "photo": "pet-daily",
+      "crop": "chart",
+      "marks": [
+        {
+          "kind": "vline",
+          "date": "2026-07-28",
+          "label": "VN-Index tạo đáy 28/7",
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-08-04",
+          "price": 40.65,
+          "r": 0.014,
+          "accent": "green",
+          "beat": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-08-04",
+          "price": 43.3,
+          "text": "Đỉnh 52 tuần mới · 4/8",
+          "anchor": "middle",
+          "accent": "green",
+          "beat": 0
+        },
+        {
+          "kind": "hline",
+          "price": 57.4,
+          "label": "Đỉnh 57,40 · 1/10",
+          "accent": "gold",
+          "beat": 1
+        },
+        {
+          "kind": "label",
+          "date": "2026-09-08",
+          "price": 49,
+          "text": "32,07 → 50,80: +58,4%",
+          "anchor": "end",
+          "accent": "white",
+          "beat": 1
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2026-07-13",
+          "to": "2026-08-21",
+          "low": 33,
+          "high": 44.5,
+          "move": "pan",
+          "pad": 0.3
+        },
+        {
+          "beat": 1,
+          "from": "2026-07-28",
+          "to": "2026-10-07",
+          "low": 36,
+          "high": 59,
+          "move": "pull_out",
+          "pad": 0.2
+        }
+      ]
+    },
+    "filter-msb": {
+      "photo": "msb-daily",
+      "marks": [
+        {
+          "kind": "circle",
+          "date": "2026-10-07",
+          "price": 14.65,
+          "r": 0.007,
+          "accent": "white",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-10-07",
+          "price": 13.41,
+          "r": 0.007,
+          "accent": "green",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-10-07",
+          "price": 11.65,
+          "r": 0.007,
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-09-08",
+          "price": 14.75,
+          "text": "Giá 14,65",
+          "accent": "white",
+          "beat": 0,
+          "until": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-09-08",
+          "price": 13.75,
+          "text": "MA50 13,41",
+          "accent": "green",
+          "beat": 0,
+          "until": 0
+        },
+        {
+          "kind": "label",
+          "date": "2026-09-08",
+          "price": 11.55,
+          "text": "MA200 11,65",
+          "accent": "gold",
+          "beat": 0,
+          "until": 0
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2025-11-25",
+            9.32
+          ],
+          "to": [
+            "2026-10-07",
+            11.65
+          ],
+          "accent": "gold",
+          "beat": 1,
+          "label": "MA200 đi lên từ 15/5/2025"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2026-08-03",
+          "to": "2026-10-07",
+          "low": 11.2,
+          "high": 15,
+          "move": "push_in",
+          "pad": 0.4
+        },
+        {
+          "beat": 1,
+          "x": 0.5,
+          "y": 0.47,
+          "zoom": 1.15,
+          "move": "tilt"
+        }
+      ]
+    },
+    "filter-msb-range": {
+      "photo": "msb-daily",
+      "marks": [
+        {
+          "kind": "hline",
+          "price": 9,
+          "label": "Đáy 52 tuần 9,00",
+          "labelSide": "right",
+          "accent": "white",
+          "beat": 0
+        },
+        {
+          "kind": "hline",
+          "price": 14.75,
+          "label": "Đỉnh 52 tuần 14,75",
+          "labelSide": "left",
+          "accent": "gold",
+          "beat": 0
+        },
+        {
+          "kind": "circle",
+          "date": "2026-03-09",
+          "price": 9,
+          "r": 0.012,
+          "accent": "white",
+          "beat": 1,
+          "until": 1
+        },
+        {
+          "kind": "arrow",
+          "from": [
+            "2026-03-12",
+            9.15
+          ],
+          "to": [
+            "2026-10-02",
+            14.4
+          ],
+          "accent": "green",
+          "beat": 1,
+          "until": 1,
+          "label": "+62,78% · cần ≥ 30%"
+        },
+        {
+          "kind": "label",
+          "date": "2026-03-16",
+          "price": 14.35,
+          "text": "Cách đỉnh 0,68% · cần ≤ 25%",
+          "accent": "white",
+          "beat": 1,
+          "anchor": "start"
+        },
+        {
+          "kind": "label",
+          "date": "2026-08-12",
+          "price": 12.4,
+          "text": "RS 52W 91 · cần ≥ 70",
+          "accent": "green",
+          "beat": 2
+        },
+        {
+          "kind": "label",
+          "date": "2026-08-12",
+          "price": 11.6,
+          "text": "MSB · 7/7 điều kiện",
+          "accent": "gold",
+          "beat": 2
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "from": "2026-02-02",
+          "to": "2026-10-07",
+          "low": 8.8,
+          "high": 15,
+          "move": "pan",
+          "pad": 0.1
+        },
+        {
+          "beat": 1,
+          "from": "2026-03-02",
+          "to": "2026-10-07",
+          "low": 8.8,
+          "high": 15,
+          "move": "push_in",
+          "pad": 0.06
+        },
+        {
+          "beat": 2,
+          "from": "2026-07-25",
+          "to": "2026-10-07",
+          "low": 11.2,
+          "high": 15,
+          "move": "pull_out",
+          "pad": 0.3
+        }
+      ]
+    },
+    "filter-principle": {
+      "photo": "msb-daily",
+      "marks": [
+        {
+          "kind": "label",
+          "date": "2026-01-05",
+          "price": 14.6,
+          "text": "7/7 · vào danh sách theo dõi",
+          "accent": "green",
+          "beat": 0,
+          "until": 0
+        },
+        {
+          "kind": "box",
+          "from": "2026-08-05",
+          "to": "2026-09-22",
+          "low": 12.12,
+          "high": 13.58,
+          "accent": "gold",
+          "beat": 1,
+          "label": "Nền giá · điểm mua ở phần sau"
+        }
+      ],
+      "shots": [
+        {
+          "beat": 0,
+          "x": 0.5,
+          "y": 0.46,
+          "zoom": 1.1,
+          "move": "tilt"
+        },
+        {
+          "beat": 1,
+          "from": "2026-07-01",
+          "to": "2026-10-07",
+          "low": 11.8,
+          "high": 15,
+          "move": "static",
+          "pad": 0.3
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2503 @@
+{
+  "title": "Hệ thống Minervini · Phần 2 · Bộ lọc cổ phiếu",
+  "status": "enriched",
+  "rules": "content/whiteboard/rules.json",
+  "brief": "brief/vox-filter.md",
+  "facts": "content/filter.facts.json",
+  "disclaimer": "Mọi thông tin chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.",
+  "ticker": {
+    "symbol": "VN-INDEX",
+    "timeframe": "1D",
+    "last": 1725.36,
+    "prev": 1740.73,
+    "asOf": "2026-11-06"
+  },
+  "footer": "Chứng Vịt",
+  "logo": "logo/chung-vit.png",
+  "voxLabel": "PHẦN 2",
+  "style": "paper",
+  "sceneJoin": {
+    "leadIn": 0.1,
+    "tail": 0.6
+  },
+  "scenes": [
+    {
+      "id": "wb-filter-hook",
+      "role": "hook",
+      "eyebrow": "Sau FTD, mua mã nào?",
+      "act": "blue",
+      "duration": 12.39,
+      "narration": "Thị trường vừa có FTD, xu hướng tăng đã xác nhận. Vậy giờ mua mã nào? VN-Index mất mười phẩy năm ba phần trăm trong nhịp điều chỉnh. Thế mà bốn mươi tám mã thanh khoản cao vẫn tăng. Mười mã trong số đó qua đủ năm điều kiện.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "FTD ngày 4/11",
+          "line2": "Xu hướng tăng quay lại",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 4.08,
+          "line1": "7/9 → 20/10 · −10,53%",
+          "line2": "VN-Index điều chỉnh",
+          "accent": "red"
+        },
+        {
+          "atSentence": 3,
+          "at": 7.61,
+          "line1": "48/136 mã vẫn tăng giá",
+          "line2": "10 mã trong đó đạt 5/5",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/filter/vnindex-daily-v2.png",
+        "caption": "VN-INDEX · NẾN NGÀY 21/4 → 6/11/2026 · MA50 (XANH) · MA200 (CAM)",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.1471,
+            "w": 0.5305,
+            "h": 0.0226
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1782,
+            "w": 0.0903,
+            "h": 0.0215
+          },
+          {
+            "x": 0.1583,
+            "y": 0.1782,
+            "w": 0.0838,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2058,
+            "w": 0.0569,
+            "h": 0.0216
+          },
+          {
+            "x": 0.125,
+            "y": 0.2058,
+            "w": 0.0111,
+            "h": 0.0216
+          },
+          {
+            "x": 0.1694,
+            "y": 0.2058,
+            "w": 0.3135,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2234,
+            "w": 0.0098,
+            "h": 0.04
+          },
+          {
+            "x": 0.0861,
+            "y": 0.2234,
+            "w": 0.0135,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9102,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "arrow",
+            "style": "block",
+            "from": [
+              0.8111,
+              0.5815
+            ],
+            "to": [
+              0.8111,
+              0.5565
+            ],
+            "accent": "up",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.7161,
+            "y": 0.5553,
+            "text": "FTD 4/11 · +1,97% · KL ×1,52",
+            "accent": "green",
+            "beat": 0,
+            "until": 0,
+            "anchor": "end"
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.5778,
+              0.2806
+            ],
+            "to": [
+              0.75,
+              0.5746
+            ],
+            "label": "1874,48 → 1677,19: −10,53%",
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.5778,
+            "y": 0.2806,
+            "r": 0.012,
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "circle",
+            "x": 0.75,
+            "y": 0.5746,
+            "r": 0.012,
+            "accent": "red",
+            "beat": 1
+          },
+          {
+            "kind": "box",
+            "x": 0.575,
+            "y": 0.2664,
+            "w": 0.1778,
+            "h": 0.3249,
+            "accent": "white",
+            "beat": 2
+          },
+          {
+            "kind": "label",
+            "x": 0.6667,
+            "y": 0.2351,
+            "text": "48/136 mã vẫn tăng giá",
+            "accent": "green",
+            "beat": 2,
+            "anchor": "middle"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.7583,
+            "y": 0.5108,
+            "zoom": 1.6534,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.675,
+            "y": 0.4363,
+            "zoom": 1.76,
+            "move": "pull_out"
+          },
+          {
+            "beat": 2,
+            "x": 0.675,
+            "y": 0.4177,
+            "zoom": 1.6,
+            "move": "static"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75,
+        "sentences": {
+          "2": {
+            "speed": 1
+          }
+        }
+      },
+      "sentenceStarts": [
+        0.1,
+        2.62,
+        4.08,
+        7.61,
+        9.93
+      ]
+    },
+    {
+      "id": "wb-filter-intro",
+      "role": "intro",
+      "eyebrow": "Hệ thống Minervini · Phần 2/6",
+      "act": "blue",
+      "duration": 10.49,
+      "narration": "Tiếp theo trong chuỗi xây dựng hệ thống giao dịch Minervini là phần hai: bộ lọc cổ phiếu. Phần một đọc thị trường chung để biết khi nào được mua. Phần này trả lời câu hỏi mua mã nào, bằng năm điều kiện lấy từ Trend Template.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "Hệ thống Minervini",
+          "line2": "Phần 2 · Bộ lọc cổ phiếu",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.16,
+          "line1": "Phần 1: thị trường chung",
+          "line2": "Biết khi nào được mua",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.85,
+          "line1": "Phần này: chọn mã nào",
+          "line2": "5 điều kiện Trend Template",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "series",
+        "title": "Sáu phần · từ thị trường tới lúc bán",
+        "current": 2,
+        "parts": [
+          {
+            "n": 0,
+            "title": "Vì sao cần hệ thống giao dịch",
+            "symbol": "MỞ ĐẦU"
+          },
+          {
+            "n": 1,
+            "title": "Thị trường chung",
+            "symbol": "VN-INDEX"
+          },
+          {
+            "n": 2,
+            "title": "Bộ lọc cổ phiếu",
+            "symbol": "PET · MSB"
+          },
+          {
+            "n": 3,
+            "title": "Các mẫu hình giá",
+            "symbol": "VHM · LPB"
+          },
+          {
+            "n": 4,
+            "title": "Pivot và vùng mua",
+            "symbol": "MSB"
+          },
+          {
+            "n": 5,
+            "title": "Cắt lỗ",
+            "symbol": "PVT"
+          },
+          {
+            "n": 6,
+            "title": "Khi nào bán",
+            "symbol": "MSR"
+          }
+        ],
+        "termsAt": 1,
+        "terms": [
+          [
+            "Phần 1",
+            "Thị trường chung",
+            "khi nào được mua",
+            "blue"
+          ],
+          [
+            "Phần 2",
+            "Bộ lọc cổ phiếu",
+            "mua mã nào",
+            "red"
+          ]
+        ],
+        "focus": {
+          "text": "Trend Template",
+          "gloss": "5 điều kiện lọc mã mạnh",
+          "at": 2
+        }
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "sentenceStarts": [
+        0.1,
+        4.16,
+        6.85
+      ]
+    },
+    {
+      "id": "wb-filter-stages",
+      "role": "concept",
+      "eyebrow": "Bốn giai đoạn của giá",
+      "act": "blue",
+      "duration": 10.39,
+      "narration": "Cổ phiếu nào cũng đi qua bốn giai đoạn: tích luỹ, tăng giá, phân phối ở vùng đỉnh, rồi giảm giá. Theo Minervini, mình chỉ mua ở giai đoạn hai, khi giá đã vào xu hướng tăng. Trend Template nhận ra giai đoạn đó bằng năm điều kiện.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "Tích luỹ, tăng, đỉnh, giảm",
+          "line2": "Chu kỳ của mọi cổ phiếu",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 1,
+          "at": 4.28,
+          "line1": "Chỉ mua ở giai đoạn 2",
+          "line2": "Trend Template nhận ra nó",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Bốn giai đoạn của giá",
+            "dur": 0.5
+          },
+          {
+            "kind": "path",
+            "smooth": true,
+            "width": 6,
+            "dur": 0.55,
+            "points": [
+              [
+                60,
+                467
+              ],
+              [
+                110,
+                455
+              ],
+              [
+                160,
+                474
+              ],
+              [
+                210,
+                459
+              ],
+              [
+                260,
+                471
+              ],
+              [
+                300,
+                452
+              ],
+              [
+                340,
+                414
+              ],
+              [
+                380,
+                421
+              ],
+              [
+                420,
+                368
+              ],
+              [
+                460,
+                338
+              ],
+              [
+                500,
+                307
+              ],
+              [
+                540,
+                284
+              ],
+              [
+                580,
+                307
+              ],
+              [
+                620,
+                281
+              ],
+              [
+                660,
+                311
+              ],
+              [
+                700,
+                288
+              ],
+              [
+                740,
+                322
+              ],
+              [
+                780,
+                383
+              ],
+              [
+                820,
+                429
+              ],
+              [
+                860,
+                452
+              ],
+              [
+                900,
+                497
+              ],
+              [
+                940,
+                520
+              ]
+            ]
+          },
+          {
+            "kind": "text",
+            "x": 70,
+            "y": 560,
+            "text": "1 · tích luỹ",
+            "size": 34,
+            "color": "blue",
+            "dur": 0.2
+          },
+          {
+            "kind": "text",
+            "x": 300,
+            "y": 560,
+            "text": "2 · tăng giá",
+            "size": 34,
+            "color": "blue",
+            "dur": 0.2
+          },
+          {
+            "kind": "text",
+            "x": 545,
+            "y": 560,
+            "text": "3 · phân phối",
+            "size": 34,
+            "color": "blue",
+            "dur": 0.2
+          },
+          {
+            "kind": "text",
+            "x": 770,
+            "y": 560,
+            "text": "4 · giảm giá",
+            "size": 34,
+            "color": "blue",
+            "dur": 0.2
+          },
+          {
+            "kind": "path",
+            "at": 1,
+            "smooth": true,
+            "width": 5,
+            "color": "green",
+            "points": [
+              [
+                280,
+                500
+              ],
+              [
+                360,
+                465
+              ],
+              [
+                440,
+                420
+              ],
+              [
+                520,
+                370
+              ],
+              [
+                600,
+                330
+              ]
+            ]
+          },
+          {
+            "kind": "path",
+            "at": 1,
+            "smooth": true,
+            "width": 5,
+            "color": "red",
+            "points": [
+              [
+                280,
+                535
+              ],
+              [
+                380,
+                516
+              ],
+              [
+                480,
+                485
+              ],
+              [
+                580,
+                445
+              ],
+              [
+                680,
+                400
+              ]
+            ]
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 615,
+            "y": 332,
+            "text": "MA50",
+            "size": 32,
+            "color": "green"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 690,
+            "y": 405,
+            "text": "MA200",
+            "size": 32,
+            "color": "red"
+          },
+          {
+            "kind": "stamp",
+            "at": 1,
+            "x": 400,
+            "y": 205,
+            "text": "MUA",
+            "size": 48,
+            "rot": -6,
+            "color": "green"
+          },
+          {
+            "kind": "char",
+            "who": "duck",
+            "emo": "confident",
+            "cx": 380,
+            "y": 610,
+            "h": 315,
+            "at": 1
+          },
+          {
+            "kind": "icon",
+            "at": 1,
+            "name": "list-check",
+            "x": 70,
+            "y": 195,
+            "size": 80,
+            "color": "blue"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 118,
+            "y": 285,
+            "text": "Trend Template\n5 điều kiện",
+            "size": 32,
+            "align": "center",
+            "color": "blue"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "sentenceStarts": [
+        0.1,
+        4.28,
+        7.76
+      ]
+    },
+    {
+      "id": "wb-filter-trend",
+      "role": "concept",
+      "eyebrow": "Điều kiện 1–4 · xu hướng",
+      "act": "blue",
+      "duration": 14.24,
+      "narration": "Bốn điều kiện đầu đo xu hướng. Giá phải nằm trên MA200. MA200 đi lên ít nhất một tháng, tốt nhất bốn đến năm tháng. MA50 trên MA200, và giá trên MA50. Qua bốn điều kiện, một trăm ba mươi sáu mã còn mười bốn. Đa số rớt ngay điều kiện đầu.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "MA200 đi lên ≥ 1 tháng",
+          "line2": "Giá nằm trên đường này",
+          "accent": "green"
+        },
+        {
+          "atSentence": 3,
+          "at": 6.25,
+          "line1": "MA50 > MA200, giá > MA50",
+          "line2": "Cấu trúc xu hướng tăng",
+          "accent": "green"
+        },
+        {
+          "atSentence": 4,
+          "at": 9.33,
+          "line1": "136 → 14 mã",
+          "line2": "Đa số loại từ bước đầu",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Điều kiện 1–4 · xu hướng"
+          },
+          {
+            "kind": "path",
+            "smooth": true,
+            "width": 6,
+            "dur": 0.6,
+            "points": [
+              [
+                70,
+                430
+              ],
+              [
+                130,
+                390
+              ],
+              [
+                190,
+                410
+              ],
+              [
+                250,
+                350
+              ],
+              [
+                310,
+                370
+              ],
+              [
+                370,
+                300
+              ],
+              [
+                430,
+                320
+              ],
+              [
+                490,
+                250
+              ]
+            ]
+          },
+          {
+            "kind": "text",
+            "x": 505,
+            "y": 228,
+            "text": "Giá",
+            "size": 32,
+            "dur": 0.2
+          },
+          {
+            "kind": "path",
+            "smooth": true,
+            "width": 5,
+            "color": "green",
+            "dur": 0.6,
+            "points": [
+              [
+                70,
+                480
+              ],
+              [
+                180,
+                450
+              ],
+              [
+                290,
+                410
+              ],
+              [
+                400,
+                360
+              ],
+              [
+                500,
+                305
+              ]
+            ]
+          },
+          {
+            "kind": "text",
+            "x": 510,
+            "y": 288,
+            "text": "MA50",
+            "size": 32,
+            "color": "green"
+          },
+          {
+            "kind": "path",
+            "smooth": true,
+            "width": 5,
+            "color": "red",
+            "dur": 0.6,
+            "points": [
+              [
+                70,
+                545
+              ],
+              [
+                180,
+                530
+              ],
+              [
+                290,
+                505
+              ],
+              [
+                400,
+                470
+              ],
+              [
+                500,
+                430
+              ]
+            ]
+          },
+          {
+            "kind": "text",
+            "x": 510,
+            "y": 412,
+            "text": "MA200",
+            "size": 32,
+            "color": "red"
+          },
+          {
+            "kind": "char",
+            "who": "duck",
+            "emo": "awe",
+            "cx": 840,
+            "y": 615,
+            "h": 310,
+            "at": 2
+          },
+          {
+            "kind": "icon",
+            "name": "check",
+            "x": 610,
+            "y": 232,
+            "size": 44,
+            "color": "green",
+            "stroke": 2.4,
+            "dur": 0.3
+          },
+          {
+            "kind": "text",
+            "x": 665,
+            "y": 230,
+            "text": "Giá > MA200",
+            "size": 36
+          },
+          {
+            "kind": "icon",
+            "name": "check",
+            "x": 610,
+            "y": 312,
+            "size": 44,
+            "color": "green",
+            "stroke": 2.4,
+            "dur": 0.3
+          },
+          {
+            "kind": "text",
+            "x": 665,
+            "y": 310,
+            "text": "MA200 lên ≥ 1 tháng\ntốt nhất 4–5 tháng",
+            "size": 36,
+            "dur": 0.45
+          },
+          {
+            "kind": "icon",
+            "at": 1,
+            "name": "check",
+            "x": 610,
+            "y": 422,
+            "size": 44,
+            "color": "green",
+            "stroke": 2.4,
+            "dur": 0.3
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 665,
+            "y": 420,
+            "text": "MA50 > MA200",
+            "size": 36
+          },
+          {
+            "kind": "icon",
+            "at": 1,
+            "name": "check",
+            "x": 610,
+            "y": 502,
+            "size": 44,
+            "color": "green",
+            "stroke": 2.4,
+            "dur": 0.3
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 665,
+            "y": 500,
+            "text": "Giá > MA50",
+            "size": 36
+          },
+          {
+            "kind": "icon",
+            "at": 2,
+            "name": "filter",
+            "x": 60,
+            "y": 630,
+            "size": 100
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 190,
+            "y": 640,
+            "text": "136 mã → 14 mã",
+            "size": 60
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 192,
+            "y": 722,
+            "text": "104 mã rớt ngay điều kiện 1",
+            "size": 34,
+            "color": "red"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75,
+        "sentences": {
+          "4": {
+            "speed": 1
+          }
+        }
+      },
+      "sentenceStarts": [
+        0.1,
+        1.61,
+        3.2,
+        6.25,
+        9.33,
+        12.3
+      ],
+      "audio": "voiceover/04-wb-filter-trend.wav"
+    },
+    {
+      "id": "wb-filter-rs",
+      "role": "concept",
+      "eyebrow": "Điều kiện 5 · sức mạnh RS",
+      "act": "blue",
+      "duration": 13.39,
+      "narration": "Điều kiện cuối là RS, xếp hạng mức tăng giá so với mọi mã khác, từ một đến chín mươi chín. Công cụ lọc của mình đo RS trên ba khung: một, ba và mười hai tháng. Bộ lọc RS Strong lấy RS một tháng từ sáu mươi. Minervini lấy RS mười hai tháng từ bảy mươi.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "line1": "RS: thang 1–99",
+          "line2": "So với mọi mã khác",
+          "accent": "gold",
+          "at": 0.1
+        },
+        {
+          "atSentence": 1,
+          "line1": "RS 1M · RS 3M · RS 12M",
+          "line2": "Ba khung thời gian",
+          "accent": "gold",
+          "at": 4.33
+        },
+        {
+          "atSentence": 2,
+          "line1": "RS Strong: RS 1M ≥ 60",
+          "line2": "Bộ lọc trên terminal",
+          "accent": "green",
+          "at": 7.65
+        },
+        {
+          "atSentence": 3,
+          "line1": "Minervini: RS 12M ≥ 70",
+          "line2": "Điều kiện thứ năm",
+          "accent": "green",
+          "at": 10.43
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Điều kiện 5 · sức mạnh RS"
+          },
+          {
+            "kind": "box",
+            "x": 110,
+            "y": 225,
+            "w": 64,
+            "h": 300,
+            "r": 10,
+            "width": 4
+          },
+          {
+            "kind": "text",
+            "x": 52,
+            "y": 210,
+            "text": "99",
+            "size": 32
+          },
+          {
+            "kind": "text",
+            "x": 70,
+            "y": 505,
+            "text": "1",
+            "size": 32
+          },
+          {
+            "kind": "text",
+            "x": 230,
+            "y": 222,
+            "text": "RS: xếp hạng 1–99",
+            "size": 44
+          },
+          {
+            "kind": "text",
+            "x": 232,
+            "y": 292,
+            "text": "mức tăng giá so với mọi mã khác",
+            "size": 34,
+            "color": "blue"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 230,
+            "y": 372,
+            "text": "RS 1M · 1 tháng",
+            "size": 40
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 230,
+            "y": 432,
+            "text": "RS 3M · 3 tháng",
+            "size": 40
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 230,
+            "y": 492,
+            "text": "RS 12M · 12 tháng",
+            "size": 40
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 378,
+            "text": "nhanh nhất",
+            "size": 34,
+            "color": "red"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 438,
+            "text": "vừa",
+            "size": 34,
+            "color": "grey"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 498,
+            "text": "chậm, bền",
+            "size": 34,
+            "color": "green"
+          },
+          {
+            "kind": "box",
+            "at": 2,
+            "x": 216,
+            "y": 364,
+            "w": 300,
+            "h": 58,
+            "r": 20,
+            "width": 4,
+            "color": "red"
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 60,
+            "y": 590,
+            "text": "RS Strong: RS 1M ≥ 60",
+            "size": 42,
+            "color": "red"
+          },
+          {
+            "kind": "box",
+            "at": 3,
+            "x": 216,
+            "y": 484,
+            "w": 340,
+            "h": 58,
+            "r": 20,
+            "width": 4,
+            "color": "green"
+          },
+          {
+            "kind": "text",
+            "at": 3,
+            "x": 60,
+            "y": 668,
+            "text": "Minervini: RS 12M ≥ 70",
+            "size": 42,
+            "color": "green",
+            "mark": "highlight"
+          },
+          {
+            "kind": "char",
+            "who": "duck",
+            "emo": "think",
+            "cx": 840,
+            "y": 615,
+            "h": 310,
+            "at": 3
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "sentenceStarts": [
+        0.1,
+        4.33,
+        7.65,
+        10.43
+      ]
+    },
+    {
+      "id": "wb-filter-rs-speed",
+      "role": "evidence",
+      "eyebrow": "Ba khung RS, ba tốc độ",
+      "act": "blue",
+      "narration": "Khung ngắn rất nhạy: MSR lùi giá hơn một tuần, RS một tháng rơi từ chín mươi lăm xuống hai mươi chín. RS ba tháng, mười hai tháng gần như đứng yên. SHB tăng nhẹ ba phiên, RS một tháng vọt từ ba mươi tám lên tám mươi tư. Nhưng RS mười hai tháng chỉ hai mươi ba.",
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "beats": [
+        {
+          "atSentence": 0,
+          "line1": "MSR · RS 1M 95 → 29",
+          "line2": "Khung ngắn rất nhạy",
+          "accent": "red",
+          "at": 0.1
+        },
+        {
+          "atSentence": 1,
+          "line1": "RS 3M 99 → 98 · 12M 99",
+          "line2": "Khung dài gần như đứng yên",
+          "accent": "gold",
+          "at": 4.87
+        },
+        {
+          "atSentence": 2,
+          "line1": "SHB · RS 1M 38 → 84",
+          "line2": "Vọt lên sau ba phiên tăng",
+          "accent": "green",
+          "at": 7.11
+        },
+        {
+          "atSentence": 3,
+          "line1": "SHB · RS 12M 23",
+          "line2": "Cả năm vẫn yếu, bị loại",
+          "accent": "red",
+          "at": 10.98
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Ba khung RS, ba tốc độ"
+          },
+          {
+            "kind": "text",
+            "x": 390,
+            "y": 212,
+            "text": "RS 1M",
+            "size": 38,
+            "align": "center",
+            "color": "blue"
+          },
+          {
+            "kind": "text",
+            "x": 610,
+            "y": 212,
+            "text": "RS 3M",
+            "size": 38,
+            "align": "center",
+            "color": "blue"
+          },
+          {
+            "kind": "text",
+            "x": 830,
+            "y": 212,
+            "text": "RS 12M",
+            "size": 38,
+            "align": "center",
+            "color": "blue"
+          },
+          {
+            "kind": "path",
+            "points": [
+              [
+                40,
+                272
+              ],
+              [
+                960,
+                272
+              ]
+            ],
+            "color": "grey",
+            "width": 3,
+            "dur": 0.25
+          },
+          {
+            "kind": "text",
+            "x": 50,
+            "y": 300,
+            "text": "MSR",
+            "size": 46
+          },
+          {
+            "kind": "text",
+            "x": 390,
+            "y": 300,
+            "text": "95 → 29",
+            "size": 46,
+            "align": "center",
+            "color": "red"
+          },
+          {
+            "kind": "text",
+            "x": 390,
+            "y": 364,
+            "text": "28/10 → 6/11",
+            "size": 32,
+            "align": "center",
+            "color": "grey"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 610,
+            "y": 304,
+            "text": "99 → 98",
+            "size": 42,
+            "align": "center"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 830,
+            "y": 304,
+            "text": "99 → 99",
+            "size": 42,
+            "align": "center"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 720,
+            "y": 364,
+            "text": "gần như đứng yên",
+            "size": 32,
+            "align": "center",
+            "color": "grey"
+          },
+          {
+            "kind": "path",
+            "at": 2,
+            "points": [
+              [
+                40,
+                420
+              ],
+              [
+                960,
+                420
+              ]
+            ],
+            "color": "grey",
+            "width": 2,
+            "dur": 0.2
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 50,
+            "y": 448,
+            "text": "SHB",
+            "size": 46
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 390,
+            "y": 448,
+            "text": "38 → 84",
+            "size": 46,
+            "align": "center",
+            "color": "green"
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 390,
+            "y": 512,
+            "text": "3/11 → 6/11",
+            "size": 32,
+            "align": "center",
+            "color": "grey"
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 610,
+            "y": 452,
+            "text": "31 → 37",
+            "size": 42,
+            "align": "center"
+          },
+          {
+            "kind": "text",
+            "at": 3,
+            "x": 830,
+            "y": 452,
+            "text": "21 → 23",
+            "size": 42,
+            "align": "center",
+            "color": "red",
+            "mark": "ring",
+            "markColor": "red"
+          },
+          {
+            "kind": "text",
+            "at": 3,
+            "x": 50,
+            "y": 600,
+            "text": "RS 12M < 70: Minervini loại",
+            "size": 40,
+            "color": "red"
+          },
+          {
+            "kind": "char",
+            "who": "duck",
+            "emo": "awe",
+            "cx": 840,
+            "y": 615,
+            "h": 310,
+            "at": 2
+          },
+          {
+            "kind": "char",
+            "who": "duck",
+            "emo": "think",
+            "cx": 840,
+            "y": 615,
+            "h": 310,
+            "at": 3
+          }
+        ]
+      },
+      "sentenceStarts": [
+        0.1,
+        4.87,
+        7.11,
+        10.98
+      ],
+      "duration": 13.44
+    },
+    {
+      "id": "wb-filter-leaders",
+      "role": "evidence",
+      "eyebrow": "Kết quả bộ lọc",
+      "act": "blue",
+      "duration": 10.68,
+      "narration": "Đi hết năm điều kiện, danh sách còn mười bốn mã. Khi VN-Index điều chỉnh từ bảy tháng chín tới hai mươi tháng mười, mười mã trong số đó vẫn tăng. Hai ví dụ là PET và MSB, dẫn dắt sau FTD tháng tám ở phần một, giờ vẫn có mặt.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "136 → 14 mã",
+          "line2": "Qua đủ cả năm điều kiện",
+          "accent": "green"
+        },
+        {
+          "atSentence": 1,
+          "at": 2.34,
+          "line1": "10 trong 14 mã vẫn tăng",
+          "line2": "Khi VN-Index điều chỉnh",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.21,
+          "line1": "Ví dụ: PET và MSB",
+          "line2": "Dẫn dắt từ FTD tháng 8",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Kết quả bộ lọc"
+          },
+          {
+            "kind": "text",
+            "x": 250,
+            "y": 240,
+            "text": "14 mã",
+            "size": 60,
+            "align": "center"
+          },
+          {
+            "kind": "stamp",
+            "x": 160,
+            "y": 330,
+            "text": "ĐỦ 5/5",
+            "size": 40,
+            "rot": -4,
+            "color": "green"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 250,
+            "y": 470,
+            "text": "10 mã vẫn tăng\n7/9 → 20/10",
+            "size": 42,
+            "align": "center",
+            "color": "green",
+            "mark": "box",
+            "markColor": "green"
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 236,
+            "text": "PET",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 300,
+            "text": "MSR",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 364,
+            "text": "MSB",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 428,
+            "text": "TLG",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 640,
+            "y": 492,
+            "text": "HDB",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 820,
+            "y": 236,
+            "text": "GMD",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 820,
+            "y": 300,
+            "text": "NVB",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 820,
+            "y": 364,
+            "text": "AAS",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 820,
+            "y": 428,
+            "text": "NAB",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "text",
+            "at": 1,
+            "x": 820,
+            "y": 492,
+            "text": "VEA",
+            "size": 42,
+            "dur": 0.16
+          },
+          {
+            "kind": "box",
+            "at": 2,
+            "x": 626,
+            "y": 230,
+            "w": 112,
+            "h": 56,
+            "r": 20,
+            "width": 4,
+            "color": "red"
+          },
+          {
+            "kind": "box",
+            "at": 2,
+            "x": 626,
+            "y": 358,
+            "w": 112,
+            "h": 56,
+            "r": 20,
+            "width": 4,
+            "color": "red"
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 500,
+            "y": 240,
+            "text": "ví dụ",
+            "size": 32,
+            "color": "blue"
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 500,
+            "y": 368,
+            "text": "ví dụ",
+            "size": 32,
+            "color": "blue"
+          },
+          {
+            "kind": "char",
+            "who": "duck",
+            "emo": "happy",
+            "cx": 840,
+            "y": 615,
+            "h": 310,
+            "at": 2
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "sentenceStarts": [
+        0.1,
+        2.34,
+        6.21
+      ]
+    },
+    {
+      "id": "wb-filter-pet",
+      "role": "evidence",
+      "eyebrow": "Ví dụ 1 · PET",
+      "act": "blue",
+      "duration": 12.4,
+      "narration": "Đứng đầu bảng là PET, RS mười hai tháng chín mươi chín, mức tối đa. Nghĩa là trong năm qua, PET tăng mạnh hơn gần như mọi mã trên sàn. Bạn để ý nhịp điều chỉnh của VN-Index: cùng quãng đó, PET tăng ba mươi lăm phần trăm, đi ngược thị trường.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "PET · RS 12M 99",
+          "line2": "Mạnh hơn gần như mọi mã",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.86,
+          "line1": "PET +35% · 7/9 → 20/10",
+          "line2": "Tăng ngược thị trường",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/filter/pet-daily-v2.png",
+        "caption": "PET · NẾN NGÀY 22/12/2025 → 6/11/2026 · MA50 (XANH) · MA200 (CAM)",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.1471,
+            "w": 0.6546,
+            "h": 0.0261
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1782,
+            "w": 0.1759,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2058,
+            "w": 0.4046,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2234,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9102,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "label",
+            "x": 0.5345,
+            "y": 0.2251,
+            "text": "PET · RS 12M 99",
+            "accent": "gold",
+            "beat": 0,
+            "until": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "box",
+            "x": 0.6968,
+            "y": 0.1814,
+            "w": 0.1166,
+            "h": 0.2703,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.6986,
+              0.4188
+            ],
+            "to": [
+              0.8116,
+              0.2794
+            ],
+            "label": "37 → 49,95: +35%",
+            "accent": "green",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.7533,
+            "y": 0.478,
+            "text": "Cùng quãng VN-Index điều chỉnh",
+            "accent": "red",
+            "beat": 1,
+            "anchor": "middle"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5125,
+            "y": 0.5583,
+            "zoom": 1,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.7478,
+            "y": 0.3327,
+            "zoom": 2.11,
+            "move": "pan"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "sentenceStarts": [
+        0.1,
+        3.6,
+        6.86
+      ]
+    },
+    {
+      "id": "wb-filter-pet-2",
+      "role": "evidence",
+      "eyebrow": "PET · sau nhịp chạy",
+      "act": "blue",
+      "duration": 12.86,
+      "narration": "PET chạy tiếp lên đỉnh mới ngày hai mươi bảy tháng mười. Từ đỉnh, giá lùi mười ba phẩy bảy chín phần trăm, nhưng xu hướng chưa gãy. Giá vẫn trên MA50 lẫn MA200, đủ năm điều kiện. Mã vào danh sách theo dõi, điểm mua chờ nền giá mới.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "Đỉnh 58 → 50: −13,79%",
+          "line2": "Nhịp lùi sau đỉnh mới",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 2,
+          "at": 6.99,
+          "line1": "MA50 46,67 · MA200 36,01",
+          "line2": "Theo dõi, chờ nền mới",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/filter/pet-daily-v2.png",
+        "caption": "PET · NẾN NGÀY 22/12/2025 → 6/11/2026 · MA50 (XANH) · MA200 (CAM)",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.1471,
+            "w": 0.6546,
+            "h": 0.0261
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1782,
+            "w": 0.1759,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2058,
+            "w": 0.4046,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2234,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9102,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.1928,
+            "label": "Đỉnh 52 tuần 58 · 27/10",
+            "accent": "gold",
+            "beat": 0,
+            "labelSide": "left"
+          },
+          {
+            "kind": "circle",
+            "x": 0.859,
+            "y": 0.2789,
+            "r": 0.012,
+            "accent": "gold",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.8587,
+            "y": 0.4562,
+            "text": "50 · −13,79% từ đỉnh",
+            "accent": "gold",
+            "beat": 0,
+            "anchor": "end"
+          },
+          {
+            "kind": "hline",
+            "y": 0.3147,
+            "label": "MA50 46,67",
+            "accent": "green",
+            "beat": 1,
+            "labelSide": "left"
+          },
+          {
+            "kind": "hline",
+            "y": 0.4295,
+            "accent": "gold",
+            "beat": 1
+          },
+          {
+            "kind": "label",
+            "x": 0.4908,
+            "y": 0.2574,
+            "text": "Vẫn đủ 5/5 điều kiện",
+            "accent": "green",
+            "beat": 1,
+            "anchor": "middle"
+          },
+          {
+            "kind": "label",
+            "x": 0.7539,
+            "y": 0.419,
+            "text": "MA200 36,01",
+            "accent": "gold",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.7897,
+            "y": 0.2628,
+            "zoom": 2.52,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.6202,
+            "y": 0.3327,
+            "zoom": 1.51,
+            "move": "pull_out"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75,
+        "sentences": {
+          "1": {
+            "speed": 1
+          }
+        }
+      },
+      "sentenceStarts": [
+        0.1,
+        2.91,
+        6.99,
+        10.13
+      ]
+    },
+    {
+      "id": "wb-filter-msb",
+      "role": "evidence",
+      "eyebrow": "Ví dụ 2 · MSB",
+      "act": "blue",
+      "duration": 14.7,
+      "narration": "Ví dụ thứ hai là MSB. Giá nằm trên MA50. MA50 lại nằm trên MA200, đúng cấu trúc của xu hướng tăng. MA200 đi lên liên tục hơn một năm, trong khi quy tắc chỉ đòi một tháng. MSB tăng mười bốn phẩy không bảy phần trăm qua nhịp điều chỉnh của VN-Index.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "Giá > MA50 > MA200",
+          "line2": "Xu hướng tăng hơn một năm",
+          "accent": "green"
+        },
+        {
+          "atSentence": 4,
+          "at": 9.88,
+          "line1": "MSB +14,07%",
+          "line2": "Khi VN-Index giảm",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/filter/msb-daily-v2.png",
+        "caption": "MSB · NẾN NGÀY 23/12/2025 → 6/11/2026 · MA50 (XANH) · MA200 (CAM)",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.1471,
+            "w": 0.6481,
+            "h": 0.0261
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1782,
+            "w": 0.1777,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2058,
+            "w": 0.4046,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2234,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9102,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.3187,
+            "label": "MA50 14,33",
+            "accent": "green",
+            "beat": 0,
+            "labelSide": "left"
+          },
+          {
+            "kind": "hline",
+            "y": 0.4371,
+            "label": "MA200 12,19",
+            "accent": "gold",
+            "beat": 0,
+            "labelSide": "left"
+          },
+          {
+            "kind": "label",
+            "x": 0.5801,
+            "y": 0.2318,
+            "text": "Giá > MA50 > MA200",
+            "accent": "green",
+            "beat": 0,
+            "until": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "box",
+            "x": 0.6949,
+            "y": 0.2424,
+            "w": 0.1166,
+            "h": 0.2002,
+            "accent": "white",
+            "beat": 1
+          },
+          {
+            "kind": "arrow",
+            "from": [
+              0.6967,
+              0.384
+            ],
+            "to": [
+              0.8097,
+              0.2816
+            ],
+            "label": "13,15 → 15: +14,07%",
+            "accent": "green",
+            "beat": 1
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5125,
+            "y": 0.5583,
+            "zoom": 1,
+            "move": "push_in"
+          },
+          {
+            "beat": 1,
+            "x": 0.7459,
+            "y": 0.3148,
+            "zoom": 2.37,
+            "move": "pan"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75,
+        "sentences": {
+          "4": {
+            "speed": 1
+          }
+        }
+      },
+      "sentenceStarts": [
+        0.1,
+        1.62,
+        3.08,
+        6.33,
+        9.88
+      ],
+      "audio": "voiceover/10-wb-filter-msb.wav"
+    },
+    {
+      "id": "wb-filter-msb-2",
+      "role": "evidence",
+      "eyebrow": "MSB · sát đỉnh 52 tuần",
+      "act": "blue",
+      "duration": 13.83,
+      "narration": "Trong mười mã tăng ngược thị trường, MSB sát đỉnh năm mươi hai tuần nhất, chỉ cách một phẩy năm mốt phần trăm. Tính từ đáy tháng ba, giá đã tăng tám mươi mốt phẩy sáu bảy phần trăm. Cả ba khung RS đều cao, RS một tháng vẫn tám mươi tám sau FTD.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "Đỉnh 16,6 (5/11) · −1,51%",
+          "line2": "Sát đỉnh nhất bảng",
+          "accent": "green"
+        },
+        {
+          "atSentence": 2,
+          "at": 9.85,
+          "line1": "RS 1M 88 · 3M 93 · 12M 97",
+          "line2": "Mạnh ở cả ba khung RS",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "image",
+        "src": "shots/system/filter/msb-daily-v2.png",
+        "caption": "MSB · NẾN NGÀY 23/12/2025 → 6/11/2026 · MA50 (XANH) · MA200 (CAM)",
+        "fit": "contain",
+        "crop": {
+          "x": 0.0574,
+          "y": 0.1592,
+          "w": 0.9102,
+          "h": 0.7982
+        },
+        "masks": [
+          {
+            "x": 0.0514,
+            "y": 0.1471,
+            "w": 0.6481,
+            "h": 0.0261
+          },
+          {
+            "x": 0.0514,
+            "y": 0.1782,
+            "w": 0.1777,
+            "h": 0.0215
+          },
+          {
+            "x": 0.0514,
+            "y": 0.2058,
+            "w": 0.4046,
+            "h": 0.0216
+          },
+          {
+            "x": 0.0596,
+            "y": 0.2234,
+            "w": 0.04,
+            "h": 0.04
+          },
+          {
+            "x": 0.0574,
+            "y": 0.6701,
+            "w": 0.7222,
+            "h": 0.0144
+          },
+          {
+            "x": 0.0574,
+            "y": 0.684,
+            "w": 0.7222,
+            "h": 0.009
+          },
+          {
+            "x": 0.0648,
+            "y": 0.8593,
+            "w": 0.0407,
+            "h": 0.0507
+          },
+          {
+            "x": 0.9102,
+            "y": 0.9181,
+            "w": 0.0278,
+            "h": 0.03
+          }
+        ],
+        "maskColor": "#161921",
+        "annotations": [
+          {
+            "kind": "hline",
+            "y": 0.1931,
+            "label": "Đỉnh 52 tuần 16,6 · 5/11",
+            "accent": "gold",
+            "beat": 0,
+            "labelSide": "left"
+          },
+          {
+            "kind": "circle",
+            "x": 0.2447,
+            "y": 0.6137,
+            "r": 0.012,
+            "accent": "red",
+            "beat": 0
+          },
+          {
+            "kind": "label",
+            "x": 0.2422,
+            "y": 0.5267,
+            "text": "Đáy 9 · 9/3",
+            "accent": "red",
+            "beat": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "label",
+            "x": 0.5072,
+            "y": 0.2484,
+            "text": "+81,67% từ đáy · cách đỉnh 1,51%",
+            "accent": "green",
+            "beat": 0,
+            "until": 0,
+            "anchor": "middle"
+          },
+          {
+            "kind": "label",
+            "x": 0.6725,
+            "y": 0.247,
+            "text": "RS 1M 88 · 3M 93 · 12M 97",
+            "accent": "green",
+            "beat": 1,
+            "anchor": "middle"
+          }
+        ],
+        "shots": [
+          {
+            "beat": 0,
+            "x": 0.5125,
+            "y": 0.5583,
+            "zoom": 1,
+            "move": "pull_out"
+          },
+          {
+            "beat": 1,
+            "x": 0.7605,
+            "y": 0.2899,
+            "zoom": 2.62,
+            "move": "push_in"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75,
+        "sentences": {
+          "0": {
+            "speed": 1
+          },
+          "1": {
+            "speed": 1
+          }
+        }
+      },
+      "sentenceStarts": [
+        0.1,
+        5.99,
+        9.85
+      ]
+    },
+    {
+      "id": "wb-filter-summary",
+      "role": "principle",
+      "eyebrow": "Tóm tắt phần 2",
+      "act": "blue",
+      "duration": 13.59,
+      "narration": "Bốn điều kiện đầu xác nhận xu hướng tăng, giá trên MA50 và MA200. Điều kiện thứ năm là RS mười hai tháng từ bảy mươi. RS một tháng báo mã mạnh lúc này. Đủ năm điều kiện, mã mới vào diện theo dõi. Điểm mua đến sau, từ nền giá và pivot ở phần ba, phần bốn.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "Điều kiện 1–4: xu hướng",
+          "line2": "Giá trên các MA đi lên",
+          "accent": "green"
+        },
+        {
+          "atSentence": 1,
+          "at": 3.97,
+          "line1": "5: RS 12M ≥ 70",
+          "line2": "Mạnh bền và mạnh lúc này",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 3,
+          "at": 8.44,
+          "line1": "Đạt 5/5",
+          "line2": "Mới vào danh sách theo dõi",
+          "accent": "gold"
+        },
+        {
+          "atSentence": 4,
+          "at": 10.5,
+          "line1": "Điểm mua: nền giá + pivot",
+          "line2": "Phần 3 và phần 4",
+          "accent": "green"
+        }
+      ],
+      "visual": {
+        "type": "whiteboard",
+        "elements": [
+          {
+            "kind": "heading",
+            "text": "Tóm tắt phần 2"
+          },
+          {
+            "kind": "path",
+            "points": [
+              [
+                500,
+                200
+              ],
+              [
+                500,
+                540
+              ]
+            ],
+            "color": "grey",
+            "width": 3,
+            "dur": 0.25
+          },
+          {
+            "kind": "text",
+            "x": 250,
+            "y": 205,
+            "text": "Xu hướng",
+            "size": 52,
+            "align": "center",
+            "color": "blue"
+          },
+          {
+            "kind": "text",
+            "x": 250,
+            "y": 285,
+            "text": "1 · Giá > MA200",
+            "size": 36,
+            "align": "center"
+          },
+          {
+            "kind": "text",
+            "x": 250,
+            "y": 345,
+            "text": "2 · MA200 lên ≥ 1 tháng",
+            "size": 34,
+            "align": "center"
+          },
+          {
+            "kind": "text",
+            "x": 250,
+            "y": 405,
+            "text": "3 · MA50 > MA200",
+            "size": 36,
+            "align": "center"
+          },
+          {
+            "kind": "text",
+            "x": 250,
+            "y": 465,
+            "text": "4 · Giá > MA50",
+            "size": 36,
+            "align": "center"
+          },
+          {
+            "kind": "text",
+            "x": 750,
+            "y": 205,
+            "text": "Sức mạnh RS",
+            "size": 52,
+            "align": "center",
+            "color": "blue",
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "x": 750,
+            "y": 285,
+            "text": "5 · RS 12M ≥ 70",
+            "size": 36,
+            "align": "center",
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "x": 750,
+            "y": 345,
+            "text": "mạnh bền cả năm",
+            "size": 34,
+            "align": "center",
+            "color": "green",
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "x": 750,
+            "y": 405,
+            "text": "RS 1M ≥ 60",
+            "size": 36,
+            "align": "center",
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "x": 750,
+            "y": 465,
+            "text": "mạnh lúc này",
+            "size": 34,
+            "align": "center",
+            "color": "green",
+            "at": 1
+          },
+          {
+            "kind": "text",
+            "at": 2,
+            "x": 500,
+            "y": 575,
+            "text": "Đủ 5/5 → danh sách theo dõi",
+            "size": 44,
+            "align": "center",
+            "color": "green"
+          },
+          {
+            "kind": "stamp",
+            "at": 2,
+            "x": 790,
+            "y": 640,
+            "text": "CHƯA MUA",
+            "size": 40,
+            "rot": 6
+          },
+          {
+            "kind": "text",
+            "at": 3,
+            "x": 80,
+            "y": 668,
+            "text": "Điểm mua: nền giá + pivot",
+            "size": 40,
+            "color": "blue"
+          },
+          {
+            "kind": "text",
+            "at": 3,
+            "x": 80,
+            "y": 728,
+            "text": "phần 3 · phần 4",
+            "size": 32,
+            "color": "blue"
+          }
+        ]
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "sentenceStarts": [
+        0.1,
+        3.97,
+        6.57,
+        8.44,
+        10.5
+      ]
+    },
+    {
+      "id": "wb-filter-outro",
+      "role": "outro",
+      "eyebrow": "Hết phần 2",
+      "act": "navy",
+      "duration": 6.04,
+      "narration": "Thấy hữu ích thì thả tim, chia sẻ cho bạn bè và theo dõi Chứng Vịt để xem phần ba: các mẫu hình giá, nơi điểm mua hình thành nhé.",
+      "beats": [
+        {
+          "atSentence": 0,
+          "at": 0.1,
+          "line1": "Phần ba: mẫu hình giá",
+          "line2": "Nơi điểm mua hình thành",
+          "accent": "gold"
+        }
+      ],
+      "visual": {
+        "type": "outro",
+        "brand": "Chứng Vịt",
+        "kicker": "Minervini",
+        "pill": "Thả tim · Chia sẻ · Theo dõi",
+        "line": "Phần ba: các mẫu hình giá",
+        "logo": "logo/chung-vit.png",
+        "drift": true
+      },
+      "voicePace": {
+        "speed": 1.15,
+        "pause": 0.75
+      },
+      "sentenceStarts": [
+        0.1
+      ],
+      "audio": "voiceover/13-wb-filter-outro.wav",
+      "headline": {
+        "line1Baseline": 1338,
+        "line2Baseline": 1418,
+        "maxFontSize": 60,
+        "footnoteY": 1484,
+        "align": "center"
+      }
+    }
+  ]
+}

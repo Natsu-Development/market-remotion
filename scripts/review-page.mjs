@@ -40,9 +40,10 @@
 import {spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {basename, dirname, relative, resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {reels} from './lib/reels.mjs';
 import {roleOf as roleIn, roleSpec} from './lib/roles.mjs';
+import {seriesPart} from './lib/outputs.mjs';
 import {loadRules} from './lib/rules.mjs';
 import {artifactOf, dmOf, pageOf, previousArtifact} from './review/lib/artifacts.mjs';
 import {requestKey, requestMax, requestPool} from './review/lib/requested.mjs';
@@ -107,6 +108,8 @@ const nWarn = checks.filter((c) => sev(c) === 'warn').length;
 // ------------------------------------------------------------------ stills
 
 const fps = R.layout.fps;
+// a whiteboard scene's last still waits for the hand to finish its last beat (src/lib/boardSchedule.ts, the renderer's arithmetic)
+const wbLib = reel.scenes.some((s) => s.visual?.type === 'whiteboard') ? await import(pathToFileURL(resolve(ROOT, 'src/lib/boardSchedule.ts')).href) : null;
 const frames = [];
 let cursor = 0;
 for (const s of reel.scenes) {
@@ -117,7 +120,8 @@ for (const s of reel.scenes) {
   // still half drawn (scene 10's 1586 circle, 2026-09-29).
   const lastBeat = s.beats.length - 1;
   const marks = s.visual?.type === 'image' ? (s.visual.annotations ?? []).filter((a) => (a.beat ?? 0) === lastBeat).length : 0;
-  const settle = lastBeat > 0 && marks ? (4 + (marks - 1) * 5 + 15) / fps : 0;
+  const wb = wbLib && s.visual?.type === 'whiteboard' ? wbLib.schedule(s.visual.elements ?? [], s.beats.map((b) => b.at ?? 0), s.duration ?? 4) : null;
+  const settle = wb ? Math.max(0, (wb.windows[wb.windows.length - 1]?.drawEnd ?? lastAt) - lastAt) + 0.4 : lastBeat > 0 && marks ? (4 + (marks - 1) * 5 + 15) / fps : 0;
   // A board's last beat that collapses to the kept names (FilterBoard `collapse`): the rows fade out over 10 frames, then the
   // kept ones land 4 frames apart in 14 each — at +1.5s the 26/10 still showed nine of its twelve (requests `show`).
   const collapse = s.visual?.type === 'board' ? (s.visual.emphasis ?? []).find((e) => e.beat === lastBeat && e.collapse?.length)?.collapse : null;
@@ -127,7 +131,7 @@ for (const s of reel.scenes) {
   // frame alone hides the wide that opened it. Earlier beats: just before the next beat, when
   // that beat's marks have all drawn and its shot has settled.
   const beatStills = s.beats.slice(0, -1).map((b, k) => {
-    const next = Math.round((s.beats[k + 1].at ?? 0) * fps) - 8;
+    const next = Math.round((s.beats[k + 1].at ?? 0) * fps) - (wb ? 3 : 8);
     const at = Math.max(0, Math.min(next, n - 15));
     return {file: `${s.id}-b${k + 1}.jpg`, frame: cursor + at, beat: k};
   });
@@ -185,6 +189,13 @@ const panelText = (vis) => {
     case 'image':
       p.push(`Ảnh: <code>${esc(vis.src)}</code> · nguồn ${esc(vis.source ?? '—')} · fit ${esc(vis.fit ?? 'cover')}${vis.zoom ? ` · zoom ${num(vis.zoom)}` : ''}`);
       break;
+    case 'whiteboard': {
+      // the hand's board: every element in drawing order, with the beat it lands on (src/scenes/Whiteboard.tsx)
+      const els = vis.elements ?? [];
+      p.push(`Bảng vẽ tay · ${els.length} phần tử: ${els.map((e) => `${esc(e.kind)}${(e.at ?? 0) ? ` b${e.at + 1}` : ''}${e.text ? ` «${esc(String(e.text).replace(/\n/g, ' / '))}»` : e.who ? ` ${esc(e.who)}·${esc(e.mood ?? 'calm')}${e.pose && e.pose !== 'stand' ? `·${esc(e.pose)}` : ''}` : e.name ? ` ${esc(e.name)}` : e.src ? ` ${esc(String(e.src).split('/').pop())}` : ''}`).join(' · ')}`);
+      if (vis._design === 'placeholder') p.push('CHƯA THIẾT KẾ — bảng còn là khung trống của scaffold');
+      break;
+    }
     case 'outro': p.push(`${esc(vis.brand)} · ${esc(vis.pill)} · ${esc(vis.line)}`); break;
     case 'movers': {
       for (const side of ['left', 'right']) {
@@ -242,11 +253,17 @@ const panelText = (vis) => {
 
 // ------------------------------------------------------------------ scenes
 
+// A trading-system part opens on `<name>-intro` (the last part adds `-recap`): scripts/system/intro.mjs writes them from
+// series.json, so they have no brief section, and counting them put every intent one scene late (14/10).
+const fromSeries = new Set(['intro', 'recap']);
+const briefAt = [];
+for (let k = 0, i = 0; i < reel.scenes.length; i++) briefAt.push(fromSeries.has(reel.scenes[i].role) ? -1 : k++);
+
 const sceneHtml = reel.scenes.map((s, i) => {
   const vis = s.visual ?? {};
   const note = notes[s.id];
   const [lvlText, lvlClass] = LEVEL[note?.level] ?? [null, null];
-  const intent = intents[i]?.lines ?? [];
+  const intent = briefAt[i] >= 0 ? intents[briefAt[i]]?.lines ?? [] : [];
   const panel = panelText(vis);
   const ann = (vis.annotations ?? []).map((a) => `${esc(a.kind)} · beat ${(a.beat ?? 0) + 1}${a.label || a.text ? ` · ${esc(a.label ?? a.text)}` : ''}`);
   const unsup = (reel.unsupported ?? []).find((u) => u.id === s.id);
@@ -379,6 +396,14 @@ const VIDEO = (() => {
 // The previous daily edition's own artifact (content/review/artifacts.json), linked from the top of the page.
 const PREV = EDITION ? previousArtifact('daily', EDITION) : null;
 const editionDmy = EDITION ? `${dmOf(EDITION)}/${EDITION.slice(0, 4)}` : null;
+// A part of the trading-system series (its composition id in content/system/series.json `parts`) is titled by its place
+// in the chain, on the tab and in the claude.ai gallery, which lists an artifact by its page's <title> (user 2026-10-12:
+// "also update the title part of each artifact to easy visual"): "Minervini · Phần <n> · <short>", and the opener, part 0,
+// named, not numbered: "Minervini · Mở đầu · <concept>". "Duyệt reel M8Timing" named neither the series nor the part (the
+// ids kept their old numbers when the chain was reordered on 11/10). The h1 reads the same. Every other reel keeps its title.
+const PART = EDITION ? null : seriesPart(id);
+// the paper (whiteboard) edition's pages carry their own prefix in the gallery, so the two chains never read as one page
+const partTitle = PART ? `${String(PART._series ?? '').includes('whiteboard') ? 'Bảng trắng' : 'Minervini'} · ${PART.n === 0 ? `Mở đầu · ${PART.concept}` : `Phần ${PART.n} · ${PART.short ?? PART.concept}`}` : null;
 
 // "Soi thêm mã" (user 2026-10-05: "edit for me i can choose and fill the symbol on the artifact to review beside existed
 // symbol on 3 filter"): on a market-review reel the page lets its owner type extra tickers. They are saved in the
@@ -864,7 +889,7 @@ const weekCss = WEEKLY ? `
 .concl[open] summary{margin-bottom:12px}
 @media (max-width:720px){.wsum{grid-template-columns:1fr;gap:2px}.wsum dd{margin-bottom:8px}}` : '';
 
-const html = `<title>${EDITION ? `Tổng kết phiên ${esc(editionDmy)}` : reel.rules && reel.format === 'weekly' ? 'Tổng kết tuần' : `Duyệt reel ${esc(id)}`}</title>
+const html = `<title>${EDITION ? `Tổng kết phiên ${esc(editionDmy)}` : partTitle ? esc(partTitle) : reel.rules && reel.format === 'weekly' ? 'Tổng kết tuần' : `Duyệt reel ${esc(id)}`}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -998,7 +1023,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offs
 </style>
 <div class="wrap">
   <div class="rule"></div>
-  <h1>Duyệt reel ${esc(id)}${EDITION ? ` · phiên ${esc(editionDmy)}` : ''}</h1>
+  <h1>${partTitle ? esc(partTitle) : `Duyệt reel ${esc(id)}${EDITION ? ` · phiên ${esc(editionDmy)}` : ''}`}</h1>
   ${PREV ? `<p class="meta prev-edition">Bản trước: <a href="${esc(PREV.url)}" target="_blank" rel="noopener">phiên ${esc(dmOf(PREV.edition))}</a> — mỗi bản phiên một artifact riêng.</p>` : ''}
   ${ATTACH.length ? `<p class="meta prev-edition">Tệp kèm: ${ATTACH.map((f) => `<a href="${esc(f.rel)}" target="_blank" rel="noopener">${esc(f.name)}</a> (${num(Math.round(f.mb * 10) / 10)} MB)`).join(' · ')}</p>` : ''}
   ${LINKS.length ? `<p class="meta prev-edition">${LINKS.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' · ')}</p>` : ''}

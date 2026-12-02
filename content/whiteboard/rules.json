@@ -1,0 +1,76 @@
+{
+  "$comment": "Rules of the PAPER edition of the trading-system chain (content/wb-*.json, src/scenes/Whiteboard.tsx; user 2026-10-15: \"a chain of video of trading-system with white-board style\"). It EXTENDS content/system/rules.json (which extends content-rules.json; scripts/lib/rules.mjs resolves the chain) and adds one thing: the whiteboard checks of scripts/wb/checks.mjs (off the board, overlapping, over the beat, undesigned placeholder) as verify check `whiteboard`. The voice block is COPIED from the series file, not inherited, because scripts/tts_takes.py reads this file's `voice` directly — keep the two in step. The parts of the chain run 70–190 s (the user asked for everything in them), so the length warning band is widened here rather than warned on every reel.",
+  "extends": "content/system/rules.json",
+  "extraChecks": [
+    "scripts/wb/checks.mjs"
+  ],
+  "arc": {
+    "totalSecondsWarn": [
+      45,
+      200
+    ]
+  },
+  "voice": {
+    "lexicon": {
+      "MACD": "em ây xê đê",
+      "FTD": "ép tê đi",
+      "MA200": "em ây hai trăm",
+      "MA50": "em ây năm mươi",
+      "SMA200": "ét em ây hai trăm",
+      "EMA50": "e em ây năm mươi",
+      "RS": "rờ ét",
+      "phẩy": "chấm",
+      "một nghìn": "một ngàn,",
+      "nghìn": "ngàn",
+      "trăm linh": "trăm lẻ",
+      "breakout": "bờ rếch ao",
+      "pivot": "pi vốt",
+      "Minervini": "Mi nơ vi ni",
+      "SEPA": "xê pa",
+      "Mark": "Mác",
+      "FOMO": "phô mô",
+      "Wyckoff": "oai cóp",
+      "Spring": "xờ prinh",
+      "full cash": "phun cát",
+      "Strong": "xờ trong",
+      "_Strong_2026_11_10": "Vox part 2 says the terminal filter by name, \"bộ lọc RS Strong\" (user 2026-11-10). Same reading as market-review rules.json (measured there: \"xờ trong\")."
+    },
+    "_lexicon": "MACD → RS and the number forms are market-review's (rules.json voice.lexicon, user 2026-10-01 → 2026-10-05). Measured 2026-10-07 (OmniVoice, 2 takes per form, Whisper large-v3 plain): 'pi vốt' → pivot 2/2, 'Mi nơ vi ni' → Minervini 2/2, VCP spelled 'vê xê pê' → VCP 2/2; 'Trend Template' is read best as written (2/2 heard) — the respelling 'tren tem pờ lết' came back '10 template' / 'tên Template', so it has no entry. Added 2026-10-08 for the opener (part 0), unmeasured until scripts/tts_takes.py listens: SEPA → 'xê pa' (Minervini's method, said as a word, not spelled), Mark → 'Mác'. Added 2026-10-09 for the opener's hook (user: 'mua khi fomo'), unmeasured until scripts/tts_takes.py listens: FOMO → 'phô mô' (the trader's word said as a word, not spelled; fallbacks 'phô-mô', 'fô mô'). Added 2026-10-14 for part 3 (Các mẫu hình giá: VCP and Wyckoff accumulation), unmeasured until scripts/tts_takes.py listens: Wyckoff → 'oai cóp' (English /ˈwaɪkɒf/), Spring → 'xờ prinh' (the trader's word for the shakeout under the range floor); SOS needs no entry — three capitals, spelled 'ét o ét' like a ticker. Added 2026-10-31 for part 1's summary (user: '5 phiên thì nên full-cash đứng ngoài quan sát thị trường'), unmeasured until scripts/tts_takes.py listens: full cash → 'phun cát' (the trader's word, said as Vietnamese traders say it).",
+    "heardAs": {
+      "full cash": [
+        "full card"
+      ]
+    },
+    "_heardAs": "What Whisper writes for a lexicon loanword said the Vietnamese way, counted by scripts/tts_takes.py as the term heard. 'full cash' said 'phun cát' came back \"full card\" in 4 takes of 5 (\"full cut\" once), every other word of the sentence right (part 1, 2026-11-01); only the form most takes gave is accepted.",
+    "letters": {
+      "A": "a",
+      "B": "bê",
+      "C": "xê",
+      "D": "đê",
+      "E": "e",
+      "F": "ép",
+      "G": "giê",
+      "H": "hát",
+      "I": "y",
+      "J": "gi",
+      "K": "ca",
+      "L": "lờ",
+      "M": "em",
+      "N": "en",
+      "O": "o",
+      "P": "pê",
+      "Q": "quy",
+      "R": "rờ",
+      "S": "ét",
+      "T": "tê",
+      "U": "u",
+      "V": "vê",
+      "W": "vê kép",
+      "X": "ích",
+      "Y": "i dài",
+      "Z": "dét"
+    },
+    "letterJoin": " ",
+    "_letters": "market-review's table (rules.json voice.letters; I is 'y', user 2026-10-05) joined by spaces (user 2026-10-01: 'solid and clearly not separate'). VCP is three capitals, so it is spelled like a ticker: vê xê pê."
+  }
+}

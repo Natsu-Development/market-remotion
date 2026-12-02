@@ -1,4 +1,5 @@
 import type {AccentName, ActName} from './theme';
+import type {WbElement} from './lib/boardSchedule';
 
 /**
  * A beat is one headline state inside a scene. A scene usually holds two or
@@ -26,12 +27,13 @@ export type Candle = {t: string; o: number; h: number; l: number; c: number; v: 
  * fades out, so a later beat can reuse the space (vox-director: one idea per framing).
  */
 export type ImageAnnotation =
-  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number}
+  | {kind: 'box'; x: number; y: number; w: number; h: number; label?: string; accent?: AccentName; beat?: number; until?: number; /** Outline thickness, × the 2 px default. */ weight?: number}
   | {kind: 'circle'; x: number; y: number; r: number; label?: string; accent?: AccentName; beat?: number; until?: number}
   | {kind: 'arrow'; from: [number, number]; to: [number, number]; label?: string; accent?: AccentName; beat?: number; until?: number; weight?: number; style?: 'line' | 'block'}
   /** Straight segment between two photo points — a trendline or channel boundary. Extends nothing:
    *  give it the endpoints you want drawn. `dashed` for a projection; label sits at the `to` end. */
-  | {kind: 'line'; from: [number, number]; to: [number, number]; label?: string; labelAt?: 'from' | 'to'; dashed?: boolean; accent?: AccentName; beat?: number; until?: number}
+  | {kind: 'line'; from: [number, number]; to: [number, number]; label?: string; labelAt?: 'from' | 'to'; dashed?: boolean; accent?: AccentName; beat?: number; until?: number;
+      /** Stroke × the 2 px default; `halo` a dark rim under it (a pattern's geometry over candles, opt-in). */ weight?: number; halo?: boolean}
   /** Free text at a photo point; `anchor: 'end'` right-aligns it there so a label near the right
    *  edge grows leftwards instead of running off the photo. */
   | {kind: 'label'; x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end'; accent?: AccentName; beat?: number; until?: number; /** Scales the plate's type (1 = the 20 px label): a ticker standing in for a table's own column reads at the table's size. */ size?: number}
@@ -347,7 +349,24 @@ export type Visual =
       maskColor?: string;
     }
   /** Sign-off card: avatar, pill, one line of copy. */
-  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string};
+  | {type: 'outro'; logo?: string; brand: string; kicker: string; pill: string; line: string; drift?: boolean}
+  /**
+   * A whiteboard: handwritten elements drawn one after another by a hand on the beats the narration reaches
+   * (src/scenes/Whiteboard.tsx, geometry and timing in src/lib/boardSchedule.ts) — the paper edition of the
+   * trading-system chain (user 2026-10-15: "white-board style"). Elements are in board-local pixels (1000 × 820).
+   */
+  | {type: 'whiteboard'; elements: WbElement[]; title?: string}
+  /**
+   * The map of a series of reels (the trading-system series, user 2026-10-08: "Each part need the introduce of its content
+   * … each video not have linked together"): every part as a row, the current one lit, the parts before it joined by a
+   * gold spine. Beat 0 lays the map out and lights the current part; beat 1 tags the part before it ("Phần trước") and
+   * the part after it ("Tiếp theo"), so each reel opens on where it sits in the chain.
+   */
+  | {type: 'series'; title?: string; current: number; parts: SeriesPart[]; done?: boolean; first?: number};
+
+/** One row of a series map: the part's number, its short title, the stock it is told on. */
+/** One row of a series map. `n: 0` is the series' opener: drawn first, without a number, never counted. */
+export type SeriesPart = {n: number; title: string; symbol?: string};
 
 export type Scene = {
   id: string;
@@ -363,6 +382,17 @@ export type Scene = {
   act: ActName;
   /** Seconds. Overwritten by scripts/voiceover.mjs when narration audio exists. */
   duration: number;
+  /**
+   * Seconds of held picture after the last word (0–3, optional): scripts/voiceover.mjs appends that much silence to
+   * the track's usual tail, so the scene's last beat holds fully drawn before the cut (part 1's hook reveal, 12/10).
+   */
+  holdTail?: number;
+  /**
+   * This scene's market strip, in place of the reel's `ticker` (same shape; `false` hides it). A reel that tells several
+   * stocks shows each one's quote over its own scenes — the trading-system series' part 2, three parts merged into "Bộ lọc
+   * cổ phiếu" (user 2026-10-14): SHB, then MSB, then PET.
+   */
+  ticker?: Reel['ticker'];
   beats: Beat[];
   visual: Visual;
   /**
@@ -374,6 +404,8 @@ export type Scene = {
     line2Baseline?: number;
     maxFontSize?: number;
     footnoteY?: number;
+    /** `center`: the headline on the card's axis (part 1's outro, user 2026-10-12: "Justify its content of scene 10"). */
+    align?: 'left' | 'center';
   };
   /** Spoken line. Drives TTS and, through it, `duration`. */
   narration?: string;
@@ -390,6 +422,12 @@ export type Scene = {
 
 export type Reel = {
   title: string;
+  /**
+   * The look: `paper` renders the whole frame as the whiteboard Introduction of ../vox-video-economics does — cream
+   * paper, ink handwriting, red/blue/green markers (src/paper.ts); every piece of the shell reads it. Absent = the dark
+   * terminal look every reel had before 2026-10-15.
+   */
+  style?: 'dark' | 'paper';
   /** Small print under the final headline. */
   disclaimer?: string;
   /**
@@ -416,3 +454,5 @@ export type Reel = {
   musicVolume?: number;
   scenes: Scene[];
 };
+
+export type {WbElement};
